@@ -131,7 +131,7 @@
                             <li>Use <code>Database.LeadConvert</code> for automation.</li>
                             <li>Custom mapping happens in Lead Field Mapping.</li>
                             <li>Ensure required Account/Contact fields are populated.</li>
-                            <li>Converted leads become read-only.</li>
+                            <li>Converted leads are read-only for most users; users with the appropriate permission can edit converted leads.</li>
                         </ul>
                     </div>
                 </div>
@@ -141,7 +141,7 @@
                         <ul>
                             <li>Explain when to convert a lead manually vs automatically.</li>
                             <li>Mention how lead assignment rules and queues work first.</li>
-                            <li>Note that campaign influence stays on converted account.</li>
+                            <li>Campaign history is associated with the converted Contact; Opportunity campaign attribution depends on conversion and campaign configuration.</li>
                         </ul>
                     </div>
                 </div>
@@ -177,8 +177,8 @@
                         <h3>Salesforce Rules</h3>
                         <ul>
                             <li>Opportunity line items must use the opportunity's price book.</li>
-                            <li>Products can be active/inactive; only active products are sellable.</li>
-                            <li>Quote sync overwrites opportunity data when synced.</li>
+                            <li>To add a product to a new line item, the product and its price book entry must be active.</li>
+                            <li>Quote sync updates mapped Opportunity fields from the synced quote; review field mappings and sync direction.</li>
                         </ul>
                     </div>
                 </div>

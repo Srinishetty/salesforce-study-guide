@@ -240,7 +240,7 @@ export default class ContactList extends LightningElement {
                     <li><strong>Destructuring</strong> — pull out values from objects or arrays in one expression.</li>
                     <li><strong>Array methods</strong> — <code>map</code>, <code>filter</code>, <code>find</code>, <code>reduce</code> are used for list data.</li>
                     <li><strong>Event handling</strong> — templates wire events to JS methods with <code>onclick</code>, <code>onchange</code>, <code>onsubmit</code>.</li>
-                    <li><strong>Querying DOM</strong> — use <code>this.template.querySelector()</code> inside a component, never <code>document.querySelector()</code>.</li>
+                    <li><strong>Querying DOM</strong> — prefer <code>this.refs</code> for owned elements; use <code>this.template.querySelector()</code> in shadow DOM and <code>this.querySelector()</code> in light DOM. A document-level query cannot cross a shadow boundary.</li>
                 </ul>
                 <pre><code>const values = [1, 2, 3];
 const doubled = values.map(n => n * 2);
@@ -308,6 +308,22 @@ const message = `Hello ${name}, you are ${role}`;
 }
 </code></pre>
             </div>
+        </div>
+
+        <div class="card" id="implementation-pattern" style="margin-top: 24px;">
+            <h2>Study Pattern: Complex Editable Screens</h2>
+            <p>This pattern helps you understand how a large LWC can be divided into smaller, reusable parts.</p>
+            <ol>
+                <li><strong>Start with the page model.</strong> Separate page context, configuration, existing records, and temporary user edits.</li>
+                <li><strong>Render from configuration.</strong> Sections, tabs, fields, defaults, formulas, and display rules should describe the view rather than hard-code every branch.</li>
+                <li><strong>Create reusable UI components.</strong> Use one component for the page, one for each table or field family, and separate modules for pure helper logic.</li>
+                <li><strong>Track row state explicitly.</strong> Represent new, changed, deleted, selected, and invalid rows with UI-only state.</li>
+                <li><strong>Validate in stages.</strong> Give immediate feedback in the browser, then repeat critical business checks before server DML.</li>
+                <li><strong>Serialize only changes.</strong> Send one structured payload instead of resending every original record.</li>
+                <li><strong>Keep server work transactional.</strong> Check security, execute DML, update dependent data, and roll back when one step fails.</li>
+                <li><strong>Finish with navigation or refresh.</strong> Only move away or refresh after the save result is confirmed.</li>
+            </ol>
+            <p><strong>Learning exercise:</strong> Sketch the load, edit, validate, and save flow for a different business screen. Do not copy field names or feature terminology. Focus on the component boundaries and state transitions.</p>
         </div>
 
         <div class="card" id="learning" style="margin-top: 24px;">

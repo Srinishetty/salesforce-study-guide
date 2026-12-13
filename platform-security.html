@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>Platform &amp; Security Fundamentals - Salesforce Study Guide</title>
+    <link rel="stylesheet" href="common.css">
+</head>
+<body data-page="platform-security">
+    <div class="mobile-top-bar"></div>
+    <div class="progress" id="progress"></div>
+    <div class="slide-num" id="slideNum"></div>
+    <div class="keys-hint"><kbd>&larr;</kbd> <kbd>&rarr;</kbd> or swipe on mobile</div>
+
+    <a href="index.html" class="home-btn" title="Back to Topics" aria-label="Back to topics">&#x1F3E0;</a>
+
+    <div class="toolbar" style="left: 70px;">
+        <button onclick="changeFontSize(-1)" title="Decrease font" aria-label="Decrease font">A-</button>
+        <button onclick="changeFontSize(1)" title="Increase font" aria-label="Increase font">A+</button>
+        <span class="sep"></span>
+        <button onclick="toggleTheme()" id="themeBtn" title="Toggle theme" aria-label="Toggle theme">&#x2600;&#xFE0F;</button>
+    </div>
+
+    <div class="deck" id="deck">
+        <div class="slide" data-section="platform-security">
+            <div class="center">
+                <h1 class="fade-in">Platform &amp; Security Fundamentals</h1>
+                <p class="fade-in delay-1" style="font-size: 1.25em; color: #8b949e; margin: 20px 0;">Understand how Salesforce models data, connects records, and decides who can see or change them.</p>
+                <div class="fade-in delay-2" style="margin-top: 20px;">
+                    <span class="badge blue" onclick="window.SlideEngine.goToSlide(1)" style="cursor:pointer;">Data Model</span>
+                    <span class="badge purple" onclick="window.SlideEngine.goToSlide(4)" style="cursor:pointer;">Relationships</span>
+                    <span class="badge orange" onclick="window.SlideEngine.goToSlide(6)" style="cursor:pointer;">Configuration</span>
+                    <span class="badge" onclick="window.SlideEngine.goToSlide(7)" style="cursor:pointer;">Security</span>
+                    <span class="badge red" onclick="window.SlideEngine.goToSlide(9)" style="cursor:pointer;">Execution Order</span>
+                </div>
+                <div class="note-box fade-in delay-3">
+                    <strong>Learning path:</strong> start with objects and fields, then relationships, configuration, access control, and finally the save lifecycle.
+                </div>
+            </div>
+        </div>
+
+        <div class="slide" data-section="platform-security">
+            <h2>Salesforce Data Model</h2>
+            <p>Salesforce stores business information in objects, records, and fields. Think of an object as a table, a record as a row, and a field as a column.</p>
+            <div class="two-col">
+                <div class="card">
+                    <h3>Standard objects</h3>
+                    <p>Provided and maintained by Salesforce for common business concepts.</p>
+                    <ul>
+                        <li><strong>Examples:</strong> Account, Contact, Lead, Opportunity, Case</li>
+                        <li>Come with standard fields, relationships, UI, and platform behavior</li>
+                        <li>Prefer a standard object when its purpose matches the business record</li>
+                    </ul>
+                </div>
+                <div class="card highlight">
+                    <h3>Custom objects</h3>
+                    <p>Created to represent organization-specific data that does not fit a standard object.</p>
+                    <ul>
+                        <li><strong>Examples:</strong> Course__c, Subscription__c, Project__c</li>
+                        <li>Can have custom fields, relationships, layouts, automation, and sharing settings</li>
+                        <li>Use sparingly: a custom object adds schema and requires its own access and lifecycle design</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="memory-tip"><strong>Design rule:</strong> model a real business noun as an object, properties as fields, and connections as relationships. Reuse standard objects when they fit.</div>
+        </div>
+
+        <div class="slide" data-section="platform-security">
+            <h2>Fields, Data Types &amp; Schema</h2>
+            <div class="two-col">
+                <div>
+                    <div class="card">
+                        <h3>Field data types</h3>
+                        <p>Every field has a platform-defined type that controls storage, validation, and display.</p>
+                        <ul>
+                            <li><strong>Text:</strong> Text, Long Text Area, Email, Phone, URL</li>
+                            <li><strong>Numbers:</strong> Number, Currency, Percent</li>
+                            <li><strong>Other:</strong> Date, Date/Time, Checkbox, Picklist, Formula</li>
+                            <li><strong>Relationships:</strong> Lookup, Master-Detail, External Lookup</li>
+                        </ul>
+                    </div>
+                    <div class="note-box"><strong>Terminology:</strong> a custom field still uses a Salesforce field type. An Apex custom type is usually a class or custom sObject used to group application data; it does not create a new database field type.</div>
+                </div>
+                <div>
+                    <div class="card">
+                        <h3>Schema describe in Apex</h3>
+<pre><code>Schema.SObjectType accountType = Account.SObjectType;
+Schema.DescribeSObjectResult details = accountType.getDescribe();
+Map&lt;String, Schema.SObjectType&gt; allObjects =
+    Schema.getGlobalDescribe();</code></pre>
+                        <p>Schema describe APIs inspect objects and fields dynamically, for example when building reusable services or validating field access.</p>
+                    </div>
+                    <div class="card highlight">
+                        <h3>Custom Apex type</h3>
+<pre><code>public class ImportRow {
+    public String externalKey;
+    public Decimal amount;
+}</code></pre>
+                        <p>Use a class when code needs a structured value that is not itself a persisted Salesforce record.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide" data-section="platform-security">
+            <h2>Salesforce Record IDs</h2>
+            <div class="two-col">
+                <div class="card">
+                    <h3>15-character ID</h3>
+                    <ul>
+                        <li>Case-sensitive representation</li>
+                        <li>Commonly seen in the Salesforce UI and URLs</li>
+                        <li>Can be corrupted by case-insensitive tools such as some spreadsheets</li>
+                    </ul>
+                </div>
+                <div class="card highlight">
+                    <h3>18-character ID</h3>
+                    <ul>
+                        <li>Case-insensitive representation with a three-character checksum suffix</li>
+                        <li>Safer when IDs pass through integrations, spreadsheets, or databases</li>
+                        <li>Both forms identify the same record; the 18-character form does not grant access</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="note-box"><strong>Best practice:</strong> store IDs in an ID-compatible field and compare IDs as IDs. Do not infer permissions or object access from an ID prefix alone.</div>
+        </div>
+
+        <div class="slide" data-section="platform-security">
+            <h2>Relationship Types</h2>
+            <table>
+                <tr><th>Type</th><th>What it connects</th><th>Typical use</th></tr>
+                <tr><td><strong>Lookup</strong></td><td>A record to a related parent; the link can often be optional</td><td>Contact to an optional Account</td></tr>
+                <tr><td><strong>Master-Detail</strong></td><td>A tightly coupled detail record to its required master</td><td>Line item to its order</td></tr>
+                <tr><td><strong>Many-to-Many</strong></td><td>Two objects through a junction object</td><td>Students enrolled in many courses</td></tr>
+                <tr><td><strong>Self Relationship</strong></td><td>Records of one object relate to other records of that object</td><td>Account parent-child structure</td></tr>
+                <tr><td><strong>Hierarchical</strong></td><td>A special self-reference on the User object</td><td>Manager or other user hierarchy</td></tr>
+                <tr><td><strong>External Lookup</strong></td><td>An external object to a parent external object by external ID</td><td>Related data in an external system</td></tr>
+                <tr><td><strong>Indirect Lookup</strong></td><td>An external object to a Salesforce object by an external ID field</td><td>Connect external data to a Salesforce parent</td></tr>
+            </table>
+            <div class="memory-tip"><strong>Remember:</strong> many-to-many is a data-model pattern, not a separate field type. Build it with a junction object and two relationships.</div>
+        </div>
+
+        <div class="slide" data-section="platform-security">
+            <h2>Lookup, Master-Detail &amp; Junction Objects</h2>
+            <div class="two-col">
+                <div class="card">
+                    <h3>Lookup vs. Master-Detail</h3>
+                    <table>
+                        <tr><th>Behavior</th><th>Lookup</th><th>Master-Detail</th></tr>
+                        <tr><td>Parent required</td><td>Usually optional</td><td>Yes</td></tr>
+                        <tr><td>Ownership and sharing</td><td>Detail record can have its own</td><td>Inherited from master</td></tr>
+                        <tr><td>Delete parent</td><td>Configurable behavior</td><td>Deletes related detail records</td></tr>
+                        <tr><td>Roll-up summary</td><td>Not natively supported</td><td>Supported on the master</td></tr>
+                    </table>
+                </div>
+                <div>
+                    <div class="card highlight">
+                        <h3>When to choose</h3>
+                        <ul>
+                            <li>Choose <strong>Lookup</strong> when the child can exist independently or needs separate ownership/sharing.</li>
+                            <li>Choose <strong>Master-Detail</strong> when the detail record cannot exist without its master and should inherit its access and lifecycle.</li>
+                        </ul>
+                    </div>
+                    <div class="card">
+                        <h3>Junction object</h3>
+                        <p>For many-to-many, create a custom object with two Master-Detail relationships, such as Enrollment__c between Student__c and Course__c.</p>
+                        <p>Each enrollment joins one student to one course; either parent can have many enrollment records.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="note-box"><strong>Tradeoff:</strong> Master-Detail provides roll-ups and inherited access, but couples the child to its parent. Check delete behavior and ownership requirements before choosing it.</div>
+        </div>
+
+        <div class="slide" data-section="platform-security">
+            <h2>Custom Settings &amp; Custom Metadata Types</h2>
+            <p>Use these features for configuration, not as a substitute for ordinary business records. The right choice depends on who maintains the values and how they move between environments.</p>
+            <table>
+                <tr><th>Feature</th><th>Custom Settings</th><th>Custom Metadata Types</th></tr>
+                <tr><td>Forms</td><td>List or Hierarchy</td><td>Metadata type with records</td></tr>
+                <tr><td>Best fit</td><td>Runtime values, including org/profile/user overrides with Hierarchy settings</td><td>Application configuration that should travel with the app</td></tr>
+                <tr><td>Deployment</td><td>Definition is metadata; setting values are data and need a data migration/deployment approach</td><td>Type and records are metadata and can be deployed/package versioned</td></tr>
+                <tr><td>Access pattern</td><td>Cached accessors such as getInstance() and getOrgDefaults()</td><td>Cached accessors such as getInstance() and getAll(); records can also be queried</td></tr>
+                <tr><td>Tradeoff</td><td>Useful hierarchy overrides; values are less portable as configuration</td><td>Strong portability and packageability; not designed for per-user runtime preferences</td></tr>
+            </table>
+            <div class="two-col">
+                <div class="memory-tip"><strong>Choose Custom Settings:</strong> when admins need runtime-editable settings, especially values that vary by org, profile, or user.</div>
+                <div class="note-box"><strong>Choose Custom Metadata:</strong> when configuration belongs to the application, should be source controlled, and should deploy consistently across environments.</div>
+            </div>
+            <p><strong>Benefits:</strong> central configuration, reusable values, and less hard-coding. <strong>Drawbacks:</strong> added schema and maintenance; neither should hold secrets, and ordinary record data usually belongs in a custom object.</p>
+        </div>
+
+        <div class="slide" data-section="platform-security">
+            <h2>Security Layers &amp; User Permissions</h2>
+            <p>Salesforce access is layered. A user generally needs object permission, field permission, and record access to perform an operation on a field of a record.</p>
+            <div class="three-col">
+                <div class="card">
+                    <h3>Object access</h3>
+                    <p>CRUD: Create, Read, Edit, and Delete permissions on an object.</p>
+                </div>
+                <div class="card">
+                    <h3>Field access</h3>
+                    <p>Field-Level Security controls whether a user can read or edit each field.</p>
+                </div>
+                <div class="card">
+                    <h3>Record access</h3>
+                    <p>Sharing controls which individual records a user can see or edit.</p>
+                </div>
+            </div>
+            <div class="two-col">
+                <div class="card highlight">
+                    <h3>Profile</h3>
+                    <p>Every user has one profile. It provides baseline permissions and settings, including object and field access.</p>
+                </div>
+                <div class="card highlight">
+                    <h3>Permission sets</h3>
+                    <p>Add permissions without changing the user’s profile. A user can have multiple permission sets; permission set groups bundle them for job roles.</p>
+                </div>
+            </div>
+            <div class="memory-tip"><strong>Important:</strong> permission sets grant object/field capabilities; they do not automatically grant access to every record. Record sharing is a separate layer.</div>
+        </div>
+
+        <div class="slide" data-section="platform-security">
+            <h2>Record Sharing: From Restrictive to Specific</h2>
+            <table>
+                <tr><th>Control</th><th>Purpose</th><th>How to think about it</th></tr>
+                <tr><td><strong>OWD</strong></td><td>Sets the default record access for users who do not own a record</td><td>Start with the least access users need</td></tr>
+                <tr><td><strong>Role hierarchy</strong></td><td>Opens access upward in the reporting hierarchy</td><td>Managers can inherit access to records owned below them; custom objects can disable this behavior</td></tr>
+                <tr><td><strong>Sharing rules</strong></td><td>Extend access to groups based on ownership or criteria</td><td>They open access; they do not take access away</td></tr>
+                <tr><td><strong>Manual sharing</strong></td><td>Grant record access to selected users or groups</td><td>Useful for exceptions; owner changes can remove manual shares on custom objects</td></tr>
+            </table>
+            <div class="note-box"><strong>Order of design:</strong> set object/field permissions, choose restrictive OWD, then add role hierarchy and sharing rules. Use manual sharing for specific exceptions, not as the main access strategy.</div>
+            <p>Sharing grants are additive: if a user receives access through multiple paths, the broadest granted access applies. Apex sharing can support managed, repeatable sharing requirements that ordinary rules cannot express.</p>
+        </div>
+
+        <div class="slide" data-section="platform-security">
+            <h2>Enforce Security in Apex</h2>
+            <div class="two-col">
+                <div class="card">
+                    <h3>Record-level sharing</h3>
+                    <ul>
+                        <li><code>with sharing</code> enforces record sharing for the class</li>
+                        <li><code>without sharing</code> bypasses record sharing only; it does not itself bypass object or field permissions</li>
+                        <li><code>inherited sharing</code> follows the caller’s sharing context</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>CRUD and field-level security</h3>
+                    <ul>
+                        <li>Sharing keywords alone do not enforce object CRUD or field access</li>
+                        <li>Use user-mode SOQL/DML where appropriate</li>
+                        <li>Use describe checks or <code>Security.stripInaccessible()</code> when the design requires explicit handling</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card highlight">
+                <h3>Security checklist</h3>
+                <ul>
+                    <li>Use the minimum required object and field permissions</li>
+                    <li>Enforce record sharing and CRUD/FLS at the server boundary</li>
+                    <li>Test with users who have limited access, not only as an administrator</li>
+                    <li>Never treat hidden UI controls as a security boundary</li>
+                </ul>
+            </div>
+            <div class="note-box"><strong>API version matters:</strong> In API 67.0+, Apex database operations run in user mode and classes enforce record sharing by default. In API 66.0 and earlier, database operations default to system mode. Set the intended access mode and sharing declaration explicitly when version behavior matters.</div>
+        </div>
+
+        <div class="slide" data-section="platform-security">
+            <h2>Salesforce Order of Execution</h2>
+            <p>This sequence summarizes a standard insert, update, or upsert. Some validation details depend on the request source; automation can also start additional save procedures.</p>
+            <div class="two-col">
+                <div>
+                    <div class="card">
+                        <h3>Initial save and triggers</h3>
+                        <ol>
+                            <li>Load the original record or initialize an upsert record; apply request values and initial system validation</li>
+                            <li>Run before-save record-triggered flows</li>
+                            <li>Run before Apex triggers</li>
+                            <li>Run system validation again and custom validation rules</li>
+                            <li>Run duplicate rules</li>
+                            <li>Save to the database, but do not commit</li>
+                            <li>Run after Apex triggers</li>
+                            <li>Run assignment rules, auto-response rules, then workflow rules</li>
+                        </ol>
+                    </div>
+                </div>
+                <div>
+                    <div class="card">
+                        <h3>Automation, commit and post-commit</h3>
+                        <ol>
+                            <li>Workflow field updates can cause one more before-update and after-update trigger pass</li>
+                            <li>Run escalation rules</li>
+                            <li>Run Process Builder processes and workflow-launched flows; their order isn’t guaranteed</li>
+                            <li>Run after-save record-triggered flows</li>
+                            <li>Run entitlement rules</li>
+                            <li>Recalculate parent and grandparent roll-up summaries as needed</li>
+                            <li>Evaluate criteria-based sharing</li>
+                            <li>Commit the transaction</li>
+                            <li>Run post-commit work, such as queued Apex, asynchronous Flow paths, and email</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+            <div class="memory-tip"><strong>Recall:</strong> before-save flow → before trigger → validation/duplicate checks → save → after trigger → workflow (possible trigger re-entry) → after-save flow → sharing → commit → post-commit work. This is a summary; consult the Apex Developer Guide for the full, API-versioned sequence.</div>
+        </div>
+
+        <div class="slide" data-section="platform-security">
+            <h2>Quick Design Check</h2>
+            <div class="two-col">
+                <div class="card">
+                    <h3>Model the data</h3>
+                    <ul>
+                        <li>Is there a standard object that already represents this record?</li>
+                        <li>Can the child exist without its parent?</li>
+                        <li>Is the relationship one-to-many or many-to-many?</li>
+                        <li>Does this value belong in a field, an Apex type, a setting, or a business-data object?</li>
+                    </ul>
+                </div>
+                <div class="card highlight">
+                    <h3>Protect the data</h3>
+                    <ul>
+                        <li>What CRUD and field permissions are required?</li>
+                        <li>What should OWD be before sharing is added?</li>
+                        <li>Which users should gain access through roles or rules?</li>
+                        <li>Does Apex enforce record sharing and CRUD/FLS?</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="note-box"><strong>Interview summary:</strong> explain the data model first, justify the relationship type, start access from least privilege, layer sharing deliberately, then describe where automation runs in the save lifecycle.</div>
+        </div>
+    </div>
+
+    <button class="menu-btn" id="menuBtn" onclick="toggleMenu()" title="Table of Contents" aria-label="Open table of contents">&#x2630;</button>
+    <div class="menu-overlay" id="menuOverlay" onclick="toggleMenu()"></div>
+    <div class="slide-menu" id="slideMenu">
+        <input type="text" class="slide-menu-search" id="menuSearch" placeholder="Search slides..." oninput="filterMenu(this.value)" aria-label="Search slides">
+        <div id="menuItems"></div>
+    </div>
+
+    <div class="nav">
+        <button id="prevBtn" onclick="prevSlide()" aria-label="Previous">&larr; Prev</button>
+        <button id="nextBtn" onclick="nextSlide()" aria-label="Next">Next &rarr;</button>
+    </div>
+
+    <script src="slides.js"></script>
+</body>
+</html>

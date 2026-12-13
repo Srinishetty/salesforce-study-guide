@@ -146,12 +146,11 @@ Else
                         <p style="margin-top:8px;"><small><strong>Rule of thumb:</strong> If an admin can maintain it → Flow. If it needs a developer → Apex.</small></p>
                     </div>
                     <div class="card fade-in delay-2">
-                        <h3>Flow Replaces (Retired Tools)</h3>
+                        <h3>Legacy Automation Migration</h3>
                         <ul>
-                            <li><s>Workflow Rules</s> → Record-Triggered Flow</li>
-                            <li><s>Process Builder</s> → Record-Triggered Flow</li>
-                            <li><s>Visual Workflow</s> → Screen Flow</li>
-                            <li><s>Flow Builder (old)</s> → Flow Builder (unified)</li>
+                            <li>Use record-triggered flows for new record automation instead of Workflow Rules or Process Builder.</li>
+                            <li>Use Screen Flows for guided, user-facing processes formerly built with Visual Workflow.</li>
+                            <li>Plan and test migration of existing automation; legacy processes aren’t automatically converted.</li>
                         </ul>
                     </div>
                 </div>
@@ -186,12 +185,12 @@ Else
                         </table>
                     </div>
                     <div class="card fade-in delay-2">
-                        <h3>Interaction Elements (Screen Flow Only)</h3>
+                        <h3>Screens, Actions &amp; Reusable Flows</h3>
                         <table>
-                            <tr><th>Element</th><th>Purpose</th></tr>
-                            <tr><td><strong>Screen</strong></td><td>Show UI to user (forms, text, choices)</td></tr>
-                            <tr><td><strong>Action</strong></td><td>Call Apex, send email, post to Chatter</td></tr>
-                            <tr><td><strong>Subflow</strong></td><td>Call another flow (reusability)</td></tr>
+                            <tr><th>Element</th><th>Purpose</th><th>Availability</th></tr>
+                            <tr><td><strong>Screen</strong></td><td>Show UI to a user (forms, text, choices)</td><td>Screen Flows</td></tr>
+                            <tr><td><strong>Action</strong></td><td>Invoke an available Apex, email, Chatter, or standard action</td><td>Depends on Flow type and action</td></tr>
+                            <tr><td><strong>Subflow</strong></td><td>Call a reusable autolaunched flow</td><td>Supported flow types; not Screen-only</td></tr>
                         </table>
                     </div>
                 </div>
@@ -479,17 +478,20 @@ trigger AccountTrigger on Account (before insert) {
                         <h3>Order of Execution (Where Flows Run)</h3>
                         <table>
                             <tr><th>Step</th><th>What Happens</th></tr>
-                            <tr><td>1</td><td>System validation (required fields, field types)</td></tr>
-                            <tr><td>2</td><td><strong>Before-Save Flow</strong></td></tr>
-                            <tr><td>3</td><td>Before Triggers (Apex)</td></tr>
-                            <tr><td>4</td><td>Custom validation rules</td></tr>
+                            <tr><td>1</td><td>Load/init record; apply request values and initial system validation</td></tr>
+                            <tr><td>2</td><td><strong>Before-save record-triggered Flow</strong></td></tr>
+                            <tr><td>3</td><td>Before Apex triggers</td></tr>
+                            <tr><td>4</td><td>System validation again, then custom validation rules</td></tr>
                             <tr><td>5</td><td>Duplicate rules</td></tr>
-                            <tr><td>6</td><td>Record saved to database</td></tr>
-                            <tr><td>7</td><td>After Triggers (Apex)</td></tr>
-                            <tr><td>8</td><td><strong>After-Save Flow</strong></td></tr>
-                            <tr><td>9</td><td>Assignment/escalation rules</td></tr>
-                            <tr><td>10</td><td>Email sends committed</td></tr>
+                            <tr><td>6</td><td>Save to database, not committed yet</td></tr>
+                            <tr><td>7</td><td>After Apex triggers</td></tr>
+                            <tr><td>8</td><td>Assignment, auto-response, and workflow rules</td></tr>
+                            <tr><td>9</td><td>Workflow field updates can cause one more before/after update trigger pass</td></tr>
+                            <tr><td>10</td><td>Escalation, legacy process/flow automation, then <strong>after-save Flow</strong></td></tr>
+                            <tr><td>11</td><td>Entitlements, roll-ups, criteria-based sharing, then commit</td></tr>
+                            <tr><td>12</td><td>Post-commit work, including async Apex and Flow paths</td></tr>
                         </table>
+                        <p><small>Summary only; paths vary by request and API version. See the Apex Developer Guide for the full sequence.</small></p>
                     </div>
                 </div>
             </div>

@@ -168,8 +168,8 @@
                 <div class="natural-body">
                     <span class="speaker">You:</span>
                     <span class="speech">"Okay, so this is actually a pretty straightforward standard security model scenario. We wouldn't need any code for this."</span>
-                    <span class="speech">"First, I'd go into Sharing Settings and set the OWD (Org-Wide Default) for the Advisers object to 'Private'. That instantly locks it down so Advisers can only see their own records. They won't see their peers' data."</span>
-                    <span class="speech">"Then, to handle the Sales Manager part, I'd rely on the Role Hierarchy. I'd make sure we have an 'Adviser' role, and the 'Sales Manager' role sits right above it. As long as 'Grant Access Using Hierarchies' is checked, the Manager automatically gets full view and edit access to everything their team owns."</span>
+                    <span class="speech">"First, I'd set the Advisers object's OWD to Private as the restrictive baseline. Owners retain access, while role hierarchy, sharing rules, teams, manual shares, and administrative permissions can grant additional access, so I'd verify the complete sharing model rather than assume only owners can see records."</span>
+                    <span class="speech">"For the Sales Manager, I'd confirm the role hierarchy and Grant Access Using Hierarchies setting for this object. The manager can inherit record access to subordinate-owned records, but the effective ability to view or edit also depends on object permissions and the access level granted."</span>
                 </div>
             </div>
         </div>
@@ -228,7 +228,7 @@
                 <div class="natural-body">
                     <span class="speaker">You:</span>
                     <span class="speech">"Yeah, OmniStudio is awesome, especially for the Industry Clouds like Health or Financial Services. It basically lets us build really complex UIs without writing custom LWC."</span>
-                    <span class="speech">"The main pieces are FlexCards, which are great for displaying data at a glance; OmniScripts, which we use to build those guided, step-by-step wizards for the users; DataRaptors to grab and save data without writing SOQL; and Integration Procedures to handle heavy backend logic or API calls."</span>
+                    <span class="speech">"The main pieces include FlexCards for displaying data, OmniScripts for guided processes, Data Mappers (formerly DataRaptors) for extracting and transforming data without writing SOQL, and Integration Procedures for server-side orchestration and integrations. I would verify the available features in the org's OmniStudio version and license."</span>
                 </div>
             </div>
         </div>
@@ -295,15 +295,15 @@
                 <div class="interviewer-avatar">&#x1F464;</div>
                 <div class="interviewer-bubble">
                     <div class="interviewer-name">Tech Panel</div>
-                    <p>9. A case is created via Email-to-Case. If the email is from within the internal team (like gmail@tcs.com), it should prevent the case creation. How do you resolve this?</p>
+                    <p>9. Internal emails are creating unwanted Email-to-Case records. How would you stop them from entering the support queue, or prevent the Case record from being created?</p>
                 </div>
             </div>
             <div class="natural-answer">
                 <div class="natural-header">&#x1F3A4; How to answer naturally</div>
                 <div class="natural-body">
                     <span class="speaker">You:</span>
-                    <span class="speech">"By default, Email-to-Case grabs everything. To stop internal spam, the quickest way is a Before-Save Flow on the Case. We check if the sender email contains '@tcs.com' and just auto-close the case before an agent ever sees it."</span>
-                    <span class="speech">"But if we want to be really strict and save database storage, I'd skip standard Email-to-Case entirely and write a custom Apex Email Service. That way, my code intercepts the email in memory, sees the internal domain, and just drops it completely without inserting a record."</span>
+                    <span class="speech">"First I’d clarify the requirement. If the goal is to keep internal messages out of the agent queue, a before-save Case Flow can identify the sender and set a routing/status field, though the Case record is still created."</span>
+                    <span class="speech">"If no Case record should be created, filter the message before it reaches standard Email-to-Case, such as at the mail gateway, or use a custom Apex Email Service that checks the sender and deliberately does not insert a Case. I’d also account for spoofed sender addresses and test the actual inbound routing path."</span>
                 </div>
             </div>
         </div>

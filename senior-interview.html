@@ -366,8 +366,8 @@ async saveToServer(record) {
                     followup: `What if the external system is unreliable and sometimes takes 30 seconds to respond? What if you need guaranteed delivery?`,
                     expected: `<p><strong>Core constraints:</strong></p>
 <ul>
-<li>Cannot make callouts from trigger context directly (DML already happened)</li>
-<li>Cannot mix DML and callouts in same transaction</li>
+<li>A trigger can't make a callout while its initiating DML is pending</li>
+<li>A transaction can include callouts and DML, but a callout can't run after pending DML; use the correct order or an async boundary</li>
 <li>Must use async: <code>@future(callout=true)</code> or Queueable with <code>Database.AllowsCallouts</code></li>
 </ul>
 <p><strong>Basic solution:</strong></p>
@@ -397,23 +397,23 @@ public class OrderCalloutService {
 <li>Implement retry with exponential backoff (Queueable chains)</li>
 <li>Circuit breaker: after N failures, stop trying, alert admin</li>
 </ul>
-<p><strong>For guaranteed delivery:</strong></p>
+<p><strong>For durable event-driven integration:</strong></p>
 <ul>
-<li><strong>Platform Events</strong> &mdash; publish event from trigger, subscriber makes callout. Events survive transaction rollback.</li>
-<li><strong>Outbound Message</strong> (legacy) or <strong>Change Data Capture</strong> + external subscriber</li>
-<li>Custom retry queue (custom object storing pending callouts, batch job processes them)</li>
+<li><strong>Platform Events</strong> &mdash; choose <em>Publish After Commit</em> when subscribers must only see committed business changes. <em>Publish Immediately</em> can publish even if the transaction later rolls back.</li>
+<li>Events can be replayed within the 72-hour retention window; consumers still need idempotency, retry handling, and monitoring. This is not an exactly-once delivery guarantee.</li>
+<li>For durable business delivery beyond the event retention window, persist an outbox/retry record and monitor completion.</li>
 </ul>
 <div class="must-mention"><h5>Must mention</h5><ul><li>No callouts in trigger directly (DML/callout mix)</li><li>Named Credentials (never hardcode endpoints)</li><li>Timeout handling</li><li>Retry strategy for unreliable systems</li></ul></div>
-<div class="bonus"><h5>Bonus</h5><ul><li>Platform Events for guaranteed delivery</li><li>Circuit breaker pattern</li><li>Idempotency (safe to retry)</li><li>Monitoring/alerting on callout failures</li></ul></div>`,
+<div class="bonus"><h5>Bonus</h5><ul><li>Platform Events for decoupling and replay within retention</li><li>Circuit breaker pattern</li><li>Idempotency (safe to retry)</li><li>Monitoring/alerting on callout failures</li></ul></div>`,
 
                     naturalAnswer: `<span class="speaker">You (systematic, acknowledging the constraint):</span>
-<span class="speech">"Right, so the first thing to establish here â€” you cannot make a callout directly from trigger context. Salesforce doesn't allow mixing DML operations with HTTP callouts in the same transaction. The trigger has already performed DML just by being in the after context."</span>
+<span class="speech">"The trigger can't make the callout while its initiating DML is pending. A transaction can include both DML and callouts, but the callout must occur before pending DML; from a trigger, I would enqueue Queueable Apex that implements Database.AllowsCallouts."</span>
 <span class="speech">"So the standard approach is to go asynchronous. My go-to for simple cases is @future with callout=true. The trigger collects the record IDs, passes them to an @future method, and that method does the actual HTTP callout. I always use Named Credentials for the endpoint â€” never hardcode URLs or credentials."</span>
 <span class="pause">*anticipating the follow-up*</span>
 <span class="speech">"Now, if you're going to ask about reliability â€” and you should â€” @future has limitations. You can't chain them, you can't retry easily, and you have limited control over execution order. So for anything production-critical, I prefer Queueable implementing Database.AllowsCallouts."</span>
 <span class="speaker">On unreliable external systems:</span>
 <span class="speech">"Okay so 30-second response times â€” that's within Salesforce's 120-second timeout limit, but it's risky. I'd definitely set the timeout explicitly. But more importantly, I'd implement a retry pattern. With Queueable, I can catch the exception and enqueue another Queueable with a retry counter. After, say, 3 failures, I'd log it to a custom object and alert an admin."</span>
-<span class="speech">"For truly guaranteed delivery, I've used Platform Events. The trigger publishes a platform event â€” those survive even if the main transaction rolls back. Then a trigger on the platform event, or better yet, an external system subscribing via Pub/Sub API, handles the actual callout. That way you get at-least-once delivery semantics."</span>
+<span class="speech">"For decoupling, I can publish a Platform Event with Publish After Commit so subscribers only see committed changes. Events can be replayed within their 72-hour retention window, but I still need idempotent consumers, retries, and monitoring; the event bus alone isn't an exactly-once delivery guarantee."</span>
 <span class="tip"><strong>Pro tip:</strong> Lead with the constraint ("you can't do callouts from trigger context") â€” this shows you know the platform fundamentals. Then build up from simple (@future) to robust (Queueable + retry) to enterprise (Platform Events). Shows depth of experience.</span>`                },
                 {
                     q: `Explain your understanding of the LWC Security Model. If I have a component that needs to display sensitive data (SSN, salary) only to certain users, how would you implement that?`,
@@ -508,7 +508,7 @@ get canViewSensitive() { return HAS_PERMISSION; }
 <ul>
 <li>Check which queries are slow (Setup → Query Plan tool, Debug Logs with DB_TOTAL)</li>
 <li>Look at indexes &mdash; are filter fields indexed?</li>
-<li>Check selectivity &mdash; Salesforce optimizer only uses index if filter returns &lt;10% of records (or &lt;333K from 1M+ table)</li>
+<li>Check Query Plan. Selectivity thresholds differ: standard indexes use 30% of the first million plus 15% of each additional million (capped at 1 million); custom indexes use 10% plus 5% (capped at 333,333). These are optimizer thresholds, not a guarantee an index will drive every query.</li>
 <li>Look at sharing model &mdash; Private sharing with complex role hierarchy = slow queries</li>
 </ul>
 <p><strong>Optimization strategies:</strong></p>
@@ -530,12 +530,12 @@ get canViewSensitive() { return HAS_PERMISSION; }
 <span class="speech">"First thing â€” I wouldn't jump to a solution without investigating. 'Fix performance' is vague. I need to understand WHICH queries are slow, WHAT filters users are applying, and WHETHER this is a query optimization problem or a data volume problem."</span>
 <span class="speech">"My first step is the Query Plan tool in Developer Console. I'd take the SOQL behind the slow report and run it through the optimizer. It'll tell me if it's doing a full table scan or using an index. With 50 million records, a table scan is going to be brutal."</span>
 <span class="pause">*getting into specifics*</span>
-<span class="speech">"Salesforce only uses an index if the filter returns less than 10% of total records â€” or less than 333,000 from a million-record table. With 50M records, that threshold is 5 million. So I'd check: are the filter fields indexed? Are they selective enough?"</span>
+<span class="speech">"Selectivity depends on the index type. A standard index uses 30% of the first million targeted records and 15% beyond that, capped at one million; a custom index uses 10% and 5%, capped at 333,333. For a 50-million-record table, the custom-index threshold does not grow to five million. I'd use Query Plan to confirm the optimizer's actual plan."</span>
 <span class="speech">"If standard indexes aren't enough, I'd request custom indexes from Salesforce Support for the fields users filter on most. Maybe even a composite index if they always filter on two fields together. I'd also look into skinny tables â€” Salesforce can create a narrow table with just the frequently queried fields, which dramatically speeds up reads."</span>
 <span class="speech">"Beyond indexing, I'd look at the sharing model. If the org has private sharing with a complex role hierarchy, every query has to evaluate sharing rules. That's expensive at 50M records. Sometimes moving to public read-only and using other security mechanisms is the performance fix."</span>
 <span class="speaker">On archiving vs Big Objects:</span>
 <span class="speech">"For the long term, I'd propose data archiving. If half those 50M records are older than 2 years and rarely accessed â€” closed cases, expired contracts â€” I'd move them to Big Objects. Users can still query historical data through Big Objects, but the main object shrinks to 25M records. That alone might solve the performance issue without any other changes."</span>
-<span class="tip"><strong>Pro tip:</strong> Start with "I'd investigate first" â€” never jump to a solution. Mentioning the Query Plan tool, selectivity thresholds (10% / 333K), and skinny tables shows you've actually dealt with large data volumes, not just read about them.</span>`
+<span class="tip"><strong>Pro tip:</strong> Start with "I'd investigate first" â€” never jump to a solution. Mentioning Query Plan, the different standard/custom index thresholds, and skinny tables shows you've considered large data volumes, not just read about them.</span>`
                 },
                 {
                     q: `You're tasked with building a multi-step approval process where the steps are dynamic (different for each department, configurable by admins without code). How would you design this?`,
@@ -672,13 +672,13 @@ List&lt;Approval_Config__mdt&gt; steps = [
                 {
                     q: `A new requirement comes in: "We need to send real-time notifications to 50 external partner systems whenever an Order is confirmed." Each partner has a different API endpoint. How do you design this without hitting governor limits?`,
                     followup: `What happens if 5 of the 50 partners are down? How do you ensure they eventually get the data?`,
-                    expected: `<p><strong>Design (you CANNOT make 50 callouts synchronously):</strong></p>
+                    expected: `<p><strong>Design (50 callouts fit under the per-transaction count limit, but a fan-out is usually more resilient):</strong></p>
 <ul>
 <li><strong>Platform Events</strong>: Order confirmation publishes <code>Order_Confirmed__e</code> platform event</li>
 <li><strong>Fan-out architecture</strong>: External middleware (MuleSoft, AWS EventBridge, Heroku) subscribes via Pub/Sub API and fans out to all 50 partners</li>
 <li><strong>Alternative</strong>: If must stay on-platform, use Queueable chaining (each job makes 5-10 callouts, chains next batch). But middleware is strongly preferred.</li>
 </ul>
-<pre><code>// Trigger publishes event (guaranteed delivery)
+<pre><code>// Trigger publishes an event for decoupled processing
 Order_Confirmed__e event = new Order_Confirmed__e(
     Order_Id__c = order.Id,
     Order_Data__c = JSON.serialize(orderData)
@@ -696,12 +696,12 @@ EventBus.publish(event);
 <li><strong>Webhook retry</strong> or <strong>pull model</strong> as fallback (partners can poll for missed events)</li>
 <li>If on-platform only: Custom object <code>Outbound_Notification__c</code> with status per partner, batch job retries failures</li>
 </ul>
-<div class="must-mention"><h5>Must mention</h5><ul><li>50 callouts is beyond single-transaction limit (100 max but resource-intensive)</li><li>Platform Events for decoupling</li><li>Middleware for fan-out (enterprise pattern)</li><li>Retry and dead letter queue for reliability</li><li>Governor limit awareness (can't do 50 sequential callouts efficiently)</li></ul></div>`,
+<div class="must-mention"><h5>Must mention</h5><ul><li>50 is under the 100-callout count limit, but cumulative timeout and transaction duration matter</li><li>Platform Events for decoupling, with explicit publish behavior</li><li>Middleware for fan-out (enterprise pattern)</li><li>Retry and dead letter queue for reliability</li><li>Idempotent handling and event replay within retention</li></ul></div>`,
                     naturalAnswer: `<span class="speaker">You (immediately identifying the constraint):</span>
-<span class="speech">"50 external systems — okay, so right away, you cannot do this synchronously within Salesforce. Even though the limit is technically 100 callouts per transaction, making 50 sequential HTTP calls would be incredibly slow and fragile. One timeout kills everything."</span>
+<span class="speech">"Fifty callouts are below the per-transaction limit of 100, but doing them sequentially in one transaction is slow and fragile. A middleware fan-out lets each partner have independent retries and failure handling."</span>
 <span class="speech">"This is a fan-out problem, and the right pattern is: Salesforce publishes ONE event, and an external system handles the fan-out to all 50 partners."</span>
 <span class="pause">*designing the architecture*</span>
-<span class="speech">"Here's my design: When an Order is confirmed, the trigger — or better, a before-save flow — publishes a Platform Event: Order_Confirmed__e. It includes the Order ID and maybe a JSON payload of the key data. That's it on the Salesforce side. One event, done."</span>
+<span class="speech">"Here's my design: after an Order is confirmed, an after-save Flow or trigger publishes an Order_Confirmed__e event configured for Publish After Commit. It carries the order identifier and the minimum data the subscriber needs. The subscriber still tracks publish results, retries, and idempotency."</span>
 <span class="speech">"Then we have a middleware layer — could be MuleSoft, AWS EventBridge, or even a lightweight Heroku app — subscribing to that event via the Pub/Sub API. The middleware receives the event and fans out to all 50 partners in parallel. Each partner has its own endpoint configuration, its own retry policy, its own authentication. The middleware handles all of that."</span>
 <span class="speech">"The reason I prefer middleware over doing this on-platform with Queueable chaining is: maintainability and visibility. I can see a dashboard showing delivery status per partner, retry counts, failure rates. That's really hard to build with just Apex."</span>
 <span class="speaker">On partners being down:</span>

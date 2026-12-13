@@ -133,7 +133,8 @@ HttpResponse res = http.send(req); </code></pre>
                             <tr><td><strong>OAuth 2.0 (Web Flow)</strong></td><td>User-interactive login</td></tr>
                             <tr><td><strong>Named Credential</strong></td><td>Best practice for all callouts</td></tr>
                             <tr><td><strong>Session ID</strong></td><td>Already authenticated user</td></tr>
-                            <tr><td><strong>Connected App</strong></td><td>External app accessing SF API</td></tr>
+                            <tr><td><strong>External Client App</strong></td><td>OAuth client setup for new external integrations; follow org policy</td></tr>
+                            <tr><td><strong>Connected App</strong></td><td>Existing OAuth integrations; check current Salesforce creation and migration guidance</td></tr>
                         </table>
                     </div>
                 </div>
@@ -197,10 +198,11 @@ HttpResponse res = http.send(req); </code></pre>
                         <h3>Named Credentials Setup</h3>
 <pre><code>// Named Credential stores:
 // - Endpoint URL (base)
-// - Authentication (OAuth, Basic, etc.)
+// Authentication is configured through the referenced External Credential.
 // - Certificate (for mutual TLS)
 
 // Setup → Named Credentials → New
+// Configure the External Credential and principal as required.
 // Label: My External API
 // URL: https://api.example.com
 // Identity Type: Named Principal / Per User
@@ -223,13 +225,13 @@ req.setEndpoint('callout:My_External_API/v2/accounts');
                         <table>
                             <tr><th>Rule</th><th>Detail</th></tr>
                             <tr><td>Max callouts</td><td>100 per transaction</td></tr>
-                            <tr><td>Max timeout</td><td>120 seconds (sync), 120s (async)</td></tr>
-                            <tr><td>Max response size</td><td>12 MB (heap limit applies)</td></tr>
+                            <tr><td>Max timeout</td><td>120 seconds per callout; 120 seconds cumulative per transaction</td></tr>
+                            <tr><td>Max response size</td><td>6 MB synchronous, 12 MB asynchronous (Apex heap limits also apply)</td></tr>
                             <tr><td>From triggers?</td><td>❌ No — use @future(callout=true)</td></tr>
                             <tr><td>From batch?</td><td>✅ Yes — implement Database.AllowsCallouts</td></tr>
-                            <tr><td>After DML?</td><td>❌ No — callout before DML, or use @future</td></tr>
+                            <tr><td>After pending DML?</td><td>❌ No — make the callout first or move it to an async transaction</td></tr>
                         </table>
-                        <p style="margin-top:8px;"><small><strong>Key rule:</strong> You cannot mix DML and callouts in the same transaction. Do callout first, then DML. Or use @future/@Queueable to separate them.</small></p>
+                        <p style="margin-top:8px;"><small><strong>Key rule:</strong> A transaction can include both callouts and DML, but a callout can’t run while there are pending operations such as uncommitted DML. Call out first, then perform DML, or use an async boundary.</small></p>
                     </div>
                 </div>
             </div>
@@ -527,14 +529,14 @@ global class MultiMock implements HttpCalloutMock {
         
         <!-- SLIDE: Pub/Sub API (gRPC) -->
         <div class="slide" data-section="integration">
-            <h2>Pub/Sub API &mdash; gRPC-Based Event Streaming (2023+)</h2>
-            <p style="color:#8b949e; margin-bottom:8px;">The modern replacement for CometD (EMP Connector) for subscribing to and publishing platform events at scale.</p>
+            <h2>Pub/Sub API &mdash; gRPC-Based Event Streaming</h2>
+            <p style="color:#8b949e; margin-bottom:8px;">A gRPC option for external applications that publish or subscribe to Salesforce events. EMP API remains the supported choice for Lightning component subscriptions.</p>
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; flex:1; overflow-y:auto;">
                 <div style="background:#161b22; padding:14px; border-radius:8px; border-left:3px solid #58a6ff;">
                     <h3 style="color:#58a6ff; margin-bottom:8px;">What Is Pub/Sub API?</h3>
                     <ul style="font-size:13px; line-height:1.6;">
-                        <li><strong>Protocol:</strong> gRPC (binary, HTTP/2) &mdash; faster and more efficient than CometD (JSON/long-polling)</li>
-                        <li><strong>Replaces:</strong> EMP Connector / CometD for external subscribers</li>
+                        <li><strong>Protocol:</strong> gRPC (binary, HTTP/2), compared with CometD's Bayeux protocol</li>
+                        <li><strong>Use:</strong> External integrations needing gRPC-based event publish/subscribe; it doesn't replace EMP API in Lightning components</li>
                         <li><strong>Supports:</strong> Platform Events, Change Data Capture (CDC), Custom Channels</li>
                         <li><strong>Features:</strong> Bidirectional streaming, flow control, custom replayId management</li>
                         <li><strong>Auth:</strong> OAuth 2.0 (same as REST/SOAP), uses session token or JWT</li>
@@ -549,8 +551,8 @@ global class MultiMock implements HttpCalloutMock {
                             <tr><td>Payload</td><td>JSON</td><td>Avro (binary, compact)</td></tr>
                             <tr><td>Direction</td><td>Subscribe only</td><td>Subscribe + Publish</td></tr>
                             <tr><td>Flow control</td><td>None (flood risk)</td><td>Client-managed batches</td></tr>
-                            <tr><td>Performance</td><td>~2K events/sec</td><td>~10K+ events/sec</td></tr>
-                            <tr><td>Replay</td><td>24h window only</td><td>72h + custom replayId</td></tr>
+                            <tr><td>Throughput</td><td colspan="2">Depends on org, event type, client, and workload; benchmark representative traffic</td></tr>
+                            <tr><td>Replay</td><td colspan="2">Platform and change events are retained for up to 72 hours; subscribers can replay within that window</td></tr>
                         </table>
                     </div>
                 </div>

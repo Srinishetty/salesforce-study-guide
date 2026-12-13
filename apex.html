@@ -106,7 +106,7 @@ for (Contact c : contacts) {
                             <tr><td>Strongly Typed</td><td>Compile-time checking, no dynamic types</td></tr>
                             <tr><td>Multi-tenant</td><td>Shared infrastructure = governor limits</td></tr>
                             <tr><td>Integrated</td><td>Native SOQL/DML — no ORM needed</td></tr>
-                            <tr><td>Testable</td><td>75% test coverage required for deploy</td></tr>
+                            <tr><td>Testable</td><td>Production deployments generally require 75% aggregate Apex coverage, passing tests, and at least some coverage for each trigger</td></tr>
                             <tr><td>Versioned</td><td>API version per class (backward compat)</td></tr>
                             <tr><td>Case Insensitive</td><td><code>Account</code> = <code>ACCOUNT</code> = <code>account</code></td></tr>
                         </table>
@@ -168,7 +168,7 @@ Account newAcc = AccountService.createAccount('Acme');</code></pre>
                             <tr><td><code>private</code></td><td>Visible only in this class</td></tr>
                             <tr><td><code>global</code></td><td>Visible across namespaces (packages)</td></tr>
                             <tr><td><code>with sharing</code></td><td>Respects user's record access</td></tr>
-                            <tr><td><code>without sharing</code></td><td>Ignores sharing (admin mode)</td></tr>
+                            <tr><td><code>without sharing</code></td><td>Bypasses record-level sharing only; it does not by itself bypass CRUD or FLS</td></tr>
                             <tr><td><code>inherited sharing</code></td><td>Inherits caller's context</td></tr>
                         </table>
                     </div>
@@ -180,7 +180,7 @@ Account newAcc = AccountService.createAccount('Acme');</code></pre>
         <div class="slide" data-section="apex">
             <h2>SOQL & SOSL — Querying Data</h2>
             <p style="margin-bottom:15px; color:#8b949e;">SOQL = Salesforce Object Query Language (like SQL for one object + relationships). SOSL = Salesforce Object Search Language (full-text search across multiple objects).</p>
-            <p style="margin-bottom:15px; color:#8b949e;"><strong>Quick recall:</strong> SOQL is always <code>List&lt;SObject&gt; results = [SELECT ... FROM Object WHERE ...];</code>. SOSL is always <code>List&lt;List&lt;SObject&gt;&gt; results = [FIND 'text' IN ALL FIELDS RETURNING Object(fields) LIMIT n];</code></p>
+            <p style="margin-bottom:15px; color:#8b949e;"><strong>Quick recall:</strong> A common SOQL form assigns query results to a <code>List&lt;SObject&gt;</code>; a single-row query can also be assigned to one sObject. SOSL returns a list of result lists, one for each returned object type.</p>
             <div class="two-col">
                 <div>
                     <div class="card fade-in">
@@ -519,7 +519,7 @@ Account a = [SELECT Name, Industry FROM Account WHERE Id = :id];</code></pre>
         <!-- APEX SLIDE 7: Collections Deep Dive -->
         <div class="slide" data-section="apex">
             <h2>Collections — List, Set, Map</h2>
-            <p style="margin-bottom:15px; color:#8b949e;">Collections are the foundation of bulkified Apex. Master these patterns and you'll never hit governor limits.</p>
+            <p style="margin-bottom:15px; color:#8b949e;">Collections are the foundation of bulkified Apex. They help process records efficiently, but governor limits still apply.</p>
             <p style="margin-bottom:15px; color:#8b949e;"><strong>Quick recall:</strong> List = ordered list, Set = unique values, Map = key-value lookup. Use List for query results, Set for unique IDs, and Map for fast record lookup by Id.</p>
             <div class="two-col">
                 <div>
@@ -974,12 +974,11 @@ switch on season {
                     </div>
                     <div class="card highlight fade-in delay-2">
                         <h3>User Mode Database Operations</h3>
-<pre><code>// Enforce FLS + CRUD + Sharing in SOQL (Spring '23+)
-// BEFORE: with sharing class + manual checks
+<pre><code>// Explicit user-mode query (available since Spring '23)
 List&lt;Account&gt; accts = [
     SELECT Name, Phone, Secret_Field__c
     FROM Account
-    WITH USER_MODE  // Strips fields user can't see!
+    WITH USER_MODE  // Enforces sharing, CRUD, and FLS; access violations can fail the query
 ];
 
 // Database class with AccessLevel:
@@ -992,16 +991,17 @@ List&lt;Account&gt; results = Database.query(
 Database.insert(records, AccessLevel.USER_MODE);
 Database.update(records, AccessLevel.USER_MODE);
 
-// System Mode (bypass security — use carefully):
+// Explicit system mode bypasses user CRUD/FLS checks.
+// Record sharing still depends on the class sharing declaration.
 Database.query(q, AccessLevel.SYSTEM_MODE);
 
-// stripInaccessible (alternative approach):
+// Graceful field/object sanitization when stripping is preferred:
 SObjectAccessDecision decision = Security.stripInaccessible(
     AccessType.READABLE, records
 );
 List&lt;Account&gt; sanitized = decision.getRecords();
 // Fields user lacks FLS for are removed</code></pre>
-                        <p style="margin-top:8px;"><small><strong>Interview tip:</strong> Always mention USER_MODE as the modern best practice for enforcing security. It replaces manual FLS/CRUD checks and WITH SECURITY_ENFORCED.</small></p>
+                        <p style="margin-top:8px;"><small><strong>Version note:</strong> API 67.0+ defaults Apex database operations to user mode and enforces record sharing by default. API 66.0 and earlier default database operations to system mode. Explicitly set access mode and sharing behavior for clarity. Use <code>stripInaccessible()</code> when graceful removal of inaccessible fields is required.</small></p>
                     </div>
                 </div>
             </div>
@@ -1069,17 +1069,35 @@ String msg = System.Label.Error_Required_Field;
 // Automatically translated per user's language</code></pre>
                     </div>
                     <div class="card highlight fade-in delay-2">
-                        <h3>New in Apex (2024-2026)</h3>
+                        <h3>Apex Features &amp; Version Notes</h3>
                         <table>
                             <tr><th>Feature</th><th>Version</th><th>Description</th></tr>
                             <tr><td>?. operator</td><td>Spring '21</td><td>Safe navigation — no NullPointerException</td></tr>
                             <tr><td>?? operator</td><td>Winter '24</td><td>Null coalescing — default values</td></tr>
                             <tr><td>USER_MODE</td><td>Spring '23</td><td>Enforce FLS/CRUD/Sharing in queries</td></tr>
-                            <tr><td>Assert class</td><td>Spring '23</td><td>Assert.areEqual() replaces System.assertEquals()</td></tr>
+                            <tr><td>User-mode defaults</td><td>API 67.0+</td><td>Database operations and class sharing default to user enforcement; older API versions differ</td></tr>
+                            <tr><td>Assert class</td><td>Spring '23</td><td>Assert.areEqual() adds a dedicated assertion API; System.assertEquals() remains supported</td></tr>
                             <tr><td>Set literals</td><td>Spring '24</td><td>Set&lt;String&gt; s = {'a', 'b', 'c'};</td></tr>
                             <tr><td>Multi-currency SOQL</td><td>Summer '24</td><td>convertCurrency() in SOQL</td></tr>
                         </table>
                     </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide" data-section="apex">
+            <h2>Apex Practice Problems</h2>
+            <p style="margin-bottom:15px; color:#8b949e;">Practice makes experts. Take your Apex journey to the next level with a growing collection of Apex practice problems!</p>
+            <div class="two-col">
+                <div class="card highlight">
+                    <h3>ApexSandbox</h3>
+                    <p>It's easy and free. Log in with a Salesforce Developer Edition (sign up on <a href="https://developer.salesforce.com/signup" target="_blank" rel="noopener noreferrer">developer.salesforce.com/signup</a>) and start knocking out problems!</p>
+                    <p><a class="resource-link" href="https://www.apexsandbox.io/" target="_blank" rel="noopener noreferrer">https://www.apexsandbox.io/</a></p>
+                    <p><a class="resource-link" href="https://www.campapex.org/" target="_blank" rel="noopener noreferrer">CampApex: https://www.campapex.org/</a></p>
+                </div>
+                <div class="card">
+                    <h3><a href="https://www.codesteps.dev/" target="_blank" rel="noopener noreferrer">CodeSteps.dev</a> | Zero Coding Experience?</h3>
+                    <p><a href="https://www.codesteps.dev/" target="_blank" rel="noopener noreferrer">I just launched CodeSteps.dev, free interactive programming lessons for complete beginners</a>. CodeSteps.dev focuses on JavaScript, the language used by Lightning Web Components.</p>
                 </div>
             </div>
         </div>

@@ -49,14 +49,14 @@ function animateComm() {
 // Journey animation
 let journeyStep = 0;
 const journeyDescs = [
-    '1\uFE0F\u20E3 OPEN PAGE: User clicks a URL button on the record page. This opens a custom Lightning Tab with URL parameters. The LWC component mounts, and @wire(CurrentPageReference) fires automatically \u2014 it\'s a reactive wire adapter that detects URL changes.',
-    '2\uFE0F\u20E3 LOAD DATA MODEL: Inside connectedCallback, the component calls getPageModel() imperatively (async/await). This Apex method reads Custom Metadata Type records to determine which tabs to show, fields, validation rules, and picklist options.',
-    '3\uFE0F\u20E3 RESOLVE LOOKUP NAMES: The model contains lookup field values as raw 15/18 character Salesforce IDs. We collect ALL IDs across all tabs and make ONE batchGetLookupNames() call. This returns a Map<Id, Name> cached client-side.',
-    '4\uFE0F\u20E3 RENDER THE UI: The processed model is assigned to reactive properties. LWC\'s reactivity engine detects the property change and automatically re-renders the template. Each tab renders a dynamic-editable-data-table component.',
-    '5\uFE0F\u20E3 USER EDITS DATA: User can edit inline (click cell) or via modal (full form). Changes are tracked in draft state per row. Field mapping rules auto-fill dependent fields. Dependent lookup filters update dynamically.',
-    '6\uFE0F\u20E3 CLIENT-SIDE VALIDATION: Before any Apex call, validateRows() runs locally. It evaluates expression-based rules from metadata. Errors are displayed as row-level icons. Warnings show a confirm dialog.',
-    '7\uFE0F\u20E3 SAVE TO SERVER: Component serializes all tab data to JSON and calls saveJson(). Apex SaveHelper performs DML: INSERT, UPDATE, DELETE. On success, shows toast. On failure, shows formatted error.',
-    '8\uFE0F\u20E3 NAVIGATE BACK: After save, uses window.location.href (NOT NavigationMixin) to force fresh data. SPA caching would show stale pre-save data otherwise.'
+    '1\uFE0F\u20E3 OPEN PAGE: A user opens a screen with context values in the page reference. The page component captures those values, detects a context change, and prepares to initialize the view.',
+    '2\uFE0F\u20E3 LOAD VIEW MODEL: The component performs an imperative server call to retrieve configuration and existing data. The server validates the context and determines which sections, fields, and rules apply.',
+    '3\uFE0F\u20E3 RESOLVE RELATED VALUES: Reference IDs are collected and resolved in batches so the UI can display meaningful names. Resolved values are cached to reduce repeated server calls.',
+    '4\uFE0F\u20E3 RENDER THE UI: The processed model is assigned to reactive properties. The template renders one section at a time and passes the relevant model to reusable table and field components.',
+    '5\uFE0F\u20E3 USER EDITS DATA: Users add, edit, or remove rows. The UI tracks draft values, new-row keys, deleted records, and dirty fields without changing the original server data directly.',
+    '6\uFE0F\u20E3 CLIENT-SIDE VALIDATION: Changed rows are checked for required fields, duplicates, formulas, and warnings before a server save. Errors block the save while warnings may require confirmation.',
+    '7\uFE0F\u20E3 SAVE TO SERVER: The component sends one serialized payload containing relevant row changes. The server revalidates rules, applies secure DML, and rolls back if a required step fails.',
+    '8\uFE0F\u20E3 NAVIGATE BACK: After success, the component shows a result summary and refreshes or navigates to the source context so the user sees the latest state.'
 ];
 
 function animateJourney() {

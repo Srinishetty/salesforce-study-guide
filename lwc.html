@@ -362,7 +362,7 @@ handleChildSelected(event) {
                     <div class="card highlight fade-in delay-1">
                         <h3>Key Advantage over Aura</h3>
                         <table>
-                            <tr><td>Performance</td><td><span class="badge">3x faster</span></td></tr>
+                            <tr><td>Performance</td><td><span class="badge">Depends on implementation</span></td></tr>
                             <tr><td>Bundle size</td><td><span class="badge">Smaller</span></td></tr>
                             <tr><td>Standards</td><td><span class="badge blue">Native JS</span></td></tr>
                             <tr><td>Testing</td><td><span class="badge purple">Jest</span></td></tr>
@@ -414,7 +414,7 @@ wiredPageRef(pageRef) {
                             <tr><td>@api getter/setter</td><td>Need side effects (cache invalidation)</td></tr>
                             <tr><td>@api methods</td><td>Explicit async result push</td></tr>
                             <tr><td>@wire only for URL</td><td>Only URL needs auto-reactivity</td></tr>
-                            <tr><td>No @track</td><td>Default since Spring '20</td></tr>
+                            <tr><td>@track</td><td>Optional deep observation for plain objects and arrays; new references are tracked without it</td></tr>
                             <tr><td>Private _ properties</td><td>Encapsulation — hide internals</td></tr>
                         </table>
                     </div>
@@ -588,12 +588,12 @@ wiredPageRef(ref) {         // We NEED reactive detection
         <!-- SLIDE 11: Data Flow — @api Properties Down, Events Up -->
         <div class="slide">
             <h2>Data Flow — @api Properties Down, Events Up</h2>
-            <p style="margin-bottom:10px; color:#8b949e;">LWC enforces unidirectional data flow. Parent OWNS the data, passes it down via @api properties. Children can NEVER directly modify parent state — they must dispatch a CustomEvent asking the parent to make the change. This makes debugging predictable: you always know WHO changed WHAT and WHEN.</p>
+            <p style="margin-bottom:10px; color:#8b949e;">A common pattern for shared state is to let a parent pass public properties down and let children request changes with events. Children can also keep local state; choose ownership boundaries that fit the component design.</p>
             <div class="flow-diagram" id="dataflow">
                 <!-- Parent box -->
                 <div class="flow-box" style="left:30%; top:5%; width:40%; padding:15px;" id="df-parent">
                     <strong>Parent (Orchestrator)</strong><br>
-                    <small>Owns ALL state: tabs[] array, parent{} header fields, errors{} per row. Calls Apex, processes results, pushes data down to children.</small>
+                    <small>In this sample, owns shared tabs[], header fields, and row errors. It orchestrates Apex calls and passes state down to children.</small>
                 </div>
                 
                 <!-- Props arrow down -->
@@ -629,7 +629,7 @@ wiredPageRef(ref) {         // We NEED reactive detection
                 <!-- Apex bridge -->
                 <div class="flow-box purple" style="left:5%; top:42%; width:18%; padding:10px;" id="df-apex">
                     <strong>☁️ Apex (Server)</strong><br>
-                    <small>ONLY parent talks to Apex.<br>getPageModel — load config<br>saveJson — persist changes<br>searchLookup — find records<br>batchNames — resolve IDs</small>
+                    <small>This sample centralizes shared Apex operations in the parent.<br>getPageModel — load config<br>saveJson — persist changes<br>searchLookup — find records<br>batchNames — resolve IDs</small>
                 </div>
                 
                 <!-- Method call back -->
@@ -640,7 +640,7 @@ wiredPageRef(ref) {         // We NEED reactive detection
                 
                 <!-- Summary -->
                 <div class="flow-box" style="left:15%; top:78%; width:70%; padding:12px; border-color:#58a6ff;" id="df-summary">
-                    <strong>Core Pattern:</strong> Data flows DOWN via @api properties (parent → child) | User actions flow UP via CustomEvent (child → parent) | Apex is centralized in parent ONLY — children request server data by emitting events, parent executes the call, then pushes results back via @api methods
+                    <strong>Sample pattern:</strong> Shared data flows down via @api properties | User actions flow up via CustomEvent | The parent centralizes shared Apex calls and can push async results to children via @api methods
                 </div>
             </div>
             <div class="anim-controls">
@@ -661,7 +661,7 @@ wiredPageRef(ref) {         // We NEED reactive detection
                 
                 <!-- Parent -->
                 <div class="flow-box" style="left:30%; top:16%; width:40%; padding:12px;" id="comm-parent">
-                    <strong>Parent (TabParent)</strong><br><small>Manages ALL state. Calls ALL Apex. Listens to 10+ child events. Pushes results back via @api methods.</small>
+                    <strong>Parent (TabParent)</strong><br><small>In this example, manages shared state, coordinates Apex calls, listens to child events, and pushes results back via @api methods.</small>
                 </div>
                 
                 <!-- Child -->
@@ -876,14 +876,14 @@ validateRows(rows, rules)
         <!-- SLIDE 16: Reactivity Traps — Common Mistakes -->
         <div class="slide">
             <h2>Reactivity Traps — Common Mistakes</h2>
-            <p style="margin-bottom:10px; color:#8b949e;">LWC's reactivity system only detects REFERENCE changes for objects/arrays. Mutating in-place = silent failure (UI won't update). These are the top 5 bugs intermediates hit.</p>
+            <p style="margin-bottom:10px; color:#8b949e;">By default, LWC observes object and array fields shallowly by identity. In-place nested mutations don't rerender unless the field uses <code>@track</code> for a plain object or array. These are common reactivity pitfalls.</p>
             <div class="two-col">
                 <div>
                     <div class="card fade-in" style="border-color:#da3633;">
                         <h3 style="color:#da3633;">❌ WRONG — These Silently Fail</h3>
                         <pre><code>// TRAP 1: Mutating array in place
 this.rows.push(newRow);
-// LWC sees: same reference → no re-render!
+// Without @track, this same-reference mutation isn't observed.
 
 // TRAP 2: Changing object property directly
 this.record.Name = 'Updated';
@@ -936,8 +936,8 @@ this.config = updated;
             </div>
             <div class="card fade-in delay-2" style="margin-top:10px; border-color:#d29922;">
                 <h3 style="color:#d29922;">🧠 The Rule</h3>
-                <p><strong>Primitives</strong> (string, number, boolean): Always reactive. Just reassign: <code>this.count = 5;</code> → template updates automatically.</p>
-                <p><strong>Objects/Arrays</strong>: Must create a NEW reference. LWC compares <code>oldRef === newRef</code>. If same reference → "nothing changed". Spread operator (<code>...</code>) is your best friend.</p>
+                        <p><strong>Primitives</strong> (string, number, boolean): A changed value triggers rerender when the field is used by the template or a referenced getter.</p>
+                        <p><strong>Objects/Arrays</strong>: Assign a new reference for reliable shallow reactivity. For in-place nested changes, <code>@track</code> can observe plain objects and arrays; it doesn't deeply observe <code>Date</code>, <code>Map</code>, or <code>Set</code>.</p>
                 <p><strong>@api setter pattern</strong>: Use getter/setter when you need to react to parent-pushed changes: <code>set tab(value) { this._tab = value; this._cache = null; }</code></p>
             </div>
         </div>
@@ -1244,6 +1244,89 @@ this.refs.nameInput.reportValidity();
             </div>
             <div class="anim-controls">
                 <button class="anim-btn" onclick="animateJourney()">▶ Walk Through Journey Step-by-Step</button>
+            </div>
+        </div>
+
+
+        <!-- CASE STUDY: METHOD-LEVEL PATTERN (BUSINESS-NEUTRAL) -->
+        <div class="slide">
+            <h2>Case Study Method — Metadata-Driven Editable Workspace</h2>
+            <p style="margin-bottom:10px; color:#8b949e;">Use this pattern to convert a complex editable business screen into a configurable, reusable LWC. It explains the engineering method without implementation-specific names or domain terminology.</p>
+            <div class="two-col">
+                <div>
+                    <div class="card fade-in">
+                        <h3>1. Separate Configuration from Rendering</h3>
+                        <p>Keep screen structure outside the component:</p>
+                        <ul>
+                            <li>Page title and header fields</li>
+                            <li>Tab or section definitions</li>
+                            <li>Column definitions and field types</li>
+                            <li>Defaults and display rules</li>
+                            <li>Validation and save behavior</li>
+                        </ul>
+                        <p>The component renders a view model; configuration describes what the view model contains.</p>
+                    </div>
+                    <div class="card fade-in delay-1">
+                        <h3>2. Build a Three-Layer Load Flow</h3>
+<pre><code>Receive context → Read configuration → Load records
+       ↓                 ↓                  ↓
+ page parameters      metadata rules      server data
+       ↓                 ↓                  ↓
+                  Build one view model</code></pre>
+                        <p>Resolve names and calculated values before assigning the final model to reactive state.</p>
+                    </div>
+                    <div class="card fade-in delay-2">
+                        <h3>3. Represent Row State Separately</h3>
+<pre><code>{
+  data: "business field values",
+  uiKey: "stable component key",
+  isNew: false,
+  isDirty: false,
+  isDeleted: false,
+  errors: []
+}</code></pre>
+                        <p>Separate server data from temporary drafts and UI-only flags.</p>
+                    </div>
+                </div>
+                <div>
+                    <div class="card highlight fade-in">
+                        <h3>4. Use a Predictable Save Sequence</h3>
+                        <ol>
+                            <li>Detect whether the user changed data.</li>
+                            <li>Run instant client-side validation.</li>
+                            <li>Show warnings and require confirmation when needed.</li>
+                            <li>Execute configured calculations.</li>
+                            <li>Serialize only new, changed, or removed rows.</li>
+                            <li>Call one server operation.</li>
+                            <li>Revalidate business rules on the server.</li>
+                            <li>Apply DML in a controlled, rollback-safe transaction.</li>
+                            <li>Return counts or detailed errors.</li>
+                            <li>Refresh or navigate only after success.</li>
+                        </ol>
+                    </div>
+                    <div class="card fade-in delay-1">
+                        <h3>5. Divide Responsibilities</h3>
+                        <table>
+                            <tr><th>Part</th><th>Responsibility</th></tr>
+                            <tr><td>Page component</td><td>Orchestration, state, load, save, navigation</td></tr>
+                            <tr><td>Table component</td><td>Displaying and selecting rows</td></tr>
+                            <tr><td>Field component</td><td>One field type or lookup interaction</td></tr>
+                            <tr><td>Utility module</td><td>Pure transformation or validation logic</td></tr>
+                            <tr><td>Server controller</td><td>Configuration, security, DML, and transaction control</td></tr>
+                        </table>
+                    </div>
+                    <div class="card fade-in delay-2">
+                        <h3>6. Apply Defensive Patterns</h3>
+                        <ul>
+                            <li>Check missing configuration before rendering.</li>
+                            <li>Use stable keys for every rendered row.</li>
+                            <li>Batch reference resolution into fewer calls.</li>
+                            <li>Reassign arrays and objects instead of mutating nested state.</li>
+                            <li>Use rollback control for multi-step server updates.</li>
+                            <li>Keep error formatting and logging consistent.</li>
+                        </ul>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -1919,7 +2002,7 @@ export default class MyCustomTable extends LightningElement {
         <!-- SLIDE 27: Shadow DOM & CSS Isolation -->
         <div class="slide">
             <h2>Shadow DOM & CSS Isolation</h2>
-            <p style="margin-bottom:15px; color:#8b949e;">Every LWC component has its own Shadow DOM boundary. CSS styles defined in one component CANNOT leak into or be affected by another component. This is a core interview topic.</p>
+            <p style="margin-bottom:15px; color:#8b949e;">Components using Shadow DOM get scoped styles and DOM encapsulation. LWC also supports Light DOM, where internal markup is more accessible and styling behavior differs.</p>
             <div class="two-col">
                 <div>
                     <div class="card fade-in">
@@ -1928,7 +2011,7 @@ export default class MyCustomTable extends LightningElement {
                         <ul>
                             <li><strong>CSS Scoping</strong> — Styles in component A can NEVER affect component B's elements. No global CSS bleed.</li>
                             <li><strong>DOM Encapsulation</strong> — document.querySelector() from outside CANNOT reach inside a component's shadow tree.</li>
-                            <li><strong>this.template.querySelector()</strong> — The ONLY way to access elements inside your own component.</li>
+                            <li><strong>DOM references</strong> — Prefer <code>this.refs</code> where supported; use <code>this.template.querySelector()</code> for elements in a shadow-DOM template.</li>
                             <li><strong>Event Retargeting</strong> — Events that cross shadow boundary get their target retargeted to the host element (so parent can't see child's internal structure).</li>
                         </ul>
                     </div>
@@ -2245,7 +2328,7 @@ get visibleRows() {
                             <li><strong>Lazy render tabs</strong> — Tabs not visible? Don't render their content. Use <code>lwc:if={tab.isActive}</code> to defer.</li>
                             <li><strong>Web Workers</strong> — For CPU-heavy transforms (sort 10k rows, complex validation), offload to Worker thread. UI stays responsive.</li>
                             <li><strong>requestAnimationFrame</strong> — For animations/scroll handlers. Ensures work runs at 60fps without jank.</li>
-                            <li><strong>getRecordNotifyChange</strong> — Instead of refreshApex (refetches YOUR query), notify LDS cache so ALL components showing that record update. Fewer server calls.</li>
+                            <li><strong>notifyRecordUpdateAvailable</strong> — Notify LDS that records changed outside LDS, such as after an imperative Apex mutation. Apex wire data still uses <code>refreshApex()</code>.</li>
                         </ul>
                     </div>
                 </div>
@@ -3555,8 +3638,8 @@ wiredResult({ data, error }) {
                         <strong style="color:#58a6ff;">DECORATORS</strong><br>
                         <code>@api</code> — public prop/method<br>
                         <code>@wire</code> — reactive data fetch<br>
-                        <code>@track</code> — deprecated (auto-tracked)<br>
-                        All fields reactive by default
+                        Fields used by the template are reactive<br>
+                        <code>@track</code> — deep plain-object/array observation
                     </div>
                     <div style="background:#161b22; padding:10px; border-radius:6px;">
                         <strong style="color:#7ee787;">LIFECYCLE</strong><br>
@@ -3670,13 +3753,13 @@ wiredResult({ data, error }) {
 
         <!-- SLIDE: GraphQL Wire Adapter & Modern Directives -->
         <div class="slide">
-            <h2>GraphQL Wire Adapter & Modern Directives (2024-2026)</h2>
+            <h2>GraphQL Wire Adapter &amp; Modern Directives</h2>
             <p style="color:#8b949e; margin-bottom:8px;">New LWC features that reduce boilerplate, eliminate Apex for common queries, and enable dynamic UI patterns.</p>
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; flex:1; overflow-y:auto;">
                 <div style="background:#161b22; padding:14px; border-radius:8px; border-left:3px solid #58a6ff;">
-                    <h3 style="color:#58a6ff; margin-bottom:8px;">GraphQL Wire Adapter (No Apex Needed!)</h3>
+                    <h3 style="color:#58a6ff; margin-bottom:8px;">GraphQL Wire Adapter (for supported data use cases)</h3>
 <pre><code class="language-javascript">import { wire } from 'lwc';
-import { graphql, gql } from 'lightning/uiGraphQLApi';
+import { graphql, gql } from 'lightning/graphql';
 
 // Query with relationships, filters — NO APEX!
 const ACCOUNTS_QUERY = gql`
@@ -3723,8 +3806,8 @@ get accounts() {
     ?.Account?.edges?.map(e =&gt; e.node) || [];
 }
 
-// Benefits over Apex:
-// No Apex class needed (fewer files, faster dev)
+// Benefits for supported objects and use cases:
+// Can avoid a custom Apex class for supported queries
 // Respects FLS/CRUD automatically (LDS-backed)
 // Client-side caching (LDS cache)
 // Reactive — re-fetches when variables change
@@ -3781,20 +3864,19 @@ get cellHandlers() {
 
         <!-- SLIDE: LWR, Custom Permissions & New Platform Features -->
         <div class="slide">
-            <h2>Lightning Web Runtime (LWR) & Platform Updates (2024-2026)</h2>
-            <p style="color:#8b949e; margin-bottom:8px;">Modern platform changes every Salesforce developer should know.</p>
+            <h2>Experience Cloud Runtimes &amp; Platform Migration</h2>
+            <p style="color:#8b949e; margin-bottom:8px;">Choose runtimes and migration paths based on the capabilities your site requires.</p>
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; flex:1; overflow-y:auto;">
                 <div style="background:#161b22; padding:14px; border-radius:8px; border-left:3px solid #58a6ff;">
                     <h3 style="color:#58a6ff; margin-bottom:8px;">Lightning Web Runtime (LWR)</h3>
-                    <p style="font-size:13px; line-height:1.6;">LWR is the modern runtime for Experience Cloud sites (replacing the Aura-based Community runtime).</p>
+                    <p style="font-size:13px; line-height:1.6;">Lightning Web Runtime (LWR) is a lightweight runtime option for Experience Cloud sites. Aura-based sites remain a separate option; compare feature support before choosing or migrating.</p>
                     <ul style="font-size:13px; line-height:1.6;">
                         <li><strong>What it is:</strong> A lightweight, standards-based web runtime built on LWC</li>
-                        <li><strong>Replaces:</strong> Aura-based Experience Cloud sites (Communities)</li>
-                        <li><strong>Benefits:</strong> 3-5x faster page loads, smaller JS bundles, SEO-friendly SSR, modern routing</li>
+                        <li><strong>Benefits:</strong> Lightweight architecture, LWC-based development, and modern routing; performance depends on site design and content</li>
                         <li><strong>Components:</strong> Uses LWC components (same ones you already build!)</li>
                         <li><strong>Templates:</strong> Build With LWR template in Experience Builder</li>
                         <li><strong>Routing:</strong> Standard URL routing (no #/ hash fragments)</li>
-                        <li><strong>When to use:</strong> All NEW Experience Cloud sites should use LWR. Migrate existing Aura sites gradually.</li>
+                        <li><strong>When to use:</strong> Consider LWR for new sites when its feature set meets requirements. Migrate existing sites only after checking feature parity and dependencies.</li>
                     </ul>
                     <div style="margin-top:10px; padding:8px; background:#0d1117; border-radius:6px; font-size:12px;">
 <pre><code>// LWR Site component example:
@@ -3837,12 +3919,12 @@ export default class SecureComp extends LightningElement {
                     <h3 style="color:#d2a8ff; margin-top:16px; margin-bottom:8px;">Deprecated/Retired Features</h3>
                     <table style="font-size:12px;">
                         <tr><th>Feature</th><th>Status</th><th>Replacement</th></tr>
-                        <tr><td>Salesforce Functions</td><td>Retired 2024</td><td>External Services / Heroku</td></tr>
-                        <tr><td>Process Builder</td><td>Retired 2025</td><td>Record-Triggered Flow</td></tr>
-                        <tr><td>Workflow Rules</td><td>Retired 2025</td><td>Record-Triggered Flow</td></tr>
-                        <tr><td>Aura Communities</td><td>Maintenance only</td><td>LWR Sites</td></tr>
-                        <tr><td>if:true/if:false</td><td>Deprecated</td><td>lwc:if/elseif/else</td></tr>
-                        <tr><td>pubsub module</td><td>Deprecated</td><td>Lightning Message Service</td></tr>
+                        <tr><td>Salesforce Functions</td><td>Retired service</td><td>Use an external compute platform appropriate to the workload</td></tr>
+                        <tr><td>Process Builder</td><td>Legacy automation; migrate deliberately</td><td>Record-Triggered Flow for new automation</td></tr>
+                        <tr><td>Workflow Rules</td><td>Legacy automation; migrate deliberately</td><td>Record-Triggered Flow for new automation</td></tr>
+                        <tr><td>Aura-based Experience Cloud</td><td>Separate runtime option; check feature requirements</td><td>Consider LWR when its feature set fits</td></tr>
+                        <tr><td>if:true/if:false</td><td>No longer recommended</td><td>lwc:if/elseif/else</td></tr>
+                        <tr><td>Custom pubsub utility</td><td>Container-specific legacy pattern</td><td>Lightning Message Service where supported</td></tr>
                         <tr><td>getRecordNotifyChange</td><td>Deprecated</td><td>notifyRecordUpdateAvailable</td></tr>
                     </table>
                 </div>
@@ -3861,17 +3943,17 @@ export default class SecureComp extends LightningElement {
             <div style="overflow-y:auto; flex:1;">
                 <table>
                     <tr><th style="width:40%;">Question</th><th>Answer</th></tr>
-                    <tr><td>What's the difference between Aura and LWC?</td><td>LWC uses native Web Components (Shadow DOM, custom elements), standard JavaScript ES6+. Aura uses a proprietary framework with its own rendering engine, event model ({!v.attr}), and helper files. LWC is 3x faster (no framework overhead), smaller bundles, uses ES modules, and has Jest testing support.</td></tr>
+                    <tr><td>What's the difference between Aura and LWC?</td><td>LWC uses web-component standards, modern JavaScript, and component-scoped styling. Aura uses its own component framework and event model. Performance depends on implementation and runtime; compare the features and tooling each project needs rather than relying on a fixed speed multiplier.</td></tr>
                     <tr><td>What are the 4 files in an LWC component?</td><td>.html (template), .js (logic/state), .css (scoped styles), .js-meta.xml (configuration — targets, API version, design attributes). Only .js and .js-meta.xml are required. HTML and CSS are optional (service components have no HTML).</td></tr>
-                    <tr><td>What is the LWC reactivity model?</td><td>ONE-WAY data binding. Primitives are reactive by default (reassign to trigger re-render). Objects/arrays require NEW reference (spread operator). No two-way binding like Aura. Template re-renders automatically when any reactive property changes.</td></tr>
-                    <tr><td>Explain the 3 decorators: @api, @wire, @track</td><td>@api = public property/method (settable by parent). @wire = reactive data fetching (auto-fires when params change). @track = DEPRECATED since Spring '20 (all fields are tracked by default now). Only use @api and @wire in new code.</td></tr>
-                    <tr><td>Why is @track deprecated?</td><td>Before Spring '20, only @track fields triggered re-render. After Spring '20, ALL class fields are reactive by default. @track is redundant — it still works but adds no value. The only caveat: deep object mutation still requires new reference regardless.</td></tr>
+                    <tr><td>What is the LWC reactivity model?</td><td>Fields used by the template or a referenced getter rerender when their value changes. Primitive values are observed by identity. Objects and arrays are observed shallowly by default; assign a new reference for predictable updates, or use @track for deep changes to plain objects and arrays.</td></tr>
+                    <tr><td>Explain the 3 decorators: @api, @wire, @track</td><td>@api exposes a public property or method. @wire provisions data reactively. @track enables deep observation of mutations inside plain objects and arrays; it is not required when assigning new values and is not deprecated.</td></tr>
+                    <tr><td>When should you use @track?</td><td>Use it when the template depends on nested property or array-element mutations inside a plain object or array. It does not deeply observe Date, Map, Set, or class instances. Otherwise, assigning a new object or array reference is usually simpler.</td></tr>
                     <tr><td>What is @api getter/setter pattern?</td><td>Intercept property changes from parent: set tab(value) { this._tab = value; this._invalidateCache(); }. Use when you need side effects on property change (cache invalidation, data transformation, validation).</td></tr>
                     <tr><td>What are lifecycle hooks in LWC? List in order.</td><td>constructor() → connectedCallback() → render() → renderedCallback() → disconnectedCallback(). Also: errorCallback(error, stack) for error boundaries. Most used: connectedCallback (init) and disconnectedCallback (cleanup).</td></tr>
-                    <tr><td>When does renderedCallback fire?</td><td>After EVERY render (not just first). Fires when any reactive property changes. Dangerous for Apex calls or addEventListener (creates duplicates). Use a guard: if (this._hasRendered) return; this._hasRendered = true;</td></tr>
+                    <tr><td>When does renderedCallback fire?</td><td>After each render, not just the first. Avoid changing reactive state or wire configuration there because it can cause repeated rendering. Prefer declarative listeners; use a guard for one-time DOM work.</td></tr>
                     <tr><td>What is errorCallback?</td><td>Fires when a child component throws during rendering. Receives (error, stack). Used as an error boundary — parent catches child's render error and shows fallback UI. Does NOT catch errors in event handlers or async code.</td></tr>
                     <tr><td>What are lwc:if, lwc:elseif, lwc:else?</td><td>Modern conditional directives (replaced if:true/if:false). Guarantee mutual exclusivity — only one branch renders. Applied to &lt;template&gt; tags. lwc:if={condition} evaluates truthy/falsy.</td></tr>
-                    <tr><td>Why was if:true/if:false deprecated?</td><td>No mutual exclusivity guarantee (both could render simultaneously in edge cases). No else-if chaining. lwc:if/elseif/else is cleaner syntax and guarantees only one branch is in DOM at a time.</td></tr>
+                    <tr><td>Why use lwc:if/elseif/else instead of if:true/if:false?</td><td>Salesforce recommends the newer directives because they evaluate conditions more efficiently and support a clear chained conditional. The older directives are still documented but are no longer recommended; they were not deprecated because both branches can render simultaneously.</td></tr>
                     <tr><td>What is for:each and what is the key?</td><td>Iterates over arrays: for:each={items} for:item="item". key={item.id} is REQUIRED — must be a unique stable identifier (NOT array index). Key enables efficient DOM diffing (only changed items re-render).</td></tr>
                     <tr><td>Why NOT use index as key?</td><td>If you delete item at index 2, all items after it shift. LWC thinks items 2,3,4,5... ALL changed (new key mapping) → destroys and recreates every DOM element. With stable IDs, only the deleted one is removed.</td></tr>
                     <tr><td>What is iterator:it vs for:each?</td><td>iterator provides {value, index, first, last} properties. Useful for special styling (first/last item). for:each is simpler when you don't need first/last detection. Both work — for:each is more common.</td></tr>
@@ -3890,8 +3972,8 @@ export default class SecureComp extends LightningElement {
                     <tr><th style="width:40%;">Question</th><th>Answer</th></tr>
                     <tr><td>How does parent-to-child communication work?</td><td>Parent sets child's @api properties in template: &lt;c-child name={value}&gt;. Child declares: @api name; Data flows ONE direction only (down). Child reads but NEVER mutates @api properties.</td></tr>
                     <tr><td>How does child-to-parent communication work?</td><td>Child dispatches CustomEvent: this.dispatchEvent(new CustomEvent('save', {detail: data})). Parent listens in template: &lt;c-child onsave={handleSave}&gt;. Convention: event name lowercase, no hyphens.</td></tr>
-                    <tr><td>What are bubbles and composed in CustomEvent?</td><td>bubbles:true = event travels UP the DOM tree (child → parent → grandparent). composed:true = event crosses Shadow DOM boundaries. Default is both false (event stays at dispatching component level only).</td></tr>
-                    <tr><td>When should you use bubbles:true + composed:true?</td><td>When a deeply nested component (3+ levels) needs to reach an ancestor without intermediate components re-dispatching. Example: Grandchild lookup field needs Apex from great-grandparent. Use sparingly — makes event tracing harder.</td></tr>
+                    <tr><td>What are bubbles and composed in CustomEvent?</td><td><code>bubbles</code> controls propagation up the DOM; <code>composed</code> controls crossing a shadow boundary. Both default to false. A parent can still listen directly on the child component host.</td></tr>
+                    <tr><td>When should you use bubbles:true + composed:true?</td><td>Only when an event must bubble through ancestors and cross shadow boundaries. This makes the event part of a broader public API; prefer a direct parent listener or re-dispatch when that is enough.</td></tr>
                     <tr><td>How do sibling components communicate?</td><td>Option 1: Via shared parent — Child A emits event → Parent catches → updates state → passes to Child B via @api. Option 2: Lightning Message Service (LMS) for unrelated components on same page. Option 3: Singleton service module (shared JS state).</td></tr>
                     <tr><td>What is Lightning Message Service (LMS)?</td><td>Platform pub/sub mechanism. Requires MessageChannel metadata file deployment. Any component can publish/subscribe regardless of DOM position. Works across: LWC ↔ Aura ↔ Visualforce. Survives within same page navigation but NOT page refresh.</td></tr>
                     <tr><td>What is event delegation in LWC?</td><td>Instead of one handler per row (100 rows = 100 handlers), use ONE handler on the container + data-* attributes. onclick={handle} on parent, then event.currentTarget.dataset.rowId to identify which row was clicked. Saves memory.</td></tr>
@@ -3899,7 +3981,7 @@ export default class SecureComp extends LightningElement {
                     <tr><td>Can you call a child's method from parent?</td><td>Yes — expose method with @api: @api clearErrors() {...}. Parent calls: this.template.querySelector('c-child').clearErrors(). Use for imperative actions (push data back, reset state). Prefer events for most communication.</td></tr>
                     <tr><td>What is event retargeting in Shadow DOM?</td><td>When an event crosses a shadow boundary, its target is changed to the shadow host element. Parent can't see child's internal DOM structure through events. This preserves encapsulation.</td></tr>
                     <tr><td>How do you share utility functions between components?</td><td>Create a service component (JS module only — no HTML file). Export functions: export function formatDate(d) {...}. Import in consumers: import { formatDate } from 'c/utils'. Barrel pattern: re-export from sub-modules via one entry point.</td></tr>
-                    <tr><td>What is the pubsub pattern? Is it still used?</td><td>DEPRECATED custom implementation (pre-LMS). Was a JS module with register/fire methods. Replaced by Lightning Message Service (native, platform-supported, works cross-framework). Don't use pubsub in new code.</td></tr>
+                    <tr><td>What is the pubsub pattern? Is it still used?</td><td>Some older Salesforce samples used a custom JavaScript pubsub utility for containers without LMS support. It is not a built-in platform service. Prefer Lightning Message Service where supported, or a shared parent for components in one hierarchy.</td></tr>
                 </table>
             </div>
         </div>
@@ -3915,16 +3997,16 @@ export default class SecureComp extends LightningElement {
                     <tr><td>How do you call Apex from LWC?</td><td>Import: import methodName from '@salesforce/apex/ClassName.methodName'. Call imperatively: const result = await methodName({param1: value}). Apex method must be @AuraEnabled static.</td></tr>
                     <tr><td>What is @wire and when to use it?</td><td>Declarative reactive data fetching. @wire(adapter, {params}) property; Auto-fires when reactive params (prefixed with $) change. Use for: read-only data that should auto-refresh when inputs change. Cannot use for DML operations.</td></tr>
                     <tr><td>Wire vs Imperative — when to use which?</td><td>Wire: auto-fetch on mount, read-only, simple params, reactive refresh. Imperative: user-triggered (button click), DML operations, need try/catch, sequential/conditional calls, complex JSON params.</td></tr>
-                    <tr><td>What does cacheable=true mean?</td><td>@AuraEnabled(cacheable=true) enables: (1) client-side LDS caching, (2) wire adapter support, (3) offline caching. Constraint: method CANNOT perform DML (insert/update/delete). Use only for read operations.</td></tr>
+                    <tr><td>What does cacheable=true mean?</td><td><code>@AuraEnabled(cacheable=true)</code> marks a read-only Apex method as cacheable and allows it to be used with <code>@wire</code>. It cannot perform DML. Apex result caching is separate from the LDS record cache, and its duration is framework-managed.</td></tr>
                     <tr><td>What is refreshApex?</td><td>Forces a @wire to re-fetch from server (bypasses client cache). Must pass the RAW wire result reference (not .data). Store it: @wire(fn) wired(result) { this._wired = result; }. Then: await refreshApex(this._wired).</td></tr>
-                    <tr><td>What is getRecordNotifyChange?</td><td>Notifies Lightning Data Service that a record changed. ALL components displaying that record refresh automatically (not just yours). Better than refreshApex when multiple components show same record. Import from 'lightning/uiRecordApi'.</td></tr>
+                    <tr><td>How do you notify LDS after an Apex mutation?</td><td>Call <code>notifyRecordUpdateAvailable([{recordId}])</code> for records whose LDS cache may be stale. Use <code>refreshApex()</code> for data provisioned by an Apex wire. <code>getRecordNotifyChange</code> is deprecated.</td></tr>
                     <tr><td>Wire fires with undefined data — why?</td><td>Wire provisions in 2 phases: (1) {data: undefined, error: undefined} immediately, (2) {data: actual, error: null} after fetch. Always guard: if (data) { process } if (error) { handle }. Don't assume data exists on first call.</td></tr>
                     <tr><td>What are Lightning Data Service (LDS) adapters?</td><td>Built-in wire adapters: getRecord, getRecords, getFieldValue, getObjectInfo, getPicklistValues, createRecord, updateRecord, deleteRecord. They cache, batch, and deduplicate server calls automatically.</td></tr>
                     <tr><td>How do you handle Apex errors in LWC?</td><td>Imperative: try/catch → error.body.message (AuraHandled), error.body.output.errors[0].message (DML), or error.body[0].message (array). Wire: destructure {error} → same shapes. Use reduceErrors() utility to normalize.</td></tr>
                     <tr><td>Can Apex return complex types to LWC?</td><td>Yes — wrapper classes, Map&lt;String,Object&gt;, List&lt;SObject&gt;, custom inner classes. LWC receives as plain JavaScript objects/arrays. JSON serialization happens automatically. Avoid circular references.</td></tr>
                     <tr><td>What is continuation in LWC?</td><td>For long-running callouts (>5 seconds). Apex Continuation class allows async HTTP callouts without hitting 120-second transaction limit. LWC calls the method normally but response is deferred. Limited to 3 concurrent continuations.</td></tr>
                     <tr><td>How do you call Apex without a return value?</td><td>Same pattern: await apexMethod({params}). Returns undefined on success. Still use try/catch — DML could fail. Mark Apex method with @AuraEnabled (no cacheable for DML). void return type in Apex is fine.</td></tr>
-                    <tr><td>What is storable action vs cacheable?</td><td>Storable was the AURA equivalent. In LWC, cacheable=true on Apex + @wire gives automatic caching. Imperative calls with cacheable methods also cache but you can force refresh. TTL is managed by the framework (~5 minutes).</td></tr>
+                    <tr><td>What is storable action vs cacheable?</td><td>Storable actions were an Aura concept. In LWC, an Apex method marked <code>cacheable=true</code> can be wired and its result is cached by the framework. Cache duration is not a fixed contract; use <code>refreshApex()</code> for an Apex wire when a refresh is needed.</td></tr>
                 </table>
             </div>
         </div>
@@ -3940,16 +4022,16 @@ export default class SecureComp extends LightningElement {
                     <tr><td>How does navigation work in LWC?</td><td>Extend NavigationMixin(LightningElement). Call this[NavigationMixin.Navigate]({type, attributes, state}). Types: standard__recordPage, standard__objectPage, standard__navItemPage, standard__webPage. Works in LEX, mobile, Experience Cloud.</td></tr>
                     <tr><td>What is CurrentPageReference?</td><td>Wire adapter that provides URL context: pageRef.type, pageRef.attributes (recordId, objectApiName), pageRef.state (custom params like c__myParam). Reactive — fires when URL changes without page reload.</td></tr>
                     <tr><td>How do you pass parameters between LWC pages?</td><td>Via URL state params: this[NavigationMixin.Navigate]({state: {c__id: '001XX'}}). Receiving page: @wire(CurrentPageReference) to read state.c__id. Prefix custom params with c__ (required convention).</td></tr>
-                    <tr><td>What is Shadow DOM in LWC?</td><td>Browser-native encapsulation. Each component's DOM is isolated — CSS doesn't leak in/out, document.querySelector can't reach in. Use this.template.querySelector() for internal access. Events are retargeted at shadow boundary.</td></tr>
+                    <tr><td>What is Shadow DOM in LWC?</td><td>Shadow DOM encapsulates a component's internal DOM and scopes its styles. Lightning Experience and Experience Cloud commonly use synthetic shadow; native shadow depends on runtime support. Use <code>this.refs</code> when available, or <code>this.template.querySelector()</code> in shadow DOM. Events are retargeted at the boundary.</td></tr>
                     <tr><td>How do you style a child component from parent?</td><td>You CAN'T directly (Shadow DOM blocks it). Options: (1) CSS custom properties (--var-name pierces shadow), (2) SLDS design tokens, (3) pass className via @api and apply internally, (4) :host selector for host element styling.</td></tr>
-                    <tr><td>What is Light DOM and when to use it?</td><td>static renderMode = 'light' — disables Shadow DOM encapsulation. Global CSS applies, querySelector works normally. Use for: email templates, CMS content, third-party integrations needing DOM access. 99% of components should use default Shadow DOM.</td></tr>
-                    <tr><td>What is Lightning Web Security (LWS)?</td><td>Replaced Locker Service. JavaScript sandbox using browser standards (not proxy wrappers). Prevents: eval(), document.cookie access, cross-namespace DOM access, arbitrary HTTP calls. Faster than Locker with better third-party library compatibility.</td></tr>
-                    <tr><td>Can LWC make external HTTP calls?</td><td>Client-side: Only to CSP Trusted Sites (Setup configuration). Preferred: Apex callout (Named Credentials for auth). Platform Events/Streaming API for server-to-client push. WebSocket is BLOCKED — use EMP API instead.</td></tr>
+                    <tr><td>What is Light DOM and when to use it?</td><td>Set <code>static renderMode = 'light'</code> and add <code>lwc:render-mode="light"</code> to the root template. Light DOM allows broader DOM traversal and styling but reduces encapsulation; use it only when those tradeoffs fit the component.</td></tr>
+                    <tr><td>What is Lightning Web Security (LWS)?</td><td>LWS isolates component code and helps prevent unsafe cross-namespace access. Content Security Policy separately controls loading scripts and making network connections. Apply both platform controls and server-side authorization.</td></tr>
+                    <tr><td>Can LWC make external HTTP calls?</td><td>Client-side requests are subject to CSP, CORS, and endpoint allowlisting. For authenticated integrations, Apex callouts with Named Credentials are usually preferred. Use Salesforce-supported EMP API or Pub/Sub API patterns for platform event subscriptions rather than assuming arbitrary WebSocket connections are available.</td></tr>
                     <tr><td>What is CSP in Salesforce?</td><td>Content Security Policy — browser security headers. Blocks: inline scripts, external JS CDNs (unless allowlisted), external fonts/images (unless in CSP Trusted Sites). Import libraries via Static Resources + loadScript().</td></tr>
                     <tr><td>How do you use third-party JavaScript libraries?</td><td>Upload as Static Resource → import { loadScript, loadStyle } from 'lightning/platformResourceLoader'. Call in connectedCallback or renderedCallback (with guard). Library attaches to window/this. Cannot use npm packages directly.</td></tr>
                     <tr><td>How do you deploy LWC components?</td><td>sf project deploy start -p force-app/main/default/lwc/myComponent. Or deploy entire force-app directory. Use manifest (package.xml) for selective deployment. CI/CD: GitHub Actions/Jenkins → SF CLI → scratch org/sandbox/production.</td></tr>
                     <tr><td>What is a scratch org?</td><td>Temporary, disposable Salesforce org (expires in 1-30 days). Used for development and testing. Created from scratch org definition file (project-scratch-def.json). Supports source tracking — knows what you changed.</td></tr>
-                    <tr><td>How do you handle record-level security in LWC?</td><td>LWC respects the running user's permissions automatically. SOQL in Apex runs in system mode by default — use WITH USER_MODE or WITH SECURITY_ENFORCED to enforce FLS/CRUD. Or use Security.stripInaccessible() for field-level filtering.</td></tr>
+                    <tr><td>How do you handle record-level security in LWC?</td><td>LDS and UI API enforce user access. In Apex, use explicit user-mode queries/DML or <code>Security.stripInaccessible()</code> for controlled field/object filtering. Database defaults are API-versioned: API 67.0+ uses user mode by default; API 66.0 and earlier default to system mode. Sharing keywords govern record-level sharing separately.</td></tr>
                     <tr><td>What are design attributes in LWC?</td><td>Declared in .js-meta.xml with &lt;targetConfig&gt; → &lt;property&gt; tags. Appear in Lightning App Builder as configurable fields. Admins can set values without code. Types: String, Integer, Boolean, Color, sObject.</td></tr>
                 </table>
             </div>
@@ -3959,7 +4041,7 @@ export default class SecureComp extends LightningElement {
         <!-- SLIDE 37: Common Questions — Quick Answers (Part 5: Testing & Advanced) -->
         <div class="slide">
             <h2>Common Questions — Quick Answers (Part 5: Testing & Advanced)</h2>
-            <p style="margin-bottom:10px; color:#8b949e;">Testing, performance, advanced features, and 2025-2026 new features.</p>
+            <p style="margin-bottom:10px; color:#8b949e;">Testing, performance, and advanced LWC platform features.</p>
             <div style="overflow-y:auto; flex:1;">
                 <table>
                     <tr><th style="width:40%;">Question</th><th>Answer</th></tr>
@@ -3970,11 +4052,11 @@ export default class SecureComp extends LightningElement {
                     <tr><td>What is lwc:spread?</td><td>Directive to spread object properties as component attributes: &lt;c-child lwc:spread={configObj}&gt;. Equivalent to manually setting each @api property. Reduces template verbosity when passing many properties.</td></tr>
                     <tr><td>What is lwc:ref?</td><td>Template reference directive: &lt;input lwc:ref="myInput"&gt;. Access in JS: this.refs.myInput. Cleaner than querySelector (no string selectors, won't break on CSS class change). Available since Summer '23.</td></tr>
                     <tr><td>What are Dynamic Components (lwc:is)?</td><td>&lt;lwc:component lwc:is={ctor}&gt; renders component dynamically. Import constructor: const mod = await import('c/myComp'); this.ctor = mod.default. Enables plugin architecture — metadata controls which component renders.</td></tr>
-                    <tr><td>What is lwc:inner-html?</td><td>Renders raw HTML safely (sanitized by framework): &lt;div lwc:inner-html={htmlString}&gt;. Use for: rich text from server, formatted content. Framework strips dangerous tags (script, iframe). Don't use for user input without server-side sanitization.</td></tr>
+                    <tr><td>How should you render rich text or manually managed HTML?</td><td>Use <code>lightning-formatted-rich-text</code> for supported rich-text content. <code>lwc:inner-html</code> is not an LWC template directive. For third-party libraries that must create DOM nodes, use a dedicated element with <code>lwc:dom="manual"</code> and validate or sanitize untrusted content.</td></tr>
                     <tr><td>Can LWC run outside Salesforce?</td><td>Yes — LWC OSS (Open Source). Runs on Node.js for SSR, standalone web apps. Shares same component model but no @salesforce/* imports. Use for: shared component libraries between SF and external apps. Limited adoption.</td></tr>
-                    <tr><td>What are Scoped Slots (2024+)?</td><td>Allow parent to provide template content that renders with child's data context. Child exposes data via slot: &lt;slot lwc:slot-bind={item}&gt;. Parent: &lt;template lwc:slot-data="item"&gt;{item.name}&lt;/template&gt;. <strong>Requires Light DOM</strong> (renderMode = 'light') on the child component. Enables customizable list rendering without hardcoding child templates.</td></tr>
-                    <tr><td>What is lwc:on directive (2024+)?</td><td>Adds event listeners dynamically to an element: &lt;lightning-button lwc:on={eventHandlers}&gt;. The eventHandlers object maps event names to handler functions: eventHandlers = { click: (e) =&gt; {...}, focus: (e) =&gt; {...} }. Useful when event types are determined at runtime (metadata-driven UIs).</td></tr>
-                    <tr><td>What is the GraphQL Wire Adapter?</td><td>@wire(graphql, { query, variables }) lets you query Salesforce data using GraphQL syntax directly from LWC — no Apex needed for complex queries. Supports nested relationships, filtering, pagination in one query. Production feature since Spring '24. Import from 'lightning/uiGraphQLApi'.</td></tr>
+                    <tr><td>What are Scoped Slots?</td><td>They let a parent provide template content that renders with a child's data context. The child binds data with <code>lwc:slot-bind</code>; the parent supplies a fragment with <code>lwc:slot-data</code>. The child must use Light DOM.</td></tr>
+                    <tr><td>What is the lwc:on directive?</td><td>It adds event listeners dynamically to an element. The <code>lwc:on</code> value maps event names to handler functions; use it when event handlers are determined at runtime.</td></tr>
+                    <tr><td>What is the GraphQL Wire Adapter?</td><td><code>@wire(graphql, { query, variables })</code> queries UI API-supported Salesforce data with nested relationships, filtering, and cursor pagination. For new online use cases, import from <code>lightning/graphql</code>; <code>lightning/uiGraphQLApi</code> remains relevant for Mobile Offline and has a smaller feature set.</td></tr>
                     <tr><td>How do you handle large datasets in LWC?</td><td>Options: (1) Server-side pagination (OFFSET/LIMIT in SOQL), (2) Infinite scroll (enable-infinite-loading on datatable), (3) Virtual scrolling (render only visible rows), (4) Client-side filtering of pre-fetched data with lazy rendering.</td></tr>
                     <tr><td>What is the difference between lightning-record-form, lightning-record-view-form, and lightning-record-edit-form?</td><td>record-form: auto-layout (view+edit toggle). record-view-form: read-only display with field-level control. record-edit-form: editable with submit handling. Use edit-form for custom save logic, record-form for quick CRUD screens.</td></tr>
                     <tr><td>How do you handle file uploads in LWC?</td><td>lightning-file-upload component (simplest). Or: lightning-input type="file" + custom Apex. For large files: use ContentVersion DML in Apex. Max file size: 2GB (but practical limit depends on heap size for processing).</td></tr>
@@ -3982,7 +4064,7 @@ export default class SecureComp extends LightningElement {
                     <tr><td>How do you create a reusable modal in LWC?</td><td>Since Winter '23: extend LightningModal class. open() returns a Promise (resolves when closed). Has header/footer slots. Auto-handles focus trap, escape key, backdrop click. No need for custom modal implementation anymore.</td></tr>
                     <tr><td>What is LightningElement vs HTMLElement?</td><td>LightningElement is Salesforce's extension of HTMLElement. Adds: @api/@wire decorators, template engine, Shadow DOM by default, event system, lifecycle hooks. You MUST extend LightningElement (not HTMLElement) for components to work in Salesforce.</td></tr>
                     <tr><td>How do you handle multi-language/translation in LWC?</td><td>Custom Labels: import LABEL from '@salesforce/label/c.MyLabel'. Translations managed in Setup → Translation Workbench. Labels auto-resolve to user's language. For dynamic text: use Apex to query label or custom metadata per locale.</td></tr>
-                    <tr><td>What is wire service caching behavior?</td><td>Cached data is served immediately (instant UI) then server is called to verify freshness. If server data differs, UI updates. TTL ~5 minutes. Stale-while-revalidate pattern. Can force refresh with refreshApex().</td></tr>
+                    <tr><td>What is wire service caching behavior?</td><td>Wire adapters provision data reactively, and LDS-backed adapters can serve cached data. Cache lifetime and refresh behavior are framework-managed and can vary by adapter. Use <code>refreshApex()</code> for Apex wire data and the relevant LDS notification APIs for records changed outside LDS.</td></tr>
                 </table>
             </div>
         </div>
@@ -4092,7 +4174,7 @@ export default class MyComp extends LightningElement {
                         <tr><th>Decorator</th><th>Purpose</th><th>When to Use</th></tr>
                         <tr><td><strong>@api</strong></td><td>Makes a property/method PUBLIC — accessible by parent component</td><td>Props passed from parent, methods parent can call</td></tr>
                         <tr><td><strong>@wire</strong></td><td>Connects a property/function to a data source that AUTO-REFRESHES reactively</td><td>Reading records, getting page context, standard adapters</td></tr>
-                        <tr><td><strong>@track</strong></td><td>Deep-tracks object/array mutations (DEPRECATED since Spring '20 — all props are reactive now)</td><td>Almost never needed — only for legacy code</td></tr>
+                        <tr><td><strong>@track</strong></td><td>Deeply observes mutations to plain objects and arrays</td><td>Use when nested in-place mutations must rerender; assigning a new reference usually avoids it</td></tr>
                     </table>
 <pre><code>import { LightningElement, api, wire } from 'lwc';
 import { CurrentPageReference } from 'lightning/navigation';
@@ -4575,7 +4657,7 @@ export default class DynamicRecordForm extends LightningElement {
 async loadData() {
     const result = await getRecords();
     this.records.push(...result);  // WRONG! Same array reference
-    // LWC sees: same reference → "nothing changed" → no re-render
+    // Without @track, this same-reference mutation isn't observed.
     // But when user clicks something → triggers OTHER reactive update → NOW it shows
 }
 
@@ -4837,7 +4919,7 @@ export default class CustomLookup extends LightningElement {
                     🎯 Key Principle: <strong style="color:#58a6ff;">@api properties down, Events up, Apex centralized</strong>
                 </p>
                 <p class="fade-in delay-2" style="margin-top:15px; font-size:1em; color:#8b949e;">
-                    📖 62 slides | 90+ Questions | Beginner → Master | 2024-2026 Features Included
+                    📖 62 slides | 90+ Questions | Beginner → Master | Modern LWC Features
                 </p>
             </div>
         </div>

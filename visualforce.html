@@ -331,9 +331,9 @@ Blob pdfBlob = pdf.getContentAsPDF();</code></pre>
                 <div>
                     <div class="card fade-in">
                         <h3>Embedding VF in Lightning</h3>
-<pre><code>&lt;!-- 1. VF page must opt-in to Lightning --&gt;
+<pre><code>&lt;!-- Enable SLDS styling when desired; this doesn't control whether the page runs in Lightning --&gt;
 &lt;apex:page lightningStylesheets="true"&gt;
-    &lt;!-- Gets SLDS styling automatically --&gt;
+    &lt;!-- Applies SLDS styling to this Visualforce page --&gt;
 &lt;/apex:page&gt;
 
 &lt;!-- 2. Place on Lightning page via App Builder --&gt;
