@@ -222,6 +222,8 @@ public with sharing class AccountSearchController {
                    LIMIT 50];
     }
     
+    public Id selectedId { get; set; }
+
     // Page navigation
     public PageReference goToRecord() {
         return new PageReference('/' + selectedId);
@@ -388,6 +390,107 @@ Blob pdfBlob = pdf.getContentAsPDF();</code></pre>
             </div>
         </div>
 
+        <!-- VISUALFORCE LEARNING PATH -->
+        <div class="slide" data-section="visualforce">
+            <span class="lesson-label">Learning Path</span>
+            <h2>Learn Visualforce in Connected Steps</h2>
+            <p style="margin-bottom:15px; color:#8b949e;">Visualforce is for maintaining existing pages. Each topic follows one loop: learn the rule, follow a small example, apply it to a legacy page, then decide whether to maintain or migrate.</p>
+            <div class="concept-diagram">
+                <div class="diagram-title">The repeatable Visualforce learning loop</div>
+                <div class="diagram-flow" style="--diagram-cols: 4;">
+                    <div class="diagram-node blue"><strong>Theory</strong><span>Page, controller, view state</span></div>
+                    <div class="diagram-node green"><strong>Example</strong><span>Controller with a query</span></div>
+                    <div class="diagram-node orange"><strong>Scenario</strong><span>Maintain a legacy order page</span></div>
+                    <div class="diagram-node purple"><strong>Decision</strong><span>Maintain or migrate?</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VISUALFORCE EXAMPLE -->
+        <div class="slide" data-section="visualforce">
+            <span class="lesson-label">Example</span>
+            <h2>Example: Controller Query for a Page</h2>
+            <div class="two-col">
+                <div class="card">
+                    <h3>Controller</h3>
+<pre><code>public with sharing class OrderPageController {
+    public List&lt;Order__c&gt; orders { get; private set; }
+
+    public OrderPageController() {
+        orders = [SELECT Id, Name FROM Order__c
+                  WITH SECURITY_ENFORCED LIMIT 50];
+    }
+}</code></pre>
+                </div>
+                <div class="card highlight">
+                    <h3>Rules to remember</h3>
+                    <ul>
+                        <li>Business logic lives in the controller, not in page markup.</li>
+                        <li>Mark temporary large values <code>transient</code> to keep view state small.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- VISUALFORCE SCENARIO -->
+        <div class="slide" data-section="visualforce">
+            <span class="lesson-label">Scenario</span>
+            <h2>Scenario: Legacy Order Page Maintenance</h2>
+            <p style="margin-bottom:15px; color:#8b949e;">An existing Visualforce order page is slow on large orders. The team must fix the slowdown now and plan the next release for Lightning Experience.</p>
+            <div class="two-col">
+                <div class="card">
+                    <h3>Steps</h3>
+                    <ol>
+                        <li>Find the large view state and mark temporary values <code>transient</code>.</li>
+                        <li>Move repeated logic out of the page into the controller.</li>
+                        <li>Plan new features as Lightning Web Components, embedded where needed.</li>
+                    </ol>
+                </div>
+                <div class="card highlight">
+                    <h3>What the learner must explain</h3>
+                    <ul>
+                        <li>Why view state grows with large collections.</li>
+                        <li>Why new features belong in LWC instead of new Visualforce pages.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- VISUALFORCE MCQ CHECKS -->
+        <div class="slide" data-section="visualforce">
+            <span class="lesson-label">MCQ</span>
+            <h2>Visualforce Decision Checks</h2>
+            <div class="quiz-layout">
+                <p class="quiz-progress">Question 1 of 3</p>
+                <p class="quiz-question">A large temporary list is needed only during one action. Which keyword keeps it out of view state?</p>
+                <div class="quiz-options">
+                    <button class="quiz-option" data-correct="true" data-explanation="Correct. Transient values are not saved in view state.">transient</button>
+                    <button class="quiz-option" data-correct="false" data-explanation="static does not control view state for instance properties.">static</button>
+                    <button class="quiz-option" data-correct="false" data-explanation="final is not a view state control.">final</button>
+                </div>
+                <div class="note-box quiz-feedback"><strong class="quiz-feedback-title"></strong><p class="quiz-feedback-text" style="margin:8px 0 0;"></p></div>
+            </div>
+            <div class="quiz-layout">
+                <p class="quiz-progress">Question 2 of 3</p>
+                <p class="quiz-question">Where should the query logic for a Visualforce page live?</p>
+                <div class="quiz-options">
+                    <button class="quiz-option" data-correct="true" data-explanation="Correct. The controller keeps logic testable and separate from markup.">In the controller</button>
+                    <button class="quiz-option" data-correct="false" data-explanation="Inline logic in markup is hard to test and maintain.">Inline in the page markup</button>
+                    <button class="quiz-option" data-correct="false" data-explanation="Static resources hold assets, not queries.">In a static resource</button>
+                </div>
+                <div class="note-box quiz-feedback"><strong class="quiz-feedback-title"></strong><p class="quiz-feedback-text" style="margin:8px 0 0;"></p></div>
+            </div>
+            <div class="quiz-layout">
+                <p class="quiz-progress">Question 3 of 3</p>
+                <p class="quiz-question">A new feature needs a responsive UI in Lightning Experience. What is the recommended choice?</p>
+                <div class="quiz-options">
+                    <button class="quiz-option" data-correct="false" data-explanation="Visualforce is for maintaining legacy pages; new UI work should use LWC.">A new Visualforce page</button>
+                    <button class="quiz-option" data-correct="true" data-explanation="Correct. LWC is the recommended UI framework for Lightning Experience.">A Lightning Web Component</button>
+                    <button class="quiz-option" data-correct="false" data-explanation="Aura is the older framework; new UI work should use LWC.">A new Aura component</button>
+                </div>
+                <div class="note-box quiz-feedback"><strong class="quiz-feedback-title"></strong><p class="quiz-feedback-text" style="margin:8px 0 0;"></p></div>
+            </div>
+        </div>
 
         <!-- ================================================== -->
     </div> <!-- end .deck -->

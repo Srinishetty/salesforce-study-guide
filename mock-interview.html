@@ -220,7 +220,7 @@
 <li>Accessibility tools that need DOM traversal</li>
 <li>Scoped Slots (require Light DOM!)</li>
 </ul>
-<pre><code>// Enable Light DOM:
+<pre><code>// Also add &lt;template lwc:render-mode="light"&gt; in the HTML file
 export default class MyComp extends LightningElement {
     static renderMode = 'light';
 }</code></pre>
@@ -301,7 +301,7 @@ accounts;</code></pre>
 <li><strong>10,000 records processed</strong> by DML</li>
 <li><strong>100 callouts</strong></li>
 <li><strong>10 seconds</strong> CPU time (sync) / 60s (async)</li>
-<li><strong>6 MB heap</strong> (sync) / 12 MB (async)</li>
+<li><strong>10 MB heap</strong> (sync) / 25 MB (async)</li>
 </ul>
 <p><strong>How to avoid:</strong></p>
 <ul>
@@ -319,15 +319,16 @@ accounts;</code></pre>
             answer: `<p><strong>Execution order (simplified):</strong></p>
 <ol style="padding-left:18px;">
 <li>System validation rules (required fields, field format)</li>
+<li><strong>Before-save record-triggered flows</strong> run</li>
 <li><strong>Before triggers</strong> fire</li>
 <li>Custom validation rules</li>
 <li>Duplicate rules</li>
 <li>Record saved to database (NOT committed yet)</li>
 <li><strong>After triggers</strong> fire</li>
-<li>Assignment rules, auto-response rules</li>
-<li>Workflow rules (legacy)</li>
-<li>Record-triggered flows</li>
-<li>Escalation rules, roll-up summary fields</li>
+<li>Assignment rules, auto-response rules, workflow rules</li>
+<li>Escalation rules</li>
+<li>After-save record-triggered flows and processes</li>
+<li>Entitlement rules, roll-up summary fields on parent records</li>
 <li>Commit to database</li>
 </ol>
 <p><strong>Before triggers</strong>: Modify field values on the SAME record without extra DML. <code>record.Field__c = 'value';</code> &mdash; no <code>update</code> needed.</p>
@@ -556,7 +557,7 @@ req.setEndpoint('callout:My_External_API/v1/data');
 <ul>
 <li>Max <strong>100 callouts</strong> per transaction</li>
 <li>Max <strong>120 second</strong> timeout per callout</li>
-<li>Max <strong>12 MB</strong> response size (6 MB for sync Apex heap)</li>
+<li>Max callout response size: <strong>6 MB</strong> sync, <strong>12 MB</strong> async</li>
 <li>A trigger can't make a callout while its initiating DML is pending; enqueue async Apex implementing <code>Database.AllowsCallouts</code></li>
 <li>Use <code>@future(callout=true)</code> or Queueable to make callouts from triggers</li>
 </ul>

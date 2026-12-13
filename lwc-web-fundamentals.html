@@ -171,7 +171,7 @@
                     <li><strong>data-*</strong> — store custom values for event handlers.</li>
                     <li><strong>onclick / onchange</strong> — wire template events to component methods.</li>
                     <li><strong>value / checked / disabled</strong> — bind input state to JavaScript properties.</li>
-                    <li><strong>for:key</strong> — use with repeaters (<code>for:each</code>) to keep DOM stable.</li>
+                    <li><strong>key</strong> — set <code>key={...}</code> on the first element inside a <code>for:each</code> block to keep DOM stable.</li>
                 </ul>
                 <pre><code>&lt;template&gt;
   &lt;lightning-input
@@ -393,10 +393,10 @@ const message = `Hello ${name}, you are ${role}`;
                         <li><strong>connectedCallback()</strong> runs when component loads.</li>
                         <li><strong>handleClick(event)</strong> handles user events.</li>
                     </ul>
-                    <pre><code>import { LightningElement, track } from 'lwc';
+                    <pre><code>import { LightningElement } from 'lwc';
 
 export default class MyComponent extends LightningElement {
-  track items = [];
+  items = [];
 
   connectedCallback() {
     this.items = [{ id: 1, label: 'First' }];

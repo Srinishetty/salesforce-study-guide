@@ -612,6 +612,16 @@
         .footer a { color: var(--blue); text-decoration: none; }
         .footer a:hover { text-decoration: underline; }
 
+        /* Salesforce resources */
+        .resource-section { max-width: 1100px; margin: 0 auto; padding: 40px 20px; }
+        .resource-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+        .resource-group { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+        .resource-group h3 { font-size: 1em; margin-bottom: 10px; color: var(--text); }
+        .resource-group ul { list-style: none; }
+        .resource-group li { padding: 6px 0; }
+        .resource-group a { color: var(--blue); text-decoration: none; }
+        .resource-group a:hover { text-decoration: underline; }
+
         /* Mobile */
         @media (max-width: 600px) {
             .header { padding: 40px 16px 30px; }
@@ -740,7 +750,7 @@
                         <p>Learn classes, queries, DML, triggers, governor limits, asynchronous Apex, and testing.</p>
                         <div class="meta">
                             <span>Server-side logic</span>
-                            <span>14 slides</span>
+                            <span>18 slides</span>
                         </div>
                     </div>
                 </a>
@@ -784,7 +794,7 @@
                         <p>Progress from foundations through component architecture, reactivity, data, communication, security, and advanced patterns.</p>
                         <div class="meta">
                             <span>Component UI</span>
-                            <span>66 slides</span>
+                            <span>70 slides</span>
                         </div>
                     </div>
                 </a>
@@ -807,7 +817,7 @@
                         <p>Explore REST and SOAP APIs, Platform Events, Pub/Sub API, Named Credentials, and callout patterns.</p>
                         <div class="meta">
                             <span>External systems</span>
-                            <span>8 slides</span>
+                            <span>13 slides</span>
                         </div>
                     </div>
                 </a>
@@ -876,6 +886,64 @@
                 <div class="question-controls">
                     <button id="modeToggle" type="button">Switch to Project Questions</button>
                     <button id="toggleQuestions" type="button">Pause Questions · 60s</button>
+                </div>
+            </div>
+        </section>
+        <section class="resource-section" id="salesforce-resources" aria-labelledby="salesforce-resources-title">
+            <div class="section-header">
+                <div>
+                    <span class="phase-kicker">REFERENCE</span>
+                    <h2 id="salesforce-resources-title">Salesforce Resources</h2>
+                    <p>Official documentation links for quick review. Links are kept in this one section so they can be updated in one place when Salesforce changes its URLs.</p>
+                </div>
+            </div>
+            <div class="resource-groups">
+                <div class="resource-group">
+                    <h3>Learning and Community</h3>
+                    <ul>
+                        <li><a href="https://trailhead.salesforce.com/" target="_blank" rel="noopener noreferrer">Trailhead</a></li>
+                    </ul>
+                </div>
+                <div class="resource-group">
+                    <h3>Apex</h3>
+                    <ul>
+                        <li><a href="https://developer.salesforce.com/docs/atlas.en-us.apexcode.meta/apexcode/apex_dev_guide.htm" target="_blank" rel="noopener noreferrer">Apex Developer Guide</a></li>
+                        <li><a href="https://developer.salesforce.com/docs/atlas.en-us.apexref.meta/apexref/apex_ref_guide.htm" target="_blank" rel="noopener noreferrer">Apex Reference Guide</a></li>
+                        <li><a href="https://developer.salesforce.com/docs/atlas.en-us.apexcode.meta/apexcode/apex_gov_limits.htm" target="_blank" rel="noopener noreferrer">Execution Governors and Limits</a></li>
+                    </ul>
+                </div>
+                <div class="resource-group">
+                    <h3>Lightning Web Components</h3>
+                    <ul>
+                        <li><a href="https://developer.salesforce.com/docs/platform/lwc/guide/" target="_blank" rel="noopener noreferrer">Lightning Web Components Developer Guide</a></li>
+                        <li><a href="https://developer.salesforce.com/docs/platform/lightning-component-reference/" target="_blank" rel="noopener noreferrer">Lightning Component Reference</a></li>
+                    </ul>
+                </div>
+                <div class="resource-group">
+                    <h3>Declarative and Platform</h3>
+                    <ul>
+                        <li><a href="https://help.salesforce.com/s/articleView?id=sf.flow.htm&amp;type=5" target="_blank" rel="noopener noreferrer">Flow Builder (help article, not fetch-verified)</a></li>
+                        <li><a href="https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/sforce_api_objects_concepts.htm" target="_blank" rel="noopener noreferrer">Object Reference Overview</a></li>
+                        <li><a href="https://developer.salesforce.com/docs/atlas.en-us.platform_events.meta/platform_events/platform_events_intro.htm" target="_blank" rel="noopener noreferrer">Platform Events Developer Guide</a></li>
+                    </ul>
+                </div>
+                <div class="resource-group">
+                    <h3>Integration</h3>
+                    <ul>
+                        <li><a href="https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/intro_rest.htm" target="_blank" rel="noopener noreferrer">REST API Developer Guide</a></li>
+                    </ul>
+                </div>
+                <div class="resource-group">
+                    <h3>Security</h3>
+                    <ul>
+                        <li><a href="https://developer.salesforce.com/docs/atlas.en-us.securityImplGuide.meta/securityImplGuide/salesforce_security_guide.htm" target="_blank" rel="noopener noreferrer">Salesforce Security Guide</a></li>
+                    </ul>
+                </div>
+                <div class="resource-group">
+                    <h3>Visualforce</h3>
+                    <ul>
+                        <li><a href="https://developer.salesforce.com/docs/atlas.en-us.pages.meta/pages/pages_intro.htm" target="_blank" rel="noopener noreferrer">Visualforce Developer Guide</a></li>
+                    </ul>
                 </div>
             </div>
         </section>

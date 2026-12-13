@@ -345,7 +345,8 @@ Order_Status__e event = new Order_Status__e(
     Status__c = 'Shipped',
     Amount__c = order.Total_Amount__c
 );
-Database.SaveResult sr = EventBus.publish(event);
+List<Database.SaveResult> results = EventBus.publish(event);
+Database.SaveResult sr = results[0];
 
 if (sr.isSuccess()) {
     System.debug('Event published: ' + sr.getId());
@@ -601,6 +602,111 @@ Database.SaveResult sr =
 // For external publish (gRPC client):
 // Use stub.Publish() with Avro-encoded payload</code></pre>
                 </div>
+            </div>
+        </div>
+
+        <div class="slide" data-section="integration">
+            <span class="lesson-label">Learning Path</span>
+            <h2>Learn Integration in Connected Steps</h2>
+            <p style="margin-bottom:15px; color:#8b949e;">Each integration topic follows one loop: learn the pattern, build a small example, apply it in a sync scenario, then choose the design.</p>
+            <div class="concept-diagram">
+                <div class="diagram-title">The repeatable integration learning loop</div>
+                <div class="diagram-flow" style="--diagram-cols: 4;">
+                    <div class="diagram-node blue"><strong>Theory</strong><span>Know the pattern and limits</span></div>
+                    <div class="diagram-node green"><strong>Example</strong><span>Write one callout or event</span></div>
+                    <div class="diagram-node orange"><strong>Scenario</strong><span>Sync an order to an ERP</span></div>
+                    <div class="diagram-node purple"><strong>Decision</strong><span>Callout, event, or API?</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide" data-section="integration">
+            <span class="lesson-label">Example</span>
+            <h2>Example: Callout Through a Named Credential</h2>
+            <div class="two-col">
+                <div class="card">
+                    <h3>Apex callout</h3>
+<pre><code>HttpRequest req = new HttpRequest();
+req.setEndpoint('callout:ERP_Orders/orders');
+req.setMethod('POST');
+req.setBody(JSON.serialize(order));
+HttpResponse res = new Http().send(req);</code></pre>
+                </div>
+                <div class="card highlight">
+                    <h3>Rules to remember</h3>
+                    <ul>
+                        <li>The Named Credential stores the endpoint and authentication; no credentials in code.</li>
+                        <li>A callout after uncommitted DML in the same transaction fails. Move it to a Queueable or run it after commit.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide" data-section="integration">
+            <span class="lesson-label">Scenario</span>
+            <h2>Scenario: Sync a Closed Order to an ERP</h2>
+            <p style="margin-bottom:15px; color:#8b949e;">When an order closes, Salesforce publishes an event for other systems and sends the order to the ERP through a callout. A failed callout must be retried without blocking the user's save.</p>
+            <div class="concept-diagram">
+                <div class="diagram-title">One order, two integration styles</div>
+                <div class="diagram-flow" style="--diagram-cols: 4;">
+                    <div class="diagram-node blue"><strong>Order closes</strong><span>Trigger runs</span></div>
+                    <div class="diagram-node green"><strong>Platform Event</strong><span>Notify subscribers</span></div>
+                    <div class="diagram-node orange"><strong>Queueable</strong><span>Callout with retry</span></div>
+                    <div class="diagram-node purple"><strong>ERP</strong><span>Receives the order</span></div>
+                </div>
+            </div>
+            <div class="two-col">
+                <div class="card">
+                    <h3>Steps</h3>
+                    <ol>
+                        <li>The trigger enqueues a Queueable job after the save completes.</li>
+                        <li>The job calls the ERP through a Named Credential.</li>
+                        <li>A failed callout is logged and retried; the user's save is unaffected.</li>
+                        <li>A Platform Event notifies other subscribers of the order change.</li>
+                    </ol>
+                </div>
+                <div class="card highlight">
+                    <h3>What the learner must explain</h3>
+                    <ul>
+                        <li>Why the callout runs asynchronously.</li>
+                        <li>Why the event and the callout serve different consumers.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide" data-section="integration">
+            <span class="lesson-label">MCQ</span>
+            <h2>Integration Decision Checks</h2>
+            <div class="quiz-layout">
+                <p class="quiz-progress">Question 1 of 3</p>
+                <p class="quiz-question">Where should the ERP endpoint and credentials be stored?</p>
+                <div class="quiz-options">
+                    <button class="quiz-option" data-correct="true" data-explanation="Correct. Named Credentials keep endpoints and authentication out of code.">In a Named Credential</button>
+                    <button class="quiz-option" data-correct="false" data-explanation="Hardcoded credentials are a security risk and hard to rotate.">Hardcoded in the Apex class</button>
+                    <button class="quiz-option" data-correct="false" data-explanation="Custom labels are not a secure credential store.">In a public custom label</button>
+                </div>
+                <div class="note-box quiz-feedback"><strong class="quiz-feedback-title"></strong><p class="quiz-feedback-text" style="margin:8px 0 0;"></p></div>
+            </div>
+            <div class="quiz-layout">
+                <p class="quiz-progress">Question 2 of 3</p>
+                <p class="quiz-question">An Apex transaction inserts records, then makes a callout. What happens?</p>
+                <div class="quiz-options">
+                    <button class="quiz-option" data-correct="false" data-explanation="Salesforce blocks callouts after uncommitted DML in the same transaction.">The callout always succeeds</button>
+                    <button class="quiz-option" data-correct="true" data-explanation="Correct. Move the callout to a Queueable or run it after commit.">The callout fails unless it runs asynchronously after commit</button>
+                    <button class="quiz-option" data-correct="false" data-explanation="The insert does not roll back the callout attempt by itself.">The insert is rolled back automatically</button>
+                </div>
+                <div class="note-box quiz-feedback"><strong class="quiz-feedback-title"></strong><p class="quiz-feedback-text" style="margin:8px 0 0;"></p></div>
+            </div>
+            <div class="quiz-layout">
+                <p class="quiz-progress">Question 3 of 3</p>
+                <p class="quiz-question">Several external systems must react when an order closes, without Salesforce knowing about each one. Which option fits?</p>
+                <div class="quiz-options">
+                    <button class="quiz-option" data-correct="true" data-explanation="Correct. Platform Events decouple publishers from subscribers.">Publish a Platform Event that subscribers consume</button>
+                    <button class="quiz-option" data-correct="false" data-explanation="A single callout per system couples Salesforce to each consumer.">Make a separate callout to each system in the trigger</button>
+                    <button class="quiz-option" data-correct="false" data-explanation="Visualforce pages are not an integration mechanism.">Build a Visualforce page for each system</button>
+                </div>
+                <div class="note-box quiz-feedback"><strong class="quiz-feedback-title"></strong><p class="quiz-feedback-text" style="margin:8px 0 0;"></p></div>
             </div>
         </div>
 
