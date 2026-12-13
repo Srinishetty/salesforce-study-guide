@@ -103,8 +103,14 @@ Else
 
         <!-- FLOW SLIDE 3: Types of Flow -->
         <div class="slide" data-section="flow">
+            <span class="lesson-label">Theory + Decision</span>
             <h2>Types of Flow — When to Use Each</h2>
             <p style="margin-bottom:15px; color:#8b949e;">Salesforce offers different flow types for different automation needs. Choose based on whether you need UI interaction or background processing.</p>
+            <div class="concept-diagram">
+                <div class="concept-node primary"><strong>Screen Flow</strong><span>Guided user interaction</span></div>
+                <div class="concept-node action"><strong>Record-Triggered</strong><span>Runs on record changes</span></div>
+                <div class="concept-node guard"><strong>Scheduled / Event</strong><span>Runs by time or signal</span></div>
+            </div>
             <div class="two-col">
                 <div>
                     <div class="card fade-in">
@@ -159,7 +165,14 @@ Else
 
         <!-- FLOW SLIDE 3: Flow Elements -->
         <div class="slide" data-section="flow">
+            <span class="lesson-label">Building Blocks</span>
             <h2>Flow Elements — Building Blocks</h2>
+            <div class="concept-sequence">
+                <div class="concept-node primary"><strong>Start</strong><span>Input or record event</span></div>
+                <div class="concept-node guard"><strong>Decision</strong><span>Choose a path</span></div>
+                <div class="concept-node action"><strong>Action</strong><span>Get, create, update, or call</span></div>
+                <div class="concept-node output"><strong>End</strong><span>Return or continue</span></div>
+            </div>
             <p style="margin-bottom:15px; color:#8b949e;">A Flow is built by dragging elements onto a canvas and connecting them. Each element performs one action.</p>
             <div class="two-col">
                 <div>
@@ -454,7 +467,7 @@ trigger AccountTrigger on Account (before insert) {
 //    Fault path → Screen: "Error occurred: {!$Flow.FaultMessage}"
 
 // Custom Error Messages (Record-Triggered):
-// Use "Custom Error for Display" element
+// Use "Custom Error Message" element
 // → Shows inline error on the record page
 // → Prevents the save (like addError() in Apex)
 
@@ -596,7 +609,7 @@ handleFlowStatus(event) {
 // Dispatch FlowAttributeChangeEvent for outputs</code></pre>
                     </div>
                     <div class="card highlight fade-in delay-2">
-                        <h3>Flow Orchestrator (Advanced)</h3>
+                        <h3>Flow Orchestration (Advanced)</h3>
                         <ul>
                             <li><strong>Multi-step approvals</strong> — sequential & parallel steps</li>
                             <li><strong>Assigned to users/queues</strong> — each step has an assignee</li>
@@ -620,6 +633,152 @@ handleFlowStatus(event) {
             </div>
         </div>
 
+
+        <!-- FLOW LEARNING PATH -->
+        <div class="slide" data-section="flow">
+            <span class="lesson-label">Learning Path</span>
+            <h2>Learn Flow in Connected Steps</h2>
+            <p style="margin-bottom:15px; color:#8b949e;">Each Flow topic follows one loop: learn the rule, build a small example, apply it in a scenario, then choose the right design.</p>
+            <div class="concept-diagram">
+                <div class="diagram-title">The repeatable Flow learning loop</div>
+                <div class="diagram-flow" style="--diagram-cols: 4;">
+                    <div class="diagram-node blue"><strong>Theory</strong><span>Know the flow type and timing</span></div>
+                    <div class="diagram-node green"><strong>Example</strong><span>Build one element path</span></div>
+                    <div class="diagram-node orange"><strong>Scenario</strong><span>Combine screens, data, and faults</span></div>
+                    <div class="diagram-node purple"><strong>Decision</strong><span>Flow or Apex?</span></div>
+                </div>
+            </div>
+            <div class="three-col">
+                <div class="card"><h3>1. Pick the trigger</h3><p>Record-triggered, screen, or autolaunched decides how the flow starts.</p></div>
+                <div class="card"><h3>2. Shape the logic</h3><p>Decisions route; data elements read and write records outside loops.</p></div>
+                <div class="card"><h3>3. Handle failures</h3><p>Fault connectors and custom errors keep users and data safe.</p></div>
+            </div>
+        </div>
+
+        <!-- FLOW EXAMPLE 1: Before-save field update -->
+        <div class="slide" data-section="flow">
+            <span class="lesson-label">Example</span>
+            <h2>Example: Before-Save Priority</h2>
+            <div class="two-col">
+                <div class="card">
+                    <h3>Opportunity, Before Save, Create and Update</h3>
+<pre><code>Entry condition: Amount is changed
+
+Decision: Check Amount range
+  Outcome 1: Amount &gt; 100000
+    Assignment: $Record.Priority__c = 'High'
+  Outcome 2: Amount &gt; 50000
+    Assignment: $Record.Priority__c = 'Medium'
+  Default:
+    Assignment: $Record.Priority__c = 'Low'
+
+// No Update Records element: the change saves with the record</code></pre>
+                </div>
+                <div class="card highlight">
+                    <h3>Why before save</h3>
+                    <ul>
+                        <li>The change is part of the same save, so no extra DML is needed.</li>
+                        <li>Use an after-save flow only when you must touch other records.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- FLOW EXAMPLE 2: Collect then write once -->
+        <div class="slide" data-section="flow">
+            <span class="lesson-label">Example</span>
+            <h2>Example: Collect, Then Write Once</h2>
+            <div class="two-col">
+                <div class="card">
+                    <h3>Bulk-safe task creation</h3>
+<pre><code>Get Records: Contacts where AccountId = {!$Record.Id}
+  Store: {!contactList}
+
+Loop: {!contactList}
+  Assignment: add a Task for each contact to {!tasksToCreate}
+
+Create Records: {!tasksToCreate}   (after the loop, once)</code></pre>
+                </div>
+                <div class="card highlight">
+                    <h3>Rules to remember</h3>
+                    <ul>
+                        <li>Get and Create/Update elements stay outside the loop.</li>
+                        <li>A single collection write handles all records in one DML.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- FLOW SCENARIO -->
+        <div class="slide" data-section="flow">
+            <span class="lesson-label">Scenario</span>
+            <h2>Scenario: Case Intake Flow</h2>
+            <p style="margin-bottom:15px; color:#8b949e;">A support agent uses a Screen Flow to log a case. High-priority cases go to a manager queue, the case is created with a fault path, and a subflow sends the notification.</p>
+            <div class="concept-diagram">
+                <div class="diagram-title">One intake flow, several Flow concepts</div>
+                <div class="diagram-flow" style="--diagram-cols: 5;">
+                    <div class="diagram-node blue"><strong>Screen</strong><span>Account, subject, priority</span></div>
+                    <div class="diagram-node green"><strong>Decision</strong><span>High priority?</span></div>
+                    <div class="diagram-node orange"><strong>Create Case</strong><span>Set owner queue</span></div>
+                    <div class="diagram-node red"><strong>Fault path</strong><span>Show the error message</span></div>
+                    <div class="diagram-node purple"><strong>Subflow</strong><span>Send notification</span></div>
+                </div>
+            </div>
+            <div class="two-col">
+                <div class="card">
+                    <h3>Build order</h3>
+                    <ol>
+                        <li>Screen collects the account, subject, and priority.</li>
+                        <li>Decision routes the case to the manager or general queue.</li>
+                        <li>Create Records sets the account and owner; its fault connector shows the message.</li>
+                        <li>A subflow sends the notification after success.</li>
+                    </ol>
+                </div>
+                <div class="card highlight">
+                    <h3>What the learner must explain</h3>
+                    <ul>
+                        <li>Why the Create element needs a fault path.</li>
+                        <li>Why notification logic belongs in a reusable subflow.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- FLOW MCQ CHECKS -->
+        <div class="slide" data-section="flow">
+            <span class="lesson-label">MCQ</span>
+            <h2>Flow Decision Checks</h2>
+            <div class="quiz-layout">
+                <p class="quiz-progress">Question 1 of 3</p>
+                <p class="quiz-question">You must set a field on the triggering record before it saves. Which choice is best?</p>
+                <div class="quiz-options">
+                    <button class="quiz-option" data-correct="true" data-explanation="Correct. Before-save flows change the record in the same save without extra DML.">Before-save record-triggered flow</button>
+                    <button class="quiz-option" data-correct="false" data-explanation="This adds an extra update on the same record, which is unnecessary.">After-save flow with Update Records on the same record</button>
+                    <button class="quiz-option" data-correct="false" data-explanation="Screen flows are for user input, not automatic field changes.">Screen flow launched from a button</button>
+                </div>
+                <div class="note-box quiz-feedback"><strong class="quiz-feedback-title"></strong><p class="quiz-feedback-text" style="margin:8px 0 0;"></p></div>
+            </div>
+            <div class="quiz-layout">
+                <p class="quiz-progress">Question 2 of 3</p>
+                <p class="quiz-question">A flow must create tasks for 200 contacts. Where should the Create Records element go?</p>
+                <div class="quiz-options">
+                    <button class="quiz-option" data-correct="false" data-explanation="A create inside the loop runs once per contact and hits DML limits.">Inside the loop, once per contact</button>
+                    <button class="quiz-option" data-correct="true" data-explanation="Correct. Collect the records in the loop, then write them once after it.">After the loop, once, using the collection</button>
+                    <button class="quiz-option" data-correct="false" data-explanation="Running it before the loop creates no tasks from the contacts.">Before the loop, using an empty collection</button>
+                </div>
+                <div class="note-box quiz-feedback"><strong class="quiz-feedback-title"></strong><p class="quiz-feedback-text" style="margin:8px 0 0;"></p></div>
+            </div>
+            <div class="quiz-layout">
+                <p class="quiz-progress">Question 3 of 3</p>
+                <p class="quiz-question">A Create Records element fails in a screen flow. How should the failure be handled?</p>
+                <div class="quiz-options">
+                    <button class="quiz-option" data-correct="false" data-explanation="Debug logs help diagnosis but do not handle the failure for the user.">Rely only on the debug logs</button>
+                    <button class="quiz-option" data-correct="true" data-explanation="Correct. The fault connector routes the failure to a screen or handler you control.">Connect the element's fault path to an error screen</button>
+                    <button class="quiz-option" data-correct="false" data-explanation="Flows do not need a try/catch block; the fault connector is the mechanism.">Wrap the element in a try/catch block</button>
+                </div>
+                <div class="note-box quiz-feedback"><strong class="quiz-feedback-title"></strong><p class="quiz-feedback-text" style="margin:8px 0 0;"></p></div>
+            </div>
+        </div>
 
         <!-- ================================================== -->
     </div> <!-- end .deck -->

@@ -346,7 +346,7 @@ async saveToServer(record) {
 <ul>
 <li>Code reviews checking for SOQL/DML in loops</li>
 <li>Apex unit tests with 200+ records (forces bulk)</li>
-<li>Static analysis tools (PMD, Clayton)</li>
+<li>Static analysis tools (PMD, Salesforce Code Analyzer)</li>
 <li>Monitoring: <code>Limits.getQueries()</code> logging, Event Monitoring (Shield)</li>
 <li>Governor limit custom alerts via Platform Events</li>
 </ul>
@@ -506,7 +506,7 @@ get canViewSensitive() { return HAS_PERMISSION; }
                     followup: `Would you recommend Big Objects or External Objects? When would you use Data Archiving?`,
                     expected: `<p><strong>Investigation approach:</strong></p>
 <ul>
-<li>Check which queries are slow (Setup → Query Plan tool, Debug Logs with DB_TOTAL)</li>
+<li>Check which queries are slow (Developer Console Query Plan tool, Debug Logs with DB_TOTAL)</li>
 <li>Look at indexes &mdash; are filter fields indexed?</li>
 <li>Check Query Plan. Selectivity thresholds differ: standard indexes use 30% of the first million plus 15% of each additional million (capped at 1 million); custom indexes use 10% plus 5% (capped at 333,333). These are optimizer thresholds, not a guarantee an index will drive every query.</li>
 <li>Look at sharing model &mdash; Private sharing with complex role hierarchy = slow queries</li>
@@ -605,7 +605,7 @@ List&lt;Approval_Config__mdt&gt; steps = [
 <p><strong>Conflict resolution (trigger vs flow both updating Amount):</strong></p>
 <ul>
 <li><strong>Option 1: Single owner</strong> &mdash; Pick ONE automation to own Amount calculation. Delete/deactivate the other. Best practice: ONE automation per field.</li>
-<li><strong>Option 2: Execution order awareness</strong> &mdash; If both must exist, understand that flows run AFTER triggers (in standard order). The flow's value will "win." Restructure accordingly.</li>
+<li><strong>Option 2: Execution order awareness</strong> &mdash; If both must exist, understand that before-save flows run before before triggers, while after-save flows run after after triggers. The outcome depends on flow type; restructure accordingly.</li>
 <li><strong>Option 3: Before-save flow ONLY</strong> &mdash; Move calculation to before-save flow (runs before triggers in record-triggered context). Or move entirely to before trigger.</li>
 <li><strong>Documentation</strong> &mdash; Create automation inventory document. Each field should have ONE owner.</li>
 </ul>
@@ -617,7 +617,7 @@ List&lt;Approval_Config__mdt&gt; steps = [
 <span class="speech">"Next, I'd build an automation inventory for Opportunity and OpportunityLineItem. Every trigger, every flow, every process builder, every workflow rule. I'd check Setup â†’ Object â†’ Triggers, then Flow, then Process Builder. I've been burned before by automation I didn't know existed â€” maybe a managed package trigger, or a flow an admin created six months ago."</span>
 <span class="speech">"Then I'd enable debug logs for an affected user, reproduce the issue, and trace the field value through the execution order. I'd literally track: what's the Amount value after the before trigger? After the after trigger? After the flow? I'd find where it goes wrong."</span>
 <span class="speaker">On trigger vs flow conflict:</span>
-<span class="speech">"Ah, classic. So flows run after triggers in the standard execution order. If both are updating Amount, the flow wins because it runs last. Here's my strong opinion: one automation should own each field. Period."</span>
+<span class="speech">"Ah, classic. Before-save flows run before the before triggers, and after-save flows run after the after triggers. If both are updating Amount, which one wins depends on the flow type. Here's my strong opinion: one automation should own each field. Period."</span>
 <span class="speech">"I'd sit down with the team and decide: who owns the Amount calculation? If it's the trigger, deactivate the flow's update of that field. If it's the flow, remove it from the trigger. Then I'd document it â€” we maintain an automation registry spreadsheet showing which automation owns which field on which object. Prevents this from happening again."</span>
 <span class="tip"><strong>Pro tip:</strong> Start with the clues ("sometimes" + "some users" = conditional logic). Mentioning an automation inventory shows you've dealt with org complexity. The "one owner per field" principle is a strong senior stance.</span>`
                 },
@@ -738,7 +738,7 @@ EventBus.publish(event);
 <div class="must-mention"><h5>What interviewers look for</h5><ul><li>Empathy + education (not just authority)</li><li>Concrete strategies (not vague "I'd talk to them")</li><li>System-level prevention (CI, frameworks, standards)</li><li>Understanding that their test "worked" because it was single-record</li></ul></div>`,
                     naturalAnswer: `<span class="speaker">You (empathetic but firm, leadership voice):</span>
 <span class="speech">"So first — I wouldn't just say 'that's wrong, fix it.' That kills learning. Their argument actually makes sense from their perspective: they tested it, it worked. They're not wrong that it works in testing — they're wrong about production scale, and that's a teaching opportunity."</span>
-<span class="speech">"Here's what I'd do: I'd pull up a chair and say, 'Hey, let me show you something.' I'd write a test method that inserts 201 records — the minimum batch size for bulk operations. Run it. Watch it fail with SOQL 101. Now they've seen it with their own eyes."</span>
+<span class="speech">"Here's what I'd do: I'd pull up a chair and say, 'Hey, let me show you something.' I'd write a test method that inserts 201 records — one more than the 200-record trigger chunk size. Run it. Watch it fail with SOQL 101. Now they've seen it with their own eyes."</span>
 <span class="pause">*explaining the approach*</span>
 <span class="speech">"Then I'd explain the WHY: 'Your trigger works perfectly for one record. But when a Data Loader, a batch job, or even a list view mass-update runs, Salesforce processes 200 records per chunk. Your loop runs 200 times, makes 200 queries. The limit is 100. Boom.' Make it concrete."</span>
 <span class="speech">"After that, I'd pair-program the fix with them. Not rewrite it for them — walk them through collecting the IDs first, doing one bulk query, putting results in a Map, then iterating. They learn the pattern by doing it themselves."</span>

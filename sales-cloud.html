@@ -91,7 +91,7 @@
                             <tr><th>Object</th><th>Relationship</th></tr>
                             <tr><td>Contact</td><td>Lookup to Account</td></tr>
                             <tr><td>Opportunity</td><td>Lookup to Account</td></tr>
-                            <tr><td>OpportunityLineItem</td><td>Master-detail to Opportunity, lookup to Product</td></tr>
+                            <tr><td>OpportunityLineItem</td><td>Master-detail to Opportunity, required lookup to PricebookEntry (the product comes through it)</td></tr>
                             <tr><td>Quote</td><td>Lookup to Opportunity</td></tr>
                             <tr><td>PricebookEntry</td><td>Lookup to Price Book and Product</td></tr>
                         </table>
@@ -194,7 +194,7 @@
                         <h3>Forecast Basics</h3>
                         <ul>
                             <li>Forecast categories map to opportunity stages.</li>
-                            <li>Commit types: commit, best case, pipeline.</li>
+                            <li>Forecast categories: commit, best case, pipeline.</li>
                             <li>Forecasts can be by owner, product family, or territory.</li>
                             <li>Forecast adjustments allow manual overrides.</li>
                         </ul>
@@ -218,6 +218,111 @@
                         </ul>
                     </div>
                 </div>
+            </div>
+        </div>
+
+        <div class="slide" data-section="sales-cloud">
+            <span class="lesson-label">Learning Path</span>
+            <h2>Learn Sales Cloud in Connected Steps</h2>
+            <p style="margin-bottom:15px; color:#8b949e;">Each Sales Cloud topic follows one loop: learn the rule, follow a small example, apply it in a deal scenario, then check the decision.</p>
+            <div class="concept-diagram">
+                <div class="diagram-title">The repeatable Sales Cloud learning loop</div>
+                <div class="diagram-flow" style="--diagram-cols: 4;">
+                    <div class="diagram-node blue"><strong>Theory</strong><span>Know the object and rule</span></div>
+                    <div class="diagram-node green"><strong>Example</strong><span>Trace one record</span></div>
+                    <div class="diagram-node orange"><strong>Scenario</strong><span>Follow a deal end to end</span></div>
+                    <div class="diagram-node purple"><strong>Decision</strong><span>Configure or automate?</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide" data-section="sales-cloud">
+            <span class="lesson-label">Example</span>
+            <h2>Example: Add a Product to an Opportunity</h2>
+            <div class="two-col">
+                <div class="card">
+                    <h3>Line item rules</h3>
+<pre><code>Opportunity (price book = Standard Price Book)
+  Add product: Laptop
+    Requires: PricebookEntry for Laptop in the same price book
+    Requires: Product and PricebookEntry are active
+  Result: OpportunityLineItem created with the entry's price</code></pre>
+                </div>
+                <div class="card highlight">
+                    <h3>Why the lookup fails</h3>
+                    <ul>
+                        <li>The product has no price book entry for the opportunity's price book.</li>
+                        <li>The product or its entry is inactive.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide" data-section="sales-cloud">
+            <span class="lesson-label">Scenario</span>
+            <h2>Scenario: Enterprise Deal from Proposal to Forecast</h2>
+            <p style="margin-bottom:15px; color:#8b949e;">A rep moves an opportunity to Proposal, builds a quote from its line items, and syncs the approved quote back. The forecast must show the deal correctly.</p>
+            <div class="concept-diagram">
+                <div class="diagram-title">One deal, several Sales Cloud objects</div>
+                <div class="diagram-flow" style="--diagram-cols: 4;">
+                    <div class="diagram-node blue"><strong>Opportunity</strong><span>Stage and line items</span></div>
+                    <div class="diagram-node green"><strong>Quote</strong><span>Built from line items</span></div>
+                    <div class="diagram-node orange"><strong>Quote sync</strong><span>Mapped fields only</span></div>
+                    <div class="diagram-node purple"><strong>Forecast</strong><span>Category from stage</span></div>
+                </div>
+            </div>
+            <div class="two-col">
+                <div class="card">
+                    <h3>Steps</h3>
+                    <ol>
+                        <li>Add products through active price book entries.</li>
+                        <li>Create the quote from the opportunity.</li>
+                        <li>Sync the approved quote; only mapped fields update the opportunity.</li>
+                        <li>Review the forecast category and any adjustments.</li>
+                    </ol>
+                </div>
+                <div class="card highlight">
+                    <h3>What the learner must explain</h3>
+                    <ul>
+                        <li>Why a missing price book entry blocks the line item.</li>
+                        <li>Why a field not in the quote sync mapping does not change.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide" data-section="sales-cloud">
+            <span class="lesson-label">MCQ</span>
+            <h2>Sales Cloud Decision Checks</h2>
+            <div class="quiz-layout">
+                <p class="quiz-progress">Question 1 of 3</p>
+                <p class="quiz-question">A rep cannot add an inactive product to a new opportunity line item. What is the fix?</p>
+                <div class="quiz-options">
+                    <button class="quiz-option" data-correct="true" data-explanation="Correct. The product and its price book entry must be active to add a new line item.">Activate the product and its price book entry</button>
+                    <button class="quiz-option" data-correct="false" data-explanation="Changing the stage does not affect product activation.">Change the opportunity stage</button>
+                    <button class="quiz-option" data-correct="false" data-explanation="A custom object does not replace the standard product model here.">Create a custom product object</button>
+                </div>
+                <div class="note-box quiz-feedback"><strong class="quiz-feedback-title"></strong><p class="quiz-feedback-text" style="margin:8px 0 0;"></p></div>
+            </div>
+            <div class="quiz-layout">
+                <p class="quiz-progress">Question 2 of 3</p>
+                <p class="quiz-question">A quote is synced to its opportunity. Which fields change on the opportunity?</p>
+                <div class="quiz-options">
+                    <button class="quiz-option" data-correct="false" data-explanation="Sync does not update every field automatically.">All fields on the quote</button>
+                    <button class="quiz-option" data-correct="true" data-explanation="Correct. Only fields in the configured sync mapping update.">Only the fields mapped in the quote sync configuration</button>
+                    <button class="quiz-option" data-correct="false" data-explanation="Quote sync does not change the account.">Only the Account record</button>
+                </div>
+                <div class="note-box quiz-feedback"><strong class="quiz-feedback-title"></strong><p class="quiz-feedback-text" style="margin:8px 0 0;"></p></div>
+            </div>
+            <div class="quiz-layout">
+                <p class="quiz-progress">Question 3 of 3</p>
+                <p class="quiz-question">Which option best keeps forecasts accurate when opportunities change?</p>
+                <div class="quiz-options">
+                    <button class="quiz-option" data-correct="true" data-explanation="Correct. Forecast categories follow opportunity stages, so stage discipline and validation drive accuracy.">Keep stages and forecast categories aligned through the sales process and validation rules</button>
+                    <button class="quiz-option" data-correct="false" data-explanation="Editing reports does not change the underlying forecast data.">Edit the forecast report only</button>
+                    <button class="quiz-option" data-correct="false" data-explanation="Hiding fields does not enforce stage requirements.">Hide the stage field from users</button>
+                </div>
+                <div class="note-box quiz-feedback"><strong class="quiz-feedback-title"></strong><p class="quiz-feedback-text" style="margin:8px 0 0;"></p></div>
             </div>
         </div>
     </div>

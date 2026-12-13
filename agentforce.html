@@ -204,6 +204,12 @@
         <div class="slide">
             <span class="lesson-label">Architecture Example</span>
             <h2>How an Agent Works at Runtime</h2>
+            <div class="concept-diagram flow">
+                <div class="concept-node primary"><strong>Request</strong><span>Natural-language intent</span></div>
+                <div class="concept-node guard"><strong>Topic</strong><span>Route to approved scope</span></div>
+                <div class="concept-node action"><strong>Grounding</strong><span>Retrieve permitted context</span></div>
+                <div class="concept-node output"><strong>Action</strong><span>Flow, Apex, or integration</span></div>
+            </div>
             <p style="margin-bottom:15px;color:#8b949e;">Every conversation follows a controlled loop. The exact UI or channel may differ, but the architectural steps remain similar.</p>
             <div class="flow-diagram">
                 <div class="card fade-in"><strong>1. Receive</strong><br>The agent receives a natural-language request.</div>

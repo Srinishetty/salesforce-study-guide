@@ -175,6 +175,17 @@ Map&lt;String, Schema.SObjectType&gt; allObjects =
             <span class="lesson-label">Theory</span>
             <h2>Roll-Up Summary: What Salesforce Supports</h2>
             <p>A roll-up summary calculates a value on a master record from related detail records. Salesforce can support this natively only where the platform relationship also supports it.</p>
+            <div class="concept-diagram fade-in">
+                <div class="diagram-title">Standard roll-up flow</div>
+                <div class="diagram-flow" style="--diagram-cols:5">
+                    <div class="diagram-node blue"><strong>Detail record</strong>Child is inserted or changed</div>
+                    <div class="diagram-arrow">&#8594;</div>
+                    <div class="diagram-node purple"><strong>Relationship</strong>Master-Detail only</div>
+                    <div class="diagram-arrow">&#8594;</div>
+                    <div class="diagram-node green"><strong>Master field</strong>COUNT / SUM / MIN / MAX</div>
+                </div>
+                <div class="diagram-caption">Without a Master-Detail relationship, use an alternative custom roll-up method.</div>
+            </div>
             <div class="two-col">
                 <div>
                     <div class="card">
@@ -311,7 +322,7 @@ RollupEngine.recalculate(requests, parentIds);
 ) {
     if (request == null || parentIds.isEmpty()) return;
 
-    Map&lt;Id, Decimal&gt; counts = new Map&lt;Id, Decimal&gt;();
+    Map&lt;Id, Integer&gt; counts = new Map&lt;Id, Integer&gt;();
     for (Id parentId : parentIds) counts.put(parentId, 0);
 
     String query =
@@ -325,7 +336,7 @@ RollupEngine.recalculate(requests, parentIds);
 
     for (AggregateResult result : Database.query(query)) {
         Id parentId = (Id) result.get('parentId');
-        counts.put(parentId, (Decimal) result.get('recordCount'));
+        counts.put(parentId, (Integer) result.get('recordCount'));
     }
 
     SObjectType parentType = parentIds.iterator().next().getSObjectType();

@@ -425,6 +425,7 @@ wiredPageRef(pageRef) {
 
         <!-- SLIDE 8: Lifecycle Hooks -->
         <div class="slide">
+            <span class="lesson-label">Theory + Lifecycle</span>
             <h2>Lifecycle Hooks</h2>
             <div class="two-col">
                 <div>
@@ -587,7 +588,19 @@ wiredPageRef(ref) {         // We NEED reactive detection
 
         <!-- SLIDE 11: Data Flow — @api Properties Down, Events Up -->
         <div class="slide">
+            <span class="lesson-label">Theory + Example</span>
             <h2>Data Flow — @api Properties Down, Events Up</h2>
+            <div class="concept-diagram fade-in">
+                <div class="diagram-title">Parent and child communication</div>
+                <div class="diagram-flow" style="--diagram-cols:5">
+                    <div class="diagram-node blue"><strong>Parent</strong>Owns data and state</div>
+                    <div class="diagram-arrow">&#8595;<br>@api</div>
+                    <div class="diagram-node purple"><strong>Child</strong>Displays and edits a view</div>
+                    <div class="diagram-arrow">&#8593;<br>event</div>
+                    <div class="diagram-node green"><strong>Parent</strong>Receives detail and updates state</div>
+                </div>
+                <div class="diagram-caption">Pass data down, dispatch changes up, and keep server calls in the appropriate component boundary.</div>
+            </div>
             <p style="margin-bottom:10px; color:#8b949e;">A common pattern for shared state is to let a parent pass public properties down and let children request changes with events. Children can also keep local state; choose ownership boundaries that fit the component design.</p>
             <div class="flow-diagram" id="dataflow">
                 <!-- Parent box -->
@@ -2542,8 +2555,13 @@ export default class DynamicRenderer extends LightningElement {
         // e.g., 'c/customReturnTable'
         
         try {
-            const module = await import(componentName);
-            this.componentConstructor = module.default;
+            // import() needs literal specifiers, so the component is mapped explicitly
+            const loaders = {
+                'c/customReturnTable': () => import('c/customReturnTable')
+            };
+            const load = loaders[componentName];
+            if (!load) throw new Error('Unknown component: ' + componentName);
+            this.componentConstructor = (await load()).default;
         } catch (e) {
             // Fallback to default component
             const fallback = await import('c/defaultTable');
@@ -2579,9 +2597,12 @@ async handleTabActive(event) {
     
     if (!this._loadedModules[tabName]) {
         // Only fetch the JS bundle NOW
-        this._loadedModules[tabName] = await import(
-            `c/${this.tabConfig[tabName].component}`
-        );
+        // import() needs literal specifiers, so each tab is mapped explicitly
+        const loaders = {
+            returns: () => import('c/returnsTable'),
+            shipments: () => import('c/shipmentsGrid')
+        };
+        this._loadedModules[tabName] = await loaders[tabName]();
     }
     
     this.activeConstructor = this._loadedModules[tabName].default;
@@ -2597,7 +2618,7 @@ async handleTabActive(event) {
                         <h3>⚠️ Constraints & Gotchas</h3>
                         <ul>
                             <li><strong>Only custom components</strong> — Can't dynamically import base components (lightning-input etc). They're always available.</li>
-                            <li><strong>String must be static-analyzable</strong> — <code>import('c/' + name)</code> works. <code>import(variable)</code> does NOT. The 'c/' prefix must be a literal string.</li>
+                            <li><strong>String must be static-analyzable</strong> — <code>import('c/' + name)</code> works. <code>import(variable)</code> and <code>import('c/' + name)</code> are not supported.</li>
                             <li><strong>No HMR</strong> — Dynamic imports aren't hot-reloaded in dev. You must refresh the page to see changes.</li>
                             <li><strong>@api properties</strong> — Dynamically rendered component receives @api props via the template attributes. You can't call @api methods until after render (use renderedCallback guard).</li>
                             <li><strong>Event listening</strong> — Events from dynamic component bubble normally. Parent listens with standard on* handlers in template.</li>
@@ -3711,7 +3732,7 @@ wiredResult({ data, error }) {
                         <code>if:true</code> over <code>class toggle</code><br>
                         Unique <code>key</code> on iterations<br>
                         Debounce user input<br>
-                        Lazy-load w/ <code>lwc:dynamic</code><br>
+                        Lazy-load w/ <code>&lt;lwc:component lwc:is&gt;</code><br>
                         <code>renderedCallback</code> guard flag
                     </div>
                     <div style="background:#161b22; padding:10px; border-radius:6px;">
@@ -3953,7 +3974,7 @@ export default class SecureComp extends LightningElement {
                     <tr><td>When does renderedCallback fire?</td><td>After each render, not just the first. Avoid changing reactive state or wire configuration there because it can cause repeated rendering. Prefer declarative listeners; use a guard for one-time DOM work.</td></tr>
                     <tr><td>What is errorCallback?</td><td>Fires when a child component throws during rendering. Receives (error, stack). Used as an error boundary — parent catches child's render error and shows fallback UI. Does NOT catch errors in event handlers or async code.</td></tr>
                     <tr><td>What are lwc:if, lwc:elseif, lwc:else?</td><td>Modern conditional directives (replaced if:true/if:false). Guarantee mutual exclusivity — only one branch renders. Applied to &lt;template&gt; tags. lwc:if={condition} evaluates truthy/falsy.</td></tr>
-                    <tr><td>Why use lwc:if/elseif/else instead of if:true/if:false?</td><td>Salesforce recommends the newer directives because they evaluate conditions more efficiently and support a clear chained conditional. The older directives are still documented but are no longer recommended; they were not deprecated because both branches can render simultaneously.</td></tr>
+                    <tr><td>Why use lwc:if/elseif/else instead of if:true/if:false?</td><td>Salesforce recommends the newer directives for chained conditionals. The older if:true/if:false directives are no longer recommended and may be deprecated in a future release.</td></tr>
                     <tr><td>What is for:each and what is the key?</td><td>Iterates over arrays: for:each={items} for:item="item". key={item.id} is REQUIRED — must be a unique stable identifier (NOT array index). Key enables efficient DOM diffing (only changed items re-render).</td></tr>
                     <tr><td>Why NOT use index as key?</td><td>If you delete item at index 2, all items after it shift. LWC thinks items 2,3,4,5... ALL changed (new key mapping) → destroys and recreates every DOM element. With stable IDs, only the deleted one is removed.</td></tr>
                     <tr><td>What is iterator:it vs for:each?</td><td>iterator provides {value, index, first, last} properties. Useful for special styling (first/last item). for:each is simpler when you don't need first/last detection. Both work — for:each is more common.</td></tr>
@@ -4001,7 +4022,7 @@ export default class SecureComp extends LightningElement {
                     <tr><td>What is refreshApex?</td><td>Forces a @wire to re-fetch from server (bypasses client cache). Must pass the RAW wire result reference (not .data). Store it: @wire(fn) wired(result) { this._wired = result; }. Then: await refreshApex(this._wired).</td></tr>
                     <tr><td>How do you notify LDS after an Apex mutation?</td><td>Call <code>notifyRecordUpdateAvailable([{recordId}])</code> for records whose LDS cache may be stale. Use <code>refreshApex()</code> for data provisioned by an Apex wire. <code>getRecordNotifyChange</code> is deprecated.</td></tr>
                     <tr><td>Wire fires with undefined data — why?</td><td>Wire provisions in 2 phases: (1) {data: undefined, error: undefined} immediately, (2) {data: actual, error: null} after fetch. Always guard: if (data) { process } if (error) { handle }. Don't assume data exists on first call.</td></tr>
-                    <tr><td>What are Lightning Data Service (LDS) adapters?</td><td>Built-in wire adapters: getRecord, getRecords, getFieldValue, getObjectInfo, getPicklistValues, createRecord, updateRecord, deleteRecord. They cache, batch, and deduplicate server calls automatically.</td></tr>
+                    <tr><td>What are Lightning Data Service (LDS) adapters?</td><td>Built-in wire adapters: getRecord, getRecords, getFieldValue, getObjectInfo, getPicklistValues. createRecord, updateRecord, and deleteRecord are imperative functions that return Promises. They cache, batch, and deduplicate server calls automatically.</td></tr>
                     <tr><td>How do you handle Apex errors in LWC?</td><td>Imperative: try/catch → error.body.message (AuraHandled), error.body.output.errors[0].message (DML), or error.body[0].message (array). Wire: destructure {error} → same shapes. Use reduceErrors() utility to normalize.</td></tr>
                     <tr><td>Can Apex return complex types to LWC?</td><td>Yes — wrapper classes, Map&lt;String,Object&gt;, List&lt;SObject&gt;, custom inner classes. LWC receives as plain JavaScript objects/arrays. JSON serialization happens automatically. Avoid circular references.</td></tr>
                     <tr><td>What is continuation in LWC?</td><td>For long-running callouts (>5 seconds). Apex Continuation class allows async HTTP callouts without hitting 120-second transaction limit. LWC calls the method normally but response is deferred. Limited to 3 concurrent continuations.</td></tr>
@@ -4919,11 +4940,207 @@ export default class CustomLookup extends LightningElement {
                     🎯 Key Principle: <strong style="color:#58a6ff;">@api properties down, Events up, Apex centralized</strong>
                 </p>
                 <p class="fade-in delay-2" style="margin-top:15px; font-size:1em; color:#8b949e;">
-                    📖 62 slides | 90+ Questions | Beginner → Master | Modern LWC Features
+                    📖 70 slides | 90+ Questions | Beginner → Master | Modern LWC Features
                 </p>
             </div>
         </div>
 
+
+        <!-- LWC LEARNING PATH -->
+        <div class="slide" data-section="lwc">
+            <span class="lesson-label">Learning Path</span>
+            <h2>Learn LWC in Connected Steps</h2>
+            <p style="margin-bottom:15px; color:#8b949e;">Each LWC topic follows the same loop: understand the rule, write a small example, apply it in a scenario, then choose the right design.</p>
+            <div class="concept-diagram">
+                <div class="diagram-title">The repeatable LWC learning loop</div>
+                <div class="diagram-flow" style="--diagram-cols: 4;">
+                    <div class="diagram-node blue"><strong>Theory</strong><span>Know the rule</span></div>
+                    <div class="diagram-node green"><strong>Example</strong><span>Write a small component</span></div>
+                    <div class="diagram-node orange"><strong>Scenario</strong><span>Combine the concepts</span></div>
+                    <div class="diagram-node purple"><strong>Decision</strong><span>Explain the design</span></div>
+                </div>
+            </div>
+            <div class="three-col">
+                <div class="card"><h3>1. Data in</h3><p>@api properties and wire adapters bring data into a component.</p></div>
+                <div class="card"><h3>2. Events out</h3><p>Child components dispatch CustomEvents; parents listen and decide.</p></div>
+                <div class="card"><h3>3. Server work</h3><p>Apex calls and refresh strategies keep the UI in sync after changes.</p></div>
+            </div>
+        </div>
+
+        <!-- LWC EXAMPLE 1: Reactive data in and events out -->
+        <div class="slide" data-section="lwc">
+            <span class="lesson-label">Example</span>
+            <h2>Example: Data In, Events Out</h2>
+            <div class="two-col">
+                <div>
+                    <div class="card">
+                        <h3>Child component (orderList.js)</h3>
+<pre><code>import { LightningElement, api, wire } from 'lwc';
+import getOpenOrders from '@salesforce/apex/OrderController.getOpenOrders';
+
+export default class OrderList extends LightningElement {
+    @api accountId;
+    orders = [];
+
+    @wire(getOpenOrders, { accountId: '$accountId' })
+    wiredOrders({ data, error }) {
+        if (data) this.orders = data;
+        else if (error) this.orders = [];
+    }
+
+    handleSelect(event) {
+        this.dispatchEvent(new CustomEvent('orderselect', {
+            detail: { orderId: event.currentTarget.dataset.id }
+        }));
+    }
+}</code></pre>
+                    </div>
+                </div>
+                <div>
+                    <div class="card highlight">
+                        <h3>Child template and parent wiring</h3>
+<pre><code>&lt;!-- orderList.html --&gt;
+&lt;template lwc:if={orders.length}&gt;
+    &lt;template for:each={orders} for:item="order"&gt;
+        &lt;li key={order.Id} data-id={order.Id}
+            onclick={handleSelect}&gt;{order.Name}&lt;/li&gt;
+    &lt;/template&gt;
+&lt;/template&gt;
+&lt;template lwc:else&gt;
+    &lt;p&gt;No open orders.&lt;/p&gt;
+&lt;/template&gt;
+
+&lt;!-- parent template --&gt;
+&lt;c-order-list account-id={recordId}
+    onorderselect={handleOrderSelect}&gt;&lt;/c-order-list&gt;</code></pre>
+                    </div>
+                    <div class="card">
+                        <h3>Rules to remember</h3>
+                        <ul>
+                            <li>The child never edits parent-owned data; it dispatches an event.</li>
+                            <li><code>$accountId</code> makes the wire re-run when the parameter changes.</li>
+                            <li><code>key</code> is required in <code>for:each</code>.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- LWC EXAMPLE 2: Imperative save with error handling -->
+        <div class="slide" data-section="lwc">
+            <span class="lesson-label">Example</span>
+            <h2>Example: Imperative Save and Feedback</h2>
+            <div class="two-col">
+                <div class="card">
+                    <h3>Save with a toast and error state</h3>
+<pre><code>import { LightningElement, api } from 'lwc';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import saveOrder from '@salesforce/apex/OrderController.saveOrder';
+
+export default class OrderEditor extends LightningElement {
+    @api order;
+    errorMessage = '';
+
+    async handleSave() {
+        this.errorMessage = '';
+        try {
+            await saveOrder({ order: this.order });
+            this.dispatchEvent(new ShowToastEvent({
+                title: 'Saved', variant: 'success'
+            }));
+            this.dispatchEvent(new CustomEvent('saved'));
+        } catch (error) {
+            this.errorMessage = error.body?.message ?? 'Save failed';
+        }
+    }
+}</code></pre>
+                    </div>
+                </div>
+                <div>
+                    <div class="card highlight">
+                        <h3>Why this shape</h3>
+                        <ul>
+                            <li>Imperative Apex runs only when the user acts, such as clicking Save.</li>
+                            <li>The catch block turns server errors into visible UI state.</li>
+                            <li>The parent learns about success through an event, not by reading child state.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- LWC CAPSTONE -->
+        <div class="slide" data-section="lwc">
+            <span class="lesson-label">Scenario</span>
+            <h2>Capstone: Account Order Review</h2>
+            <p style="margin-bottom:15px; color:#8b949e;">On an Account record page, a parent panel shows open orders in a child list. Selecting an order opens an editor. After a successful save, the list refreshes and any error stays visible in the editor.</p>
+            <div class="concept-diagram">
+                <div class="diagram-title">One feature, several LWC concepts</div>
+                <div class="diagram-flow" style="--diagram-cols: 5;">
+                    <div class="diagram-node blue"><strong>Parent</strong><span>Owns selected order</span></div>
+                    <div class="diagram-node green"><strong>List</strong><span>@api + wire</span></div>
+                    <div class="diagram-node purple"><strong>Event</strong><span>orderselect up</span></div>
+                    <div class="diagram-node orange"><strong>Editor</strong><span>Imperative save</span></div>
+                    <div class="diagram-node red"><strong>Refresh</strong><span>refreshApex after save</span></div>
+                </div>
+            </div>
+            <div class="two-col">
+                <div class="card">
+                    <h3>Build order</h3>
+                    <ol>
+                        <li>Pass <code>recordId</code> down as an <code>@api</code> property.</li>
+                        <li>Wire open orders with a reactive parameter.</li>
+                        <li>Dispatch an event on row click; the parent stores the selection.</li>
+                        <li>Save from the editor, show a toast, and refresh the list.</li>
+                        <li>Keep the error message visible when the save fails.</li>
+                    </ol>
+                </div>
+                <div class="card highlight">
+                    <h3>What the learner must explain</h3>
+                    <ul>
+                        <li>Why the child does not change the parent's selected record directly.</li>
+                        <li>Why a reactive wire parameter is better than reading the value once.</li>
+                        <li>What the user sees when the server rejects the save.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- LWC MCQ CHECKS -->
+        <div class="slide" data-section="lwc">
+            <span class="lesson-label">MCQ</span>
+            <h2>LWC Decision Checks</h2>
+            <div class="quiz-layout">
+                <p class="quiz-progress">Question 1 of 3</p>
+                <p class="quiz-question">A child list must tell the parent that a row was selected. What should it do?</p>
+                <div class="quiz-options">
+                    <button class="quiz-option" data-correct="false" data-explanation="A child should not reach into parent state.">Set a property on the parent component directly</button>
+                    <button class="quiz-option" data-correct="true" data-explanation="Correct. Events carry data up, and the parent decides what to do.">Dispatch a CustomEvent that the parent handles</button>
+                    <button class="quiz-option" data-correct="false" data-explanation="Global DOM queries couple components and break encapsulation.">Query the parent with document.querySelector</button>
+                </div>
+                <div class="note-box quiz-feedback"><strong class="quiz-feedback-title"></strong><p class="quiz-feedback-text" style="margin:8px 0 0;"></p></div>
+            </div>
+            <div class="quiz-layout">
+                <p class="quiz-progress">Question 2 of 3</p>
+                <p class="quiz-question">The parent changes accountId. How should the wired list update?</p>
+                <div class="quiz-options">
+                    <button class="quiz-option" data-correct="false" data-explanation="Reading the value once in connectedCallback misses later changes.">Read accountId once in connectedCallback</button>
+                    <button class="quiz-option" data-correct="true" data-explanation="Correct. A reactive wire parameter re-runs the adapter when the value changes.">Use a reactive wire parameter such as $accountId</button>
+                    <button class="quiz-option" data-correct="false" data-explanation="Polling adds load and is unnecessary when the value is reactive.">Poll the server with setInterval</button>
+                </div>
+                <div class="note-box quiz-feedback"><strong class="quiz-feedback-title"></strong><p class="quiz-feedback-text" style="margin:8px 0 0;"></p></div>
+            </div>
+            <div class="quiz-layout">
+                <p class="quiz-progress">Question 3 of 3</p>
+                <p class="quiz-question">The save is rejected by the server. What is the right UI behavior?</p>
+                <div class="quiz-options">
+                    <button class="quiz-option" data-correct="false" data-explanation="Silent failure hides the problem from the user.">Close the editor and assume it saved</button>
+                    <button class="quiz-option" data-correct="true" data-explanation="Correct. Catch the error and show the message while keeping the user's edits.">Catch the error, show the message, and keep the editor open</button>
+                    <button class="quiz-option" data-correct="false" data-explanation="Clearing the record discards the user's work.">Clear the record and reload the page</button>
+                </div>
+                <div class="note-box quiz-feedback"><strong class="quiz-feedback-title"></strong><p class="quiz-feedback-text" style="margin:8px 0 0;"></p></div>
+            </div>
+        </div>
 
         <!-- ================================================== -->
     </div> <!-- end .deck -->

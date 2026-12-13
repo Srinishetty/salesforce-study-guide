@@ -172,7 +172,7 @@
                         <ul>
                             <li>Articles are grouped by data category and article type.</li>
                             <li>Use record types to define different article structures.</li>
-                            <li>Publish articles in draft, review, or published status.</li>
+                            <li>Knowledge articles have Draft, Published, or Archived status.</li>
                         </ul>
                     </div>
                     <div class="card fade-in delay-1">
@@ -230,6 +230,110 @@
                         </ul>
                     </div>
                 </div>
+            </div>
+        </div>
+
+        <div class="slide" data-section="service-cloud">
+            <span class="lesson-label">Learning Path</span>
+            <h2>Learn Service Cloud in Connected Steps</h2>
+            <p style="margin-bottom:15px; color:#8b949e;">Each Service Cloud topic follows one loop: learn the rule, follow a small example, apply it in a support scenario, then check the decision.</p>
+            <div class="concept-diagram">
+                <div class="diagram-title">The repeatable Service Cloud learning loop</div>
+                <div class="diagram-flow" style="--diagram-cols: 4;">
+                    <div class="diagram-node blue"><strong>Theory</strong><span>Know the case and routing model</span></div>
+                    <div class="diagram-node green"><strong>Example</strong><span>Trace one work item</span></div>
+                    <div class="diagram-node orange"><strong>Scenario</strong><span>Route a real support case</span></div>
+                    <div class="diagram-node purple"><strong>Decision</strong><span>Flow, rule, or Apex?</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide" data-section="service-cloud">
+            <span class="lesson-label">Example</span>
+            <h2>Example: Route a Case by Queue and Skill</h2>
+            <div class="two-col">
+                <div class="card">
+                    <h3>Routing path</h3>
+<pre><code>Case created (Origin = Web, Language = Spanish)
+  Omni-Channel routing configuration on the Case queue
+    Queue: Tier 1 Support
+    Skill-based routing: agents with the Spanish skill
+  Result: Case offered to an available, skilled agent</code></pre>
+                </div>
+                <div class="card highlight">
+                    <h3>Key points</h3>
+                    <ul>
+                        <li>Queues hold work until an agent accepts it.</li>
+                        <li>Skills narrow who can receive the work item.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide" data-section="service-cloud">
+            <span class="lesson-label">Scenario</span>
+            <h2>Scenario: Web Case with a Knowledge Answer</h2>
+            <p style="margin-bottom:15px; color:#8b949e;">A customer submits a password question through the web form. The case routes to a skilled agent, who finds a published article and sends it. A record-triggered flow handles the simple status update.</p>
+            <div class="concept-diagram">
+                <div class="diagram-title">One case, several Service Cloud features</div>
+                <div class="diagram-flow" style="--diagram-cols: 4;">
+                    <div class="diagram-node blue"><strong>Web-to-case</strong><span>Case created</span></div>
+                    <div class="diagram-node green"><strong>Omni-Channel</strong><span>Queue and skills</span></div>
+                    <div class="diagram-node orange"><strong>Knowledge</strong><span>Find the published article</span></div>
+                    <div class="diagram-node purple"><strong>Flow</strong><span>Update case status</span></div>
+                </div>
+            </div>
+            <div class="two-col">
+                <div class="card">
+                    <h3>Steps</h3>
+                    <ol>
+                        <li>The case enters the queue and is offered to a skilled agent.</li>
+                        <li>The agent searches Knowledge; only articles visible to the agent appear.</li>
+                        <li>The agent sends the answer and the flow updates the case status.</li>
+                    </ol>
+                </div>
+                <div class="card highlight">
+                    <h3>What the learner must explain</h3>
+                    <ul>
+                        <li>Why queues and skills work together.</li>
+                        <li>Why a flow fits this status update.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide" data-section="service-cloud">
+            <span class="lesson-label">MCQ</span>
+            <h2>Service Cloud Decision Checks</h2>
+            <div class="quiz-layout">
+                <p class="quiz-progress">Question 1 of 3</p>
+                <p class="quiz-question">Cases must go only to agents who speak Spanish. What should you configure?</p>
+                <div class="quiz-options">
+                    <button class="quiz-option" data-correct="true" data-explanation="Correct. Skill-based routing sends work only to agents with the required skill.">Skill-based routing with a Spanish skill</button>
+                    <button class="quiz-option" data-correct="false" data-explanation="A public group alone does not check language skills.">A public group that lists agents</button>
+                    <button class="quiz-option" data-correct="false" data-explanation="A report shows work but does not route it.">A dashboard that shows Spanish cases</button>
+                </div>
+                <div class="note-box quiz-feedback"><strong class="quiz-feedback-title"></strong><p class="quiz-feedback-text" style="margin:8px 0 0;"></p></div>
+            </div>
+            <div class="quiz-layout">
+                <p class="quiz-progress">Question 2 of 3</p>
+                <p class="quiz-question">An agent cannot see a Knowledge article that others can. What is the most likely cause?</p>
+                <div class="quiz-options">
+                    <button class="quiz-option" data-correct="true" data-explanation="Correct. Data category visibility controls which articles each user can access.">The article's data category is not visible to the agent</button>
+                    <button class="quiz-option" data-correct="false" data-explanation="The browser cache does not control Knowledge visibility.">The browser cache is out of date</button>
+                    <button class="quiz-option" data-correct="false" data-explanation="Article type does not restrict visibility by itself.">The article type is set to Text</button>
+                </div>
+                <div class="note-box quiz-feedback"><strong class="quiz-feedback-title"></strong><p class="quiz-feedback-text" style="margin:8px 0 0;"></p></div>
+            </div>
+            <div class="quiz-layout">
+                <p class="quiz-progress">Question 3 of 3</p>
+                <p class="quiz-question">A case status must update when an agent closes a task. Which tool fits best?</p>
+                <div class="quiz-options">
+                    <button class="quiz-option" data-correct="true" data-explanation="Correct. A record-triggered flow handles simple, single-object automation declaratively.">A record-triggered flow on the single case</button>
+                    <button class="quiz-option" data-correct="false" data-explanation="Apex is not needed for a simple single-object update.">A complex Apex batch job</button>
+                    <button class="quiz-option" data-correct="false" data-explanation="Omni-Channel routes work; it does not change case status.">An Omni-Channel routing configuration</button>
+                </div>
+                <div class="note-box quiz-feedback"><strong class="quiz-feedback-title"></strong><p class="quiz-feedback-text" style="margin:8px 0 0;"></p></div>
             </div>
         </div>
     </div>

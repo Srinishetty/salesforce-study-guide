@@ -361,7 +361,7 @@
                 <div class="natural-body">
                     <span class="speaker">You:</span>
                     <span class="speech">"Honestly, JSON is just the standard format we use to pass data back and forth in APIs. It's built on key-value pairs wrapped in curly braces."</span>
-                    <span class="speech">"In Apex, I handle it mainly using wrapper classes. If an external system sends us a JSON payload, I don't try to parse it string by string. I build a Wrapper Class that matches the structure, and just run `JSON.deserialize()`. It automatically dumps the JSON data straight into my Apex variables."</span>
+                    <span class="speech">"In Apex, I handle it mainly using wrapper classes. If an external system sends us a JSON payload, I don't try to parse it string by string. I build a Wrapper Class that matches the structure, and just run `JSON.deserialize(jsonString, MyWrapper.class)`. It automatically dumps the JSON data straight into my Apex variables."</span>
                 </div>
             </div>
         </div>

@@ -95,8 +95,15 @@ for (Contact c : contacts) {
 
         <!-- APEX SLIDE 3: Apex Fundamentals -->
         <div class="slide" data-section="apex">
+            <span class="lesson-label">Theory</span>
             <h2>Apex Fundamentals — What Makes It Different</h2>
             <p style="margin-bottom:15px; color:#8b949e;">Apex looks like Java but runs inside Salesforce. It has built-in database access, automatic governor limits, and is designed for multi-tenant cloud computing.</p>
+            <div class="concept-sequence">
+                <div class="concept-node primary"><strong>Request</strong><span>User action or platform event</span></div>
+                <div class="concept-node action"><strong>Apex Service</strong><span>Validate and apply rules</span></div>
+                <div class="concept-node guard"><strong>Salesforce Data</strong><span>SOQL, DML, sharing</span></div>
+                <div class="concept-node output"><strong>Response</strong><span>Result or controlled error</span></div>
+            </div>
             <div class="two-col">
                 <div>
                     <div class="card fade-in">
@@ -356,7 +363,14 @@ for (Database.SaveResult sr : results) {
 
         <!-- APEX SLIDE 5: Triggers -->
         <div class="slide" data-section="apex">
+            <span class="lesson-label">Pattern</span>
             <h2>Triggers — Automating on Record Changes</h2>
+            <div class="concept-diagram flow">
+                <div class="concept-node primary"><strong>Record Event</strong><span>Insert, update, or delete</span></div>
+                <div class="concept-node action"><strong>Thin Trigger</strong><span>Route context to a handler</span></div>
+                <div class="concept-node guard"><strong>Handler</strong><span>Collect IDs and validate</span></div>
+                <div class="concept-node output"><strong>Set-Based DML</strong><span>One secure update step</span></div>
+            </div>
             <p style="margin-bottom:15px; color:#8b949e;">Triggers execute Apex code before or after DML events on records. Always use a handler pattern — never put logic directly in the trigger.</p>
             <p style="margin-bottom:15px; color:#8b949e;"><strong>Quick recall:</strong> Trigger skeleton = <code>trigger Name on Object(events) { if (Trigger.isBefore) { ... } if (Trigger.isAfter) { ... } }</code>. Then delegate to handler methods by event.</p>
             <div class="two-col">
@@ -464,7 +478,7 @@ trigger AccountTrigger on Account (
                             <tr><td>DML rows</td><td><strong>10,000</strong> records</td></tr>
                             <tr><td>Callouts</td><td><strong>100</strong> per transaction</td></tr>
                             <tr><td>CPU time</td><td><strong>10,000 ms</strong></td></tr>
-                            <tr><td>Heap size</td><td><strong>6 MB</strong> (sync) / 12 MB (async)</td></tr>
+                            <tr><td>Heap size</td><td><strong>10 MB</strong> (sync) / 25 MB (async)</td></tr>
                             <tr><td>Future calls</td><td><strong>50</strong> per transaction</td></tr>
                         </table>
                     </div>
@@ -612,7 +626,7 @@ Map&lt;Id, Account&gt; m = new Map&lt;Id, Account&gt;(
 public class CalloutService {
     @future(callout=true)
     public static void sendToExternal(Set&lt;Id&gt; recordIds) {
-        // Higher limits: 60s timeout, 12MB heap
+        // Async context: 25 MB heap; 12 MB callout request/response
         List&lt;Account&gt; accts = [SELECT Name, Phone
             FROM Account WHERE Id IN :recordIds];
         // Make HTTP callout...
@@ -1100,6 +1114,174 @@ String msg = System.Label.Error_Required_Field;
                     <p><a href="https://www.codesteps.dev/" target="_blank" rel="noopener noreferrer">I just launched CodeSteps.dev, free interactive programming lessons for complete beginners</a>. CodeSteps.dev focuses on JavaScript, the language used by Lightning Web Components.</p>
                 </div>
             </div>
+        </div>
+
+        <!-- APEX SLIDE 14: Guided Learning Path -->
+        <div class="slide" data-section="apex">
+            <span class="lesson-label">Learning Path</span>
+            <h2>Learn Apex in Connected Steps</h2>
+            <p style="margin-bottom:15px; color:#8b949e;">Every topic should answer four questions: what is the idea, what is the smallest useful code pattern, where would it be used, and can you choose the right implementation?</p>
+            <div class="concept-diagram">
+                <div class="diagram-title">The repeatable Apex learning loop</div>
+                <div class="diagram-flow" style="--diagram-cols: 4;">
+                    <div class="diagram-node blue"><strong>Theory</strong><span>Understand the rule</span></div>
+                    <div class="diagram-node green"><strong>Example</strong><span>Write a small pattern</span></div>
+                    <div class="diagram-node orange"><strong>Scenario</strong><span>Apply related concepts</span></div>
+                    <div class="diagram-node purple"><strong>Decision</strong><span>Explain why it scales</span></div>
+                </div>
+                <div class="diagram-caption">Repeat the loop for each topic, then use a capstone to connect the group.</div>
+            </div>
+            <div class="three-col">
+                <div class="card"><h3>1. Build the foundations</h3><p>Classes, methods, data types, collections, and object-oriented thinking.</p><p><strong>Small example:</strong> turn a list of records into a map keyed by Id.</p></div>
+                <div class="card"><h3>2. Work with Salesforce data</h3><p>SOQL, DML, security, and governor limits as one transaction design problem.</p><p><strong>Small example:</strong> query once, modify a list, update once.</p></div>
+                <div class="card"><h3>3. Design production code</h3><p>Triggers, handlers, services, async processing, errors, and tests.</p><p><strong>Small example:</strong> route a trigger event to a bulk-safe service.</p></div>
+            </div>
+            <div class="note-box"><strong>Learning rule:</strong> do not move on because a learner has seen syntax. Move on when they can describe the trade-off and apply the pattern to a new requirement.</div>
+        </div>
+
+        <!-- APEX SLIDE 15: Focused Examples -->
+        <div class="slide" data-section="apex">
+            <span class="lesson-label">Example</span>
+            <h2>Focused Examples Before the Capstone</h2>
+            <p style="margin-bottom:15px; color:#8b949e;">Each example is intentionally small. The goal is to isolate one Apex idea before combining it with the others.</p>
+            <div class="two-col">
+                <div>
+                    <div class="card fade-in">
+                        <h3>Collections: create a lookup</h3>
+<pre><code>Set&lt;Id&gt; accountIds = new Set&lt;Id&gt;();
+for (Order__c order : orders) {
+    accountIds.add(order.Account__c);
+}
+
+Map&lt;Id, Account&gt; accountsById = new Map&lt;Id, Account&gt;([
+    SELECT Id, Name FROM Account WHERE Id IN :accountIds
+]);</code></pre>
+                        <p><strong>Why:</strong> the Set removes duplicate Ids and the Map makes each parent lookup efficient.</p>
+                    </div>
+                    <div class="card fade-in delay-1">
+                        <h3>Service logic: collect, then update</h3>
+<pre><code>List&lt;Order__c&gt; ready = new List&lt;Order__c&gt;();
+for (Order__c order : orders) {
+    if (order.Total__c &gt; 0) {
+        order.Status__c = 'Ready';
+        ready.add(order);
+    }
+}
+if (!ready.isEmpty()) update ready;</code></pre>
+                        <p><strong>Why:</strong> business rules stay separate from the DML statement, and one transaction handles the batch.</p>
+                    </div>
+                </div>
+                <div>
+                    <div class="card highlight fade-in delay-1">
+                        <h3>Trigger: route only</h3>
+<pre><code>trigger OrderTrigger on Order__c (after insert, after update) {
+    OrderTriggerHandler.handle(Trigger.new, Trigger.oldMap);
+}
+
+public class OrderTriggerHandler {
+    public static void handle(
+        List&lt;Order__c&gt; newOrders,
+        Map&lt;Id, Order__c&gt; oldMap) {
+        OrderService.process(newOrders, oldMap);
+    }
+}</code></pre>
+                        <p><strong>Why:</strong> the trigger is easy to read and the service can be called from tests, Flow, or another Apex entry point.</p>
+                    </div>
+                    <div class="card fade-in delay-2">
+                        <h3>Test: prove behavior at scale</h3>
+<pre><code>@IsTest
+static void processBulkOrders() {
+    List&lt;Order__c&gt; orders = TestDataFactory.orders(200);
+    insert orders;
+
+    Test.startTest();
+    OrderService.process(orders, new Map&lt;Id, Order__c&gt;());
+    Test.stopTest();
+
+    for (Order__c order : [SELECT Status__c FROM Order__c]) {
+        System.assertEquals('Ready', order.Status__c);
+    }
+}</code></pre>
+                        <p><strong>Why:</strong> the test checks the result and protects the bulk behavior, not just code coverage.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- APEX SLIDE 16: Integrated Capstone -->
+        <div class="slide" data-section="apex">
+            <span class="lesson-label">Scenario</span>
+            <h2>Capstone: Bulk Order Readiness</h2>
+            <p style="margin-bottom:15px; color:#8b949e;">A sales team imports up to 200 orders at once. An order is ready only when its account is active, its total is positive, and its status changed to Submitted.</p>
+            <div class="concept-diagram">
+                <div class="diagram-title">One Apex transaction, many concepts</div>
+                <div class="diagram-flow" style="--diagram-cols: 5;">
+                    <div class="diagram-node blue"><strong>Trigger</strong><span>after insert/update</span></div>
+                    <div class="diagram-node purple"><strong>Handler</strong><span>filter status changes</span></div>
+                    <div class="diagram-node green"><strong>Service</strong><span>query accounts once</span></div>
+                    <div class="diagram-node orange"><strong>Collections</strong><span>Set and Map lookups</span></div>
+                    <div class="diagram-node red"><strong>DML + Test</strong><span>update once, assert 200</span></div>
+                </div>
+            </div>
+            <div class="two-col">
+                <div class="card">
+                    <h3>Implementation brief</h3>
+                    <ol>
+                        <li>Keep the trigger thin and send the batch to a handler.</li>
+                        <li>Use <code>oldMap</code> to process only orders whose status changed to <code>Submitted</code>.</li>
+                        <li>Collect Account Ids in a Set and query active accounts once.</li>
+                        <li>Use a Map for account lookup, mark eligible orders as <code>Ready</code>, and update the list once.</li>
+                        <li>Write a test for one order, a rejected order, and 200 orders.</li>
+                    </ol>
+                </div>
+                <div class="card highlight">
+                    <h3>What the learner must explain</h3>
+                    <ul>
+                        <li>Why a query or DML statement inside the loop fails at scale.</li>
+                        <li>Why <code>after</code> is appropriate when updating related records or using the saved Id.</li>
+                        <li>Why a service method is easier to test than logic embedded in the trigger.</li>
+                        <li>What should happen when the account is missing, inactive, or inaccessible.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- APEX SLIDE 17: Scenario Checks -->
+        <div class="slide" data-section="apex">
+            <span class="lesson-label">MCQ</span>
+            <h2>Capstone Decision Checks</h2>
+            <p style="margin-bottom:15px; color:#8b949e;">These questions test implementation choices, not memorized definitions.</p>
+            <div class="quiz-layout">
+                <p class="quiz-progress">Question 1 of 3</p>
+                <p class="quiz-question">The import contains 200 orders. Which design is safest?</p>
+                <div class="quiz-options">
+                    <button class="quiz-option" data-correct="true" data-explanation="Bulk collections keep queries and DML independent of record count.">Collect Account Ids, query once, then update one list</button>
+                    <button class="quiz-option" data-correct="false" data-explanation="A query inside the loop runs once per order and hits the 100-query limit at scale.">Query the Account inside each order loop</button>
+                    <button class="quiz-option" data-correct="false" data-explanation="Updating one record at a time hits the 150-DML limit and ignores bulk design.">Update each order immediately after validation</button>
+                </div>
+                <div class="note-box quiz-feedback"><strong class="quiz-feedback-title"></strong><p class="quiz-feedback-text" style="margin:8px 0 0;"></p></div>
+            </div>
+            <div class="quiz-layout">
+                <p class="quiz-progress">Question 2 of 3</p>
+                <p class="quiz-question">Where should the business rule live?</p>
+                <div class="quiz-options">
+                    <button class="quiz-option" data-correct="false" data-explanation="Logic in the trigger body cannot be reused or tested in isolation.">Directly in the trigger body</button>
+                    <button class="quiz-option" data-correct="true" data-explanation="A thin trigger and a reusable service make the rule easier to test and reuse.">In a service called through a handler</button>
+                    <button class="quiz-option" data-correct="false" data-explanation="Production code cannot live only in a test class.">Only in the test class</button>
+                </div>
+                <div class="note-box quiz-feedback"><strong class="quiz-feedback-title"></strong><p class="quiz-feedback-text" style="margin:8px 0 0;"></p></div>
+            </div>
+            <div class="quiz-layout">
+                <p class="quiz-progress">Question 3 of 3</p>
+                <p class="quiz-question">What makes the test meaningful?</p>
+                <div class="quiz-options">
+                    <button class="quiz-option" data-correct="false" data-explanation="Coverage without assertions proves nothing about behavior.">It reaches 75% coverage with no assertions</button>
+                    <button class="quiz-option" data-correct="true" data-explanation="Asserting outcomes for single and 200-record inputs proves behavior and bulk safety.">It asserts outcomes for single and 200-record inputs</button>
+                    <button class="quiz-option" data-correct="false" data-explanation="Declaration-only tests do not exercise the business logic.">It tests only the trigger declaration</button>
+                </div>
+                <div class="note-box quiz-feedback"><strong class="quiz-feedback-title"></strong><p class="quiz-feedback-text" style="margin:8px 0 0;"></p></div>
+            </div>
+            <div class="note-box"><strong>Capstone standard:</strong> the learner should be able to draw the flow, explain the governor-limit choices, write the service skeleton, and defend the test cases before moving to the next Apex module.</div>
         </div>
 
 

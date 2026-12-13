@@ -148,6 +148,71 @@ th { background: var(--bg-secondary); color: var(--accent-blue); padding: 10px; 
 td { padding: 8px 10px; border-bottom: 1px solid var(--border); color: var(--text-secondary); }
 tr:hover td { background: var(--bg-secondary); }
 
+/* ===== CONCEPT DIAGRAMS ===== */
+.concept-diagram {
+    width: 100%;
+    padding: 14px;
+    margin: 12px 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-secondary);
+}
+.diagram-title {
+    margin-bottom: 10px;
+    color: var(--text-muted);
+    font-size: 0.82em;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+.diagram-flow {
+    display: grid;
+    grid-template-columns: repeat(var(--diagram-cols, 4), minmax(110px, 1fr));
+    gap: 10px;
+    align-items: stretch;
+}
+.diagram-node {
+    min-height: 72px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg-card);
+    color: var(--text-primary);
+    font-size: 0.88em;
+    line-height: 1.35;
+}
+.diagram-node strong { color: var(--accent-blue); margin-bottom: 3px; }
+.diagram-node.blue { border-color: var(--accent-blue); }
+.diagram-node.green { border-color: var(--accent-green); }
+.diagram-node.purple { border-color: var(--accent-purple); }
+.diagram-node.orange { border-color: var(--accent-orange); }
+.diagram-node.red { border-color: var(--accent-red); }
+.diagram-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    font-size: 1.15em;
+}
+.diagram-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--diagram-cols, 3), 1fr);
+    gap: 10px;
+}
+.diagram-caption {
+    margin-top: 9px;
+    color: var(--text-muted);
+    font-size: 0.82em;
+    text-align: center;
+}
+
+body.light .concept-diagram { background: #f6f8fa; }
+body.light .diagram-node { background: #ffffff; }
+
 /* ===== ANIMATIONS ===== */
 .flow-diagram { position: relative; width: 100%; flex: 1; min-height: 300px; }
 .flow-box {
@@ -350,6 +415,85 @@ body.light .hljs-template { color: #0a3069; }
 body.light .quiz-option.correct { background: #dafbe1; }
 body.light .quiz-option.incorrect { background: #ffebe9; }
 body.light pre { background: #f6f8fa; border-color: #d1d9e0; }
+
+/* ===== CONCEPT DIAGRAMS AND LESSON STAGES ===== */
+.stage-title {
+    display: block;
+    margin: 0 0 14px;
+    color: var(--text-muted);
+    font-size: 0.78em;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+.concept-diagram {
+    width: 100%;
+    max-width: 860px;
+    margin: 18px auto;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    align-items: stretch;
+}
+.concept-diagram.flow { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.concept-diagram.linear { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.concept-node {
+    min-height: 92px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    gap: 6px;
+    padding: 14px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text-primary);
+}
+.concept-node strong { color: var(--accent-blue); }
+.concept-node span { color: var(--text-secondary); font-size: 0.88em; line-height: 1.45; }
+.concept-node.primary { border-top: 3px solid var(--accent-blue); }
+.concept-node.action { border-top: 3px solid var(--accent-green); }
+.concept-node.guard { border-top: 3px solid var(--accent-orange); }
+.concept-node.output { border-top: 3px solid var(--accent-purple); }
+.concept-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent-blue);
+    font-size: 1.4em;
+}
+.concept-sequence {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    width: 100%;
+    margin: 16px 0;
+}
+.concept-sequence .concept-node { min-height: 110px; }
+.theory-card, .example-card, .scenario-card, .practice-card {
+    border-left-width: 4px;
+}
+.theory-card { border-left-color: var(--accent-blue); }
+.example-card { border-left-color: var(--accent-green); }
+.scenario-card { border-left-color: var(--accent-orange); }
+.practice-card { border-left-color: var(--accent-purple); }
+.clean-rule {
+    border-top: 1px solid var(--border);
+    margin: 16px 0 10px;
+    padding-top: 12px;
+}
+body.light .concept-node { background: #f6f8fa; }
+
+@media (max-width: 768px) {
+    .concept-diagram,
+    .concept-diagram.flow,
+    .concept-diagram.linear,
+    .concept-sequence {
+        grid-template-columns: 1fr;
+    }
+    .concept-arrow { min-height: 24px; transform: rotate(90deg); }
+}
 body.light pre code { color: #1f2328; }
 body.light code { background: #eef1f4; color: #0550ae; }
 
