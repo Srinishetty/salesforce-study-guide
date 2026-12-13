@@ -172,6 +172,321 @@ Map&lt;String, Schema.SObjectType&gt; allObjects =
         </div>
 
         <div class="slide" data-section="platform-security">
+            <span class="lesson-label">Theory</span>
+            <h2>Roll-Up Summary: What Salesforce Supports</h2>
+            <p>A roll-up summary calculates a value on a master record from related detail records. Salesforce can support this natively only where the platform relationship also supports it.</p>
+            <div class="two-col">
+                <div>
+                    <div class="card">
+                        <h3>Standard Roll-Up Summary</h3>
+                        <ul>
+                            <li>Available on a <strong>Master-Detail</strong> relationship.</li>
+                            <li>Common operations: COUNT, SUM, MIN, and MAX.</li>
+                            <li>Supports optional record criteria for some operations.</li>
+                            <li>Maintained automatically by Salesforce.</li>
+                            <li>Reduces custom trigger code for simple calculations.</li>
+                        </ul>
+                    </div>
+                    <div class="card highlight">
+                        <h3>Typical Configuration</h3>
+                        <ol>
+                            <li>Create the roll-up field on the master object.</li>
+                            <li>Select a detail object relationship.</li>
+                            <li>Choose COUNT, SUM, MIN, or MAX.</li>
+                            <li>Select the detail field or record count.</li>
+                            <li>Add a filter criterion when only matching records should be included.</li>
+                        </ol>
+                    </div>
+                </div>
+                <div>
+                    <div class="card">
+                        <h3>Native Limitations</h3>
+                        <ul>
+                            <li>Lookup relationships do not support standard roll-up summary fields.</li>
+                            <li>Formula and cross-object calculations may be restricted.</li>
+                            <li>Not every relationship or field type is supported.</li>
+                            <li>Complex criteria or cross-object aggregation may require another solution.</li>
+                            <li>Master-Detail ownership and delete behavior must fit the business model.</li>
+                        </ul>
+                    </div>
+                    <div class="card highlight">
+                        <h3>Example</h3>
+                        <p>Parent: Opportunity / Detail: Opportunity Line Item<br>
+                        Need: total confirmed quantity<br>
+                        Result: use a standard SUM roll-up only if this is a true Master-Detail relationship and the field is supported.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide" data-section="platform-security">
+            <span class="lesson-label">Decision Framework</span>
+            <h2>Custom Roll-Up: Ways to Implement It</h2>
+            <p>Use the simplest reliable method that satisfies the calculation, volume, and maintenance requirements.</p>
+            <table>
+                <tr><th>Approach</th><th>Best used when</th><th>Benefits</th><th>Limitations</th></tr>
+                <tr><td><strong>Standard roll-up</strong></td><td>Master-Detail plus standard COUNT/SUM/MIN/MAX</td><td>Declarative, automatically maintained, low code</td><td>Relationship, criteria, and formula restrictions</td></tr>
+                <tr><td><strong>Record-Triggered Flow</strong></td><td>Small volumes, simple lookup roll-up, one or two parent fields</td><td>Declarative, visible configuration, no custom class for simple cases</td><td>Can become complex; bulk and re-parenting scenarios need careful testing</td></tr>
+                <tr><td><strong>Scheduled Flow</strong></td><td>Periodic recalculation is acceptable</td><td>Handles large resynchronization safely</td><td>Not real-time and may need full or incremental recalc</td></tr>
+                <tr><td><strong>Apex trigger</strong></td><td>Immediate, high-volume, conditional, or cross-object calculations</td><td>Bulk-safe, reusable, supports complex validation and transaction control</td><td>More code, testing, deployment, and maintenance</td></tr>
+                <tr><td><strong>Batch/Queueable Apex</strong></td><td>Large historical recalculation or asynchronous follow-up</td><td>Scales beyond a record save and avoids synchronous limits</td><td>Eventual consistency and async error handling</td></tr>
+                <tr><td><strong>Third-party roll-up package</strong></td><td>Many lookup roll-ups or changing business rules need configuration</td><td>Reusable declarative setup and support</td><td>Package cost, governance, limits, and dependency</td></tr>
+            </table>
+            <div class="memory-tip"><strong>Interview answer:</strong> choose standard roll-ups first, Flow for simple scoped updates, Apex for reusable complex/bulk logic, asynchronous Apex for large recalculation, and a package when configuration volume justifies its cost.</div>
+        </div>
+
+        <div class="slide" data-section="platform-security">
+            <span class="lesson-label">Scenario</span>
+            <h2>Scenario: Count Related Records by Status</h2>
+            <p>Business requirement: on a parent record, maintain the number of child records in each status such as <code>Open</code>, <code>In Progress</code>, and <code>Closed</code>.</p>
+            <div class="two-col">
+                <div>
+                    <div class="card">
+                        <h3>Why a Standard Roll-Up May Not Work</h3>
+                        <ul>
+                            <li>The relationship may be Lookup.</li>
+                            <li>Each parent field needs a separate status count.</li>
+                            <li>The status criterion may change dynamically.</li>
+                            <li>Delete, insert, undelete, and re-parent operations must all update the parent.</li>
+                        </ul>
+                    </div>
+                    <div class="card highlight">
+                        <h3>Preferred Method Decision</h3>
+                        <ul>
+                            <li>Few records and a single status: use Flow.</li>
+                            <li>Many statuses or large volumes: use reusable Apex.</li>
+                            <li>Existing lookup relationship: Flow or Apex unless a package is already approved.</li>
+                            <li>Historical one-time correction: Batch Apex or scheduled recalculation.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div>
+                    <div class="card">
+                        <h3>Event Coverage</h3>
+<pre><code>before insert:  collect parent IDs
+before update:  collect old and new parent IDs
+before delete:  collect old parent IDs
+after undelete: collect restored parent IDs</code></pre>
+                    </div>
+                    <div class="card highlight">
+                        <h3>Bulkification Rule</h3>
+                        <p>One trigger invocation receives many records. Collect all affected parent IDs first, then run one query and one update.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide" data-section="platform-security">
+            <span class="lesson-label">Reusable Apex Pattern</span>
+            <h2>Generic Roll-Up Pattern: Syntax and Structure</h2>
+            <p>The reusable pattern separates which records changed, how aggregation is calculated, and how parent fields are updated.</p>
+            <div class="two-col">
+                <div>
+                    <div class="card">
+                        <h3>Reusable Specification</h3>
+<pre><code>public class RollupRequest {
+    public Id parentId;
+    public String childObjectApiName;
+    public String parentLookupField;
+    public String statusField;
+    public String statusValue;
+    public String parentCountField;
+}</code></pre>
+                    </div>
+                    <div class="card highlight">
+                        <h3>Reusable Trigger Flow</h3>
+<pre><code>Set&lt;Id&gt; parentIds = new Set&lt;Id&gt;();
+// 1. collect affected IDs from new/old
+RollupEngine.recalculate(requests, parentIds);
+// 2. engine queries, aggregates, updates
+// 3. caller performs no SOQL or DML in loops</code></pre>
+                    </div>
+                </div>
+                <div>
+                    <div class="card">
+                        <h3>Config-Driven Engine Skeleton</h3>
+<pre><code>public static void recalculate(
+    RollupRequest request,
+    Set&lt;Id&gt; parentIds
+) {
+    if (request == null || parentIds.isEmpty()) return;
+
+    Map&lt;Id, Decimal&gt; counts = new Map&lt;Id, Decimal&gt;();
+    for (Id parentId : parentIds) counts.put(parentId, 0);
+
+    String query =
+        'SELECT ' + request.parentLookupField + ' parentId, '
+        + 'COUNT(Id) recordCount '
+        + 'FROM ' + request.childObjectApiName
+        + ' WHERE ' + request.parentLookupField + ' IN :parentIds'
+        + ' AND ' + request.statusField + ' = :statusValue'
+        + ' WITH SECURITY_ENFORCED GROUP BY '
+        + request.parentLookupField;
+
+    for (AggregateResult result : Database.query(query)) {
+        Id parentId = (Id) result.get('parentId');
+        counts.put(parentId, (Decimal) result.get('recordCount'));
+    }
+
+    SObjectType parentType = parentIds.iterator().next().getSObjectType();
+    List&lt;SObject&gt; parents = new List&lt;SObject&gt;();
+    for (Id parentId : parentIds) {
+        SObject parent = parentType.newSObject(parentId);
+        parent.put(request.parentCountField, counts.get(parentId));
+        parents.add(parent);
+    }
+    update parents;
+}</code></pre>
+                    </div>
+                </div>
+            </div>
+            <div class="note-box"><strong>Pattern reuse:</strong> pass a request containing object names, lookup field, status field, status value, and target field. Keep API names validated or stored in a configuration object. Use this same skeleton for status counts and custom criteria.</div>
+        </div>
+
+        <div class="slide" data-section="platform-security">
+            <span class="lesson-label">Reusable Apex Pattern</span>
+            <h2>Complete Example: Child Trigger and Status Counts</h2>
+            <p>This example is syntax-level and business-neutral. Replace the object and field names for a real scenario.</p>
+            <div class="two-col">
+                <div>
+                    <div class="card">
+                        <h3>Trigger</h3>
+<pre><code>trigger ChildTrigger on Child__c (
+    after insert,
+    after update,
+    after delete,
+    after undelete
+) {
+    Set&lt;Id&gt; parentIds = new Set&lt;Id&gt;();
+
+    if (Trigger.isInsert || Trigger.isUpdate || Trigger.isUnDelete) {
+        for (Child__c row : Trigger.new) {
+            if (row.Parent__c != null) parentIds.add(row.Parent__c);
+        }
+    }
+
+    if (Trigger.isUpdate || Trigger.isDelete) {
+        for (Child__c row : Trigger.old) {
+            if (row.Parent__c != null) parentIds.add(row.Parent__c);
+        }
+    }
+
+    RollupEngine.recalculateOpenCount(parentIds);
+}</code></pre>
+                    </div>
+                </div>
+                <div>
+                    <div class="card">
+                        <h3>Engine Method</h3>
+<pre><code>public static void recalculateOpenCount(Set&lt;Id&gt; parentIds) {
+    if (parentIds.isEmpty()) return;
+
+    Map&lt;Id, Integer&gt; counts = new Map&lt;Id, Integer&gt;();
+    for (Id id : parentIds) counts.put(id, 0);
+
+    for (AggregateResult ar : [
+        SELECT Parent__c parentId, COUNT(Id) amount
+        FROM Child__c
+        WHERE Parent__c IN :parentIds
+        AND Status__c = 'Open'
+        WITH SECURITY_ENFORCED
+        GROUP BY Parent__c
+    ]) {
+        counts.put((Id) ar.get('parentId'),
+                   (Integer) ar.get('amount'));
+    }
+
+    List&lt;Parent__c&gt; parents = [
+        SELECT Id, Open_Child_Count__c
+        FROM Parent__c
+        WHERE Id IN :parentIds
+        WITH SECURITY_ENFORCED
+    ];
+    for (Parent__c parent : parents) {
+        parent.Open_Child_Count__c = counts.get(parent.Id);
+    }
+    update parents;
+}</code></pre>
+                    </div>
+                </div>
+            </div>
+            <div class="memory-tip"><strong>Reusable upgrades:</strong> move status values and target field names into Custom Metadata, split calculation from trigger event collection, add re-parenting, add delete/undelete handling, and use <code>Database.executeBatch</code> for a historical recalculation.</div>
+        </div>
+
+        <div class="slide" data-section="platform-security">
+            <span class="lesson-label">Limitations and Improvements</span>
+            <h2>Roll-Up Limitations and Production Improvements</h2>
+            <div class="three-col">
+                <div class="card">
+                    <h3>Limitations</h3>
+                    <ul>
+                        <li>SOQL or query governor limits</li>
+                        <li>Concurrent trigger updates</li>
+                        <li>Re-parenting old and new parents</li>
+                        <li>High child-to-parent ratios</li>
+                        <li>Async inconsistency and retry handling</li>
+                        <li>Dynamic field security or invalid configuration</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>Improve Reliability</h3>
+                    <ul>
+                        <li>Aggregate with GROUP BY instead of one query per parent</li>
+                        <li>Update parents once per transaction</li>
+                        <li>Use a static Set or transaction marker for recursion</li>
+                        <li>Include insert, update, delete, undelete</li>
+                        <li>Handle re-parenting explicitly</li>
+                        <li>Schedule a reconciliation job</li>
+                    </ul>
+                </div>
+                <div class="card highlight">
+                    <h3>Improve Reusability</h3>
+                    <ul>
+                        <li>Store object and field API names in configuration</li>
+                        <li>Separate event collection from aggregation</li>
+                        <li>Add SUM, COUNT, MIN, and MAX operations</li>
+                        <li>Use Custom Metadata for criteria and target fields</li>
+                        <li>Use a trigger framework for consistent dispatch</li>
+                        <li>Add unit tests for every DML event</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="note-box"><strong>Interview conclusion:</strong> start with the relationship and native support, prove the expected scale, choose the least complex maintainable implementation, and explain rollback, re-parenting, retries, and testing before discussing code.</div>
+        </div>
+
+        <div class="slide" data-section="platform-security">
+            <span class="lesson-label">MCQ Check</span>
+            <h2>Roll-Up Interview Knowledge Check</h2>
+            <div class="quiz-layout" data-answered="false">
+                <p class="quiz-progress">Scenario-based question 1 of 2</p>
+                <p class="quiz-question">A detail object uses a Lookup relationship, and the business needs an immediate count of only “Open” detail records on the parent. What should you recommend first?</p>
+                <div class="quiz-options">
+                    <button class="quiz-option" data-correct="false" data-explanation="A Lookup relationship does not support native standard Roll-Up Summary fields.">Create a standard Roll-Up Summary field on the parent.</button>
+                    <button class="quiz-option" data-correct="true" data-explanation="Correct. A small, immediate, criterion-based lookup roll-up is commonly implemented with Flow or Apex based on volume and complexity.">Evaluate a Record-Triggered Flow or reusable Apex trigger, starting with the simplest maintainable option.</button>
+                    <button class="quiz-option" data-correct="false" data-explanation="A formula field does not aggregate child records across a Lookup relationship.">Create a formula field that reads the child collection.</button>
+                    <button class="quiz-option" data-correct="false" data-explanation="Changing the relationship is not the first answer when existing Lookup ownership and sharing requirements are valid.">Always convert the Lookup to Master-Detail.</button>
+                </div>
+                <div class="note-box quiz-feedback"><strong class="quiz-feedback-title"></strong><p class="quiz-feedback-text" style="margin:8px 0 0;"></p></div>
+            </div>
+        </div>
+
+        <div class="slide" data-section="platform-security">
+            <span class="lesson-label">MCQ Check</span>
+            <h2>Bulk and Reusability Knowledge Check</h2>
+            <div class="quiz-layout" data-answered="false">
+                <p class="quiz-progress">Scenario-based question 2 of 2</p>
+                <p class="quiz-question">The trigger receives 2,000 child records across 300 affected parents. What is the best implementation direction?</p>
+                <div class="quiz-options">
+                    <button class="quiz-option" data-correct="false" data-explanation="SOQL and DML inside a child-record loop will quickly hit governor limits.">Query and update the parent inside each child loop.</button>
+                    <button class="quiz-option" data-correct="true" data-explanation="Correct. Collect all affected parent IDs, aggregate once with GROUP BY or one set-based query, and update each parent once.">Collect unique parent IDs, aggregate in set-based operations, and perform one parent DML.</button>
+                    <button class="quiz-option" data-correct="false" data-explanation="A recursive record update can cause extra trigger executions and does not solve set-based aggregation.">Process every child record through a separate child update.</button>
+                    <button class="quiz-option" data-correct="false" data-explanation="A single random parent may only be correct in an isolated scenario, not for 300 affected parents.">Update the first parent and schedule a background correction later.</button>
+                </div>
+                <div class="note-box quiz-feedback"><strong class="quiz-feedback-title"></strong><p class="quiz-feedback-text" style="margin:8px 0 0;"></p></div>
+            </div>
+        </div>
+
+        <div class="slide" data-section="platform-security">
             <h2>Custom Settings &amp; Custom Metadata Types</h2>
             <p>Use these features for configuration, not as a substitute for ordinary business records. The right choice depends on who maintains the values and how they move between environments.</p>
             <table>

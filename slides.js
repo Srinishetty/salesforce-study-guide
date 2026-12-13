@@ -275,8 +275,47 @@
         return null;
     }
 
+    // ===== STUDY QUIZ COMPONENTS =====
+    function setupKnowledgeChecks() {
+        document.querySelectorAll('.quiz-layout').forEach((quiz) => {
+            const options = Array.from(quiz.querySelectorAll('.quiz-option'));
+            const feedback = quiz.querySelector('.quiz-feedback');
+            const nextButton = quiz.querySelector('.quiz-next');
+            if (nextButton) nextButton.disabled = true;
+
+            options.forEach((option) => {
+                option.addEventListener('click', () => {
+                    if (quiz.dataset.answered === 'true') return;
+                    quiz.dataset.answered = 'true';
+
+                    const isCorrect = option.dataset.correct === 'true';
+                    option.classList.add(isCorrect ? 'correct' : 'incorrect');
+
+                    if (!isCorrect) {
+                        const correctOption = options.find(item => item.dataset.correct === 'true');
+                        if (correctOption) correctOption.classList.add('correct');
+                    }
+
+                    if (feedback) {
+                        feedback.classList.add('visible', isCorrect ? 'correct' : 'incorrect');
+                        const title = feedback.querySelector('.quiz-feedback-title');
+                        const text = feedback.querySelector('.quiz-feedback-text');
+                        if (title) title.textContent = isCorrect ? 'Correct' : 'Review this decision';
+                        if (text) text.textContent = option.dataset.explanation || '';
+                    }
+
+                    if (nextButton) {
+                        nextButton.disabled = false;
+                        nextButton.onclick = () => nextSlide();
+                    }
+                });
+            });
+        });
+    }
+
     // ===== INITIALIZE =====
     buildMenu();
+    setupKnowledgeChecks();
     showSlide(0);
     highlightCode();
 

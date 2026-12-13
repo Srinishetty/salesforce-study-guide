@@ -1356,7 +1356,7 @@ this.refs.nameInput.reportValidity();
                             <li><strong>Apex Centralized in Parent</strong><br><small>ONLY TabParent imports Apex methods. Children request data via events. This means: one place for error handling, one place for loading states, no duplicate imports, easier governor limit tracking.</small></li>
                             <li><strong>Metadata-Driven (Custom Metadata Types)</strong><br><small>Adding a new tab = create a CMT record in Setup (no code, no deployment). Change field order = edit CMT. Admins can configure without developers. Reduces change cycle from 2 weeks to 5 minutes.</small></li>
                             <li><strong>Immutable Updates</strong><br><small>LWC detects changes by REFERENCE comparison. If you mutate an array in-place (arr[0].value = x), LWC doesn't know it changed → stale UI. Always create new array/object: this.fields = [...updated]. Guaranteed re-render.</small></li>
-                            <li><strong>Barrel Module Pattern</strong><br><small>rdFsDynamicTableUtils re-exports functions from 3 sub-modules. Consumers write: import { fn } from 'c/rdFsDynamicTableUtils'. If we refactor sub-modules internally, zero consumer changes needed.</small></li>
+                            <li><strong>Barrel Module Pattern</strong><br><small>A shared utilities module re-exports functions from focused sub-modules. Consumers import one public function API. If internal sub-modules change, consumer imports remain stable.</small></li>
                         </ul>
                     </div>
                 </div>
@@ -1423,16 +1423,16 @@ this.refs.nameInput.reportValidity();
         <!-- SLIDE 24: Building a Custom DataTable — Structure & Template -->
         <div class="slide">
             <h2>Building a Custom DataTable — Structure & Template</h2>
-            <p style="margin-bottom:10px; color:#8b949e;">When lightning-datatable isn't enough, here's the exact pattern we used. Follow these steps for any future complex table component.</p>
+            <p style="margin-bottom:10px; color:#8b949e;">When the standard datatable is not sufficient, use this reusable component pattern for a future complex table component.</p>
             <div class="two-col">
                 <div>
                     <div class="card fade-in">
                         <h3>Step 1: Plan the Component Tree</h3>
-<pre><code>rdFsDynamicEditableDataTable/    ← Wrapper (search, pagination, toolbar)
-├── rdFsDynamicInlineEditTable/  ← SLDS table (rows, columns, cells)
-│   └── rdFsDynamicLookupField/  ← Custom cell type (typeahead search)
-│       └── rdFsDynamicLookupSearchModal/ ← Full search overlay
-└── rdFsDynamicRowEditModal/     ← Full-row edit form (modal)</code></pre>
+<pre><code>editableDataTable/              ← Wrapper (search, pagination, toolbar)
+├── inlineEditTable/             ← SLDS table (rows, columns, cells)
+│   └── lookupField/             ← Custom cell type (typeahead search)
+│       └── lookupSearchModal/   ← Full search overlay
+└── rowEditModal/                ← Full-row edit form (modal)</code></pre>
                         <p style="margin-top:8px;"><span class="badge blue">Rule: Each component = 1 responsibility</span></p>
                     </div>
                     <div class="card fade-in delay-1">

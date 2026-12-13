@@ -325,6 +325,36 @@
             font-size: 0.9rem;
             white-space: nowrap;
         }
+        .roadmap-overview {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+        .roadmap-overview a {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            align-content: center;
+            gap: 3px 10px;
+            min-width: 0;
+            padding: 15px 12px;
+            border-right: 1px solid var(--border);
+            color: var(--text);
+            text-decoration: none;
+        }
+        .roadmap-overview a:last-child { border-right: 0; }
+        .roadmap-overview a[hidden] { display: none; }
+        .roadmap-overview a:hover { background: rgba(255,255,255,0.04); }
+        .roadmap-overview a:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+        .roadmap-overview .step-number {
+            grid-row: span 2;
+            align-self: center;
+            color: var(--blue);
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+        .roadmap-overview strong { font-size: 0.92rem; }
+        .roadmap-overview small { color: var(--text-muted); line-height: 1.35; }
         .no-topics {
             margin: 0;
             padding: 24px;
@@ -339,6 +369,35 @@
         .page-section {
             display: grid;
             gap: 18px;
+        }
+        .page-section.phase-section {
+            position: relative;
+            margin-left: 17px;
+            padding-left: 28px;
+            border-left: 1px solid var(--border);
+        }
+        .phase-section::before {
+            content: attr(data-step);
+            position: absolute;
+            top: 0;
+            left: -18px;
+            width: 36px;
+            height: 36px;
+            display: grid;
+            place-items: center;
+            border: 1px solid var(--blue);
+            border-radius: 50%;
+            background: var(--bg);
+            color: var(--blue);
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+        .phase-kicker {
+            display: block;
+            margin-bottom: 6px;
+            color: var(--blue);
+            font-size: 0.75rem;
+            font-weight: 700;
         }
         .section-header {
             display: flex;
@@ -558,6 +617,10 @@
             .header { padding: 40px 16px 30px; }
             .catalog-tools { grid-template-columns: 1fr; gap: 8px; }
             .catalog-status { padding-left: 2px; }
+            .roadmap-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .roadmap-overview a:nth-child(2n) { border-right: 0; }
+            .roadmap-overview a:last-child { border-top: 1px solid var(--border); }
+            .page-section.phase-section { margin-left: 10px; padding-left: 22px; }
             .topics { padding: 24px 16px 40px; gap: 14px; grid-template-columns: 1fr; }
             .topic-card { padding: 22px 20px; flex-direction: row; align-items: center; gap: 16px; }
             .topic-card .icon { font-size: 1.6em; width: 48px; height: 48px; min-width: 48px; border-radius: 10px; }
@@ -576,49 +639,13 @@
                 <h1>&#x26A1; Salesforce Developer Study Guide</h1>
                 <p>Fast, organized learning for Salesforce developers: start with the cloud, build core developer skills, and prepare for interviews.</p>
             </div>
-            <div class="hero-grid">
-                <div class="feature-card">
-                    <h3>Cloud first, code later</h3>
-                    <p>Start with Sales Cloud and Service Cloud to understand business workflows before jumping into Apex, LWC, and Flow.</p>
-                    <span>Beginner-friendly path</span>
-                </div>
-                <div class="feature-card">
-                    <h3>Developer-ready content</h3>
-                    <p>Use slide-based topics with examples, patterns, and quick recall cards for real Salesforce development questions.</p>
-                    <span>Practical examples</span>
-                </div>
-                <div class="feature-card">
-                    <h3>Interview-ready flow</h3>
-                    <p>Open the interview hub to choose the right prep path: mock questions, senior scenarios, or TCS-specific experience.</p>
-                    <span>Clear practice menu</span>
-                </div>
-            </div>
         </div>
 
         <div class="badge-row">
-            <span>&#x1F4D6; 107 Slides</span>
-            <span>&#x2753; 90+ Q&amp;A</span>
-            <span>&#x1F4C5; Updated for 2026</span>
-            <span>&#x1F4F1; Mobile Friendly</span>
-        </div>
-
-        <div class="learn-before">
-            <h2>Recommended learning sequence</h2>
-            <ul>
-                <li><strong>Step 1:</strong> Learn the Salesforce data model, relationships, and security foundations. Start with <a href="https://trailhead.salesforce.com/" target="_blank" rel="noopener noreferrer">Salesforce Trailhead</a> for free, interactive learning modules.</li>
-                <li><strong>Step 2:</strong> Study Sales Cloud and Service Cloud to understand business workflows.</li>
-                <li><strong>Step 3:</strong> Build developer skills with LWC, Apex, Flow, and Integration.</li>
-                <li><strong>Step 4:</strong> Practice interview questions and scenarios in the interview hub.</li>
-            </ul>
-        </div>
-
-        <div class="question-banner" aria-live="polite">
-            <div class="question-text" id="questionText">Loading your first question...</div>
-            <div class="answer-text" id="answerText">Answer: think through the approach, then explain the implementation path.</div>
-            <div class="question-controls">
-                <button id="modeToggle" type="button">Switch to Project Questions</button>
-                <button id="toggleQuestions" type="button">Pause Questions · 60s</button>
-            </div>
+            <span>5 learning phases</span>
+            <span>Platform to practice</span>
+            <span>Salesforce Trailhead</span>
+            <span>Searchable lessons</span>
         </div>
     </header>
 
@@ -632,11 +659,20 @@
             <p class="catalog-status" id="topicSearchStatus" aria-live="polite"></p>
         </div>
         <p class="no-topics" id="noTopicsMessage" hidden>No topics match that search. Try another skill or concept.</p>
-        <section class="page-section">
+        <nav class="roadmap-overview" aria-label="Salesforce learning roadmap">
+            <a href="#phase-platform"><span class="step-number">01</span><strong>Platform</strong><small>Data &amp; security</small></a>
+            <a href="#phase-clouds"><span class="step-number">02</span><strong>Business</strong><small>Sales &amp; service</small></a>
+            <a href="#phase-development"><span class="step-number">03</span><strong>Build</strong><small>Apex, Flow, LWC</small></a>
+            <a href="#phase-integration"><span class="step-number">04</span><strong>Connect</strong><small>APIs &amp; legacy</small></a>
+            <a href="#phase-interviews"><span class="step-number">05</span><strong>Practice</strong><small>Interview prep</small></a>
+        </nav>
+
+        <section class="page-section phase-section" id="phase-platform" data-step="01" aria-labelledby="phase-platform-title">
             <div class="section-header">
                 <div>
-                    <h2>Platform Foundations</h2>
-                    <p>Learn how Salesforce models data, controls access, and processes record changes before building on the platform.</p>
+                    <span class="phase-kicker">PHASE 01 / START HERE</span>
+                    <h2 id="phase-platform-title">Platform Foundations</h2>
+                    <p>Learn how Salesforce models data, controls access, and processes record changes before building on the platform. For a guided introduction, start with <a href="https://trailhead.salesforce.com/" target="_blank" rel="noopener noreferrer">Salesforce Trailhead</a>.</p>
                 </div>
             </div>
             <div class="section-grid">
@@ -646,18 +682,20 @@
                         <h2>Platform &amp; Security Fundamentals</h2>
                         <p>Cover standard and custom objects, field and Apex data types, lookup, master-detail, many-to-many, self, hierarchical and external relationships, Custom Settings, Schema, record IDs, sharing, permissions, and order of execution.</p>
                         <div class="meta">
-                            <span>&#x1F4CA; 12 slides</span>
-                            <span>&#x1F512; Platform core</span>
+                            <span>Start here</span>
+                            <span>20 slides</span>
                         </div>
                     </div>
                 </a>
             </div>
         </section>
-        <section class="page-section">
+
+        <section class="page-section phase-section" id="phase-clouds" data-step="02" aria-labelledby="phase-clouds-title">
             <div class="section-header">
                 <div>
-                    <h2>Cloud Foundations</h2>
-                    <p>Build your platform understanding with Salesforce Sales Cloud and Service Cloud before customizing or coding.</p>
+                    <span class="phase-kicker">PHASE 02 / BUSINESS CONTEXT</span>
+                    <h2 id="phase-clouds-title">Understand the Business Clouds</h2>
+                    <p>See how Salesforce records support sales and customer service processes before choosing what to automate or extend.</p>
                 </div>
             </div>
             <div class="section-grid">
@@ -667,8 +705,8 @@
                         <h2>Sales Cloud</h2>
                         <p>Learn opportunity management, product pricing, lead conversion, and revenue forecasting.</p>
                         <div class="meta">
-                            <span>&#x1F4C8; Sales Process</span>
-                            <span>&#x1F4B0; Revenue</span>
+                            <span>Sales process</span>
+                            <span>Revenue</span>
                         </div>
                     </div>
                 </a>
@@ -678,41 +716,31 @@
                         <h2>Service Cloud</h2>
                         <p>Learn case lifecycle, support console, knowledge management, and Omni-Channel routing.</p>
                         <div class="meta">
-                            <span>&#x1F4A1; Support Flow</span>
-                            <span>&#x1F4AC; Agent Tools</span>
+                            <span>Service process</span>
+                            <span>Agent tools</span>
                         </div>
                     </div>
                 </a>
             </div>
         </section>
 
-        <section class="page-section">
+        <section class="page-section phase-section" id="phase-development" data-step="03" aria-labelledby="phase-development-title">
             <div class="section-header">
                 <div>
-                    <h2>Developer Skills</h2>
-                    <p>Master the core Salesforce development stack: LWC, Apex, Flow, Integration, and Visualforce.</p>
+                    <span class="phase-kicker">PHASE 03 / BUILD</span>
+                    <h2 id="phase-development-title">Build with Apex, Flow, LWC &amp; Agentforce</h2>
+                    <p>Move from server-side logic and automation into browser development and trusted AI agents.</p>
                 </div>
             </div>
             <div class="section-grid">
-                <a href="lwc.html#foundations" class="topic-card" style="--card-accent: #58a6ff;">
-                    <div class="icon">&#x26A1;</div>
-                    <div>
-                        <h2>Lightning Web Components</h2>
-                        <p>Begin with LWC fundamentals, then progress through component architecture, reactivity, communication, and advanced patterns.</p>
-                        <div class="meta">
-                            <span>📘 Beginner</span>
-                            <span>&#x1F4CA; 62 slides</span>
-                        </div>
-                    </div>
-                </a>
                 <a href="apex.html" class="topic-card" style="--card-accent: #f0883e;">
                     <div class="icon">&#x2615;</div>
                     <div>
-                        <h2>APEX</h2>
-                        <p>Learn classes, triggers, SOQL/DML, governor limits, asynchronous patterns, testing, and modern Apex design.</p>
+                        <h2>Apex &amp; SOQL</h2>
+                        <p>Learn classes, queries, DML, triggers, governor limits, asynchronous Apex, and testing.</p>
                         <div class="meta">
-                            <span>&#x1F4CA; 14 slides</span>
-                            <span>&#x1F525; Core skill</span>
+                            <span>Server-side logic</span>
+                            <span>14 slides</span>
                         </div>
                     </div>
                 </a>
@@ -722,57 +750,133 @@
                         <h2>Salesforce Flow</h2>
                         <p>Screen Flows, Record-Triggered Flows, Subflows, Decision Elements, and best practices.</p>
                         <div class="meta">
-                            <span>&#x1F4CA; 8 slides</span>
-                            <span>&#x2699;&#xFE0F; Declarative</span>
+                            <span>Automation</span>
+                            <span>Declarative</span>
                         </div>
                     </div>
                 </a>
-            </div>
-            <div class="section-grid">
-                <a href="visualforce.html" class="topic-card" style="--card-accent: #7ee787;">
-                    <div class="icon">&#x1F4C4;</div>
+                <a href="agentforce.html" class="topic-card" style="--card-accent: #d2a8ff;">
+                    <div class="icon">&#x2726;</div>
                     <div>
-                        <h2>Visualforce</h2>
-                        <p>Study page architecture, controllers, component communication, view state, and migration strategies to LWC.</p>
+                        <h2>Agentforce</h2>
+                        <p>Study agent architecture, topics, actions, grounding, trust controls, testing, and implementation lifecycle.</p>
                         <div class="meta">
-                            <span>&#x1F4CA; 5 slides</span>
-                            <span>&#x1F504; Legacy</span>
+                            <span>AI automation</span>
+                            <span>21 slides</span>
                         </div>
                     </div>
                 </a>
-                <a href="integration.html" class="topic-card" style="--card-accent: #da3633;">
-                    <div class="icon">&#x1F517;</div>
+                <a href="lwc-web-fundamentals.html" class="topic-card" style="--card-accent: #f0b429;">
+                    <div class="icon">&#x1F4D6;</div>
                     <div>
-                        <h2>Integration</h2>
-                        <p>Explore REST/SOAP APIs, Platform Events, Pub/Sub, Named Credentials, and callout patterns.</p>
+                        <h2>JavaScript &amp; Web Fundamentals</h2>
+                        <p>Build the JavaScript, HTML, CSS, browser, and accessibility foundation needed to work effectively with LWC.</p>
                         <div class="meta">
-                            <span>&#x1F4CA; 8 slides</span>
-                            <span>&#x1F310; Enterprise</span>
+                            <span>Recommended before LWC</span>
+                            <span>Fundamentals</span>
+                        </div>
+                    </div>
+                </a>
+                <a href="lwc.html#foundations" class="topic-card" style="--card-accent: #58a6ff;">
+                    <div class="icon">&#x26A1;</div>
+                    <div>
+                        <h2>Lightning Web Components</h2>
+                        <p>Progress from foundations through component architecture, reactivity, data, communication, security, and advanced patterns.</p>
+                        <div class="meta">
+                            <span>Component UI</span>
+                            <span>66 slides</span>
                         </div>
                     </div>
                 </a>
             </div>
         </section>
 
-        <section class="page-section">
+        <section class="page-section phase-section" id="phase-integration" data-step="04" aria-labelledby="phase-integration-title">
             <div class="section-header">
                 <div>
-                    <h2>Interview Preparation</h2>
-                    <p>One place to choose the interview path you need: mock questions, senior scenarios, TCS experience, or prep templates.</p>
+                    <span class="phase-kicker">PHASE 04 / CONNECT &amp; MAINTAIN</span>
+                    <h2 id="phase-integration-title">Integrations &amp; Legacy Development</h2>
+                    <p>Connect Salesforce to external systems, then learn Visualforce when maintaining existing implementations.</p>
+                </div>
+            </div>
+            <div class="section-grid">
+                <a href="integration.html" class="topic-card" style="--card-accent: #da3633;">
+                    <div class="icon">&#x1F517;</div>
+                    <div>
+                        <h2>Integration</h2>
+                        <p>Explore REST and SOAP APIs, Platform Events, Pub/Sub API, Named Credentials, and callout patterns.</p>
+                        <div class="meta">
+                            <span>External systems</span>
+                            <span>8 slides</span>
+                        </div>
+                    </div>
+                </a>
+                <a href="visualforce.html" class="topic-card" style="--card-accent: #7ee787;">
+                    <div class="icon">&#x1F4C4;</div>
+                    <div>
+                        <h2>Visualforce</h2>
+                        <p>Study page architecture, controllers, view state, security, and migration strategies for legacy pages.</p>
+                        <div class="meta">
+                            <span>Legacy maintenance</span>
+                            <span>Optional</span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <section class="page-section phase-section" id="phase-interviews" data-step="05" aria-labelledby="phase-interviews-title">
+            <div class="section-header">
+                <div>
+                    <span class="phase-kicker">PHASE 05 / APPLY &amp; PRACTICE</span>
+                    <h2 id="phase-interviews-title">Interview Preparation</h2>
+                    <p>Use the hub to choose a practice path after completing the technical foundations.</p>
                 </div>
             </div>
             <div class="section-grid">
                 <a href="interview-prep.html" class="topic-card" style="--card-accent: #f0883e;">
                     <div class="icon">&#x1F3A4;</div>
                     <div>
-                        <h2>Interview Hub</h2>
-                        <p>Open the interview menu for targeted practice and answer frameworks, without searching through pages.</p>
+                        <h2>Interview Prep Hub</h2>
+                        <p>Choose mock questions, senior scenarios, answer frameworks, or TCS-specific interview experience.</p>
                         <div class="meta">
-                            <span>&#x1F4DA; Hub</span>
-                            <span>&#x1F4AC; Prep</span>
+                            <span>Practice paths</span>
+                            <span>Start here</span>
                         </div>
                     </div>
                 </a>
+                <a href="mock-interview.html" class="topic-card" style="--card-accent: #22c55e;">
+                    <div class="icon">&#x1F4AC;</div>
+                    <div>
+                        <h2>Mock Interview</h2>
+                        <p>Drill Salesforce developer questions with guided explanations and practical examples.</p>
+                        <div class="meta"><span>Core Q&amp;A</span><span>Self practice</span></div>
+                    </div>
+                </a>
+                <a href="senior-interview.html" class="topic-card" style="--card-accent: #bc8cff;">
+                    <div class="icon">&#x1F9ED;</div>
+                    <div>
+                        <h2>Senior Scenarios</h2>
+                        <p>Practice architecture, security, integration, and leadership scenarios for experienced developers.</p>
+                        <div class="meta"><span>Advanced</span><span>Scenario-based</span></div>
+                    </div>
+                </a>
+                <a href="interview-experience.html#tcs-experience" class="topic-card" style="--card-accent: #38bdf8;">
+                    <div class="icon">&#x1F4CB;</div>
+                    <div>
+                        <h2>TCS Interview Experience</h2>
+                        <p>Review company-specific questions and experience notes as a final targeted practice step.</p>
+                        <div class="meta"><span>Company-specific</span><span>Optional</span></div>
+                    </div>
+                </a>
+            </div>
+            <div class="question-banner" aria-live="polite">
+                <div class="question-text" id="questionText">Loading your first question...</div>
+                <div class="answer-text" id="answerText">Answer: think through the approach, then explain the implementation path.</div>
+                <div class="question-controls">
+                    <button id="modeToggle" type="button">Switch to Project Questions</button>
+                    <button id="toggleQuestions" type="button">Pause Questions · 60s</button>
+                </div>
             </div>
         </section>
     </main>
@@ -1024,6 +1128,10 @@
 
             document.querySelectorAll('.page-section').forEach(section => {
                 section.hidden = !section.querySelector('.topic-card:not([hidden])');
+            });
+            document.querySelectorAll('.roadmap-overview a').forEach(link => {
+                const section = document.querySelector(link.hash);
+                link.hidden = !section || section.hidden;
             });
 
             document.getElementById('topicSearchStatus').textContent = query
