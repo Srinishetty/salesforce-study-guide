@@ -325,6 +325,35 @@
             font-size: 0.9rem;
             white-space: nowrap;
         }
+        .study-plan {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+            padding: 16px;
+            border: 1px solid rgba(88,166,255,0.22);
+            border-radius: 14px;
+            background: rgba(88,166,255,0.06);
+        }
+        .study-plan h2 {
+            grid-column: 1 / -1;
+            margin: 0 0 2px;
+            font-size: 1.05rem;
+        }
+        .study-plan a {
+            display: grid;
+            gap: 5px;
+            min-height: 92px;
+            align-content: center;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--bg-card);
+            color: var(--text);
+            text-decoration: none;
+        }
+        .study-plan a:hover { border-color: var(--blue); transform: translateY(-1px); }
+        .study-plan strong { color: var(--blue); font-size: 0.95rem; }
+        .study-plan span { color: var(--text-muted); font-size: 0.82rem; line-height: 1.45; }
         .roadmap-overview {
             display: grid;
             grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -620,6 +649,7 @@
             .roadmap-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .roadmap-overview a:nth-child(2n) { border-right: 0; }
             .roadmap-overview a:last-child { border-top: 1px solid var(--border); }
+            .study-plan { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .page-section.phase-section { margin-left: 10px; padding-left: 22px; }
             .topics { padding: 24px 16px 40px; gap: 14px; grid-template-columns: 1fr; }
             .topic-card { padding: 22px 20px; flex-direction: row; align-items: center; gap: 16px; }
@@ -659,6 +689,13 @@
             <p class="catalog-status" id="topicSearchStatus" aria-live="polite"></p>
         </div>
         <p class="no-topics" id="noTopicsMessage" hidden>No topics match that search. Try another skill or concept.</p>
+        <nav class="study-plan" aria-label="Recommended study path">
+            <h2>Recommended order</h2>
+            <a href="platform-security.html"><strong>1. Platform first</strong><span>Understand objects, relationships, security, and save order.</span></a>
+            <a href="apex.html"><strong>2. Build server logic</strong><span>Learn Apex, SOQL, triggers, limits, and testing.</span></a>
+            <a href="lwc.html"><strong>3. Learn the UI</strong><span>Study JavaScript fundamentals, then components and data flow.</span></a>
+            <a href="mock-interview.html"><strong>4. Practice daily</strong><span>Answer questions aloud and explain why a design works.</span></a>
+        </nav>
         <nav class="roadmap-overview" aria-label="Salesforce learning roadmap">
             <a href="#phase-platform"><span class="step-number">01</span><strong>Platform</strong><small>Data &amp; security</small></a>
             <a href="#phase-clouds"><span class="step-number">02</span><strong>Business</strong><small>Sales &amp; service</small></a>
@@ -762,7 +799,7 @@
                         <p>Study agent architecture, topics, actions, grounding, trust controls, testing, and implementation lifecycle.</p>
                         <div class="meta">
                             <span>AI automation</span>
-                            <span>21 slides</span>
+                            <span>22 slides</span>
                         </div>
                     </div>
                 </a>
@@ -784,7 +821,7 @@
                         <p>Progress from foundations through component architecture, reactivity, data, communication, security, and advanced patterns.</p>
                         <div class="meta">
                             <span>Component UI</span>
-                            <span>67 slides</span>
+                            <span>72 slides</span>
                         </div>
                     </div>
                 </a>

@@ -68,6 +68,9 @@
         slides[currentSlide].classList.remove('active');
         currentSlide = Math.max(0, Math.min(n, totalSlides - 1));
         slides[currentSlide].classList.add('active');
+
+        const pageKey = document.body.dataset.page || 'default';
+        history.replaceState(null, '', '#slide=' + currentSlide);
         
         // Scroll the new slide to top
         slides[currentSlide].scrollTop = 0;
@@ -85,7 +88,6 @@
         if (menuOpen) updateMenuActive();
         
         // Save position
-        const pageKey = document.body.dataset.page || 'default';
         localStorage.setItem('study-slide-' + pageKey, currentSlide);
     }
 
@@ -234,6 +236,25 @@
                 .replace(/\x02END\x03/g, '</span>');
 
             block.innerHTML = escaped;
+            const pre = block.closest('pre');
+            if (pre && !pre.querySelector('.code-copy-btn')) {
+                const copyButton = document.createElement('button');
+                copyButton.type = 'button';
+                copyButton.className = 'code-copy-btn';
+                copyButton.textContent = 'Copy';
+                copyButton.setAttribute('aria-label', 'Copy code');
+                copyButton.addEventListener('click', async () => {
+                    try {
+                        await navigator.clipboard.writeText(block.textContent);
+                        copyButton.textContent = 'Copied';
+                        setTimeout(() => { copyButton.textContent = 'Copy'; }, 1400);
+                    } catch (error) {
+                        copyButton.textContent = 'Select code';
+                        setTimeout(() => { copyButton.textContent = 'Copy'; }, 1400);
+                    }
+                });
+                pre.appendChild(copyButton);
+            }
         });
     }
 
@@ -258,21 +279,18 @@
             const idx = parseInt(params.get('slide'), 10);
             return Number.isFinite(idx) ? idx : null;
         }
-        if (params.has('section')) {
-            const section = params.get('section').toLowerCase();
-            const map = {
-                foundations: 0,
-                core: 6,
-                intermediate: 15,
-                architecture: 19,
-                advanced: 26,
-                mastery: 35,
-                qanda: 52,
-                overview: 0
-            };
-            return map[section] ?? null;
-        }
-        return null;
+        const section = params.has('section') ? params.get('section').toLowerCase() : hash.toLowerCase();
+        const map = {
+            foundations: 0,
+            core: 6,
+            intermediate: 15,
+            architecture: 19,
+            advanced: 26,
+            mastery: 35,
+            qanda: 52,
+            overview: 0
+        };
+        return map[section] ?? null;
     }
 
     // ===== STUDY QUIZ COMPONENTS =====

@@ -170,7 +170,7 @@
                 <div class="natural-body">
                     <span class="speaker">Answers to remember</span>
                     <span class="speech">Second-highest revenue/Amount: use an aggregate SOQL query, sorting by Amount descending, or retrieve the two ordered Amount values and select the second record. <code>SELECT Amount FROM Opportunity WHERE Amount != null ORDER BY Amount DESC LIMIT 2</code></span>
-                    <span class="speech">Accounts without Contacts: use a left outer join: <code>SELECT Id, Name FROM Account WHERE Id NOT IN (SELECT AccountId FROM Contact)</code>. AccountId in Contact may be null, so also consider whether the requirement means no child Contact at all.</span>
+                    <span class="speech">Accounts without Contacts: use an anti-join: <code>SELECT Id, Name FROM Account WHERE Id NOT IN (SELECT AccountId FROM Contact WHERE AccountId != null)</code>. This returns Accounts for which no related Contact exists. For large data volumes, test performance and consider a dedicated roll-up or aggregate field if the check is frequent.</span>
                     <span class="speech">For trigger scenarios, use thin triggers and handler classes; process collections, avoid SOQL/DML in loops, use maps and sets, honor before/after timing, and explain <code>Trigger.new</code>, <code>Trigger.oldMap</code>, and bulk behavior.</span>
                     <span class="speech">Retrieve users with <code>SELECT Id, Name, Username, Email FROM User WHERE IsActive = true</code>. Use user mode for DML where Salesforce should enforce sharing and FLS; use system mode only for trusted automation that intentionally needs elevated access.</span>
                 </div>
