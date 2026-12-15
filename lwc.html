@@ -3649,6 +3649,133 @@ wiredResult({ data, error }) {
             </div>
         </div>
 
+        <!-- SLIDE: CONDENSED LWC CHEAT SHEET -->
+        <div class="slide">
+            <h2>Salesforce LWC Cheat Sheet</h2>
+            <p style="color:#8b949e;margin-bottom:8px;">Quick reference for Lightning Web Components, communication, data access, and interview recall.</p>
+            <div style="overflow-y:auto;flex:1;font-size:11px;line-height:1.45;">
+                <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">
+                    <div style="background:#161b22;padding:10px;border-radius:7px;border-top:3px solid #58a6ff;">
+                        <strong style="color:#58a6ff;">1. LWC Basics</strong>
+                        <ul style="margin:6px 0 0;padding-left:16px;">
+                            <li>Lightning Web Components use HTML, JavaScript, and CSS.</li>
+                            <li>Built on web components and the Lightning framework.</li>
+                            <li>Runs in Salesforce Lightning Experience and Experience Cloud.</li>
+                            <li>Folder contains <code>.html</code>, <code>.js</code>, and optional <code>.css</code>.</li>
+                        </ul>
+                    </div>
+                    <div style="background:#161b22;padding:10px;border-radius:7px;border-top:3px solid #7ee787;">
+                        <strong style="color:#7ee787;">2. Decorators</strong>
+                        <ul style="margin:6px 0 0;padding-left:16px;">
+                            <li><code>@api</code> exposes public properties and methods.</li>
+                            <li><code>@track</code> observes mutable plain objects and arrays.</li>
+                            <li><code>@wire</code> provides reactive Salesforce data.</li>
+                        </ul>
+                    </div>
+                    <div style="background:#161b22;padding:10px;border-radius:7px;border-top:3px solid #f0883e;">
+                        <strong style="color:#f0883e;">3. Lifecycle Hooks</strong>
+                        <ul style="margin:6px 0 0;padding-left:16px;">
+                            <li><code>constructor()</code> initializes the component.</li>
+                            <li><code>connectedCallback()</code> runs when inserted.</li>
+                            <li><code>renderedCallback()</code> runs after rendering.</li>
+                            <li><code>disconnectedCallback()</code> cleans up resources.</li>
+                            <li><code>errorCallback()</code> handles descendant errors.</li>
+                        </ul>
+                    </div>
+                    <div style="background:#161b22;padding:10px;border-radius:7px;border-top:3px solid #d2a8ff;">
+                        <strong style="color:#d2a8ff;">4. Apex Calls</strong>
+                        <p style="margin:6px 0;"><strong style="color:#7ee787;">Reactive Wire</strong></p>
+                        <code>@wire(getAccounts)<br/>accounts;</code>
+                        <p style="margin:6px 0 2px;"><strong style="color:#f0883e;">Imperative</strong></p>
+                        <code>await getAccounts()<br/>.then(result => ...)<br/>.catch(error => ...);</code>
+                    </div>
+                    <div style="background:#161b22;padding:10px;border-radius:7px;border-top:3px solid #58a6ff;">
+                        <strong style="color:#58a6ff;">5. Data Binding</strong>
+                        <p style="margin:6px 0 4px;">Use properties in HTML templates:</p>
+                        <code>&lt;template for:each={items}<br/>for:item="item"&gt;</code>
+                    </div>
+                    <div style="background:#161b22;padding:10px;border-radius:7px;border-top:3px solid #7ee787;">
+                        <strong style="color:#7ee787;">6. Conditional Rendering</strong>
+                        <code style="display:block;margin-top:6px;">&lt;template lwc:if={show}&gt;<br/>  &lt;lightning-card&gt;<br/>...<br/>  &lt;/lightning-card&gt;<br/>  &lt;/template&gt;<br/>  &lt;template lwc:elseif={other}&gt;...&lt;/template&gt;<br/>  &lt;template lwc:else&gt;...&lt;/template&gt;</code>
+                    </div>
+                    <div style="background:#161b22;padding:10px;border-radius:7px;border-top:3px solid #79c0ff;">
+                        <strong style="color:#79c0ff;">7. List Rendering</strong>
+                        <code style="display:block;margin-top:6px;">&lt;template for:each={items}<br/>for:item="item" for:index="index"&gt;<br/>  &lt;div key={item.Id}&gt;<br/>    {item.Name}<br/>  &lt;/div&gt;<br/>  &lt;/template&gt;</code>
+                    </div>
+                    <div style="background:#161b22;padding:10px;border-radius:7px;border-top:3px solid #d2a8ff;">
+                        <strong style="color:#d2a8ff;">8. Component Communication</strong>
+                        <ul style="margin:6px 0 0;padding-left:16px;">
+                            <li><strong>Parent → Child:</strong> <code>@api</code> property.</li>
+                            <li><strong>Child → Parent:</strong> <code>CustomEvent</code>.</li>
+                            <li><strong>Unrelated:</strong> Lightning Message Service.</li>
+                        </ul>
+                    </div>
+                    <div style="background:#161b22;padding:10px;border-radius:7px;border-top:3px solid #f0883e;">
+                        <strong style="color:#f0883e;">9. Event Handling</strong>
+                        <code style="display:block;margin-top:6px;">handleClick(event) {<br/>  const detail = {name:'John'};<br/>  this.dispatchEvent(new CustomEvent(<br/>    'selected', {detail}));<br/>}</code>
+                    </div>
+                    <div style="background:#161b22;padding:10px;border-radius:7px;border-top:3px solid #58a6ff;">
+                        <strong style="color:#58a6ff;">10. Navigation</strong>
+                        <code style="display:block;margin-top:6px;">this[NavigationMixin.Navigate]({<br/>  type: 'standard__recordPage',<br/>  attributes: {recordId, objectApiName, actionName:'view'}<br/>});</code>
+                    </div>
+                    <div style="background:#161b22;padding:10px;border-radius:7px;border-top:3px solid #7ee787;">
+                        <strong style="color:#7ee787;">11. Wired Services</strong>
+                        <ul style="margin:6px 0 0;padding-left:16px;">
+                            <li><code>getRecord</code> / LDS</li>
+                            <li><code>getObjectInfo</code></li>
+                            <li><code>getPicklistValues</code></li>
+                            <li><code>getPicklistValuesByRecordType</code></li>
+                        </ul>
+                    </div>
+                    <div style="background:#161b22;padding:10px;border-radius:7px;border-top:3px solid #f85149;">
+                        <strong style="color:#f85149;">12. Error Handling</strong>
+                        <ul style="margin:6px 0 0;padding-left:16px;">
+                            <li><code>try/catch</code> around imperative Apex.</li>
+                            <li>Catch rejected Promise results.</li>
+                            <li>Show <code>error.body.message</code>.</li>
+                            <li>Use <code>ShowToastEvent</code> for user feedback.</li>
+                            <li>Never expose sensitive Apex details.</li>
+                        </ul>
+                    </div>
+                    <div style="background:#161b22;padding:10px;border-radius:7px;border-top:3px solid #58a6ff;">
+                        <strong style="color:#58a6ff;">13. Base Lightning Components</strong>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:6px;">
+                            <span><code>lightning-card</code></span><span><code>lightning-button</code></span>
+                            <span><code>lightning-input</code></span><span><code>lightning-combobox</code></span>
+                            <span><code>lightning-datatable</code></span><span><code>lightning-modal</code></span>
+                            <span><code>lightning-record-form</code></span><span><code>lightning-record-edit-form</code></span>
+                        </div>
+                    </div>
+                    <div style="background:#161b22;padding:10px;border-radius:7px;border-top:3px solid #79c0ff;">
+                        <strong style="color:#79c0ff;">14. LWC File Structure</strong>
+                        <code style="display:block;margin-top:6px;">myComponent/<br/>├── myComponent.html<br/>├── myComponent.js<br/>├── myComponent.css<br/>└── myComponent.js-meta.xml</code>
+                    </div>
+                    <div style="background:#161b22;padding:10px;border-radius:7px;border-top:3px solid #d2a8ff;">
+                        <strong style="color:#d2a8ff;">15. Interview Topics</strong>
+                        <ul style="margin:6px 0 0;padding-left:16px;">
+                            <li>LWC architecture and decorators</li>
+                            <li>Lifecycle hooks</li>
+                            <li>Data flow and communication</li>
+                            <li>Wire and imperative Apex</li>
+                            <li>Jest testing and Jest mocks</li>
+                            <li>Security and governor limits</li>
+                        </ul>
+                    </div>
+                    <div style="background:#161b22;padding:10px;border-radius:7px;border-top:3px solid #7ee787;">
+                        <strong style="color:#7ee787;">16. Best Practices</strong>
+                        <ul style="margin:6px 0 0;padding-left:16px;">
+                            <li>Prefer LDS and wire when appropriate.</li>
+                            <li>Debounce user input.</li>
+                            <li>Use unique <code>key</code> values.</li>
+                            <li>Use guard flags in <code>renderedCallback</code>.</li>
+                            <li>Keep components small and focused.</li>
+                            <li>Test behavior and error paths.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- SLIDE: LWC MASTER CHEAT SHEET -->
         <div class="slide">
             <h2>LWC Master Cheat Sheet</h2>

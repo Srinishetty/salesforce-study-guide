@@ -111,6 +111,14 @@
         </div>
 
         <div class="section-cards">
+            <a href="#capgemini-experience" class="section-card">
+                <h3>Capgemini L1 Experience</h3>
+                <p>December 2026 Salesforce Developer L1: 31 fundamentals and scenario questions.</p>
+            </a>
+            <a href="#senior-cheat-sheet" class="section-card">
+                <h3>Senior Salesforce Cheat Sheet</h3>
+                <p>Data model, security, automation, Apex, integrations, DevOps, reporting, and recruiter screening.</p>
+            </a>
             <a href="#technical-round" class="section-card">
                 <h3>Mock Interview</h3>
                 <p>Practice core interview questions with a fast QA-style walkthrough.</p>
@@ -123,6 +131,264 @@
                 <h3>TCS Interview Experience</h3>
                 <p>Explore TCS-specific interview tips, answer frameworks, and real questions.</p>
             </a>
+        </div>
+
+        <div id="capgemini-experience"></div>
+        <div class="round-header" style="margin-top: 24px;">
+            <h2>Capgemini Salesforce Developer L1 - December 2026</h2>
+            <p>Fundamentals-focused interview with a friendly, practical approach.</p>
+            <span class="round-badge badge-tr">Experience Note</span>
+        </div>
+
+        <div class="qa-pair">
+            <div class="interviewer">
+                <div class="interviewer-avatar">&#x1F464;</div>
+                <div class="interviewer-bubble">
+                    <div class="interviewer-name">Interviewer Approach</div>
+                    <p>What should I take away from this interview?</p>
+                </div>
+            </div>
+            <div class="natural-answer">
+                <div class="natural-header">&#x1F3A4; Core message</div>
+                <div class="natural-body">
+                    <span class="speaker">Your answer</span>
+                    <span class="speech">"The interviewer values clear fundamentals and practical understanding over obscure syntax or overly difficult coding. I should explain what I know, state the use case, discuss trade-offs, and be honest when I need to clarify a requirement."</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="qa-pair">
+            <div class="interviewer">
+                <div class="interviewer-avatar">&#x1F464;</div>
+                <div class="interviewer-bubble">
+                    <div class="interviewer-name">Apex, Triggers &amp; SOQL</div>
+                    <p>How should I prepare the Apex and data questions?</p>
+                </div>
+            </div>
+            <div class="natural-answer">
+                <div class="natural-header">&#x1F3A4; Quick recall</div>
+                <div class="natural-body">
+                    <span class="speaker">Answers to remember</span>
+                    <span class="speech">Second-highest revenue/Amount: use an aggregate SOQL query, sorting by Amount descending, or retrieve the two ordered Amount values and select the second record. <code>SELECT Amount FROM Opportunity WHERE Amount != null ORDER BY Amount DESC LIMIT 2</code></span>
+                    <span class="speech">Accounts without Contacts: use a left outer join: <code>SELECT Id, Name FROM Account WHERE Id NOT IN (SELECT AccountId FROM Contact)</code>. AccountId in Contact may be null, so also consider whether the requirement means no child Contact at all.</span>
+                    <span class="speech">For trigger scenarios, use thin triggers and handler classes; process collections, avoid SOQL/DML in loops, use maps and sets, honor before/after timing, and explain <code>Trigger.new</code>, <code>Trigger.oldMap</code>, and bulk behavior.</span>
+                    <span class="speech">Retrieve users with <code>SELECT Id, Name, Username, Email FROM User WHERE IsActive = true</code>. Use user mode for DML where Salesforce should enforce sharing and FLS; use system mode only for trusted automation that intentionally needs elevated access.</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="qa-pair">
+            <div class="interviewer">
+                <div class="interviewer-avatar">&#x1F464;</div>
+                <div class="interviewer-bubble">
+                    <div class="interviewer-name">LWC</div>
+                    <p>Which LWC concepts were asked?</p>
+                </div>
+            </div>
+            <div class="natural-answer">
+                <div class="natural-header">&#x1F3A4; Quick recall</div>
+                <div class="natural-body">
+                    <span class="speech">Lifecycle: constructor → connectedCallback → render → renderedCallback → disconnectedCallback; also errorCallback.</span>
+                    <span class="speech"><code>connectedCallback</code> runs when the component is added to the DOM; <code>renderedCallback</code> runs after rendering and may run repeatedly, so use guard flags.</span>
+                    <span class="speech"><code>@api</code> exposes public properties or methods, <code>@track</code> deeply observes plain JavaScript objects and arrays, and <code>@wire</code> connects a property or function to Salesforce data reactively.</span>
+                    <span class="speech">Communication: <code>@api</code> and events for parent/child; LMS or pub/sub for unrelated or sibling components. Call Apex reactively with <code>@wire</code> or imperatively with <code>async/await</code>.</span>
+                    <span class="speech">Get current user ID in LWC using <code>import userId from '@salesforce/user/Id';</code>.</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="qa-pair">
+            <div class="interviewer">
+                <div class="interviewer-avatar">&#x1F464;</div>
+                <div class="interviewer-bubble">
+                    <div class="interviewer-name">Security &amp; Sharing</div>
+                    <p>How do sharing, profiles, and permission sets fit together?</p>
+                </div>
+            </div>
+            <div class="natural-answer">
+                <div class="natural-header">&#x1F3A4; Quick recall</div>
+                <div class="natural-body">
+                    <span class="speech"><code>with sharing</code> applies record-level sharing, while <code>without sharing</code> bypasses record sharing but not CRUD, FLS, or all other platform protections. <code>inherited sharing</code> uses the caller's sharing context.</span>
+                    <span class="speech">Profiles provide baseline permissions and settings. Permission Sets add permissions without changing a user's base profile. Permission Set Groups bundle sets and assignment is additive.</span>
+                    <span class="speech">Implement record security with OWD, role hierarchy, sharing rules, territories, teams, manual sharing, named credentials, and Apex sharing only when needed.</span>
+                    <span class="speech">Implement FLS using permission-aware schema checks or <code>Security.stripInaccessible()</code> in Apex, and ensure LWCs do not expose values the user cannot access.</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="qa-pair">
+            <div class="interviewer">
+                <div class="interviewer-avatar">&#x1F464;</div>
+                <div class="interviewer-bubble">
+                    <div class="interviewer-name">Flow &amp; Integrations</div>
+                    <p>What are the practical Flow and API answers?</p>
+                </div>
+            </div>
+            <div class="natural-answer">
+                <div class="natural-header">&#x1F3A4; Quick recall</div>
+                <div class="natural-body">
+                    <span class="speech">Expose an Apex method to Flow with <code>@InvocableMethod</code>; use <code>@InvocableVariable</code> to define inputs and outputs. Call it from Flow using an Apex Action.</span>
+                    <span class="speech">REST uses standard HTTP and JSON/XML resources; SOAP uses XML and WSDL contracts. REST is usually easier for web integrations, while SOAP is useful for strongly typed enterprise services.</span>
+                    <span class="speech">Neither REST nor SOAP is automatically more secure. Security depends on authentication, TLS, authorization, OAuth scope, payload validation, certificate use, retry handling, logging, and secret protection.</span>
+                    <span class="speech">For integrations, define the event source, direction, payload, authentication, timeout, error handling, idempotency, retries, monitoring, and data ownership before implementation.</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="senior-cheat-sheet"></div>
+        <div class="round-header" style="margin-top: 24px;">
+            <h2>4+ Year Salesforce Developer Cheat Sheet</h2>
+            <p>A structured review for experienced candidates and the recruiters who screen them.</p>
+            <span class="round-badge badge-mr">Architecture &amp; Interview Practice</span>
+        </div>
+
+        <div class="qa-pair">
+            <div class="interviewer">
+                <div class="interviewer-avatar">&#x1F464;</div>
+                <div class="interviewer-bubble">
+                    <div class="interviewer-name">Data Model &amp; Relationships</div>
+                    <p>How do you decide the data model for a complex Salesforce solution?</p>
+                </div>
+            </div>
+            <div class="natural-answer">
+                <div class="natural-header">&#x1F3A4; Strong answer</div>
+                <div class="natural-body">
+                    <span class="speaker">You</span>
+                    <span class="speech">"I start by defining ownership, lifecycle, report requirements, sharing needs, and expected volume. A lookup relationship is a loose reference; a master-detail relationship is a tight parent-child design, with ownership and sharing inherited from the master."</span>
+                    <span class="speech">"For many-to-many relationships, I use a junction object with two master-detail or lookup fields depending on deletion and sharing behavior. I avoid roll-up summary fields for lookup relationships and use an appropriately chosen Flow or Apex aggregate pattern when required."</span>
+                    <span class="speech">"I keep in mind Salesforce limits such as 40 master-detail or relationship fields per object, data skew caused by 10,000 or more child records under one parent, and formula compilation limits. Large historical datasets may require partitioning, External Objects, or Big Objects based on access and query requirements."</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="qa-pair">
+            <div class="interviewer">
+                <div class="interviewer-avatar">&#x1F464;</div>
+                <div class="interviewer-bubble">
+                    <div class="interviewer-name">Security Model</div>
+                    <p>Explain Salesforce security from the organization down to individual records.</p>
+                </div>
+            </div>
+            <div class="natural-answer">
+                <div class="natural-header">&#x1F3A4; Strong answer</div>
+                <div class="natural-body">
+                    <span class="speech">"At the org level, I assess login restrictions, MFA, identity providers, IP ranges, session settings, and SSO. At the object level, profiles and permission sets determine create, read, edit, delete, view-all, and modify-all access."</span>
+                    <span class="speech">"Permission Sets are additive and Permission Set Groups bundle sets. Salesforce is moving away from permission overload on profiles, so profiles should mainly provide baseline login and application configuration while permission sets grant feature access."</span>
+                    <span class="speech">"Field-Level Security hides or makes fields read-only. Record security is a combination of OWD, the role hierarchy, sharing rules, teams, territories, manual sharing, and Apex-managed sharing. OWD is the baseline and Apex sharing should be used only for a documented exceptional requirement."</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="qa-pair">
+            <div class="interviewer">
+                <div class="interviewer-avatar">&#x1F464;</div>
+                <div class="interviewer-bubble">
+                    <div class="interviewer-name">Automation Strategy</div>
+                    <p>How do you choose between Flow, Apex, validation rules, assignment rules, approval processes, and Process Builder?</p>
+                </div>
+            </div>
+            <div class="natural-answer">
+                <div class="natural-header">&#x1F3A4; Strong answer</div>
+                <div class="natural-body">
+                    <span class="speech">"I prefer declarative solutions for maintainable, admin-friendly rules. Record-Triggered Flows cover create, update, delete, before-save, after-save, scheduled, and platform-event paths. Before-save is fast for same-record field updates; after-save is for related records, callouts, and asynchronous work."</span>
+                    <span class="speech">"Apex is appropriate for complex algorithms, high-volume bulk processing, fine-grained error handling, or integrations that exceed Flow capabilities. Invocable Apex can provide a controlled bridge for reuse by Flow."</span>
+                    <span class="speech">"I do not use Process Builder for new automation. Workflow Rules, Assignment Rules, Approval Processes, Validation Rules, Escalation Rules, and Auto-Response Rules remain valid for their specific purposes and should be included in the automation inventory."</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="qa-pair">
+            <div class="interviewer">
+                <div class="interviewer-avatar">&#x1F464;</div>
+                <div class="interviewer-bubble">
+                    <div class="interviewer-name">Execution Order &amp; Debugging</div>
+                    <p>What is the Salesforce save order and how do you debug unexpected automation results?</p>
+                </div>
+            </div>
+            <div class="natural-answer">
+                <div class="natural-header">&#x1F3A4; Strong answer</div>
+                <div class="natural-body">
+                    <span class="speaker">Remember</span>
+                    <span class="speech">"At a high level: load and validate the submitted record, run before-save record-triggered Flows, run before triggers, validate and run duplicate rules, save the record uncommitted, run after triggers, run assignment and auto-response rules, run workflow rules, run record-triggered Flows, run escalation rules, update roll-up summaries, commit, then run post-commit logic."</span>
+                    <span class="speech">"For a bug, I inventory every trigger and automation on the object and related objects, reproduce as the affected user, inspect Debug Logs and Flow Interview logs, check sharing and FLS, compare oldMap/newMap values, and isolate one automation at a time. I own one behavior per field or process whenever possible."</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="qa-pair">
+            <div class="interviewer">
+                <div class="interviewer-avatar">&#x1F464;</div>
+                <div class="interviewer-bubble">
+                    <div class="interviewer-name">Apex, Performance &amp; Testing</div>
+                    <p>How do you keep Apex bulk-safe and production-ready?</p>
+                </div>
+            </div>
+            <div class="natural-answer">
+                <div class="natural-header">&#x1F3A4; Strong answer</div>
+                <div class="natural-body">
+                    <span class="speech">"I use one trigger per object, a handler or service pattern, collections and maps, and Set&lt;Id&gt; state for recursion control. I move SOQL and DML outside loops and collect one DML operation per operation type."</span>
+                    <span class="speech">"For async work, I use @future only for primitive fire-and-forget inputs, Queueable for chaining and complex inputs, Batchable for very large data volumes, and Schedulable for recurring work. Platform Events are an event-driven integration or decoupling mechanism."</span>
+                    <span class="speech">"Tests verify behavior, not coverage only. I test positive, negative, bulk, permission, retry, and rollback paths. I use <code>Test.startTest()</code>, <code>Test.stopTest()</code>, mocks for callouts, <code>Assert</code> methods, and realistic test data. For API 66.0 and earlier, database operations default to system mode; for API 67.0 and later, Apex database operations default to user mode. Explicit access mode is the clearest choice."</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="qa-pair">
+            <div class="interviewer">
+                <div class="interviewer-avatar">&#x1F464;</div>
+                <div class="interviewer-bubble">
+                    <div class="interviewer-name">Integration Engineering</div>
+                    <p>How do you design integrations and handle failures?</p>
+                </div>
+            </div>
+            <div class="natural-answer">
+                <div class="natural-header">&#x1F3A4; Strong answer</div>
+                <div class="natural-body">
+                    <span class="speech">"REST is a resource-oriented HTTP pattern commonly used with JSON. SOAP is XML/WSDL based and suited to strongly defined enterprise contracts. The choice depends on the external contract, ecosystem, payload, tooling, and transaction needs rather than a claim that either protocol is automatically more secure."</span>
+                    <span class="speech">"I assign an External ID for upserts, design idempotent payloads, and return or store a correlation ID. I implement authentication through Named Credentials or External Credentials, OAuth, certificates, and secrets stored by Salesforce-approved mechanisms."</span>
+                    <span class="speech">"Callouts do not occur after DML in the same transaction unless using continuation or async. I use timeouts, retries with backoff, Platform Events or Queueable where appropriate, audit logs, dead-letter or error records, monitoring, and a documented replay process."</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="qa-pair">
+            <div class="interviewer">
+                <div class="interviewer-avatar">&#x1F464;</div>
+                <div class="interviewer-bubble">
+                    <div class="interviewer-name">DevOps &amp; Data</div>
+                    <p>How do you deploy safely and migrate or report on large volumes of data?</p>
+                </div>
+            </div>
+            <div class="natural-answer">
+                <div class="natural-header">&#x1F3A4; Strong answer</div>
+                <div class="natural-body">
+                    <span class="speech">"I use scratch orgs or sandboxes for development, source control for metadata, CI validation against the target, and destructive change handling only after a backup and review. Production deployments should be validated, tested, monitored, and accompanied by a rollback plan."</span>
+                    <span class="speech">"For migrations, I create External IDs, load parents before children, suspend or control triggers and Flows when approved, batch imports with retry, reconcile counts and hashes, and verify in QA and production. I use a backup or backup product before deleting or replacing data."</span>
+                    <span class="speech">"Reports cover tabular, summary, matrix, joined, custom report types, and formulas. For very large analytical data, I use dedicated analytics, carefully indexed SOQL, selective filters, or an external warehouse rather than assuming all data should stay in standard Salesforce reports."</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="qa-pair">
+            <div class="interviewer">
+                <div class="interviewer-avatar">&#x1F464;</div>
+                <div class="interviewer-bubble">
+                    <div class="interviewer-name">Recruiter Corner &amp; Red Flags</div>
+                    <p>What should a candidate prepare for a 4+ year Salesforce role?</p>
+                </div>
+            </div>
+            <div class="natural-answer">
+                <div class="natural-header">&#x1F3A4; Interview checklist</div>
+                <div class="natural-body">
+                    <span class="speaker">Good questions to ask</span>
+                    <span class="speech">"Walk me through the last automation you built, from requirement to release. What production issue did you solve, what was the root cause, and what changed afterward?"</span>
+                    <span class="speech">"Ask about the team, cloud or industry, user count, deployment process, CI/CD, change ownership, integration architecture, incident handling, and the on-call or support model."</span>
+                    <span class="speaker">Candidate tips</span>
+                    <span class="speech">"Put measurable impact on the resume: records processed, transactions, users, flows replaced, manual-entry reduction, release frequency, or latency improvement. Prepare two STAR stories: one difficult technical bug and one design decision you defended."</span>
+                    <span class="speaker">Red flags</span>
+                    <span class="speech">"Be cautious of answers that list every Salesforce tool but cannot explain one project, confuse coverage with test quality, ignore sharing and FLS, use SeeAllData=true for everything, claim no governor limits, or cannot explain deployment and rollback."</span>
+                </div>
+            </div>
         </div>
 
         <div id="tcs-experience"></div>
