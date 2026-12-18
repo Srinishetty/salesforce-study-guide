@@ -305,6 +305,19 @@ const message = error && error.body?.message;</code></pre>
                 <p><strong>Thumb rules:</strong> use <code>const</code> by default, <code>let</code> only for reassignment, arrow functions in callbacks, spread to create a new array/object reference for LWC state, and <code>try/catch</code> with <code>async/await</code> for imperative Apex.</p>
             </div>
 
+            <div class="card" id="plain-english">
+                <h2>Common LWC Terms — Plain English</h2>
+                <div class="grid">
+                    <div class="card"><h3>Lexical this</h3><p>An arrow function keeps the <code>this</code> from the surrounding code instead of creating a new one.</p></div>
+                    <div class="card"><h3>DOM diffing</h3><p>The framework compares the new desired HTML with the current HTML and updates only what changed.</p></div>
+                    <div class="card"><h3>Provisioned value</h3><p>The framework-managed value supplied to a wire as data arrives or an error/state is reported.</p></div>
+                    <div class="card"><h3>Microtask queue flush</h3><p>Waiting until pending promise/template work is completed, often via <code>await Promise.resolve()</code> in tests.</p></div>
+                    <div class="card"><h3>LRU cache</h3><p>A cache that keeps recently used items and removes the least recently used item when it fills.</p></div>
+                    <div class="card"><h3>Event retargeting</h3><p>The browser may present an event's target differently at a Shadow DOM boundary.</p></div>
+                    <div class="card"><h3>Barrel module pattern</h3><p>A shared module that re-exports several helpers; useful for imports but often unnecessary for small projects.</p></div>
+                </div>
+            </div>
+
             <div class="card" id="css-selectors">
                 <h2>CSS — Most Used Selectors</h2>
                 <p>These simple selectors cover the majority of styling needs in LWC components.</p>

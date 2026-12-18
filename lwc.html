@@ -525,6 +525,18 @@ wiredPageRef(ref) {         // We NEED reactive detection
                     </div>
                 </div>
             </div>
+            <div class="card highlight" style="margin-top:12px;">
+                <h3>@wire Parameters &amp; Result States</h3>
+                <p><strong>Left side</strong> is the Apex parameter name; <strong>right side</strong> is the reactive JavaScript property. The <code>$</code> tells LWC to re-run the wire when that property changes:</p>
+<pre><code>@wire(getContacts, { accountId: '$recordId' })
+wiredContacts({ data, error }) { /* ... */ }</code></pre>
+                <ul>
+                    <li><strong>Loading/provisioning:</strong> <code>data</code> and <code>error</code> may both be undefined. Do not assume records exist yet.</li>
+                    <li><strong>Success:</strong> <code>data</code> contains the adapter or Apex result and <code>error</code> is undefined.</li>
+                    <li><strong>Failure:</strong> <code>error</code> contains the failure and <code>data</code> is undefined.</li>
+                </ul>
+                <div class="memory-tip"><strong>Thumb rule:</strong> wire for reactive reads; imperative Apex for user-triggered actions or DML.</div>
+            </div>
         </div>
 
 
@@ -555,6 +567,18 @@ wiredPageRef(ref) {         // We NEED reactive detection
     &lt;/lightning-tab&gt;
 &lt;/template&gt;</code></pre>
                         <p style="margin-top:8px;"><span class="badge">key = Record ID (not index!)</span></p>
+                    </div>
+                    <div class="card fade-in delay-2">
+                        <h3>iterator:it — First/Last Item Context</h3>
+<pre><code>&lt;template iterator:it={accounts}&gt;
+    &lt;div key={it.value.Id}&gt;
+        &lt;template lwc:if={it.first}&gt;&lt;strong&gt;Start: &lt;/strong&gt;&lt;/template&gt;
+        {it.value.Name}
+        &lt;template lwc:if={it.last}&gt;&lt;em&gt; — End&lt;/em&gt;&lt;/template&gt;
+    &lt;/div&gt;
+&lt;/template&gt;</code></pre>
+                        <p><code>it.value</code> is the record, while <code>it.first</code> and <code>it.last</code> identify list boundaries.</p>
+                        <div class="memory-tip"><strong>Thumb rule:</strong> use for:each normally; use iterator when position matters.</div>
                     </div>
                 </div>
                 <div>
@@ -1592,6 +1616,22 @@ this.dispatchEvent(new CustomEvent('deleteselected', {
 //    ondraftsave={handleDraft} onaddrow={handleAdd}
 //    ondeleteselected={handleBulkDelete}&gt;</code></pre>
                     </div>
+                    <div class="card fade-in delay-3">
+                        <h3>Custom <code>lightning-datatable</code> Types</h3>
+<pre><code>// customDatatable.js
+import LightningDatatable from 'lightning/datatable';
+import progressTemplate from './progressTemplate.html';
+
+export default class CustomDatatable extends LightningDatatable {
+    static customTypes = {
+        progress: {
+            template: progressTemplate,
+            typeAttributes: ['value']
+        }
+    };
+}</code></pre>
+                        <p>Provide a custom template and, if needed, a type attribute JavaScript module. This is for specialized datatable cells; use standard types when they already meet the requirement.</p>
+                    </div>
                 </div>
             </div>
         </div>
@@ -2618,7 +2658,7 @@ async handleTabActive(event) {
                         <h3>⚠️ Constraints & Gotchas</h3>
                         <ul>
                             <li><strong>Only custom components</strong> — Can't dynamically import base components (lightning-input etc). They're always available.</li>
-                            <li><strong>String must be static-analyzable</strong> — <code>import('c/' + name)</code> works. <code>import(variable)</code> and <code>import('c/' + name)</code> are not supported.</li>
+                            <li><strong>String must be static-analyzable</strong> — literal imports and explicit loader maps work, for example <code>() =&gt; import('c/customReturnTable')</code>. Concatenation such as <code>import('c/' + name)</code> and a runtime variable such as <code>import(variable)</code> are not supported.</li>
                             <li><strong>No HMR</strong> — Dynamic imports aren't hot-reloaded in dev. You must refresh the page to see changes.</li>
                             <li><strong>@api properties</strong> — Dynamically rendered component receives @api props via the template attributes. You can't call @api methods until after render (use renderedCallback guard).</li>
                             <li><strong>Event listening</strong> — Events from dynamic component bubble normally. Parent listens with standard on* handlers in template.</li>
@@ -2911,6 +2951,20 @@ handleMessage({ recordId, source }) {
   this.selectedId = recordId;
 }</code></pre>
                 </div>
+            </div>
+            <div style="background:#161b22;padding:14px;border-radius:8px;border-left:3px solid #bc8cff;grid-column:span 2;">
+                <h3 style="color:#bc8cff;margin-bottom:8px;">LWC &amp; Aura Interoperability</h3>
+                <p>Aura can host an LWC and an LWC can dispatch a DOM <code>CustomEvent</code> that Aura markup handles if the event is configured to cross the component boundary. Prefer LMS for unrelated components and avoid depending on an undocumented event shape.</p>
+<pre><code>&lt;!-- Aura markup (conceptual) --&gt;
+&lt;!-- &lt;c:lwcPanel onaccountselected="{!c.handleSelected}" /&gt; --&gt;
+
+// LWC child
+this.dispatchEvent(new CustomEvent('accountselected', {
+    detail: { accountId },
+    bubbles: true,
+    composed: true
+}));</code></pre>
+                <p>Confirm the exact Aura/LWC event syntax and namespace for the Salesforce release and container; custom event names and propagation determine whether Aura receives the event.</p>
             </div>
             <div style="background:#1c2128; padding:10px 14px; border-radius:6px; margin-top:8px; font-size:13px;">
                 <strong>vs Custom Events:</strong> Events = parent-child only. <strong>LMS</strong> = any component anywhere on page (even Aura/VF). Use <code>APPLICATION_SCOPE</code> for cross-utility-bar communication.
@@ -4740,14 +4794,17 @@ get visibleRows() {
 }
 // Only ~30 DOM nodes regardless of 10,000 records!
 
-// ═══ Technique 3: Debounce + Cancel previous (for search/filter) ═══
-_controller = null; // AbortController for cancellation
+// ═══ Technique 3: Debounce + Ignore stale responses (for search/filter) ═══
+_timer;
+_requestId = 0;
 async handleSearch(event) {
     clearTimeout(this._timer);
-    if (this._controller) this._controller.abort(); // Cancel in-flight request
+    const requestId = ++this._requestId;
     this._timer = setTimeout(async () => {
-        this._controller = new AbortController();
-        this.records = await searchRecords({ term: event.target.value });
+        const records = await searchRecords({ term: event.target.value });
+        if (requestId === this._requestId) {
+            this.records = records;
+        }
     }, 300);
 }
 
@@ -5047,6 +5104,7 @@ export default class CustomLookup extends LightningElement {
         <div class="slide">
             <div class="center">
                 <h2 class="fade-in">Quick Reference Card</h2>
+                <p class="fade-in" style="color:#8b949e;margin-top:-10px;">Summary of our sample project's choices; these are project patterns, not universal LWC requirements.</p>
                 <div class="card fade-in delay-1" style="max-width:700px; text-align:left; margin-top:20px;">
                     <table>
                         <tr><td><strong>Decorators</strong></td><td>@api, @wire; use @track only when needed for supported deep observation</td></tr>
