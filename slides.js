@@ -331,9 +331,23 @@
         });
     }
 
+    function setupSectionJumps() {
+        document.querySelectorAll('[data-slide].section-jump').forEach((control) => {
+            const jump = () => goToSlide(parseInt(control.dataset.slide, 10));
+            control.addEventListener('click', jump);
+            control.addEventListener('keydown', (event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    jump();
+                }
+            });
+        });
+    }
+
     // ===== INITIALIZE =====
     buildMenu();
     setupKnowledgeChecks();
+    setupSectionJumps();
     showSlide(0);
     highlightCode();
 

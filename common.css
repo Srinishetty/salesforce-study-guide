@@ -159,6 +159,7 @@ pre code {
 .badge.purple { background: #8957e5; }
 .badge.orange { background: #d29922; }
 .badge.red { background: #da3633; }
+.section-jump:focus-visible { outline: 3px solid #ffffff; outline-offset: 3px; }
 table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.95em; }
 th { background: var(--bg-secondary); color: var(--accent-blue); padding: 10px; text-align: left; border-bottom: 2px solid var(--border); }
 td { padding: 8px 10px; border-bottom: 1px solid var(--border); color: var(--text-secondary); }
