@@ -735,20 +735,28 @@ export default class AccountList extends LightningElement {
                     <div class="card fade-in delay-2">
                         <h3>How it works — step by step</h3>
                         <ol>
-                            <li>The JavaScript initializes <code>accounts</code>.</li>
-                            <li><code>for:each={accounts}</code> reads that array.</li>
-                            <li><code>for:item="account"</code> names the current item.</li>
-                            <li><code>key={account.id}</code> gives LWC a stable identity for that repeated item.</li>
-                            <li><code>{account.name}</code> displays the current item's name.</li>
+                            <li>JavaScript initializes the <code>accounts</code> array.</li>
+                            <li>HTML loops through <code>for:each={accounts}</code>.</li>
+                            <li><code>for:item="account"</code> assigns a temporary name to the current item.</li>
+                            <li>LWC renders an <code>&lt;li&gt;</code> for each item and uses <code>key={account.id}</code> to identify it.</li>
+                            <li>If the array changes, LWC uses stable keys to update only the affected items.</li>
                         </ol>
                     </div>
-                    <div class="memory-tip"><strong>Thumb rule:</strong> for:each repeats the template once per item; key is required on the first repeated element and should be unique and stable.</div>
+                    <div class="card fade-in delay-2">
+                        <h3>Three pieces to know</h3>
+                        <ol>
+                            <li><code>for:each={accounts}</code> — the array from JavaScript.</li>
+                            <li><code>for:item="account"</code> — the temporary name for the current item.</li>
+                            <li><code>key={account.id}</code> — a mandatory unique key on the first repeated element (<code>&lt;li&gt;</code>).</li>
+                        </ol>
+                    </div>
+                    <div class="memory-tip"><strong>Thumb rule:</strong> whenever you write for:each, put a unique stable key={item.id} on the first repeated element. Forgetting the key will make LWC report an error.</div>
                     <div class="card fade-in delay-2">
                         <h3>iterator:it — First/Last Item Context</h3>
 <pre><code>&lt;template iterator:it={accounts}&gt;
-    &lt;div key={it.value.Id}&gt;
+    &lt;div key={it.value.id}&gt;
         &lt;template lwc:if={it.first}&gt;&lt;strong&gt;Start: &lt;/strong&gt;&lt;/template&gt;
-        {it.value.Name}
+        {it.value.name}
         &lt;template lwc:if={it.last}&gt;&lt;em&gt; — End&lt;/em&gt;&lt;/template&gt;
     &lt;/div&gt;
 &lt;/template&gt;</code></pre>
