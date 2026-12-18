@@ -149,14 +149,14 @@
                     <li><strong>&lt;div&gt;</strong>, <strong>&lt;span&gt;</strong> — generic containers for layout and inline text.</li>
                     <li><strong>&lt;p&gt;</strong>, <strong>&lt;h1&gt;-&lt;h3&gt;</strong> — headings and paragraphs for readable structure.</li>
                     <li><strong>&lt;ul&gt;/&lt;li&gt;</strong> — lists for menus, options, or bullet points.</li>
-                    <li><strong>&lt;template if:true={...}&gt;</strong> / <strong>for:each</strong> — conditional display and loops inside LWC templates.</li>
+                    <li><strong>&lt;template lwc:if={...}&gt;</strong> / <strong>for:each</strong> — modern conditional rendering and loops inside LWC templates.</li>
                     <li><strong>&lt;lightning-input&gt;</strong>, <strong>&lt;lightning-combobox&gt;</strong>, <strong>&lt;lightning-button&gt;</strong> — reusable Salesforce input components.</li>
                 </ul>
                 <pre><code>&lt;template&gt;
   &lt;lightning-card title="Customer Details"&gt;
     &lt;p&gt;Name: {contactName}&lt;/p&gt;
     &lt;lightning-input label="Email" value={email} onchange={handleEmailChange}&gt;&lt;/lightning-input&gt;
-    &lt;template if:true={hasPhone}&gt;
+    &lt;template lwc:if={hasPhone}&gt;
       &lt;p&gt;Phone: {phoneNumber}&lt;/p&gt;
     &lt;/template&gt;
   &lt;/lightning-card&gt;
@@ -254,6 +254,57 @@ const message = `Hello ${name}, you are ${role}`;
 </code></pre>
             </div>
 
+            <div class="card" id="js-es6-reference">
+                <h2>JavaScript ES6+ — Quick Reference for LWC</h2>
+                <p>Use these patterns when reading or writing LWC code. The goal is to make intent clearer, not to use every feature in every component.</p>
+                <div class="grid">
+                    <div class="card">
+                        <h3>this in an LWC class</h3>
+                        <p>Inside a component class, prefix component properties and methods with <code>this</code>. Arrow functions inherit the surrounding <code>this</code>; regular callback functions can create a different binding.</p>
+<pre><code>handleLoad() {
+    this.accounts = [];
+    getAccounts().then((result) =&gt; {
+        this.accounts = result;
+    });
+}</code></pre>
+                    </div>
+                    <div class="card">
+                        <h3>find and reduce</h3>
+                        <p><code>find()</code> returns one matching item. <code>reduce()</code> turns a list into one result.</p>
+<pre><code>const selected = accounts.find(
+    account =&gt; account.id === selectedId
+);
+const total = amounts.reduce(
+    (sum, amount) =&gt; sum + amount,
+    0
+);</code></pre>
+                    </div>
+                    <div class="card">
+                        <h3>Optional chaining and defaults</h3>
+                        <p><code>?.</code> safely reads nested values. <code>??</code> supplies a fallback only for <code>null</code> or <code>undefined</code>; it preserves <code>0</code> and <code>false</code>.</p>
+<pre><code>const ownerName =
+    account?.owner?.name ?? 'Unassigned';
+
+function greet(name = 'Developer') {
+    return `Hello, ${name}!`;
+}</code></pre>
+                    </div>
+                    <div class="card">
+                        <h3>Rest, ternary, and short-circuiting</h3>
+                        <p>Rest gathers arguments; ternary is suitable for a compact one-line choice. Prefer a normal <code>if</code> block when logic becomes complex.</p>
+<pre><code>function sumAll(...numbers) {
+    return numbers.reduce(
+        (total, number) =&gt; total + number,
+        0
+    );
+}
+const label = isActive ? 'Active' : 'Inactive';
+const message = error && error.body?.message;</code></pre>
+                    </div>
+                </div>
+                <p><strong>Thumb rules:</strong> use <code>const</code> by default, <code>let</code> only for reassignment, arrow functions in callbacks, spread to create a new array/object reference for LWC state, and <code>try/catch</code> with <code>async/await</code> for imperative Apex.</p>
+            </div>
+
             <div class="card" id="css-selectors">
                 <h2>CSS — Most Used Selectors</h2>
                 <p>These simple selectors cover the majority of styling needs in LWC components.</p>
@@ -346,17 +397,20 @@ const message = `Hello ${name}, you are ${role}`;
                     <ul>
                         <li><strong>&lt;template&gt;</strong> always wraps LWC markup.</li>
                         <li><strong>{property}</strong> inserts JavaScript values into HTML.</li>
-                        <li><strong>if:true={condition}</strong> shows content only when true.</li>
+                        <li><strong>lwc:if={condition}</strong> shows content; pair with <code>lwc:elseif</code> and <code>lwc:else</code> when needed.</li>
                         <li><strong>for:each={list} for:item="item"</strong> repeats a block for each item.</li>
                     </ul>
                     <pre><code>&lt;template&gt;
   &lt;p&gt;Hello, {userName}&lt;/p&gt;
-  &lt;template if:true={hasItems}&gt;
+  &lt;template lwc:if={hasItems}&gt;
     &lt;ul&gt;
       &lt;template for:each={items} for:item="item"&gt;
         &lt;li key={item.id}&gt;{item.label}&lt;/li&gt;
       &lt;/template&gt;
     &lt;/ul&gt;
+  &lt;/template&gt;
+  &lt;template lwc:else&gt;
+    &lt;p&gt;No items found.&lt;/p&gt;
   &lt;/template&gt;
 &lt;/template&gt;</code></pre>
                 </div>

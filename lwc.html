@@ -3404,7 +3404,7 @@ handleScroll(event) {
   &lt;template for:each={allData} for:item="row"&gt;
     &lt;c-row-item key={row.Id} row={row}&gt;&lt;/c-row-item&gt;
   &lt;/template&gt;
-  &lt;template if:true={isLoading}&gt;
+  &lt;template lwc:if={isLoading}&gt;
     &lt;lightning-spinner size="small"&gt;&lt;/lightning-spinner&gt;
   &lt;/template&gt;
 &lt;/div&gt;</code></pre>
@@ -3856,7 +3856,7 @@ wiredResult({ data, error }) {
                     </div>
                     <div style="background:#161b22; padding:10px; border-radius:6px;">
                         <strong style="color:#f85149;">PERFORMANCE</strong><br>
-                        <code>if:true</code> over <code>class toggle</code><br>
+                        <code>lwc:if</code> for conditional DOM branches<br>
                         Unique <code>key</code> on iterations<br>
                         Debounce user input<br>
                         Lazy-load w/ <code>&lt;lwc:component lwc:is&gt;</code><br>
@@ -5049,18 +5049,17 @@ export default class CustomLookup extends LightningElement {
                 <h2 class="fade-in">Quick Reference Card</h2>
                 <div class="card fade-in delay-1" style="max-width:700px; text-align:left; margin-top:20px;">
                     <table>
-                        <tr><td><strong>Decorators</strong></td><td>@api, @wire (no @track)</td></tr>
-                        <tr><td><strong>Lifecycle</strong></td><td>connectedCallback, disconnectedCallback</td></tr>
-                        <tr><td><strong>Apex</strong></td><td>Imperative only (5 methods)</td></tr>
-                        <tr><td><strong>Wire</strong></td><td>CurrentPageReference only</td></tr>
+                        <tr><td><strong>Decorators</strong></td><td>@api, @wire; use @track only when needed for supported deep observation</td></tr>
+                        <tr><td><strong>Lifecycle</strong></td><td>constructor, connectedCallback, renderedCallback, disconnectedCallback, errorCallback</td></tr>
+                        <tr><td><strong>Apex</strong></td><td>Wire for reactive reads; imperative Apex for actions and DML</td></tr>
+                        <tr><td><strong>Data</strong></td><td>Choose LDS for one-record standard CRUD, wire Apex for reactive/server-shaped reads</td></tr>
                         <tr><td><strong>Data Flow</strong></td><td>Unidirectional (@api properties ↓, events ↑)</td></tr>
                         <tr><td><strong>Conditional</strong></td><td>lwc:if / lwc:elseif / lwc:else</td></tr>
-                        <tr><td><strong>Iteration</strong></td><td>for:each (no iterator)</td></tr>
-                        <tr><td><strong>Communication</strong></td><td>CustomEvent, @api methods, bubbling</td></tr>
-                        <tr><td><strong>Navigation</strong></td><td>NavigationMixin + window.location (post-save)</td></tr>
-                        <tr><td><strong>Error Handling</strong></td><td>Centralized utility + validation engine</td></tr>
-                        <tr><td><strong>Performance</strong></td><td>LRU cache, debounce, batch, prefetch</td></tr>
-                        <tr><td><strong>Components</strong></td><td>6 UI + 4 utility = 10 total</td></tr>
+                        <tr><td><strong>Iteration</strong></td><td>for:each; iterator when first/last/item context is needed</td></tr>
+                        <tr><td><strong>Communication</strong></td><td>@api, CustomEvent, LMS, or a shared parent for the hierarchy</td></tr>
+                        <tr><td><strong>Navigation</strong></td><td>NavigationMixin and page references</td></tr>
+                        <tr><td><strong>Refresh</strong></td><td>refreshApex for Apex wires; LDS notification APIs for LDS stale records</td></tr>
+                        <tr><td><strong>Testing</strong></td><td>@salesforce/sfdx-lwc-jest, mocks, events, and DOM assertions</td></tr>
                     </table>
                 </div>
                 <p class="fade-in delay-2" style="margin-top:30px; font-size:1.2em; color:#8b949e;">
@@ -5076,22 +5075,22 @@ export default class CustomLookup extends LightningElement {
         <!-- LWC LEARNING PATH -->
         <div class="slide" data-section="lwc">
             <span class="lesson-label">Learning Path</span>
-            <h2>Learn LWC in Connected Steps</h2>
-            <p style="margin-bottom:15px; color:#8b949e;">Each LWC topic follows the same loop: understand the rule, write a small example, apply it in a scenario, then choose the right design.</p>
-            <div class="concept-diagram">
-                <div class="diagram-title">The repeatable LWC learning loop</div>
-                <div class="diagram-flow" style="--diagram-cols: 4;">
-                    <div class="diagram-node blue"><strong>Theory</strong><span>Know the rule</span></div>
-                    <div class="diagram-node green"><strong>Example</strong><span>Write a small component</span></div>
-                    <div class="diagram-node orange"><strong>Scenario</strong><span>Combine the concepts</span></div>
-                    <div class="diagram-node purple"><strong>Decision</strong><span>Explain the design</span></div>
-                </div>
+            <h2>Learn LWC in the Right Order</h2>
+            <p style="margin-bottom:12px;color:#8b949e;">Master these connected phases, then build the five small scenarios below. Move forward only when you can explain the rule and write the smallest working example.</p>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;">
+                <div class="card"><h3>1. JavaScript</h3><p>const/let, <code>this</code>, arrows, destructuring, spread, array methods, modules, and async/await.</p></div>
+                <div class="card"><h3>2. Component basics</h3><p>Bundle files, metadata, properties, templates, getters, binding, rendering, and iteration.</p></div>
+                <div class="card"><h3>3. Communication</h3><p>@api, CustomEvent, LMS, lifecycle, and deciding which direction data should travel.</p></div>
+                <div class="card"><h3>4. Salesforce data</h3><p>@wire Apex, imperative Apex, LDS, refresh, and error handling.</p></div>
             </div>
-            <div class="three-col">
-                <div class="card"><h3>1. Data in</h3><p>@api properties and wire adapters bring data into a component.</p></div>
-                <div class="card"><h3>2. Events out</h3><p>Child components dispatch CustomEvents; parents listen and decide.</p></div>
-                <div class="card"><h3>3. Server work</h3><p>Apex calls and refresh strategies keep the UI in sync after changes.</p></div>
+            <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;">
+                <div class="card"><h3>Practice 1</h3><p><strong>Live Account search:</strong> reactive input + wire Apex + empty state.</p></div>
+                <div class="card"><h3>Practice 2</h3><p><strong>Parent-child selector:</strong> @api down and CustomEvent up.</p></div>
+                <div class="card"><h3>Practice 3</h3><p><strong>Quick Contact creator:</strong> LDS record form, no Apex.</p></div>
+                <div class="card"><h3>Practice 4</h3><p><strong>Two-panel LMS:</strong> publish status in one component, subscribe in another.</p></div>
+                <div class="card"><h3>Practice 5</h3><p><strong>Close Opportunity:</strong> imperative Apex, spinner, toast, finally cleanup.</p></div>
             </div>
+            <div class="memory-tip" style="margin-top:12px;"><strong>Thumb rule:</strong> single record with standard CRUD → LDS; automatic filtered read → wired Apex; button/DML/custom server work → imperative Apex.</div>
         </div>
 
         <!-- LWC EXAMPLE 1: Reactive data in and events out -->
