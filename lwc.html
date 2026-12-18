@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
     <title>Lightning Web Components - Salesforce Study Guide</title>
-    <link rel="stylesheet" href="common.css">
+    <link rel="stylesheet" href="common.css?v=d6135c5">
 </head>
 <body data-page="lwc">
     <div class="mobile-top-bar"></div>
@@ -551,15 +551,15 @@ wiredPageRef(pageRef) {
                 </div>
                 <div>
                     <div class="card highlight fade-in delay-1">
-                        <h3>🧠 Why These Decisions?</h3>
+                        <h3>Decorator Roles</h3>
                         <table>
-                            <tr><th>Choice</th><th>Reason</th></tr>
-                            <tr><td>@api getter/setter</td><td>Need side effects (cache invalidation)</td></tr>
-                            <tr><td>@api methods</td><td>Explicit async result push</td></tr>
-                            <tr><td>@wire only for URL</td><td>Only URL needs auto-reactivity</td></tr>
-                            <tr><td>@track</td><td>Optional deep observation for plain objects and arrays; new references are tracked without it</td></tr>
-                            <tr><td>Private _ properties</td><td>Encapsulation — hide internals</td></tr>
+                            <tr><th>Tool</th><th>Beginner meaning</th></tr>
+                            <tr><td>@api</td><td>Expose a property or method for a parent component.</td></tr>
+                            <tr><td>@wire</td><td>Connect reactive Salesforce or framework data to a property/function.</td></tr>
+                            <tr><td>@track</td><td>Optional deep observation for supported plain objects/arrays; replacing a reference is often enough.</td></tr>
+                            <tr><td>Private _ properties</td><td>Component state that is not intended for public parent access.</td></tr>
                         </table>
+                        <div class="memory-tip"><strong>Thumb rule:</strong> learn what each tool exposes and what data direction it supports; project-specific choices come later.</div>
                     </div>
                 </div>
             </div>
@@ -699,18 +699,50 @@ wiredContacts({ data, error }) { /* ... */ }</code></pre>
 &lt;template lwc:else&gt;
     &lt;!-- Main content --&gt;
 &lt;/template&gt;</code></pre>
-                        <p style="margin-top:8px;"><span class="badge blue">Mutual exclusivity guaranteed</span></p>
+                        <p style="margin-top:8px;color:#8b949e;">Use these directives when HTML for a state should appear or be removed. Put complex checks in a getter instead of writing expressions in the template.</p>
                     </div>
                     <div class="card fade-in delay-2">
                         <h3>for:each — List Rendering</h3>
-<pre><code>&lt;template for:each={tabs} for:item="tab"&gt;
-    &lt;lightning-tab key={tab.name} label={tab.label}&gt;
-        &lt;c-editable-data-table tab={tab}&gt;
-        &lt;/c-editable-data-table&gt;
-    &lt;/lightning-tab&gt;
+<pre><code>&lt;!-- accountList.html --&gt;
+&lt;template&gt;
+    &lt;ul&gt;
+        &lt;template for:each={accounts} for:item="account"&gt;
+            &lt;li key={account.id}&gt;{account.name}&lt;/li&gt;
+        &lt;/template&gt;
+    &lt;/ul&gt;
 &lt;/template&gt;</code></pre>
-                        <p style="margin-top:8px;"><span class="badge">key = Record ID (not index!)</span></p>
+<pre><code>// accountList.js
+import { LightningElement } from 'lwc';
+
+export default class AccountList extends LightningElement {
+    accounts = [
+        { id: '001', name: 'Acme Corp' },
+        { id: '002', name: 'Global Tech' },
+        { id: '003', name: 'Cloud Solutions' }
+    ];
+}</code></pre>
                     </div>
+                </div>
+                <div>
+                    <div class="card highlight fade-in delay-1">
+                        <h3>Expected output</h3>
+                        <ul>
+                            <li>Acme Corp</li>
+                            <li>Global Tech</li>
+                            <li>Cloud Solutions</li>
+                        </ul>
+                    </div>
+                    <div class="card fade-in delay-2">
+                        <h3>How it works — step by step</h3>
+                        <ol>
+                            <li>The JavaScript initializes <code>accounts</code>.</li>
+                            <li><code>for:each={accounts}</code> reads that array.</li>
+                            <li><code>for:item="account"</code> names the current item.</li>
+                            <li><code>key={account.id}</code> gives LWC a stable identity for that repeated item.</li>
+                            <li><code>{account.name}</code> displays the current item's name.</li>
+                        </ol>
+                    </div>
+                    <div class="memory-tip"><strong>Thumb rule:</strong> for:each repeats the template once per item; key is required on the first repeated element and should be unique and stable.</div>
                     <div class="card fade-in delay-2">
                         <h3>iterator:it — First/Last Item Context</h3>
 <pre><code>&lt;template iterator:it={accounts}&gt;
@@ -722,30 +754,6 @@ wiredContacts({ data, error }) { /* ... */ }</code></pre>
 &lt;/template&gt;</code></pre>
                         <p><code>it.value</code> is the record, while <code>it.first</code> and <code>it.last</code> identify list boundaries.</p>
                         <div class="memory-tip"><strong>Thumb rule:</strong> use for:each normally; use iterator when position matters.</div>
-                    </div>
-                </div>
-                <div>
-                    <div class="card highlight fade-in delay-1">
-                        <h3>🧠 Why These Decisions</h3>
-                        <table>
-                            <tr><th>Choice</th><th>Reason</th></tr>
-                            <tr><td>lwc:if everywhere</td><td>Modern standard, else-if chaining</td></tr>
-                            <tr><td>for:each not iterator</td><td>Simpler, don't need .first/.last</td></tr>
-                            <tr><td>key=recordId</td><td>Efficient DOM diffing on CRUD</td></tr>
-                            <tr><td>key≠index</td><td>Index causes full re-render on delete</td></tr>
-                        </table>
-                    </div>
-                    <div class="card fade-in delay-3">
-                        <h3>Field Type Branching</h3>
-<pre><code>&lt;template lwc:if={cell.isText}&gt;
-    &lt;lightning-input type="text"&gt;
-&lt;/template&gt;
-&lt;template lwc:elseif={cell.isPicklist}&gt;
-    &lt;lightning-combobox&gt;
-&lt;/template&gt;
-&lt;template lwc:elseif={cell.isLookup}&gt;
-    &lt;c-lookup-field&gt;
-&lt;/template&gt;</code></pre>
                     </div>
                 </div>
             </div>
@@ -907,15 +915,15 @@ this.dispatchEvent(new CustomEvent('lookupsearch', {
                 </div>
                 <div>
                     <div class="card highlight fade-in delay-1">
-                        <h3>🧠 Why These Decisions</h3>
+                        <h3>CustomEvent Basics</h3>
                         <table>
-                            <tr><th>Choice</th><th>Reason</th></tr>
-                            <tr><td>CustomEvent (not Event)</td><td>Carries data via <code>detail</code></td></tr>
-                            <tr><td>dataset delegation</td><td>1 handler for N rows (memory)</td></tr>
-                            <tr><td>bubbles:false default</td><td>No accidental interception</td></tr>
-                            <tr><td>composed:true for lookup</td><td>Must cross 3 shadow DOMs</td></tr>
-                            <tr><td>300ms debounce</td><td>1 call not 5 per word typed</td></tr>
+                            <tr><th>Part</th><th>Meaning</th></tr>
+                            <tr><td>CustomEvent name</td><td>Lowercase name used by parent markup's <code>onname</code> listener.</td></tr>
+                            <tr><td><code>detail</code></td><td>Data sent from child to parent.</td></tr>
+                            <tr><td><code>dispatchEvent</code></td><td>Sends the event from the child component.</td></tr>
+                            <tr><td><code>event.detail</code></td><td>How the parent reads the sent data.</td></tr>
                         </table>
+                        <div class="memory-tip"><strong>Thumb rule:</strong> use a CustomEvent when a child needs to notify or send a value to its parent.</div>
                     </div>
                     <div class="card fade-in delay-3">
                         <h3>Event Delegation Pattern</h3>
@@ -966,13 +974,14 @@ window.location.href =
                 </div>
                 <div>
                     <div class="card highlight fade-in delay-1">
-                        <h3>🧠 Why These Decisions</h3>
+                        <h3>Navigation Basics</h3>
                         <table>
-                            <tr><th>Situation</th><th>Choice</th><th>Reason</th></tr>
-                            <tr><td>Normal nav</td><td>NavigationMixin</td><td>Works mobile + LEX + communities</td></tr>
-                            <tr><td>Post-save</td><td>window.location</td><td>Forces fresh data (no cache)</td></tr>
-                            <tr><td>Context</td><td>URL params</td><td>Custom tab has no @api recordId</td></tr>
+                            <tr><th>Need</th><th>Tool</th></tr>
+                            <tr><td>Open a standard record/list page</td><td>NavigationMixin</td></tr>
+                            <tr><td>Read custom URL state</td><td>CurrentPageReference</td></tr>
+                            <tr><td>Start from a button click</td><td>Call the navigation action in an event handler</td></tr>
                         </table>
+                        <div class="memory-tip"><strong>Thumb rule:</strong> start with NavigationMixin for standard Salesforce navigation.</div>
                     </div>
                     <div class="card fade-in delay-3">
                         <h3>URL State Pattern</h3>
@@ -1584,15 +1593,14 @@ this.refs.nameInput.reportValidity();
                         <p><code>LightningConfirm</code> — confirmation dialogs</p>
                     </div>
                     <div class="card highlight fade-in delay-3">
-                        <h3>🧠 Why Custom Table, Not lightning-datatable?</h3>
+                        <h3>When a Custom Table May Be Needed</h3>
                         <ul>
-                            <li>❌ No custom editable cells (lookup/picklist)</li>
-                            <li>❌ No per-row error icons</li>
-                            <li>❌ No column resize</li>
-                            <li>❌ No cell-level highlighting</li>
-                            <li>❌ No dependent field clearing</li>
+                            <li>Custom editable cells such as specialized lookup/picklist editors.</li>
+                            <li>Per-row error presentation that standard table features cannot express.</li>
+                            <li>Column resizing or highly specialized interaction requirements.</li>
+                            <li>Dependent field behavior that must be coordinated across the custom UI.</li>
                         </ul>
-                        <p style="margin-top:8px;"><span class="badge">Solution: Custom SLDS table</span></p>
+                        <p style="margin-top:8px;"><span class="badge">Start with lightning-datatable; use a custom table only when requirements prove it necessary.</span></p>
                     </div>
                 </div>
             </div>
@@ -2290,7 +2298,7 @@ export default class MyCustomTable extends LightningElement {
                             <li><strong>Apex callout</strong> — Preferred approach. Apex calls external API → returns data to LWC. No CSP issues.</li>
                             <li><strong>Named Credentials</strong> — Secure way to store endpoint + auth. Apex references by name, never hardcodes credentials.</li>
                         </ul>
-                        <p style="margin-top:10px;"><strong>Our approach:</strong> ALL external calls go through Apex → MuleSoft → SAP. Zero client-side HTTP calls. This avoids CSP issues entirely and centralizes auth/error handling.</p>
+                        <p style="margin-top:10px;"><strong>Common architecture note:</strong> a team may route external calls through Apex for centralized authentication and error handling. Client-side HTTP can be used only for approved CSP Trusted Sites and supported browser security requirements.</p>
                     </div>
                     <div class="card fade-in delay-2">
                         <h3>Content Security Policy (CSP)</h3>
@@ -5484,7 +5492,7 @@ export default class OrderEditor extends LightningElement {
         <button id="nextBtn" onclick="nextSlide()" aria-label="Next">Next &rarr;</button>
     </div>
 
-    <script src="slides.js"></script>
-    <script src="lwc-animations.js"></script>
+    <script src="slides.js?v=d6135c5"></script>
+    <script src="lwc-animations.js?v=d6135c5"></script>
 </body>
 </html>
