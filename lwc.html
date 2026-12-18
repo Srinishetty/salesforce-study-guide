@@ -31,31 +31,174 @@
         <div class="slide active">
             <div class="center">
                 <h1 class="fade-in">⚡ Lightning Web Components</h1>
-                <p class="fade-in delay-1" style="font-size: 1.3em; color: #8b949e; margin: 20px 0;">Complete LWC Reference — 72 Slides, 7 Sections</p>
+                <p class="fade-in delay-1" style="font-size: 1.3em; color: #8b949e; margin: 20px 0;">Complete beginner-to-advanced learning path — 77 slides</p>
                 <div class="fade-in delay-2" style="margin-top: 24px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;">
-                    <span class="badge blue" onclick="window.SlideEngine.goToSlide(1)" style="cursor:pointer; padding: 10px 18px; font-size: 0.95em;">📘 Foundations (1-6)</span>
-                    <span class="badge" onclick="window.SlideEngine.goToSlide(6)" style="cursor:pointer; padding: 10px 18px; font-size: 0.95em;">⚙️ Core Concepts (7-15)</span>
-                    <span class="badge purple" onclick="window.SlideEngine.goToSlide(15)" style="cursor:pointer; padding: 10px 18px; font-size: 0.95em;">🔀 Intermediate (16-19)</span>
-                    <span class="badge orange" onclick="window.SlideEngine.goToSlide(19)" style="cursor:pointer; padding: 10px 18px; font-size: 0.95em;">🏗️ Architecture (20-26)</span>
-                    <span class="badge red" onclick="window.SlideEngine.goToSlide(26)" style="cursor:pointer; padding: 10px 18px; font-size: 0.95em;">🚀 Advanced (27-35)</span>
-                    <span class="badge" style="background:#8b5cf622; color:#a78bfa; cursor:pointer; padding: 10px 18px; font-size: 0.95em;" onclick="window.SlideEngine.goToSlide(35)">🧠 Mastery (36-52)</span>
-                    <span class="badge" style="background:#da363322; color:#ff7b72; cursor:pointer; padding: 10px 18px; font-size: 0.95em;" onclick="window.SlideEngine.goToSlide(52)">❓ Q&A (53-66)</span>
+                    <span class="badge blue" onclick="window.SlideEngine.goToSlide(1)" style="cursor:pointer; padding: 10px 18px; font-size: 0.95em;">📘 Start Here</span>
+                    <span class="badge" onclick="window.SlideEngine.goToSlide(6)" style="cursor:pointer; padding: 10px 18px; font-size: 0.95em;">⚙️ Component Basics</span>
+                    <span class="badge purple" onclick="window.SlideEngine.goToSlide(13)" style="cursor:pointer; padding: 10px 18px; font-size: 0.95em;">🔀 Communication &amp; Data</span>
+                    <span class="badge orange" onclick="window.SlideEngine.goToSlide(24)" style="cursor:pointer; padding: 10px 18px; font-size: 0.95em;">🏗️ Architecture</span>
+                    <span class="badge red" onclick="window.SlideEngine.goToSlide(32)" style="cursor:pointer; padding: 10px 18px; font-size: 0.95em;">🚀 Advanced</span>
+                    <span class="badge" style="background:#da363322; color:#ff7b72; cursor:pointer; padding: 10px 18px; font-size: 0.95em;" onclick="window.SlideEngine.goToSlide(58)">❓ Practice &amp; Q&amp;A</span>
                 </div>
                 <div class="fade-in delay-3" style="margin-top: 30px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;">
                     <a href="index.html" style="color: #8b949e; text-decoration: none; font-size: 0.9em;">← Back to All Topics</a>
                     <span style="color: #484f58;">•</span>
-                    <a href="lwc-web-fundamentals.html" style="color: #2ea043; text-decoration: none; font-size: 0.9em;">Fundamentals →</a>
                     <a href="apex.html" style="color: #8957e5; text-decoration: none; font-size: 0.9em;">Apex →</a>
                     <a href="flow.html" style="color: #238636; text-decoration: none; font-size: 0.9em;">Flow →</a>
                     <a href="integration.html" style="color: #da3633; text-decoration: none; font-size: 0.9em;">Integration →</a>
                 </div>
                 <div class="note-box fade-in delay-3">
-                    <strong>Tip:</strong> this page is a reference, not a story. Use the code example cards as templates and focus on the pattern names in the headings.
+                    <strong>New learner path:</strong> begin at this slide, continue in order, and use the menu only for review. Later project decision slides are examples of how experienced teams choose patterns—not requirements for you to understand on day one.
                 </div>
                 <a class="resource-link fade-in delay-4" href="https://www.apexhours.com/lightning-web-components-training/" target="_blank" rel="noopener noreferrer">
                     <span>Deepen your Lightning Web Components expertise with Apex Hours training</span>
                 </a>
                 <p class="fade-in delay-3" style="margin-top: 20px; color: #484f58; font-size: 0.85em;">Click a section badge to jump • Use ← → to navigate • ☰ for table of contents</p>
+            </div>
+        </div>
+
+        <!-- Integrated beginner sequence -->
+        <div class="slide">
+            <span class="lesson-label">Start Here 1 of 5</span>
+            <h2>How a Small LWC Fits Together</h2>
+            <p>Read this mental model before code: HTML describes what users see, JavaScript describes behavior, CSS controls appearance, and metadata tells Salesforce where the component can be used.</p>
+            <div class="three-col">
+                <div class="card"><h3>HTML template</h3><p>The visible structure: cards, inputs, buttons, lists, and conditions.</p><pre><code>&lt;template&gt;
+    &lt;lightning-input label="Name" onchange={handleChange}&gt;&lt;/lightning-input&gt;
+    &lt;p&gt;Hello, {name}!&lt;/p&gt;
+&lt;/template&gt;</code></pre></div>
+                <div class="card"><h3>JavaScript class</h3><p>The component state and handlers.</p><pre><code>name = '';
+handleChange(event) {
+    this.name = event.target.value;
+}</code></pre></div>
+                <div class="card"><h3>Metadata</h3><p>Exposure and supported page targets.</p><pre><code>&lt;isExposed&gt;true&lt;/isExposed&gt;
+&lt;target&gt;lightning__RecordPage&lt;/target&gt;</code></pre></div>
+            </div>
+            <div class="memory-tip"><strong>Thumb rule:</strong> template shows UI, JavaScript changes state and responds to actions, metadata chooses where the component can appear.</div>
+        </div>
+
+        <div class="slide">
+            <span class="lesson-label">Start Here 2 of 5</span>
+            <h2>Modern JavaScript Needed for LWC</h2>
+            <div class="two-col">
+                <div>
+                    <div class="card"><h3>Values and functions</h3><pre><code>const recordId = '001';
+let status = 'Open';
+
+const formatStatus = (value) =&gt; `Status: ${value}`;</code></pre><p><code>const</code> is the default; use <code>let</code> when reassignment is required. Arrow functions are commonly used for callbacks.</p></div>
+                    <div class="card"><h3>Objects and arrays</h3><pre><code>const { Name, Industry } = account;
+const copy = { ...account, Industry: 'Media' };
+const names = accounts.map(account =&gt; account.Name);</code></pre><p>Destructure to read properties, spread to create a new object/array, and map to transform each item.</p></div>
+                </div>
+                <div>
+                    <div class="card"><h3>Promise-based Apex</h3><pre><code>async handleLoad() {
+    try {
+        this.records = await getRecords();
+    } catch (error) {
+        this.error = error.body?.message ?? 'Load failed';
+    }
+}</code></pre></div>
+                    <div class="card"><h3>Safe JavaScript reading</h3><pre><code>const ownerName = account?.Owner?.Name ?? 'Unassigned';
+const label = isActive ? 'Active' : 'Inactive';</code></pre><p><code>?.</code> avoids a null-reading crash. <code>??</code> supplies a fallback for null/undefined.</p></div>
+                </div>
+            </div>
+            <div class="memory-tip"><strong>Thumb rule:</strong> start with const, arrow callbacks, spread for new state, and async/await plus try/catch for imperative Apex.</div>
+        </div>
+
+        <div class="slide">
+            <span class="lesson-label">Start Here 3 of 5</span>
+            <h2>HTML, CSS, and Template Rules</h2>
+            <div class="two-col">
+                <div class="card">
+                    <h3>Markup</h3>
+<pre><code>&lt;template&gt;
+    &lt;lightning-card title="Accounts"&gt;
+        &lt;template lwc:if={hasAccounts}&gt;
+            &lt;template for:each={accounts} for:item="account"&gt;
+                &lt;p key={account.Id}&gt;{account.Name}&lt;/p&gt;
+            &lt;/template&gt;
+        &lt;/template&gt;
+        &lt;template lwc:else&gt;
+            &lt;p&gt;No accounts found.&lt;/p&gt;
+        &lt;/template&gt;
+    &lt;/lightning-card&gt;
+&lt;/template&gt;</code></pre>
+                </div>
+                <div class="card">
+                    <h3>Template rules</h3>
+                    <ul>
+                        <li>Use <code>{property}</code> for a JavaScript property or getter.</li>
+                        <li>Do not put complex expressions or statements inside <code>{ }</code>; use a getter or handler.</li>
+                        <li>Use a unique <code>key</code> on the first element in a for:each loop.</li>
+                        <li>Use lwc:if/lwc:else for modern conditional rendering.</li>
+                        <li>Component CSS is scoped; SLDS and Lightning base components provide standard Salesforce visuals.</li>
+                    </ul>
+                    <div class="memory-tip"><strong>Thumb rule:</strong> template data flows from JavaScript to HTML; user events send changes back to JavaScript.</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <span class="lesson-label">Start Here 4 of 5</span>
+            <h2>LWC Bundle and Component Naming</h2>
+            <div class="two-col">
+                <div class="card">
+                    <h3>One component bundle</h3>
+<pre><code>force-app/main/default/lwc/accountCard/
+├── accountCard.html
+├── accountCard.js
+├── accountCard.css
+└── accountCard.js-meta.xml</code></pre>
+                    <p>The folder and files normally share the same camelCase component name.</p>
+                </div>
+                <div class="card">
+                    <h3>What each file does</h3>
+                    <table>
+                        <tr><th>File</th><th>Purpose</th></tr>
+                        <tr><td>.html</td><td>User-visible markup</td></tr>
+                        <tr><td>.js</td><td>State, handlers, Apex imports, lifecycle</td></tr>
+                        <tr><td>.css</td><td>Component-scoped styles</td></tr>
+                        <tr><td>.js-meta.xml</td><td>API version, exposure, targets</td></tr>
+                    </table>
+                    <p>Use kebab-case for a component tag in markup: folder <code>accountCard</code> becomes <code>&lt;c-account-card&gt;</code>.</p>
+                </div>
+            </div>
+            <div class="memory-tip"><strong>Thumb rule:</strong> if App Builder cannot find a component, check <code>isExposed</code> and the requested <code>target</code> in metadata.</div>
+        </div>
+
+        <div class="slide">
+            <span class="lesson-label">Start Here 5 of 5</span>
+            <h2>One Small Component — The Learning Loop</h2>
+            <p>This first example does not need Apex. It demonstrates state, an input event, and template reactivity.</p>
+            <div class="two-col">
+                <div class="card">
+                    <h3>helloName.html</h3>
+<pre><code>&lt;template&gt;
+    &lt;lightning-input label="Name" onchange={handleNameChange}&gt;&lt;/lightning-input&gt;
+    &lt;p&gt;Hello, {name}!&lt;/p&gt;
+&lt;/template&gt;</code></pre>
+                    <h3>helloName.js</h3>
+<pre><code>import { LightningElement } from 'lwc';
+
+export default class HelloName extends LightningElement {
+    name = '';
+    handleNameChange(event) {
+        this.name = event.target.value;
+    }
+}</code></pre>
+                </div>
+                <div class="card highlight">
+                    <h3>Expected output</h3>
+                    <p>The input starts empty and the text begins <code>Hello, !</code>. Typing Maya updates <code>{name}</code> and the page displays <code>Hello, Maya!</code>.</p>
+                    <h3>How it works</h3>
+                    <ol>
+                        <li>User types in the input.</li>
+                        <li>The onchange event calls <code>handleNameChange</code>.</li>
+                        <li>The method reads <code>event.target.value</code> and updates <code>this.name</code>.</li>
+                        <li>The template re-renders with the new property.</li>
+                    </ol>
+                    <div class="memory-tip"><strong>Next:</strong> once this pattern feels natural, continue to component syntax, then communication and Salesforce data.</div>
+                </div>
             </div>
         </div>
 
@@ -447,7 +590,7 @@ wiredPageRef(pageRef) {
                 </div>
                 <div>
                     <div class="card fade-in delay-1">
-                        <h3>What We Use & Why</h3>
+                        <h3>Lifecycle Example &amp; Rationale</h3>
 <pre><code>// connectedCallback — init state, register listeners
 connectedCallback() {
     this._resetState();
@@ -480,7 +623,7 @@ disconnectedCallback() {
             <div class="two-col">
                 <div>
                     <div class="card fade-in">
-                        <h3>Our Rule of Thumb</h3>
+                        <h3>General Decision Guide</h3>
                         <table>
                             <tr><th>Use Wire ✨</th><th>Use Imperative 🎯</th></tr>
                             <tr><td>Auto on mount</td><td>User-triggered</td></tr>
@@ -507,19 +650,19 @@ disconnectedCallback() {
                 </div>
                 <div>
                     <div class="card highlight fade-in delay-2">
-                        <h3>🧠 Why 100% Imperative for Apex?</h3>
+                        <h3>When a Team Might Choose Imperative Apex</h3>
                         <ul>
-                            <li><strong>Timing:</strong> Need URL params FIRST (wire fires too early)</li>
-                            <li><strong>Save:</strong> DML can't use wire — it auto-fires!</li>
-                            <li><strong>Search:</strong> Need debounce + cancel control</li>
-                            <li><strong>Batch:</strong> Collect N IDs → 1 call (wire = N calls)</li>
-                            <li><strong>Sequence:</strong> Load → resolve names → render</li>
+                            <li><strong>Timing:</strong> the required values or user action must happen first.</li>
+                            <li><strong>Save:</strong> DML is normally controlled imperatively so it runs when requested.</li>
+                            <li><strong>Search:</strong> debounce and stale-response control may require explicit timing.</li>
+                            <li><strong>Batch:</strong> collect IDs and make one intentionally controlled call.</li>
+                            <li><strong>Sequence:</strong> load, validate, and transform results step by step.</li>
                         </ul>
                     </div>
                     <div class="card fade-in delay-3">
-                        <h3>Only Wire Used</h3>
+                        <h3>Common Reactive Adapter Example</h3>
 <pre><code>@wire(CurrentPageReference) // URL changes are automatic
-wiredPageRef(ref) {         // We NEED reactive detection
+wiredPageRef(ref) {         // Reacts when page reference changes
     this._recordId = ref.state?.c__recordId;
 }</code></pre>
                     </div>
@@ -587,7 +730,6 @@ wiredContacts({ data, error }) { /* ... */ }</code></pre>
                         <table>
                             <tr><th>Choice</th><th>Reason</th></tr>
                             <tr><td>lwc:if everywhere</td><td>Modern standard, else-if chaining</td></tr>
-                            <tr><td>Not if:true</td><td>No mutual exclusivity guarantee</td></tr>
                             <tr><td>for:each not iterator</td><td>Simpler, don't need .first/.last</td></tr>
                             <tr><td>key=recordId</td><td>Efficient DOM diffing on CRUD</td></tr>
                             <tr><td>key≠index</td><td>Index causes full re-render on delete</td></tr>
@@ -2309,7 +2451,7 @@ async handleSave() {
                             <tr><td>No conditional logic needed</td><td>Conditional execution (if/else)</td></tr>
                             <tr><td>Standard objects/fields</td><td>Complex JSON params/returns</td></tr>
                         </table>
-                        <p style="margin-top:8px;"><strong>Our project:</strong> We use wire ONLY for CurrentPageReference (URL params). Everything else is imperative because we need try/catch, chaining (load → resolve → render), and complex JSON handling.</p>
+                        <p style="margin-top:8px;"><strong>Example team choice:</strong> some projects use wire for page-reference data and imperative Apex for flows needing try/catch, sequential calls, or complex payloads. This is one valid design, not the only LWC rule.</p>
                     </div>
                 </div>
             </div>
@@ -4125,7 +4267,6 @@ export default class SecureComp extends LightningElement {
                         <tr><td>Process Builder</td><td>Legacy automation; migrate deliberately</td><td>Record-Triggered Flow for new automation</td></tr>
                         <tr><td>Workflow Rules</td><td>Legacy automation; migrate deliberately</td><td>Record-Triggered Flow for new automation</td></tr>
                         <tr><td>Aura-based Experience Cloud</td><td>Separate runtime option; check feature requirements</td><td>Consider LWR when its feature set fits</td></tr>
-                        <tr><td>if:true/if:false</td><td>No longer recommended</td><td>lwc:if/elseif/else</td></tr>
                         <tr><td>Custom pubsub utility</td><td>Container-specific legacy pattern</td><td>Lightning Message Service where supported</td></tr>
                         <tr><td>getRecordNotifyChange</td><td>Deprecated</td><td>notifyRecordUpdateAvailable</td></tr>
                     </table>
@@ -4154,8 +4295,8 @@ export default class SecureComp extends LightningElement {
                     <tr><td>What are lifecycle hooks in LWC? List in order.</td><td>constructor() → connectedCallback() → render() → renderedCallback() → disconnectedCallback(). Also: errorCallback(error, stack) for error boundaries. Most used: connectedCallback (init) and disconnectedCallback (cleanup).</td></tr>
                     <tr><td>When does renderedCallback fire?</td><td>After each render, not just the first. Avoid changing reactive state or wire configuration there because it can cause repeated rendering. Prefer declarative listeners; use a guard for one-time DOM work.</td></tr>
                     <tr><td>What is errorCallback?</td><td>Fires when a child component throws during rendering. Receives (error, stack). Used as an error boundary — parent catches child's render error and shows fallback UI. Does NOT catch errors in event handlers or async code.</td></tr>
-                    <tr><td>What are lwc:if, lwc:elseif, lwc:else?</td><td>Modern conditional directives (replaced if:true/if:false). Guarantee mutual exclusivity — only one branch renders. Applied to &lt;template&gt; tags. lwc:if={condition} evaluates truthy/falsy.</td></tr>
-                    <tr><td>Why use lwc:if/elseif/else instead of if:true/if:false?</td><td>Salesforce recommends the newer directives for chained conditionals. The older if:true/if:false directives are no longer recommended and may be deprecated in a future release.</td></tr>
+                    <tr><td>What are lwc:if, lwc:elseif, lwc:else?</td><td>Modern conditional directives for branching. Applied to <template> tags. Put lwc:else directly after the related lwc:if/lwc:elseif branch.</td></tr>
+                    <tr><td>How should I structure chained conditions?</td><td>Use lwc:if for the first branch, lwc:elseif for additional checks, and lwc:else for the fallback. Put complex comparisons in a getter or method rather than the template expression.</td></tr>
                     <tr><td>What is for:each and what is the key?</td><td>Iterates over arrays: for:each={items} for:item="item". key={item.id} is REQUIRED — must be a unique stable identifier (NOT array index). Key enables efficient DOM diffing (only changed items re-render).</td></tr>
                     <tr><td>Why NOT use index as key?</td><td>If you delete item at index 2, all items after it shift. LWC thinks items 2,3,4,5... ALL changed (new key mapping) → destroys and recreates every DOM element. With stable IDs, only the deleted one is removed.</td></tr>
                     <tr><td>What is iterator:it vs for:each?</td><td>iterator provides {value, index, first, last} properties. Useful for special styling (first/last item). for:each is simpler when you don't need first/last detection. Both work — for:each is more common.</td></tr>
@@ -5124,7 +5265,7 @@ export default class CustomLookup extends LightningElement {
                     🎯 Key Principle: <strong style="color:#58a6ff;">@api properties down, Events up, Apex centralized</strong>
                 </p>
                 <p class="fade-in delay-2" style="margin-top:15px; font-size:1em; color:#8b949e;">
-                    📖 72 slides | 90+ Questions | Beginner → Master | Modern LWC Features
+                    📖 77 slides | Beginner → Advanced | Modern LWC Features
                 </p>
             </div>
         </div>
