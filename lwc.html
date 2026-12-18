@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
     <title>Lightning Web Components - Salesforce Study Guide</title>
-    <link rel="stylesheet" href="common.css?v=d6135c5">
+    <link rel="stylesheet" href="common.css?v=7f8ea20">
 </head>
 <body data-page="lwc">
     <div class="mobile-top-bar"></div>
@@ -31,14 +31,14 @@
         <div class="slide active">
             <div class="center">
                 <h1 class="fade-in">⚡ Lightning Web Components</h1>
-                <p class="fade-in delay-1" style="font-size: 1.3em; color: #8b949e; margin: 20px 0;">Complete beginner-to-advanced learning path — 77 slides</p>
+                <p class="fade-in delay-1" style="font-size: 1.3em; color: #8b949e; margin: 20px 0;">Complete beginner-to-advanced learning path</p>
                 <div class="fade-in delay-2" style="margin-top: 24px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;">
                     <span class="badge blue section-jump" role="button" tabindex="0" data-slide="1" style="cursor:pointer; padding: 10px 18px; font-size: 0.95em;">📘 Start Here</span>
                     <span class="badge section-jump" role="button" tabindex="0" data-slide="6" style="cursor:pointer; padding: 10px 18px; font-size: 0.95em;">⚙️ Component Basics</span>
                     <span class="badge purple section-jump" role="button" tabindex="0" data-slide="13" style="cursor:pointer; padding: 10px 18px; font-size: 0.95em;">🔀 Communication &amp; Data</span>
                     <span class="badge orange section-jump" role="button" tabindex="0" data-slide="24" style="cursor:pointer; padding: 10px 18px; font-size: 0.95em;">🏗️ Architecture</span>
                     <span class="badge red section-jump" role="button" tabindex="0" data-slide="32" style="cursor:pointer; padding: 10px 18px; font-size: 0.95em;">🚀 Advanced</span>
-                    <span class="badge section-jump" role="button" tabindex="0" data-slide="58" style="background:#da363322; color:#ff7b72; cursor:pointer; padding: 10px 18px; font-size: 0.95em;">❓ Practice &amp; Q&amp;A</span>
+                    <span class="badge section-jump" role="button" tabindex="0" data-slide="63" style="background:#da363322; color:#ff7b72; cursor:pointer; padding: 10px 18px; font-size: 0.95em;">❓ Practice &amp; Q&amp;A</span>
                 </div>
                 <div class="fade-in delay-3" style="margin-top: 30px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;">
                     <a href="index.html" style="color: #8b949e; text-decoration: none; font-size: 0.9em;">← Back to All Topics</a>
@@ -683,13 +683,11 @@ wiredContacts({ data, error }) { /* ... */ }</code></pre>
         </div>
 
 
-        <!-- SLIDE 11: Conditional & List Rendering -->
+        <!-- SLIDE 11: Conditional Rendering -->
         <div class="slide">
-            <h2>Conditional & List Rendering</h2>
-            <div class="two-col">
-                <div>
-                    <div class="card fade-in">
-                        <h3>lwc:if / lwc:elseif / lwc:else</h3>
+            <h2>Conditional Rendering</h2>
+            <div class="card fade-in">
+                <h3>lwc:if / lwc:elseif / lwc:else</h3>
 <pre><code>&lt;template lwc:if={isLoading}&gt;
     &lt;lightning-spinner&gt;&lt;/lightning-spinner&gt;
 &lt;/template&gt;
@@ -699,20 +697,31 @@ wiredContacts({ data, error }) { /* ... */ }</code></pre>
 &lt;template lwc:else&gt;
     &lt;!-- Main content --&gt;
 &lt;/template&gt;</code></pre>
-                        <p style="margin-top:8px;color:#8b949e;">Use these directives when HTML for a state should appear or be removed. Put complex checks in a getter instead of writing expressions in the template.</p>
-                    </div>
-                    <div class="card fade-in delay-2">
-                        <h3>for:each — List Rendering</h3>
-<pre><code>&lt;!-- accountList.html --&gt;
-&lt;template&gt;
+            </div>
+            <div class="card fade-in delay-1">
+                <h3>How it works</h3>
+                <p>LWC tests <code>isLoading</code> first. If it is truthy, the spinner template renders. Otherwise LWC tests <code>hasError</code>. If neither branch is selected, <code>lwc:else</code> renders the main content.</p>
+                <p>Use a getter or component property for a complex check instead of placing comparison operators directly in the template.</p>
+            </div>
+            <div class="memory-tip"><strong>Thumb rule:</strong> lwc:if/lwc:elseif/lwc:else chooses which block of HTML is present.</div>
+        </div>
+
+        <!-- SLIDE 12: for:each Example -->
+        <div class="slide">
+            <h2>List Rendering with for:each — Example</h2>
+            <div class="card fade-in">
+                <h3>accountList.html</h3>
+<pre><code>&lt;template&gt;
     &lt;ul&gt;
         &lt;template for:each={accounts} for:item="account"&gt;
             &lt;li key={account.id}&gt;{account.name}&lt;/li&gt;
         &lt;/template&gt;
     &lt;/ul&gt;
 &lt;/template&gt;</code></pre>
-<pre><code>// accountList.js
-import { LightningElement } from 'lwc';
+            </div>
+            <div class="card fade-in delay-1">
+                <h3>accountList.js</h3>
+<pre><code>import { LightningElement } from 'lwc';
 
 export default class AccountList extends LightningElement {
     accounts = [
@@ -721,38 +730,46 @@ export default class AccountList extends LightningElement {
         { id: '003', name: 'Cloud Solutions' }
     ];
 }</code></pre>
-                    </div>
-                </div>
-                <div>
-                    <div class="card highlight fade-in delay-1">
-                        <h3>Expected output</h3>
-                        <ul>
-                            <li>Acme Corp</li>
-                            <li>Global Tech</li>
-                            <li>Cloud Solutions</li>
-                        </ul>
-                    </div>
-                    <div class="card fade-in delay-2">
-                        <h3>How it works — step by step</h3>
-                        <ol>
-                            <li>JavaScript initializes the <code>accounts</code> array.</li>
-                            <li>HTML loops through <code>for:each={accounts}</code>.</li>
-                            <li><code>for:item="account"</code> assigns a temporary name to the current item.</li>
-                            <li>LWC renders an <code>&lt;li&gt;</code> for each item and uses <code>key={account.id}</code> to identify it.</li>
-                            <li>If the array changes, LWC uses stable keys to update only the affected items.</li>
-                        </ol>
-                    </div>
-                    <div class="card fade-in delay-2">
-                        <h3>Three pieces to know</h3>
-                        <ol>
-                            <li><code>for:each={accounts}</code> — the array from JavaScript.</li>
-                            <li><code>for:item="account"</code> — the temporary name for the current item.</li>
-                            <li><code>key={account.id}</code> — a mandatory unique key on the first repeated element (<code>&lt;li&gt;</code>).</li>
-                        </ol>
-                    </div>
-                    <div class="memory-tip"><strong>Thumb rule:</strong> whenever you write for:each, put a unique stable key={item.id} on the first repeated element. Forgetting the key will make LWC report an error.</div>
-                    <div class="card fade-in delay-2">
-                        <h3>iterator:it — First/Last Item Context</h3>
+            </div>
+        </div>
+
+        <!-- SLIDE 13: for:each Explanation -->
+        <div class="slide">
+            <h2>for:each — Expected Output and Flow</h2>
+            <div class="card highlight fade-in">
+                <h3>Expected output</h3>
+                <ul>
+                    <li>Acme Corp</li>
+                    <li>Global Tech</li>
+                    <li>Cloud Solutions</li>
+                </ul>
+            </div>
+            <div class="card fade-in delay-1">
+                <h3>How it works — step by step</h3>
+                <ol>
+                    <li>JavaScript initializes the <code>accounts</code> array.</li>
+                    <li>HTML loops through <code>for:each={accounts}</code>.</li>
+                    <li><code>for:item="account"</code> assigns a temporary name to the current item.</li>
+                    <li>LWC renders an <code>&lt;li&gt;</code> for each item and uses <code>key={account.id}</code> to identify it.</li>
+                    <li>If the array changes, LWC uses stable keys to update affected items.</li>
+                </ol>
+            </div>
+            <div class="card fade-in delay-2">
+                <h3>Three pieces to know</h3>
+                <ol>
+                    <li><code>for:each={accounts}</code> — the array from JavaScript.</li>
+                    <li><code>for:item="account"</code> — the temporary name for the current item.</li>
+                    <li><code>key={account.id}</code> — a unique key on the first repeated element (<code>&lt;li&gt;</code>).</li>
+                </ol>
+            </div>
+            <div class="memory-tip"><strong>Thumb rule:</strong> whenever you write for:each, put a unique stable key={item.id} on the first repeated element. Forgetting the key makes LWC report an error.</div>
+        </div>
+
+        <!-- SLIDE 14: iterator -->
+        <div class="slide">
+            <h2>List Rendering with iterator</h2>
+            <div class="card fade-in">
+                <h3>Iterator example</h3>
 <pre><code>&lt;template iterator:it={accounts}&gt;
     &lt;div key={it.value.id}&gt;
         &lt;template lwc:if={it.first}&gt;&lt;strong&gt;Start: &lt;/strong&gt;&lt;/template&gt;
@@ -760,11 +777,16 @@ export default class AccountList extends LightningElement {
         &lt;template lwc:if={it.last}&gt;&lt;em&gt; — End&lt;/em&gt;&lt;/template&gt;
     &lt;/div&gt;
 &lt;/template&gt;</code></pre>
-                        <p><code>it.value</code> is the record, while <code>it.first</code> and <code>it.last</code> identify list boundaries.</p>
-                        <div class="memory-tip"><strong>Thumb rule:</strong> use for:each normally; use iterator when position matters.</div>
-                    </div>
-                </div>
             </div>
+            <div class="card fade-in delay-1">
+                <h3>Iterator values</h3>
+                <ul>
+                    <li><code>it.value</code> — the current record.</li>
+                    <li><code>it.first</code> — true for the first item.</li>
+                    <li><code>it.last</code> — true for the last item.</li>
+                </ul>
+            </div>
+            <div class="memory-tip"><strong>Thumb rule:</strong> use for:each normally; use iterator when you need to identify the first or last item.</div>
         </div>
 
 
@@ -5281,7 +5303,7 @@ export default class CustomLookup extends LightningElement {
                     🎯 Key Principle: <strong style="color:#58a6ff;">@api properties down, Events up, Apex centralized</strong>
                 </p>
                 <p class="fade-in delay-2" style="margin-top:15px; font-size:1em; color:#8b949e;">
-                    📖 77 slides | Beginner → Advanced | Modern LWC Features
+                    📖 Beginner → Advanced | Modern LWC Features
                 </p>
             </div>
         </div>
@@ -5500,7 +5522,7 @@ export default class OrderEditor extends LightningElement {
         <button id="nextBtn" onclick="nextSlide()" aria-label="Next">Next &rarr;</button>
     </div>
 
-    <script src="slides.js?v=d6135c5"></script>
-    <script src="lwc-animations.js?v=d6135c5"></script>
+    <script src="slides.js?v=7f8ea20"></script>
+    <script src="lwc-animations.js?v=7f8ea20"></script>
 </body>
 </html>
