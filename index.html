@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="A modern Salesforce developer study guide navigation hub.">
     <title>Salesforce Developer Study Guide</title>
-    <script src="guide-config.js"></script>
     <style>
         :root {
             --page: #07111f;
@@ -144,6 +143,19 @@
             color: var(--text);
             cursor: pointer;
         }
+        .edit-content {
+            display: inline-flex;
+            align-items: center;
+            min-height: 36px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 0 11px;
+            color: var(--muted);
+            text-decoration: none;
+            white-space: nowrap;
+            font-size: .82rem;
+        }
+        .edit-content:hover, .edit-content:focus-visible { color: var(--text); border-color: rgba(104,183,255,.55); background: rgba(104,183,255,.12); }
         main { padding: 62px 0 72px; }
         .hero { max-width: 820px; }
         .eyebrow { color: var(--cyan); font-size: .78rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
@@ -227,6 +239,7 @@
             </a>
             <nav class="tabs" id="guideNav" aria-label="Study guide topics"></nav>
             <div class="home-controls" aria-label="Display controls">
+                <a class="edit-content" href="https://github.com/Srinishetty/salesforce-study-guide/edit/main/guide-config.json" target="_blank" rel="noopener noreferrer">Edit content</a>
                 <button type="button" id="homeFontDown" title="Decrease text size" aria-label="Decrease text size">A-</button>
                 <button type="button" id="homeFontUp" title="Increase text size" aria-label="Increase text size">A+</button>
                 <button type="button" id="homeTheme" title="Toggle theme" aria-label="Toggle theme">☀</button>
@@ -240,19 +253,9 @@
 
     <script>
         async function loadGuideConfig() {
-            if (location.protocol !== 'file:' && window.GUIDE_CONFIG === undefined) {
-                const response = await fetch('guide-config.json', { cache: 'no-store' });
-                if (!response.ok) throw new Error('Unable to load guide-config.json');
-                return response.json();
-            }
-            if (location.protocol !== 'file:') {
-                try {
-                    const response = await fetch('guide-config.json', { cache: 'no-store' });
-                    if (response.ok) return response.json();
-                } catch (error) {}
-            }
-            if (window.GUIDE_CONFIG) return window.GUIDE_CONFIG;
-            throw new Error('Guide configuration is unavailable.');
+            const response = await fetch('guide-config.json', { cache: 'no-store' });
+            if (!response.ok) throw new Error('Unable to load guide-config.json');
+            return response.json();
         }
 
         function renderElement(tag, className, text) {
