@@ -169,7 +169,7 @@
         },
         {
           "kind": "code",
-          "code": "<template> <lightning-card title=\"Customer Details\"> <p>Name: {contactName}</p> <lightning-input label=\"Email\" value={email} onchange={handleEmailChange}></lightning-input> <template lwc:if={hasPhone}> <p>Phone: {phoneNumber}</p> </template> </lightning-card> </template>"
+          "code": "<template>\n  <lightning-card title=\"Customer Details\">\n    <p>Name: {contactName}</p>\n    <lightning-input label=\"Email\" value={email} onchange={handleEmailChange}></lightning-input>\n    <template lwc:if={hasPhone}>\n      <p>Phone: {phoneNumber}</p>\n    </template>\n  </lightning-card>\n</template>"
         },
         {
           "kind": "heading",
@@ -192,7 +192,7 @@
         },
         {
           "kind": "code",
-          "code": "<template> <lightning-input class=\"field\" type=\"text\" value={name} onchange={handleNameChange} data-field=\"Name\" ></lightning-input> <template for:each={items} for:item=\"item\"> <div key={item.id}>{item.label}</div> </template> </template>"
+          "code": "<template>\n  <lightning-input\n    class=\"field\"\n    type=\"text\"\n    value={name}\n    onchange={handleNameChange}\n    data-field=\"Name\"\n  ></lightning-input>\n\n  <template for:each={items} for:item=\"item\">\n    <div key={item.id}>{item.label}</div>\n  </template>\n</template>"
         },
         {
           "kind": "heading",
@@ -216,7 +216,7 @@
         },
         {
           "kind": "code",
-          "code": "import { LightningElement } from 'lwc'; import getContacts from '@salesforce/apex/ContactController.getContacts'; export default class ContactList extends LightningElement { contacts = []; isLoading = false; connectedCallback() { this.loadContacts(); } async loadContacts() { this.isLoading = true; try { this.contacts = await getContacts(); } finally { this.isLoading = false; } } get hasContacts() { return this.contacts.length > 0; } handleSearchChange(event) { const searchTerm = event.target.value; console.log('Search:', searchTerm); } }"
+          "code": "import { LightningElement } from 'lwc';\nimport getContacts from '@salesforce/apex/ContactController.getContacts';\n\nexport default class ContactList extends LightningElement {\n  contacts = [];\n  isLoading = false;\n\n  connectedCallback() {\n    this.loadContacts();\n  }\n\n  async loadContacts() {\n    this.isLoading = true;\n    try {\n      this.contacts = await getContacts();\n    } finally {\n      this.isLoading = false;\n    }\n  }\n\n  get hasContacts() {\n    return this.contacts.length > 0;\n  }\n\n  handleSearchChange(event) {\n    const searchTerm = event.target.value;\n    console.log('Search:', searchTerm);\n  }\n}"
         },
         {
           "kind": "heading",
@@ -240,7 +240,7 @@
         },
         {
           "kind": "code",
-          "code": "const values = [1, 2, 3]; const doubled = values.map(n => n * 2); const user = { name: 'Maya', role: 'Admin' }; const { name, role } = user; const clone = { ...user, role: 'User' }; const message = `Hello ${name}, you are ${role}`;"
+          "code": "const values = [1, 2, 3];\nconst doubled = values.map(n => n * 2);\n\nconst user = { name: 'Maya', role: 'Admin' };\nconst { name, role } = user;\n\nconst clone = { ...user, role: 'User' };\n\nconst message = `Hello ${name}, you are ${role}`;"
         },
         {
           "kind": "heading",
@@ -262,7 +262,7 @@
         },
         {
           "kind": "code",
-          "code": "handleLoad() { this.accounts = []; getAccounts().then((result) => { this.accounts = result; }); }"
+          "code": "handleLoad() {\n    this.accounts = [];\n    getAccounts().then((result) => {\n        this.accounts = result;\n    });\n}"
         },
         {
           "kind": "heading",
@@ -275,7 +275,7 @@
         },
         {
           "kind": "code",
-          "code": "const selected = accounts.find( account => account.id === selectedId ); const total = amounts.reduce( (sum, amount) => sum + amount, 0 );"
+          "code": "const selected = accounts.find(\n    account => account.id === selectedId\n);\nconst total = amounts.reduce(\n    (sum, amount) => sum + amount,\n    0\n);"
         },
         {
           "kind": "heading",
@@ -288,7 +288,7 @@
         },
         {
           "kind": "code",
-          "code": "const ownerName = account?.owner?.name ?? 'Unassigned'; function greet(name = 'Developer') { return `Hello, ${name}!`; }"
+          "code": "const ownerName =\n    account?.owner?.name ?? 'Unassigned';\n\nfunction greet(name = 'Developer') {\n    return `Hello, ${name}!`;\n}"
         },
         {
           "kind": "heading",
@@ -301,7 +301,7 @@
         },
         {
           "kind": "code",
-          "code": "function sumAll(...numbers) { return numbers.reduce( (total, number) => total + number, 0 ); } const label = isActive ? 'Active' : 'Inactive'; const message = error && error.body?.message;"
+          "code": "function sumAll(...numbers) {\n    return numbers.reduce(\n        (total, number) => total + number,\n        0\n    );\n}\nconst label = isActive ? 'Active' : 'Inactive';\nconst message = error && error.body?.message;"
         },
         {
           "kind": "paragraph",
@@ -396,7 +396,7 @@
         },
         {
           "kind": "code",
-          "code": "p { color: #c9d1d9; line-height: 1.6; } .card-title { font-size: 1.1rem; font-weight: 700; } [data-state=\"active\"] { border-color: #58a6ff; }"
+          "code": "p {\n  color: #c9d1d9;\n  line-height: 1.6;\n}\n\n.card-title {\n  font-size: 1.1rem;\n  font-weight: 700;\n}\n\n[data-state=\"active\"] {\n  border-color: #58a6ff;\n}"
         },
         {
           "kind": "heading",
@@ -419,7 +419,7 @@
         },
         {
           "kind": "code",
-          "code": ".row { display: flex; gap: 1rem; align-items: center; } .card { padding: 1rem; border-radius: 0.75rem; } @media (max-width: 600px) { .row { flex-direction: column; } }"
+          "code": ".row {\n  display: flex;\n  gap: 1rem;\n  align-items: center;\n}\n\n.card {\n  padding: 1rem;\n  border-radius: 0.75rem;\n}\n\n@media (max-width: 600px) {\n  .row {\n    flex-direction: column;\n  }\n}"
         },
         {
           "kind": "heading",
@@ -493,7 +493,7 @@
         },
         {
           "kind": "code",
-          "code": "<template> <p>Hello, {userName}</p> <template lwc:if={hasItems}> <ul> <template for:each={items} for:item=\"item\"> <li key={item.id}>{item.label}</li> </template> </ul> </template> <template lwc:else> <p>No items found.</p> </template> </template>"
+          "code": "<template>\n  <p>Hello, {userName}</p>\n  <template lwc:if={hasItems}>\n    <ul>\n      <template for:each={items} for:item=\"item\">\n        <li key={item.id}>{item.label}</li>\n      </template>\n    </ul>\n  </template>\n  <template lwc:else>\n    <p>No items found.</p>\n  </template>\n</template>"
         },
         {
           "kind": "heading",
@@ -511,7 +511,7 @@
         },
         {
           "kind": "code",
-          "code": ":host { display: block; padding: 1rem; } .title { font-weight: bold; color: #1f75ff; } @media (max-width: 600px) { .title { font-size: 1rem; } }"
+          "code": ":host {\n  display: block;\n  padding: 1rem;\n}\n\n.title {\n  font-weight: bold;\n  color: #1f75ff;\n}\n\n@media (max-width: 600px) {\n  .title {\n    font-size: 1rem;\n  }\n}"
         },
         {
           "kind": "heading",
@@ -529,7 +529,7 @@
         },
         {
           "kind": "code",
-          "code": "import { LightningElement } from 'lwc'; export default class MyComponent extends LightningElement { items = []; connectedCallback() { this.items = [{ id: 1, label: 'First' }]; } handleClick(event) { console.log('Clicked', event.target.label); } }"
+          "code": "import { LightningElement } from 'lwc';\n\nexport default class MyComponent extends LightningElement {\n  items = [];\n\n  connectedCallback() {\n    this.items = [{ id: 1, label: 'First' }];\n  }\n\n  handleClick(event) {\n    console.log('Clicked', event.target.label);\n  }\n}"
         },
         {
           "kind": "paragraph",

@@ -1,5 +1,5 @@
 {
-  "title": "Platform &amp; Security Fundamentals",
+  "title": "Platform & Security Fundamentals",
   "sourcePage": "platform-security.html",
   "sections": [
     {
@@ -97,7 +97,7 @@
         },
         {
           "kind": "code",
-          "code": "Schema.SObjectType accountType = Account.SObjectType; Schema.DescribeSObjectResult details = accountType.getDescribe(); Map<String, Schema.SObjectType> allObjects = Schema.getGlobalDescribe();"
+          "code": "Schema.SObjectType accountType = Account.SObjectType;\nSchema.DescribeSObjectResult details = accountType.getDescribe();\nMap<String, Schema.SObjectType> allObjects =\n    Schema.getGlobalDescribe();"
         },
         {
           "kind": "paragraph",
@@ -110,7 +110,7 @@
         },
         {
           "kind": "code",
-          "code": "public class ImportRow { public String externalKey; public Decimal amount; }"
+          "code": "public class ImportRow {\n    public String externalKey;\n    public Decimal amount;\n}"
         },
         {
           "kind": "paragraph",
@@ -455,7 +455,7 @@
         },
         {
           "kind": "code",
-          "code": "before insert: collect parent IDs before update: collect old and new parent IDs before delete: collect old parent IDs after undelete: collect restored parent IDs"
+          "code": "before insert:  collect parent IDs\nbefore update:  collect old and new parent IDs\nbefore delete:  collect old parent IDs\nafter undelete: collect restored parent IDs"
         },
         {
           "kind": "heading",
@@ -487,7 +487,7 @@
         },
         {
           "kind": "code",
-          "code": "public class RollupRequest { public Id parentId; public String childObjectApiName; public String parentLookupField; public String statusField; public String statusValue; public String parentCountField; }"
+          "code": "public class RollupRequest {\n    public Id parentId;\n    public String childObjectApiName;\n    public String parentLookupField;\n    public String statusField;\n    public String statusValue;\n    public String parentCountField;\n}"
         },
         {
           "kind": "heading",
@@ -496,7 +496,7 @@
         },
         {
           "kind": "code",
-          "code": "Set<Id> parentIds = new Set<Id>(); // 1. collect affected IDs from new/old RollupEngine.recalculate(requests, parentIds); // 2. engine queries, aggregates, updates // 3. caller performs no SOQL or DML in loops"
+          "code": "Set<Id> parentIds = new Set<Id>();\n// 1. collect affected IDs from new/old\nRollupEngine.recalculate(requests, parentIds);\n// 2. engine queries, aggregates, updates\n// 3. caller performs no SOQL or DML in loops"
         },
         {
           "kind": "heading",
@@ -505,7 +505,7 @@
         },
         {
           "kind": "code",
-          "code": "public static void recalculate( RollupRequest request, Set<Id> parentIds ) { if (request == null || parentIds.isEmpty()) return; Map<Id, Decimal> counts = new Map<Id, Decimal>(); for (Id parentId : parentIds) counts.put(parentId, 0); String query = 'SELECT ' + request.parentLookupField + ' parentId, ' + 'COUNT(Id) recordCount ' + 'FROM ' + request.childObjectApiName + ' WHERE ' + request.parentLookupField + ' IN :parentIds' + ' AND ' + request.statusField + ' = :statusValue' + ' WITH SECURITY_ENFORCED GROUP BY ' + request.parentLookupField; for (AggregateResult result : Database.query(query)) { Id parentId = (Id) result.get('parentId'); counts.put(parentId, (Decimal) result.get('recordCount')); } SObjectType parentType = parentIds.iterator().next().getSObjectType(); List<SObject> parents = new List<SObject>(); for (Id parentId : parentIds) { SObject parent = parentType.newSObject(parentId); parent.put(request.parentCountField, counts.get(parentId)); parents.add(parent); } update parents; }"
+          "code": "public static void recalculate(\n    RollupRequest request,\n    Set<Id> parentIds\n) {\n    if (request == null || parentIds.isEmpty()) return;\n\n    Map<Id, Decimal> counts = new Map<Id, Decimal>();\n    for (Id parentId : parentIds) counts.put(parentId, 0);\n\n    String query =\n        'SELECT ' + request.parentLookupField + ' parentId, '\n        + 'COUNT(Id) recordCount '\n        + 'FROM ' + request.childObjectApiName\n        + ' WHERE ' + request.parentLookupField + ' IN :parentIds'\n        + ' AND ' + request.statusField + ' = :statusValue'\n        + ' WITH SECURITY_ENFORCED GROUP BY '\n        + request.parentLookupField;\n\n    for (AggregateResult result : Database.query(query)) {\n        Id parentId = (Id) result.get('parentId');\n        counts.put(parentId, (Decimal) result.get('recordCount'));\n    }\n\n    SObjectType parentType = parentIds.iterator().next().getSObjectType();\n    List<SObject> parents = new List<SObject>();\n    for (Id parentId : parentIds) {\n        SObject parent = parentType.newSObject(parentId);\n        parent.put(request.parentCountField, counts.get(parentId));\n        parents.add(parent);\n    }\n    update parents;\n}"
         }
       ]
     },
@@ -528,7 +528,7 @@
         },
         {
           "kind": "code",
-          "code": "trigger ChildTrigger on Child__c ( after insert, after update, after delete, after undelete ) { Set<Id> parentIds = new Set<Id>(); if (Trigger.isInsert || Trigger.isUpdate || Trigger.isUnDelete) { for (Child__c row : Trigger.new) { if (row.Parent__c != null) parentIds.add(row.Parent__c); } } if (Trigger.isUpdate || Trigger.isDelete) { for (Child__c row : Trigger.old) { if (row.Parent__c != null) parentIds.add(row.Parent__c); } } RollupEngine.recalculateOpenCount(parentIds); }"
+          "code": "trigger ChildTrigger on Child__c (\n    after insert,\n    after update,\n    after delete,\n    after undelete\n) {\n    Set<Id> parentIds = new Set<Id>();\n\n    if (Trigger.isInsert || Trigger.isUpdate || Trigger.isUnDelete) {\n        for (Child__c row : Trigger.new) {\n            if (row.Parent__c != null) parentIds.add(row.Parent__c);\n        }\n    }\n\n    if (Trigger.isUpdate || Trigger.isDelete) {\n        for (Child__c row : Trigger.old) {\n            if (row.Parent__c != null) parentIds.add(row.Parent__c);\n        }\n    }\n\n    RollupEngine.recalculateOpenCount(parentIds);\n}"
         },
         {
           "kind": "heading",
@@ -537,7 +537,7 @@
         },
         {
           "kind": "code",
-          "code": "public static void recalculateOpenCount(Set<Id> parentIds) { if (parentIds.isEmpty()) return; Map<Id, Integer> counts = new Map<Id, Integer>(); for (Id id : parentIds) counts.put(id, 0); for (AggregateResult ar : [ SELECT Parent__c parentId, COUNT(Id) amount FROM Child__c WHERE Parent__c IN :parentIds AND Status__c = 'Open' WITH SECURITY_ENFORCED GROUP BY Parent__c ]) { counts.put((Id) ar.get('parentId'), (Integer) ar.get('amount')); } List<Parent__c> parents = [ SELECT Id, Open_Child_Count__c FROM Parent__c WHERE Id IN :parentIds WITH SECURITY_ENFORCED ]; for (Parent__c parent : parents) { parent.Open_Child_Count__c = counts.get(parent.Id); } update parents; }"
+          "code": "public static void recalculateOpenCount(Set<Id> parentIds) {\n    if (parentIds.isEmpty()) return;\n\n    Map<Id, Integer> counts = new Map<Id, Integer>();\n    for (Id id : parentIds) counts.put(id, 0);\n\n    for (AggregateResult ar : [\n        SELECT Parent__c parentId, COUNT(Id) amount\n        FROM Child__c\n        WHERE Parent__c IN :parentIds\n        AND Status__c = 'Open'\n        WITH SECURITY_ENFORCED\n        GROUP BY Parent__c\n    ]) {\n        counts.put((Id) ar.get('parentId'),\n                   (Integer) ar.get('amount'));\n    }\n\n    List<Parent__c> parents = [\n        SELECT Id, Open_Child_Count__c\n        FROM Parent__c\n        WHERE Id IN :parentIds\n        WITH SECURITY_ENFORCED\n    ];\n    for (Parent__c parent : parents) {\n        parent.Open_Child_Count__c = counts.get(parent.Id);\n    }\n    update parents;\n}"
         }
       ]
     },

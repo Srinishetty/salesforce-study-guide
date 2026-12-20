@@ -339,7 +339,7 @@
         },
         {
           "kind": "code",
-          "code": "User request → Intent recognition → Topic selection → Grounding and context retrieval → Action planning → Action execution → Verified response"
+          "code": "User request\n  → Intent recognition\n  → Topic selection\n  → Grounding and context retrieval\n  → Action planning\n  → Action execution\n  → Verified response"
         },
         {
           "kind": "heading",
@@ -471,7 +471,7 @@
         },
         {
           "kind": "code",
-          "code": "\"Find my open cases\" → Case lookup topic \"Change the priority\" → Case update topic \"I need a refund\" → Policy topic or specialist routing"
+          "code": "\"Find my open cases\"\n  → Case lookup topic\n\n\"Change the priority\"\n  → Case update topic\n\n\"I need a refund\"\n  → Policy topic or specialist routing"
         },
         {
           "kind": "heading",
@@ -540,7 +540,7 @@
         },
         {
           "kind": "code",
-          "code": "Inputs: recordId, requestedChange Logic: validate → execute → return result Outputs: success, resultId, message"
+          "code": "Inputs:  recordId, requestedChange\nLogic:   validate → execute → return result\nOutputs: success, resultId, message"
         },
         {
           "kind": "heading",
@@ -601,7 +601,7 @@
         },
         {
           "kind": "code",
-          "code": "Request → identify needed facts → search approved sources → filter by access and relevance → provide evidence to the agent → cite or summarize the result"
+          "code": "Request\n  → identify needed facts\n  → search approved sources\n  → filter by access and relevance\n  → provide evidence to the agent\n  → cite or summarize the result"
         },
         {
           "kind": "heading",
@@ -719,7 +719,7 @@
         },
         {
           "kind": "code",
-          "code": "Collecting ↓ Validating ↓ Awaiting confirmation ↓ Executing ↓ Succeeded / Failed / Escalated"
+          "code": "Collecting\n  ↓\nValidating\n  ↓\nAwaiting confirmation\n  ↓\nExecuting\n  ↓\nSucceeded / Failed / Escalated"
         },
         {
           "kind": "heading",
@@ -797,7 +797,7 @@
         },
         {
           "kind": "code",
-          "code": "User: Summarize case 01234 and suggest a next step. Agent: Reads case subject, description, history, and related approved articles. Agent: “The customer reports login failure after password reset. The last note confirms the account is unlocked. Recommended next step: verify MFA... This is based on Knowledge article K-102.”"
+          "code": "User: Summarize case 01234 and suggest a next step.\n\nAgent: Reads case subject, description, history,\nand related approved articles.\n\nAgent: “The customer reports login failure after\npassword reset. The last note confirms the account\nis unlocked. Recommended next step: verify MFA...\nThis is based on Knowledge article K-102.”"
         },
         {
           "kind": "heading",
@@ -888,7 +888,7 @@
         },
         {
           "kind": "code",
-          "code": "User: Prepare a briefing for the Apollo account. Agent: Retrieves account details, open opportunities, recent activity, and the most recent cases. Agent: “Apollo has two open opportunities. The largest is $120K and is in proposal review. Recent activity shows a support concern about renewal timelines.”"
+          "code": "User: Prepare a briefing for the Apollo account.\n\nAgent: Retrieves account details, open opportunities,\nrecent activity, and the most recent cases.\n\nAgent: “Apollo has two open opportunities. The\nlargest is $120K and is in proposal review.\nRecent activity shows a support concern about\nrenewal timelines.”"
         },
         {
           "kind": "heading",
@@ -974,7 +974,7 @@
         },
         {
           "kind": "code",
-          "code": "User: How do I submit a travel request? Agent: Retrieves the Travel Policy article. Agent: “Submit the request before the booking date, provide the cost estimate and manager approval, and attach supporting documents. Source: Travel Policy, section 3.”"
+          "code": "User: How do I submit a travel request?\n\nAgent: Retrieves the Travel Policy article.\n\nAgent: “Submit the request before the booking date,\nprovide the cost estimate and manager approval,\nand attach supporting documents.\nSource: Travel Policy, section 3.”"
         },
         {
           "kind": "heading",

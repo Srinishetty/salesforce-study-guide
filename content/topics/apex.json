@@ -39,7 +39,7 @@
         },
         {
           "kind": "code",
-          "code": "public with sharing class ExampleService { @AuraEnabled public static void doWork() { // business logic } }"
+          "code": "public with sharing class ExampleService {\n    @AuraEnabled\n    public static void doWork() {\n        // business logic\n    }\n}"
         },
         {
           "kind": "paragraph",
@@ -52,7 +52,7 @@
         },
         {
           "kind": "code",
-          "code": "trigger AccountTrigger on Account (before insert, before update) { if (Trigger.isBefore) { AccountHandler.handle(Trigger.new, Trigger.oldMap); } }"
+          "code": "trigger AccountTrigger on Account (before insert, before update) {\n    if (Trigger.isBefore) {\n        AccountHandler.handle(Trigger.new, Trigger.oldMap);\n    }\n}"
         },
         {
           "kind": "paragraph",
@@ -65,7 +65,7 @@
         },
         {
           "kind": "code",
-          "code": "List<Contact> contacts = [SELECT Id, AccountId FROM Contact WHERE AccountId IN :accountIds]; for (Contact c : contacts) { // process record }"
+          "code": "List<Contact> contacts = [SELECT Id, AccountId FROM Contact WHERE AccountId IN :accountIds];\nfor (Contact c : contacts) {\n    // process record\n}"
         },
         {
           "kind": "paragraph",
@@ -143,7 +143,7 @@
         },
         {
           "kind": "code",
-          "code": "// Primitives Integer count = 0; Decimal price = 19.99; String name = 'Hello'; Boolean isActive = true; Date today = Date.today(); Datetime now = Datetime.now(); Id recordId = '001XX000003ABC'; // Collections List<Account> accts = new List<Account>(); Set<Id> uniqueIds = new Set<Id>(); Map<Id, Account> acctMap = new Map<Id, Account>(); // sObject (any Salesforce record) Account a = new Account(Name = 'Acme'); SObject generic = a; // Polymorphic"
+          "code": "// Primitives\nInteger count = 0;\nDecimal price = 19.99;\nString name = 'Hello';\nBoolean isActive = true;\nDate today = Date.today();\nDatetime now = Datetime.now();\nId recordId = '001XX000003ABC';\n\n// Collections\nList<Account> accts = new List<Account>();\nSet<Id> uniqueIds = new Set<Id>();\nMap<Id, Account> acctMap = new Map<Id, Account>();\n\n// sObject (any Salesforce record)\nAccount a = new Account(Name = 'Acme');\nSObject generic = a; // Polymorphic"
         },
         {
           "kind": "heading",
@@ -152,7 +152,7 @@
         },
         {
           "kind": "code",
-          "code": "public with sharing class AccountService { // Instance method public List<Account> getActiveAccounts() { return [SELECT Id, Name, Industry FROM Account WHERE IsActive__c = true ORDER BY Name LIMIT 100]; } // Static method (called without instantiation) public static Account createAccount(String name) { Account acc = new Account(Name = name); insert acc; return acc; } } // Usage: AccountService svc = new AccountService(); List<Account> accts = svc.getActiveAccounts(); // Static: Account newAcc = AccountService.createAccount('Acme');"
+          "code": "public with sharing class AccountService {\n    // Instance method\n    public List<Account> getActiveAccounts() {\n        return [SELECT Id, Name, Industry\n                FROM Account\n                WHERE IsActive__c = true\n                ORDER BY Name\n                LIMIT 100];\n    }\n\n    // Static method (called without instantiation)\n    public static Account createAccount(String name) {\n        Account acc = new Account(Name = name);\n        insert acc;\n        return acc;\n    }\n}\n\n// Usage:\nAccountService svc = new AccountService();\nList<Account> accts = svc.getActiveAccounts();\n\n// Static:\nAccount newAcc = AccountService.createAccount('Acme');"
         },
         {
           "kind": "heading",
@@ -217,7 +217,7 @@
         },
         {
           "kind": "code",
-          "code": "// Basic query List<Account> accts = [ SELECT Id, Name, Industry, AnnualRevenue FROM Account WHERE Industry = 'Technology' AND AnnualRevenue > 1000000 ORDER BY Name ASC LIMIT 50 OFFSET 10 ]; // Relationship queries (parent → child) List<Account> withContacts = [ SELECT Name, (SELECT FirstName, LastName, Email FROM Contacts WHERE IsActive__c = true) FROM Account WHERE Id IN :accountIds ]; // Child → parent (dot notation) List<Contact> contacts = [ SELECT FirstName, Account.Name, Account.Industry FROM Contact WHERE Account.Industry = 'Tech' ]; // Aggregate queries List<AggregateResult> results = [ SELECT Industry, COUNT(Id) cnt, SUM(AnnualRevenue) total FROM Account GROUP BY Industry HAVING COUNT(Id) > 5 ];"
+          "code": "// Basic query\nList<Account> accts = [\n    SELECT Id, Name, Industry, AnnualRevenue\n    FROM Account\n    WHERE Industry = 'Technology'\n    AND AnnualRevenue > 1000000\n    ORDER BY Name ASC\n    LIMIT 50\n    OFFSET 10\n];\n\n// Relationship queries (parent → child)\nList<Account> withContacts = [\n    SELECT Name,\n        (SELECT FirstName, LastName, Email\n         FROM Contacts\n         WHERE IsActive__c = true)\n    FROM Account\n    WHERE Id IN :accountIds\n];\n\n// Child → parent (dot notation)\nList<Contact> contacts = [\n    SELECT FirstName, Account.Name, Account.Industry\n    FROM Contact\n    WHERE Account.Industry = 'Tech'\n];\n\n// Aggregate queries\nList<AggregateResult> results = [\n    SELECT Industry, COUNT(Id) cnt, SUM(AnnualRevenue) total\n    FROM Account\n    GROUP BY Industry\n    HAVING COUNT(Id) > 5\n];"
         },
         {
           "kind": "heading",
@@ -226,7 +226,7 @@
         },
         {
           "kind": "code",
-          "code": "// Search across multiple objects at once List<List<SObject>> results = [ FIND 'Acme*' IN ALL FIELDS RETURNING Account(Name, Industry WHERE Industry = 'Tech'), Contact(FirstName, LastName, Email), Opportunity(Name, Amount) LIMIT 20 ]; List<Account> accts = (List<Account>) results[0]; List<Contact> contacts = (List<Contact>) results[1];"
+          "code": "// Search across multiple objects at once\nList<List<SObject>> results = [\n    FIND 'Acme*' IN ALL FIELDS\n    RETURNING\n        Account(Name, Industry WHERE Industry = 'Tech'),\n        Contact(FirstName, LastName, Email),\n        Opportunity(Name, Amount)\n    LIMIT 20\n];\nList<Account> accts = (List<Account>) results[0];\nList<Contact> contacts = (List<Contact>) results[1];"
         },
         {
           "kind": "heading",
@@ -235,7 +235,7 @@
         },
         {
           "kind": "code",
-          "code": "// Build queries dynamically String objectName = 'Account'; String fields = 'Id, Name, Industry'; String conditions = 'Industry = :industry'; String query = 'SELECT ' + fields + ' FROM ' + objectName + ' WHERE ' + conditions; // ⚠️ SECURITY: Use bind variables, not concatenation! // ✅ Safe: WHERE Name = :userInput // ❌ Unsafe: WHERE Name = \\'' + userInput + '\\'' // ❌ = SQL Injection vulnerability! List<Account> results = Database.query(query);"
+          "code": "// Build queries dynamically\nString objectName = 'Account';\nString fields = 'Id, Name, Industry';\nString conditions = 'Industry = :industry';\n\nString query = 'SELECT ' + fields\n    + ' FROM ' + objectName\n    + ' WHERE ' + conditions;\n\n// ⚠️ SECURITY: Use bind variables, not concatenation!\n// ✅ Safe: WHERE Name = :userInput\n// ❌ Unsafe: WHERE Name = \\'' + userInput + '\\''\n// ❌ = SQL Injection vulnerability!\n\nList<Account> results = Database.query(query);"
         },
         {
           "kind": "heading",
@@ -297,7 +297,7 @@
         },
         {
           "kind": "code",
-          "code": "// INSERT — create new records Account acc = new Account(Name = 'New Corp'); insert acc; // acc.Id is now populated! // UPDATE — modify existing records acc.Industry = 'Technology'; update acc; // UPSERT — insert or update based on external ID Account[] accts = getExternalData(); upsert accts External_Id__c; // Match on this field // DELETE — move to Recycle Bin delete acc; // UNDELETE — restore from Recycle Bin undelete acc; // MERGE — combine duplicate records Account master = [SELECT Id FROM Account WHERE Name = 'Acme']; Account dupe = [SELECT Id FROM Account WHERE Name = 'ACME Corp']; merge master dupe; // dupe's children re-parented to master"
+          "code": "// INSERT — create new records\nAccount acc = new Account(Name = 'New Corp');\ninsert acc;\n// acc.Id is now populated!\n\n// UPDATE — modify existing records\nacc.Industry = 'Technology';\nupdate acc;\n\n// UPSERT — insert or update based on external ID\nAccount[] accts = getExternalData();\nupsert accts External_Id__c; // Match on this field\n\n// DELETE — move to Recycle Bin\ndelete acc;\n\n// UNDELETE — restore from Recycle Bin\nundelete acc;\n\n// MERGE — combine duplicate records\nAccount master = [SELECT Id FROM Account WHERE Name = 'Acme'];\nAccount dupe = [SELECT Id FROM Account WHERE Name = 'ACME Corp'];\nmerge master dupe;\n// dupe's children re-parented to master"
         },
         {
           "kind": "heading",
@@ -306,7 +306,7 @@
         },
         {
           "kind": "code",
-          "code": "// ❌ BAD — DML inside loop (governor limit!) for (Contact c : contacts) { c.Status__c = 'Active'; update c; // 150 DML limit hit at record 150! } // ✅ GOOD — Collect and execute once for (Contact c : contacts) { c.Status__c = 'Active'; } update contacts; // ONE DML for all records"
+          "code": "// ❌ BAD — DML inside loop (governor limit!)\nfor (Contact c : contacts) {\n    c.Status__c = 'Active';\n    update c; // 150 DML limit hit at record 150!\n}\n\n// ✅ GOOD — Collect and execute once\nfor (Contact c : contacts) {\n    c.Status__c = 'Active';\n}\nupdate contacts; // ONE DML for all records"
         },
         {
           "kind": "heading",
@@ -315,7 +315,7 @@
         },
         {
           "kind": "code",
-          "code": "// Database.insert allows partial success Database.SaveResult[] results = Database.insert( accounts, false // allOrNone = false ); for (Database.SaveResult sr : results) { if (sr.isSuccess()) { System.debug('Inserted: ' + sr.getId()); } else { for (Database.Error err : sr.getErrors()) { System.debug('Error: ' + err.getMessage()); System.debug('Fields: ' + err.getFields()); } } } // vs. standard DML (all or nothing): // insert accounts; ← throws exception if ANY fail"
+          "code": "// Database.insert allows partial success\nDatabase.SaveResult[] results = Database.insert(\n    accounts, false // allOrNone = false\n);\n\nfor (Database.SaveResult sr : results) {\n    if (sr.isSuccess()) {\n        System.debug('Inserted: ' + sr.getId());\n    } else {\n        for (Database.Error err : sr.getErrors()) {\n            System.debug('Error: ' + err.getMessage());\n            System.debug('Fields: ' + err.getFields());\n        }\n    }\n}\n\n// vs. standard DML (all or nothing):\n// insert accounts; ← throws exception if ANY fail"
         },
         {
           "kind": "heading",
@@ -377,7 +377,7 @@
         },
         {
           "kind": "code",
-          "code": "// AccountTrigger.trigger trigger AccountTrigger on Account ( before insert, before update, before delete, after insert, after update, after delete, after undelete ) { AccountTriggerHandler handler = new AccountTriggerHandler(); if (Trigger.isBefore) { if (Trigger.isInsert) handler.beforeInsert(Trigger.new); if (Trigger.isUpdate) handler.beforeUpdate(Trigger.new, Trigger.oldMap); if (Trigger.isDelete) handler.beforeDelete(Trigger.old); } if (Trigger.isAfter) { if (Trigger.isInsert) handler.afterInsert(Trigger.new); if (Trigger.isUpdate) handler.afterUpdate(Trigger.new, Trigger.oldMap); if (Trigger.isDelete) handler.afterDelete(Trigger.old); } }"
+          "code": "// AccountTrigger.trigger\ntrigger AccountTrigger on Account (\n    before insert, before update, before delete,\n    after insert, after update, after delete,\n    after undelete\n) {\n    AccountTriggerHandler handler = new AccountTriggerHandler();\n\n    if (Trigger.isBefore) {\n        if (Trigger.isInsert) handler.beforeInsert(Trigger.new);\n        if (Trigger.isUpdate) handler.beforeUpdate(Trigger.new, Trigger.oldMap);\n        if (Trigger.isDelete) handler.beforeDelete(Trigger.old);\n    }\n    if (Trigger.isAfter) {\n        if (Trigger.isInsert) handler.afterInsert(Trigger.new);\n        if (Trigger.isUpdate) handler.afterUpdate(Trigger.new, Trigger.oldMap);\n        if (Trigger.isDelete) handler.afterDelete(Trigger.old);\n    }\n}"
         },
         {
           "kind": "heading",
@@ -428,7 +428,7 @@
         },
         {
           "kind": "code",
-          "code": "public class AccountTriggerHandler { public void beforeUpdate(List<Account> newAccs, Map<Id, Account> oldMap) { List<Account> changedIndustry = new List<Account>(); for (Account acc : newAccs) { Account old = oldMap.get(acc.Id); // Only process records where field actually changed if (acc.Industry != old.Industry) { changedIndustry.add(acc); } } if (!changedIndustry.isEmpty()) { updateRelatedContacts(changedIndustry); } } private void updateRelatedContacts(List<Account> accs) { // Bulkified helper logic List<Contact> toUpdate = [ SELECT Id, Account.Industry FROM Contact WHERE AccountId IN :accs ]; for (Contact c : toUpdate) { c.Industry__c = c.Account.Industry; } update toUpdate; } }"
+          "code": "public class AccountTriggerHandler {\n\n    public void beforeUpdate(List<Account> newAccs,\n                             Map<Id, Account> oldMap) {\n        List<Account> changedIndustry = new List<Account>();\n\n        for (Account acc : newAccs) {\n            Account old = oldMap.get(acc.Id);\n            // Only process records where field actually changed\n            if (acc.Industry != old.Industry) {\n                changedIndustry.add(acc);\n            }\n        }\n\n        if (!changedIndustry.isEmpty()) {\n            updateRelatedContacts(changedIndustry);\n        }\n    }\n\n    private void updateRelatedContacts(List<Account> accs) {\n        // Bulkified helper logic\n        List<Contact> toUpdate = [\n            SELECT Id, Account.Industry\n            FROM Contact\n            WHERE AccountId IN :accs\n        ];\n        for (Contact c : toUpdate) {\n            c.Industry__c = c.Account.Industry;\n        }\n        update toUpdate;\n    }\n}"
         },
         {
           "kind": "heading",
@@ -489,7 +489,7 @@
         },
         {
           "kind": "code",
-          "code": "for (Case c : newCases) { if (c.Origin == 'Email') { c.Status = 'New'; c.Priority = 'Medium'; } }"
+          "code": "for (Case c : newCases) {\n    if (c.Origin == 'Email') {\n        c.Status = 'New';\n        c.Priority = 'Medium';\n    }\n}"
         },
         {
           "kind": "heading",
@@ -502,7 +502,7 @@
         },
         {
           "kind": "code",
-          "code": "l.Rating = l.LeadSource == 'Web' ? 'Cold' : 'Hot';"
+          "code": "l.Rating = l.LeadSource == 'Web'\n    ? 'Cold' : 'Hot';"
         },
         {
           "kind": "heading",
@@ -515,7 +515,7 @@
         },
         {
           "kind": "code",
-          "code": "if (acc.Industry == 'Media') { acc.Rating = 'Hot'; }"
+          "code": "if (acc.Industry == 'Media') {\n    acc.Rating = 'Hot';\n}"
         },
         {
           "kind": "heading",
@@ -528,7 +528,7 @@
         },
         {
           "kind": "code",
-          "code": "if (opp.Amount != null && opp.Amount > 100000) { opp.Description = 'Hot Opportunity'; }"
+          "code": "if (opp.Amount != null\n        && opp.Amount > 100000) {\n    opp.Description = 'Hot Opportunity';\n}"
         },
         {
           "kind": "heading",
@@ -573,7 +573,7 @@
         },
         {
           "kind": "code",
-          "code": "List<Contact> contacts = new List<Contact>(); for (Account acc : newAccounts) { contacts.add(new Contact( LastName = acc.Name, AccountId = acc.Id )); } insert contacts;"
+          "code": "List<Contact> contacts = new List<Contact>();\nfor (Account acc : newAccounts) {\n    contacts.add(new Contact(\n        LastName = acc.Name,\n        AccountId = acc.Id\n    ));\n}\ninsert contacts;"
         },
         {
           "kind": "heading",
@@ -645,7 +645,7 @@
         },
         {
           "kind": "code",
-          "code": "Set<Id> accountIds = new Set<Id>(); for (Case c : newCases) { if (c.AccountId != null) { accountIds.add(c.AccountId); } } // Query latest child and update Accounts."
+          "code": "Set<Id> accountIds = new Set<Id>();\nfor (Case c : newCases) {\n    if (c.AccountId != null) {\n        accountIds.add(c.AccountId);\n    }\n}\n// Query latest child and update Accounts."
         },
         {
           "kind": "paragraph",
@@ -788,7 +788,7 @@
         },
         {
           "kind": "code",
-          "code": "System.debug('SOQL queries used: ' + Limits.getQueries() + '/' + Limits.getLimitQueries()); System.debug('DML used: ' + Limits.getDmlStatements() + '/' + Limits.getLimitDmlStatements()); System.debug('CPU time: ' + Limits.getCpuTime() + '/' + Limits.getLimitCpuTime()); System.debug('Heap: ' + Limits.getHeapSize() + '/' + Limits.getLimitHeapSize());"
+          "code": "System.debug('SOQL queries used: ' +\n    Limits.getQueries() + '/' + Limits.getLimitQueries());\nSystem.debug('DML used: ' +\n    Limits.getDmlStatements() + '/' + Limits.getLimitDmlStatements());\nSystem.debug('CPU time: ' +\n    Limits.getCpuTime() + '/' + Limits.getLimitCpuTime());\nSystem.debug('Heap: ' +\n    Limits.getHeapSize() + '/' + Limits.getLimitHeapSize());"
         },
         {
           "kind": "heading",
@@ -797,7 +797,7 @@
         },
         {
           "kind": "code",
-          "code": "// ❌ SOQL inside loop (100 limit) for (Account acc : accounts) { List<Contact> cons = [SELECT Id FROM Contact WHERE AccountId = :acc.Id]; } // ✅ Query ONCE, use Map to organize Map<Id, List<Contact>> contactsByAcct = new Map<Id, List<Contact>>(); for (Contact c : [SELECT Id, AccountId FROM Contact WHERE AccountId IN :accounts]) { if (!contactsByAcct.containsKey(c.AccountId)) { contactsByAcct.put(c.AccountId, new List<Contact>()); } contactsByAcct.get(c.AccountId).add(c); } // ❌ DML inside loop (150 limit) for (Contact c : contacts) { update c; } // ✅ Collect all, DML once update contacts; // ❌ Multiple queries for same data Account a = [SELECT Name FROM Account WHERE Id = :id]; Account b = [SELECT Industry FROM Account WHERE Id = :id]; // ✅ One query, all fields Account a = [SELECT Name, Industry FROM Account WHERE Id = :id];"
+          "code": "// ❌ SOQL inside loop (100 limit)\nfor (Account acc : accounts) {\n    List<Contact> cons = [SELECT Id FROM Contact\n                          WHERE AccountId = :acc.Id];\n}\n\n// ✅ Query ONCE, use Map to organize\nMap<Id, List<Contact>> contactsByAcct = new Map<Id, List<Contact>>();\nfor (Contact c : [SELECT Id, AccountId FROM Contact\n                  WHERE AccountId IN :accounts]) {\n    if (!contactsByAcct.containsKey(c.AccountId)) {\n        contactsByAcct.put(c.AccountId, new List<Contact>());\n    }\n    contactsByAcct.get(c.AccountId).add(c);\n}\n\n// ❌ DML inside loop (150 limit)\nfor (Contact c : contacts) { update c; }\n\n// ✅ Collect all, DML once\nupdate contacts;\n\n// ❌ Multiple queries for same data\nAccount a = [SELECT Name FROM Account WHERE Id = :id];\nAccount b = [SELECT Industry FROM Account WHERE Id = :id];\n\n// ✅ One query, all fields\nAccount a = [SELECT Name, Industry FROM Account WHERE Id = :id];"
         }
       ]
     },
@@ -824,7 +824,7 @@
         },
         {
           "kind": "code",
-          "code": "List<String> names = new List<String>(); names.add('Alice'); names.add('Bob'); names.add('Alice'); // Allowed! System.debug(names[0]); // 'Alice' System.debug(names.size()); // 3 // SOQL returns a List List<Account> accts = [SELECT Name FROM Account]; // Common patterns names.sort(); // Alphabetical names.contains('Alice'); // true names.remove(0); // Remove by index List<String> sub = new List<String>(names); // Clone"
+          "code": "List<String> names = new List<String>();\nnames.add('Alice');\nnames.add('Bob');\nnames.add('Alice'); // Allowed!\nSystem.debug(names[0]); // 'Alice'\nSystem.debug(names.size()); // 3\n\n// SOQL returns a List\nList<Account> accts = [SELECT Name FROM Account];\n\n// Common patterns\nnames.sort(); // Alphabetical\nnames.contains('Alice'); // true\nnames.remove(0); // Remove by index\nList<String> sub = new List<String>(names); // Clone"
         },
         {
           "kind": "heading",
@@ -833,7 +833,7 @@
         },
         {
           "kind": "code",
-          "code": "Set<Id> accountIds = new Set<Id>(); accountIds.add('001XX000003AAA'); accountIds.add('001XX000003AAA'); // Ignored! System.debug(accountIds.size()); // 1 // Perfect for: collecting unique IDs Set<Id> parentIds = new Set<Id>(); for (Contact c : contacts) { parentIds.add(c.AccountId); } // Use in SOQL: WHERE Id IN :parentIds // Convert List → Set (remove dupes) Set<String> unique = new Set<String>(namesList);"
+          "code": "Set<Id> accountIds = new Set<Id>();\naccountIds.add('001XX000003AAA');\naccountIds.add('001XX000003AAA'); // Ignored!\nSystem.debug(accountIds.size()); // 1\n\n// Perfect for: collecting unique IDs\nSet<Id> parentIds = new Set<Id>();\nfor (Contact c : contacts) {\n    parentIds.add(c.AccountId);\n}\n// Use in SOQL: WHERE Id IN :parentIds\n\n// Convert List → Set (remove dupes)\nSet<String> unique = new Set<String>(namesList);"
         },
         {
           "kind": "heading",
@@ -842,7 +842,7 @@
         },
         {
           "kind": "code",
-          "code": "// The MOST important collection in Apex Map<Id, Account> acctMap = new Map<Id, Account>( [SELECT Id, Name FROM Account WHERE Id IN :ids] ); // ↑ SOQL result directly into Map! (keys = record Ids) // O(1) lookup by Id: Account target = acctMap.get(someId); // Common patterns: // 1. Build lookup map from query Map<String, Decimal> priceMap = new Map<String, Decimal>(); for (Product2 p : products) { priceMap.put(p.ProductCode, p.UnitPrice); } // 2. Group records by parent Map<Id, List<Contact>> byAccount = new Map<Id, List<Contact>>(); for (Contact c : contacts) { if (!byAccount.containsKey(c.AccountId)) { byAccount.put(c.AccountId, new List<Contact>()); } byAccount.get(c.AccountId).add(c); } // 3. Check existence if (acctMap.containsKey(targetId)) { ... } // Map from SOQL (shortcut!) Map<Id, Account> m = new Map<Id, Account>( [SELECT Id, Name FROM Account] );"
+          "code": "// The MOST important collection in Apex\nMap<Id, Account> acctMap = new Map<Id, Account>(\n    [SELECT Id, Name FROM Account WHERE Id IN :ids]\n);\n// ↑ SOQL result directly into Map! (keys = record Ids)\n\n// O(1) lookup by Id:\nAccount target = acctMap.get(someId);\n\n// Common patterns:\n// 1. Build lookup map from query\nMap<String, Decimal> priceMap = new Map<String, Decimal>();\nfor (Product2 p : products) {\n    priceMap.put(p.ProductCode, p.UnitPrice);\n}\n\n// 2. Group records by parent\nMap<Id, List<Contact>> byAccount = new Map<Id, List<Contact>>();\nfor (Contact c : contacts) {\n    if (!byAccount.containsKey(c.AccountId)) {\n        byAccount.put(c.AccountId, new List<Contact>());\n    }\n    byAccount.get(c.AccountId).add(c);\n}\n\n// 3. Check existence\nif (acctMap.containsKey(targetId)) { ... }\n\n// Map from SOQL (shortcut!)\nMap<Id, Account> m = new Map<Id, Account>(\n    [SELECT Id, Name FROM Account]\n);"
         }
       ]
     },
@@ -869,7 +869,7 @@
         },
         {
           "kind": "code",
-          "code": "// Fire-and-forget. No return value. No chaining. public class CalloutService { @future(callout=true) public static void sendToExternal(Set<Id> recordIds) { // Higher limits: 60s timeout, 12MB heap List<Account> accts = [SELECT Name, Phone FROM Account WHERE Id IN :recordIds]; // Make HTTP callout... } } // Limitations: // - Can't call @future from @future // - Can't call from Batch // - Parameters: only primitives or collections of primitives // - No tracking (fire & forget)"
+          "code": "// Fire-and-forget. No return value. No chaining.\npublic class CalloutService {\n    @future(callout=true)\n    public static void sendToExternal(Set<Id> recordIds) {\n        // Higher limits: 60s timeout, 12MB heap\n        List<Account> accts = [SELECT Name, Phone\n            FROM Account WHERE Id IN :recordIds];\n        // Make HTTP callout...\n    }\n}\n\n// Limitations:\n// - Can't call @future from @future\n// - Can't call from Batch\n// - Parameters: only primitives or collections of primitives\n// - No tracking (fire & forget)"
         },
         {
           "kind": "heading",
@@ -878,7 +878,7 @@
         },
         {
           "kind": "code",
-          "code": "public class ProcessRecordsJob implements Queueable { private List<Account> accounts; public ProcessRecordsJob(List<Account> accts) { this.accounts = accts; } public void execute(QueueableContext ctx) { // Process records... // Can chain: enqueue another job if (moreWork) { System.enqueueJob(new ProcessRecordsJob(remaining)); } } } // Enqueue: Id jobId = System.enqueueJob(new ProcessRecordsJob(accts)); // Advantages over @future: // ✅ Can pass complex objects (sObjects, custom classes) // ✅ Can chain jobs (one after another) // ✅ Returns a Job ID for monitoring // ✅ Can implement Database.AllowsCallouts"
+          "code": "public class ProcessRecordsJob implements Queueable {\n    private List<Account> accounts;\n\n    public ProcessRecordsJob(List<Account> accts) {\n        this.accounts = accts;\n    }\n\n    public void execute(QueueableContext ctx) {\n        // Process records...\n        // Can chain: enqueue another job\n        if (moreWork) {\n            System.enqueueJob(new ProcessRecordsJob(remaining));\n        }\n    }\n}\n\n// Enqueue:\nId jobId = System.enqueueJob(new ProcessRecordsJob(accts));\n\n// Advantages over @future:\n// ✅ Can pass complex objects (sObjects, custom classes)\n// ✅ Can chain jobs (one after another)\n// ✅ Returns a Job ID for monitoring\n// ✅ Can implement Database.AllowsCallouts"
         },
         {
           "kind": "heading",
@@ -901,7 +901,7 @@
         },
         {
           "kind": "code",
-          "code": "public class CleanupBatch implements Database.Batchable<SObject>, Database.Stateful { public Integer recordsProcessed = 0; // Stateful! // 1. Collect records to process public Database.QueryLocator start(Database.BatchableContext bc) { return Database.getQueryLocator( 'SELECT Id FROM Account WHERE LastModifiedDate < LAST_YEAR' ); } // 2. Process in chunks (default 200) public void execute(Database.BatchableContext bc, List<Account> scope) { delete scope; recordsProcessed += scope.size(); } // 3. Finish (send email, chain next batch) public void finish(Database.BatchableContext bc) { System.debug('Processed: ' + recordsProcessed); } } // Execute (200 records per batch by default): Database.executeBatch(new CleanupBatch(), 200); // For callouts: use batch size 1-100"
+          "code": "public class CleanupBatch implements\n    Database.Batchable<SObject>, Database.Stateful {\n\n    public Integer recordsProcessed = 0; // Stateful!\n\n    // 1. Collect records to process\n    public Database.QueryLocator start(Database.BatchableContext bc) {\n        return Database.getQueryLocator(\n            'SELECT Id FROM Account WHERE LastModifiedDate < LAST_YEAR'\n        );\n    }\n\n    // 2. Process in chunks (default 200)\n    public void execute(Database.BatchableContext bc,\n                        List<Account> scope) {\n        delete scope;\n        recordsProcessed += scope.size();\n    }\n\n    // 3. Finish (send email, chain next batch)\n    public void finish(Database.BatchableContext bc) {\n        System.debug('Processed: ' + recordsProcessed);\n    }\n}\n\n// Execute (200 records per batch by default):\nDatabase.executeBatch(new CleanupBatch(), 200);\n// For callouts: use batch size 1-100"
         },
         {
           "kind": "paragraph",
@@ -959,7 +959,7 @@
         },
         {
           "kind": "code",
-          "code": "// Apex exception types try { insert accounts; } catch (DmlException e) { // Specific DML failure System.debug('DML Error: ' + e.getDmlMessage(0)); System.debug('Field: ' + e.getDmlFields(0)); System.debug('Status: ' + e.getDmlStatusCode(0)); } catch (QueryException e) { // SOQL failure (no rows, too many rows) System.debug('Query Error: ' + e.getMessage()); } catch (CalloutException e) { // HTTP callout failure System.debug('Callout Error: ' + e.getMessage()); } catch (Exception e) { // Catch-all (always last) System.debug('Type: ' + e.getTypeName()); System.debug('Message: ' + e.getMessage()); System.debug('Stack: ' + e.getStackTraceString()); } finally { // Always runs (cleanup) }"
+          "code": "// Apex exception types\ntry {\n    insert accounts;\n} catch (DmlException e) {\n    // Specific DML failure\n    System.debug('DML Error: ' + e.getDmlMessage(0));\n    System.debug('Field: ' + e.getDmlFields(0));\n    System.debug('Status: ' + e.getDmlStatusCode(0));\n} catch (QueryException e) {\n    // SOQL failure (no rows, too many rows)\n    System.debug('Query Error: ' + e.getMessage());\n} catch (CalloutException e) {\n    // HTTP callout failure\n    System.debug('Callout Error: ' + e.getMessage());\n} catch (Exception e) {\n    // Catch-all (always last)\n    System.debug('Type: ' + e.getTypeName());\n    System.debug('Message: ' + e.getMessage());\n    System.debug('Stack: ' + e.getStackTraceString());\n} finally {\n    // Always runs (cleanup)\n}"
         },
         {
           "kind": "heading",
@@ -968,7 +968,7 @@
         },
         {
           "kind": "code",
-          "code": "public class ServiceException extends Exception {} // Usage: if (accounts.isEmpty()) { throw new ServiceException('No accounts found for criteria'); } // AuraHandledException (for LWC) throw new AuraHandledException('User-friendly message'); // ↑ This is what LWC error.body.message shows"
+          "code": "public class ServiceException extends Exception {}\n\n// Usage:\nif (accounts.isEmpty()) {\n    throw new ServiceException('No accounts found for criteria');\n}\n\n// AuraHandledException (for LWC)\nthrow new AuraHandledException('User-friendly message');\n// ↑ This is what LWC error.body.message shows"
         },
         {
           "kind": "heading",
@@ -997,7 +997,7 @@
         },
         {
           "kind": "code",
-          "code": "@IsTest private class AccountServiceTest { @TestSetup static void setup() { // Create test data ONCE for all methods List<Account> accts = TestDataFactory.createAccounts(200); insert accts; } @IsTest static void testBulkInsert_Success() { // Given List<Account> testAccs = [SELECT Id FROM Account]; // When Test.startTest(); AccountService.processAccounts(testAccs); Test.stopTest(); // Forces async to complete // Then List<Account> results = [SELECT Status__c FROM Account]; for (Account a : results) { System.assertEquals('Processed', a.Status__c, 'Each account should be marked processed'); } } }"
+          "code": "@IsTest\nprivate class AccountServiceTest {\n    @TestSetup\n    static void setup() {\n        // Create test data ONCE for all methods\n        List<Account> accts = TestDataFactory.createAccounts(200);\n        insert accts;\n    }\n\n    @IsTest\n    static void testBulkInsert_Success() {\n        // Given\n        List<Account> testAccs = [SELECT Id FROM Account];\n\n        // When\n        Test.startTest();\n        AccountService.processAccounts(testAccs);\n        Test.stopTest(); // Forces async to complete\n\n        // Then\n        List<Account> results = [SELECT Status__c FROM Account];\n        for (Account a : results) {\n            System.assertEquals('Processed', a.Status__c,\n                'Each account should be marked processed');\n        }\n    }\n}"
         }
       ]
     },
@@ -1020,7 +1020,7 @@
         },
         {
           "kind": "code",
-          "code": "// Service class: business logic lives HERE public with sharing class OpportunityService { public static void closeWonOpportunities(Set<Id> oppIds) { // 1. Validate if (oppIds == null || oppIds.isEmpty()) return; // 2. Query (use Selector) List<Opportunity> opps = OpportunitySelector.getByIds(oppIds); // 3. Business logic List<Opportunity> toUpdate = new List<Opportunity>(); for (Opportunity opp : opps) { if (opp.Amount > 0 && opp.HasProducts__c) { opp.StageName = 'Closed Won'; opp.CloseDate = Date.today(); toUpdate.add(opp); } } // 4. DML (use Unit of Work pattern for complex) if (!toUpdate.isEmpty()) { update toUpdate; } } } // Called from: Trigger, LWC Controller, Batch, Flow"
+          "code": "// Service class: business logic lives HERE\npublic with sharing class OpportunityService {\n\n    public static void closeWonOpportunities(Set<Id> oppIds) {\n        // 1. Validate\n        if (oppIds == null || oppIds.isEmpty()) return;\n\n        // 2. Query (use Selector)\n        List<Opportunity> opps = OpportunitySelector.getByIds(oppIds);\n\n        // 3. Business logic\n        List<Opportunity> toUpdate = new List<Opportunity>();\n        for (Opportunity opp : opps) {\n            if (opp.Amount > 0 && opp.HasProducts__c) {\n                opp.StageName = 'Closed Won';\n                opp.CloseDate = Date.today();\n                toUpdate.add(opp);\n            }\n        }\n\n        // 4. DML (use Unit of Work pattern for complex)\n        if (!toUpdate.isEmpty()) {\n            update toUpdate;\n        }\n    }\n}\n\n// Called from: Trigger, LWC Controller, Batch, Flow"
         },
         {
           "kind": "heading",
@@ -1029,7 +1029,7 @@
         },
         {
           "kind": "code",
-          "code": "// Centralize ALL queries for an object public with sharing class OpportunitySelector { public static List<Opportunity> getByIds(Set<Id> ids) { return [SELECT Id, Name, StageName, Amount, CloseDate, HasProducts__c, Account.Name FROM Opportunity WHERE Id IN :ids]; } public static List<Opportunity> getOpenByAccount(Id accountId) { return [SELECT Id, Name, Amount, StageName FROM Opportunity WHERE AccountId = :accountId AND IsClosed = false ORDER BY CloseDate ASC]; } }"
+          "code": "// Centralize ALL queries for an object\npublic with sharing class OpportunitySelector {\n\n    public static List<Opportunity> getByIds(Set<Id> ids) {\n        return [SELECT Id, Name, StageName, Amount,\n                       CloseDate, HasProducts__c,\n                       Account.Name\n                FROM Opportunity\n                WHERE Id IN :ids];\n    }\n\n    public static List<Opportunity> getOpenByAccount(Id accountId) {\n        return [SELECT Id, Name, Amount, StageName\n                FROM Opportunity\n                WHERE AccountId = :accountId\n                AND IsClosed = false\n                ORDER BY CloseDate ASC];\n    }\n}"
         },
         {
           "kind": "heading",
@@ -1101,7 +1101,7 @@
         },
         {
           "kind": "code",
-          "code": "// BEFORE: Null checks everywhere String name = null; if (acc != null && acc.Owner != null) { name = acc.Owner.Name; } // AFTER: Safe navigation (Spring '21+) String name = acc?.Owner?.Name; // Returns null if ANY part is null — no NullPointerException! // Works with methods too: Integer len = myString?.length(); // Returns null (not exception) if myString is null // Works with collections: String first = myList?.get(0)?.Name; // Works after query in Apex expressions: Contact firstContact = [SELECT Account.Name FROM Contact LIMIT 1]; String accountName = firstContact.Account?.Name; // Common patterns: String msg = error?.body?.message ?? 'Unknown error'; Boolean isActive = record?.IsActive__c == true;"
+          "code": "// BEFORE: Null checks everywhere\nString name = null;\nif (acc != null && acc.Owner != null) {\n    name = acc.Owner.Name;\n}\n\n// AFTER: Safe navigation (Spring '21+)\nString name = acc?.Owner?.Name;\n// Returns null if ANY part is null — no NullPointerException!\n\n// Works with methods too:\nInteger len = myString?.length();\n// Returns null (not exception) if myString is null\n\n// Works with collections:\nString first = myList?.get(0)?.Name;\n\n// Works after query in Apex expressions:\nContact firstContact = [SELECT Account.Name FROM Contact LIMIT 1];\nString accountName = firstContact.Account?.Name;\n\n// Common patterns:\nString msg = error?.body?.message ?? 'Unknown error';\nBoolean isActive = record?.IsActive__c == true;"
         },
         {
           "kind": "heading",
@@ -1110,7 +1110,7 @@
         },
         {
           "kind": "code",
-          "code": "// Returns left side if not null, otherwise right side String name = inputName ?? 'Default Name'; // Equivalent to: inputName != null ? inputName : 'Default' // Chain multiple fallbacks: String label = customLabel ?? fieldLabel ?? 'Untitled'; // With safe navigation: String city = account?.BillingCity ?? 'No City'; // In assignments: Integer count = existingCount ?? 0;"
+          "code": "// Returns left side if not null, otherwise right side\nString name = inputName ?? 'Default Name';\n// Equivalent to: inputName != null ? inputName : 'Default'\n\n// Chain multiple fallbacks:\nString label = customLabel ?? fieldLabel ?? 'Untitled';\n\n// With safe navigation:\nString city = account?.BillingCity ?? 'No City';\n\n// In assignments:\nInteger count = existingCount ?? 0;"
         },
         {
           "kind": "heading",
@@ -1119,7 +1119,7 @@
         },
         {
           "kind": "code",
-          "code": "// Clean alternative to long if/else chains switch on stage { when 'Prospecting', 'Qualification' { priority = 'Low'; } when 'Proposal', 'Negotiation' { priority = 'Medium'; } when 'Closed Won' { priority = 'Completed'; } when else { priority = 'Unknown'; } } // Switch on SObject type: switch on record { when Account acc { System.debug('Account: ' + acc.Name); } when Contact con { System.debug('Contact: ' + con.Email); } when null { System.debug('Null record'); } when else { System.debug('Other type'); } } // Switch on Enum: switch on season { when WINTER { return 'Cold'; } when SUMMER { return 'Hot'; } when else { return 'Moderate'; } }"
+          "code": "// Clean alternative to long if/else chains\nswitch on stage {\n    when 'Prospecting', 'Qualification' {\n        priority = 'Low';\n    }\n    when 'Proposal', 'Negotiation' {\n        priority = 'Medium';\n    }\n    when 'Closed Won' {\n        priority = 'Completed';\n    }\n    when else {\n        priority = 'Unknown';\n    }\n}\n\n// Switch on SObject type:\nswitch on record {\n    when Account acc {\n        System.debug('Account: ' + acc.Name);\n    }\n    when Contact con {\n        System.debug('Contact: ' + con.Email);\n    }\n    when null {\n        System.debug('Null record');\n    }\n    when else {\n        System.debug('Other type');\n    }\n}\n\n// Switch on Enum:\nswitch on season {\n    when WINTER { return 'Cold'; }\n    when SUMMER { return 'Hot'; }\n    when else { return 'Moderate'; }\n}"
         },
         {
           "kind": "heading",
@@ -1128,7 +1128,7 @@
         },
         {
           "kind": "code",
-          "code": "// Explicit user-mode query (available since Spring '23) List<Account> accts = [ SELECT Name, Phone, Secret_Field__c FROM Account WITH USER_MODE // Enforces sharing, CRUD, and FLS; access violations can fail the query ]; // Database class with AccessLevel: List<Account> results = Database.query( 'SELECT Name FROM Account', AccessLevel.USER_MODE // Enforces all security ); // DML with User Mode: Database.insert(records, AccessLevel.USER_MODE); Database.update(records, AccessLevel.USER_MODE); // Explicit system mode bypasses user CRUD/FLS checks. // Record sharing still depends on the class sharing declaration. Database.query(q, AccessLevel.SYSTEM_MODE); // Graceful field/object sanitization when stripping is preferred: SObjectAccessDecision decision = Security.stripInaccessible( AccessType.READABLE, records ); List<Account> sanitized = decision.getRecords(); // Fields user lacks FLS for are removed"
+          "code": "// Explicit user-mode query (available since Spring '23)\nList<Account> accts = [\n    SELECT Name, Phone, Secret_Field__c\n    FROM Account\n    WITH USER_MODE  // Enforces sharing, CRUD, and FLS; access violations can fail the query\n];\n\n// Database class with AccessLevel:\nList<Account> results = Database.query(\n    'SELECT Name FROM Account',\n    AccessLevel.USER_MODE  // Enforces all security\n);\n\n// DML with User Mode:\nDatabase.insert(records, AccessLevel.USER_MODE);\nDatabase.update(records, AccessLevel.USER_MODE);\n\n// Explicit system mode bypasses user CRUD/FLS checks.\n// Record sharing still depends on the class sharing declaration.\nDatabase.query(q, AccessLevel.SYSTEM_MODE);\n\n// Graceful field/object sanitization when stripping is preferred:\nSObjectAccessDecision decision = Security.stripInaccessible(\n    AccessType.READABLE, records\n);\nList<Account> sanitized = decision.getRecords();\n// Fields user lacks FLS for are removed"
         },
         {
           "kind": "paragraph",
@@ -1155,7 +1155,7 @@
         },
         {
           "kind": "code",
-          "code": "// Check if current user has a Custom Permission Boolean canApprove = FeatureManagement.checkPermission( 'Can_Approve_Large_Deals' ); if (canApprove) { // User has this permission (via Permission Set) approveRecord(recordId); } else { throw new AuraHandledException('Insufficient permissions'); } // In LWC — check from client side: import hasPermission from '@salesforce/customPermission/Can_Approve_Large_Deals'; // In template: // <template lwc:if={hasPermission}> // <lightning-button label=\"Approve\"></lightning-button> // </template> // Use cases: // - Feature flags (enable/disable features per user group) // - Role-based UI (show/hide buttons) // - Tiered access (Basic vs Premium users)"
+          "code": "// Check if current user has a Custom Permission\nBoolean canApprove = FeatureManagement.checkPermission(\n    'Can_Approve_Large_Deals'\n);\n\nif (canApprove) {\n    // User has this permission (via Permission Set)\n    approveRecord(recordId);\n} else {\n    throw new AuraHandledException('Insufficient permissions');\n}\n\n// In LWC — check from client side:\nimport hasPermission from '@salesforce/customPermission/Can_Approve_Large_Deals';\n\n// In template:\n// <template lwc:if={hasPermission}>\n//     <lightning-button label=\"Approve\"></lightning-button>\n// </template>\n\n// Use cases:\n// - Feature flags (enable/disable features per user group)\n// - Role-based UI (show/hide buttons)\n// - Tiered access (Basic vs Premium users)"
         },
         {
           "kind": "heading",
@@ -1164,7 +1164,7 @@
         },
         {
           "kind": "code",
-          "code": "// Query CMT records (NO SOQL governor limit cost!) List<Validation_Rule__mdt> rules = Validation_Rule__mdt.getAll().values(); // Or query specific records: List<Validation_Rule__mdt> rules = [ SELECT Field_Name__c, Error_Message__c, Expression__c, Is_Active__c FROM Validation_Rule__mdt WHERE Is_Active__c = true AND Object_Name__c = 'Account' ]; // ↑ This does NOT count against 100 SOQL limit! // Use for: // - Configuration (field mappings, validation rules) // - Feature toggles (enable/disable per org) // - Integration endpoints (URLs per environment) // - App settings (no hardcoded values) // Custom Labels in Apex: String msg = System.Label.Error_Required_Field; // Automatically translated per user's language"
+          "code": "// Query CMT records (NO SOQL governor limit cost!)\nList<Validation_Rule__mdt> rules =\n    Validation_Rule__mdt.getAll().values();\n\n// Or query specific records:\nList<Validation_Rule__mdt> rules = [\n    SELECT Field_Name__c, Error_Message__c,\n           Expression__c, Is_Active__c\n    FROM Validation_Rule__mdt\n    WHERE Is_Active__c = true\n    AND Object_Name__c = 'Account'\n];\n// ↑ This does NOT count against 100 SOQL limit!\n\n// Use for:\n// - Configuration (field mappings, validation rules)\n// - Feature toggles (enable/disable per org)\n// - Integration endpoints (URLs per environment)\n// - App settings (no hardcoded values)\n\n// Custom Labels in Apex:\nString msg = System.Label.Error_Required_Field;\n// Automatically translated per user's language"
         },
         {
           "kind": "heading",

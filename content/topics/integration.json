@@ -39,7 +39,7 @@
         },
         {
           "kind": "code",
-          "code": "HttpRequest req = new HttpRequest(); req.setEndpoint('callout:Named_Credential/endpoint'); req.setMethod('GET'); Http http = new Http(); HttpResponse res = http.send(req);"
+          "code": "HttpRequest req = new HttpRequest();\nreq.setEndpoint('callout:Named_Credential/endpoint');\nreq.setMethod('GET');\n\nHttp http = new Http();\nHttpResponse res = http.send(req);"
         },
         {
           "kind": "paragraph",
@@ -52,7 +52,7 @@
         },
         {
           "kind": "code",
-          "code": "if (res.getStatusCode() == 200) { String body = res.getBody(); // parse JSON / process data } else { throw new CalloutException('Request failed'); }"
+          "code": "if (res.getStatusCode() == 200) {\n    String body = res.getBody();\n    // parse JSON / process data\n} else {\n    throw new CalloutException('Request failed');\n}"
         },
         {
           "kind": "paragraph",
@@ -257,7 +257,7 @@
         },
         {
           "kind": "code",
-          "code": "public class ExternalApiService { // ✅ Using Named Credential (BEST PRACTICE) public static String getExternalData(String endpoint) { HttpRequest req = new HttpRequest(); req.setEndpoint('callout:My_Named_Credential/' + endpoint); req.setMethod('GET'); req.setHeader('Content-Type', 'application/json'); req.setTimeout(30000); // 30 second timeout Http http = new Http(); HttpResponse res = http.send(req); if (res.getStatusCode() == 200) { return res.getBody(); } else { throw new CalloutException( 'API Error: ' + res.getStatusCode() + ' ' + res.getBody() ); } } // POST with JSON body public static String createExternalRecord(Map<String,Object> payload) { HttpRequest req = new HttpRequest(); req.setEndpoint('callout:My_Named_Credential/api/records'); req.setMethod('POST'); req.setHeader('Content-Type', 'application/json'); req.setBody(JSON.serialize(payload)); Http http = new Http(); HttpResponse res = http.send(req); if (res.getStatusCode() == 201) { Map<String,Object> result = (Map<String,Object>) JSON.deserializeUntyped(res.getBody()); return (String) result.get('id'); } throw new CalloutException('Create failed: ' + res.getBody()); } }"
+          "code": "public class ExternalApiService {\n\n    // ✅ Using Named Credential (BEST PRACTICE)\n    public static String getExternalData(String endpoint) {\n        HttpRequest req = new HttpRequest();\n        req.setEndpoint('callout:My_Named_Credential/' + endpoint);\n        req.setMethod('GET');\n        req.setHeader('Content-Type', 'application/json');\n        req.setTimeout(30000); // 30 second timeout\n\n        Http http = new Http();\n        HttpResponse res = http.send(req);\n\n        if (res.getStatusCode() == 200) {\n            return res.getBody();\n        } else {\n            throw new CalloutException(\n                'API Error: ' + res.getStatusCode()\n                + ' ' + res.getBody()\n            );\n        }\n    }\n\n    // POST with JSON body\n    public static String createExternalRecord(Map<String,Object> payload) {\n        HttpRequest req = new HttpRequest();\n        req.setEndpoint('callout:My_Named_Credential/api/records');\n        req.setMethod('POST');\n        req.setHeader('Content-Type', 'application/json');\n        req.setBody(JSON.serialize(payload));\n\n        Http http = new Http();\n        HttpResponse res = http.send(req);\n\n        if (res.getStatusCode() == 201) {\n            Map<String,Object> result = (Map<String,Object>)\n                JSON.deserializeUntyped(res.getBody());\n            return (String) result.get('id');\n        }\n        throw new CalloutException('Create failed: ' + res.getBody());\n    }\n}"
         },
         {
           "kind": "heading",
@@ -266,7 +266,7 @@
         },
         {
           "kind": "code",
-          "code": "// Named Credential stores: // - Endpoint URL (base) // Authentication is configured through the referenced External Credential. // - Certificate (for mutual TLS) // Setup → Named Credentials → New // Configure the External Credential and principal as required. // Label: My External API // URL: https://api.example.com // Identity Type: Named Principal / Per User // Authentication: OAuth 2.0 / Password / JWT // In Apex — just reference by name: req.setEndpoint('callout:My_External_API/v2/accounts'); // ↑ Framework handles auth headers automatically! // ⚠️ DON'T hardcode credentials: // ❌ req.setHeader('Authorization', 'Bearer ' + token); // ✅ Use Named Credential (auto-injects auth) // Remote Site Settings (if not using Named Cred): // Setup → Remote Site Settings → New // Must whitelist every external domain"
+          "code": "// Named Credential stores:\n// - Endpoint URL (base)\n// Authentication is configured through the referenced External Credential.\n// - Certificate (for mutual TLS)\n\n// Setup → Named Credentials → New\n// Configure the External Credential and principal as required.\n// Label: My External API\n// URL: https://api.example.com\n// Identity Type: Named Principal / Per User\n// Authentication: OAuth 2.0 / Password / JWT\n\n// In Apex — just reference by name:\nreq.setEndpoint('callout:My_External_API/v2/accounts');\n// ↑ Framework handles auth headers automatically!\n\n// ⚠️ DON'T hardcode credentials:\n// ❌ req.setHeader('Authorization', 'Bearer ' + token);\n// ✅ Use Named Credential (auto-injects auth)\n\n// Remote Site Settings (if not using Named Cred):\n// Setup → Remote Site Settings → New\n// Must whitelist every external domain"
         },
         {
           "kind": "heading",
@@ -331,7 +331,7 @@
         },
         {
           "kind": "code",
-          "code": "@RestResource(urlMapping='/accounts/*') global with sharing class AccountRestService { @HttpGet global static Account getAccount() { RestRequest req = RestContext.request; // URL: /services/apexrest/accounts/001XX000003ABC String accId = req.requestURI.substringAfterLast('/'); return [SELECT Id, Name, Industry, Phone FROM Account WHERE Id = :accId]; } @HttpPost global static Id createAccount(String name, String industry) { Account acc = new Account( Name = name, Industry = industry ); insert acc; return acc.Id; } @HttpPut global static Account updateAccount(Id id, String name) { Account acc = [SELECT Id FROM Account WHERE Id = :id]; acc.Name = name; update acc; return acc; } @HttpDelete global static void deleteAccount() { RestRequest req = RestContext.request; String accId = req.requestURI.substringAfterLast('/'); delete [SELECT Id FROM Account WHERE Id = :accId]; } } // External call: // GET https://myDomain.my.salesforce.com/services/apexrest/accounts/001XX // Headers: Authorization: Bearer <access_token>"
+          "code": "@RestResource(urlMapping='/accounts/*')\nglobal with sharing class AccountRestService {\n\n    @HttpGet\n    global static Account getAccount() {\n        RestRequest req = RestContext.request;\n        // URL: /services/apexrest/accounts/001XX000003ABC\n        String accId = req.requestURI.substringAfterLast('/');\n        return [SELECT Id, Name, Industry, Phone\n                FROM Account WHERE Id = :accId];\n    }\n\n    @HttpPost\n    global static Id createAccount(String name, String industry) {\n        Account acc = new Account(\n            Name = name,\n            Industry = industry\n        );\n        insert acc;\n        return acc.Id;\n    }\n\n    @HttpPut\n    global static Account updateAccount(Id id, String name) {\n        Account acc = [SELECT Id FROM Account WHERE Id = :id];\n        acc.Name = name;\n        update acc;\n        return acc;\n    }\n\n    @HttpDelete\n    global static void deleteAccount() {\n        RestRequest req = RestContext.request;\n        String accId = req.requestURI.substringAfterLast('/');\n        delete [SELECT Id FROM Account WHERE Id = :accId];\n    }\n}\n\n// External call:\n// GET https://myDomain.my.salesforce.com/services/apexrest/accounts/001XX\n// Headers: Authorization: Bearer <access_token>"
         },
         {
           "kind": "heading",
@@ -340,7 +340,7 @@
         },
         {
           "kind": "code",
-          "code": "global class AccountSoapService { webService static Account getAccountById(Id accountId) { return [SELECT Id, Name, Industry FROM Account WHERE Id = :accountId]; } webService static Id createAccount(String name) { Account acc = new Account(Name = name); insert acc; return acc.Id; } } // Enterprise client: // 1. Generate WSDL: Setup → Apex Classes → WSDL // 2. Client imports WSDL, generates proxy classes // 3. Calls methods like local functions"
+          "code": "global class AccountSoapService {\n\n    webService static Account getAccountById(Id accountId) {\n        return [SELECT Id, Name, Industry\n                FROM Account WHERE Id = :accountId];\n    }\n\n    webService static Id createAccount(String name) {\n        Account acc = new Account(Name = name);\n        insert acc;\n        return acc.Id;\n    }\n}\n\n// Enterprise client:\n// 1. Generate WSDL: Setup → Apex Classes → WSDL\n// 2. Client imports WSDL, generates proxy classes\n// 3. Calls methods like local functions"
         },
         {
           "kind": "heading",
@@ -408,7 +408,7 @@
         },
         {
           "kind": "code",
-          "code": "// 1. Define: Setup → Platform Events → New // Name: Order_Status__e (__e = event suffix) // Fields: Order_Id__c (Text), Status__c (Text), // Amount__c (Number) // 2. Publish from Apex: Order_Status__e event = new Order_Status__e( Order_Id__c = order.Id, Status__c = 'Shipped', Amount__c = order.Total_Amount__c ); Database.SaveResult sr = EventBus.publish(event); if (sr.isSuccess()) { System.debug('Event published: ' + sr.getId()); } else { System.debug('Error: ' + sr.getErrors()[0].getMessage()); } // Publish multiple events (bulkified): List<Order_Status__e> events = new List<Order_Status__e>(); for (Order ord : orders) { events.add(new Order_Status__e( Order_Id__c = ord.Id, Status__c = ord.Status )); } List<Database.SaveResult> results = EventBus.publish(events); // Publish from Flow: // Create Records element → Object: Order_Status__e"
+          "code": "// 1. Define: Setup → Platform Events → New\n// Name: Order_Status__e (__e = event suffix)\n// Fields: Order_Id__c (Text), Status__c (Text),\n//         Amount__c (Number)\n\n// 2. Publish from Apex:\nOrder_Status__e event = new Order_Status__e(\n    Order_Id__c = order.Id,\n    Status__c = 'Shipped',\n    Amount__c = order.Total_Amount__c\n);\nDatabase.SaveResult sr = EventBus.publish(event);\n\nif (sr.isSuccess()) {\n    System.debug('Event published: ' + sr.getId());\n} else {\n    System.debug('Error: ' + sr.getErrors()[0].getMessage());\n}\n\n// Publish multiple events (bulkified):\nList<Order_Status__e> events = new List<Order_Status__e>();\nfor (Order ord : orders) {\n    events.add(new Order_Status__e(\n        Order_Id__c = ord.Id,\n        Status__c = ord.Status\n    ));\n}\nList<Database.SaveResult> results = EventBus.publish(events);\n\n// Publish from Flow:\n// Create Records element → Object: Order_Status__e"
         },
         {
           "kind": "heading",
@@ -417,7 +417,7 @@
         },
         {
           "kind": "code",
-          "code": "// Subscribe in Apex Trigger: trigger OrderStatusTrigger on Order_Status__e (after insert) { List<Task> tasks = new List<Task>(); for (Order_Status__e event : Trigger.new) { if (event.Status__c == 'Shipped') { tasks.add(new Task( Subject = 'Follow up: Order shipped', WhatId = event.Order_Id__c, ActivityDate = Date.today().addDays(3) )); } } insert tasks; } // Subscribe in LWC (EMP API): import { subscribe } from 'lightning/empApi'; subscribe('/event/Order_Status__e', -1, (message) => { const payload = message.data.payload; this.updateOrderStatus(payload.Order_Id__c, payload.Status__c); }); // Subscribe from External (CometD / Pub/Sub API): // gRPC-based Pub/Sub API (modern) // /event/Order_Status__e channel"
+          "code": "// Subscribe in Apex Trigger:\ntrigger OrderStatusTrigger on Order_Status__e (after insert) {\n    List<Task> tasks = new List<Task>();\n    for (Order_Status__e event : Trigger.new) {\n        if (event.Status__c == 'Shipped') {\n            tasks.add(new Task(\n                Subject = 'Follow up: Order shipped',\n                WhatId = event.Order_Id__c,\n                ActivityDate = Date.today().addDays(3)\n            ));\n        }\n    }\n    insert tasks;\n}\n\n// Subscribe in LWC (EMP API):\nimport { subscribe } from 'lightning/empApi';\nsubscribe('/event/Order_Status__e', -1, (message) => {\n    const payload = message.data.payload;\n    this.updateOrderStatus(payload.Order_Id__c, payload.Status__c);\n});\n\n// Subscribe from External (CometD / Pub/Sub API):\n// gRPC-based Pub/Sub API (modern)\n// /event/Order_Status__e channel"
         },
         {
           "kind": "heading",
@@ -476,7 +476,7 @@
         },
         {
           "kind": "code",
-          "code": "public class IntegrationService { private static final Integer MAX_RETRIES = 3; public static HttpResponse callWithRetry(HttpRequest req) { HttpResponse res; Integer retryCount = 0; while (retryCount < MAX_RETRIES) { try { Http h = new Http(); res = h.send(req); if (res.getStatusCode() == 200 || res.getStatusCode() == 201) { return res; // Success! } // 5xx = server error, retry if (res.getStatusCode() >= 500) { retryCount++; continue; } // 4xx = client error, don't retry break; } catch (CalloutException e) { retryCount++; if (retryCount >= MAX_RETRIES) { logError('Callout failed after retries', e); throw e; } } } logError('API returned: ' + res.getStatusCode(), null); return res; } private static void logError(String msg, Exception e) { Integration_Log__c log = new Integration_Log__c( Message__c = msg, Stack_Trace__c = e != null ? e.getStackTraceString() : '', Timestamp__c = Datetime.now() ); insert log; } }"
+          "code": "public class IntegrationService {\n    private static final Integer MAX_RETRIES = 3;\n\n    public static HttpResponse callWithRetry(HttpRequest req) {\n        HttpResponse res;\n        Integer retryCount = 0;\n\n        while (retryCount < MAX_RETRIES) {\n            try {\n                Http h = new Http();\n                res = h.send(req);\n\n                if (res.getStatusCode() == 200 ||\n                    res.getStatusCode() == 201) {\n                    return res; // Success!\n                }\n\n                // 5xx = server error, retry\n                if (res.getStatusCode() >= 500) {\n                    retryCount++;\n                    continue;\n                }\n\n                // 4xx = client error, don't retry\n                break;\n\n            } catch (CalloutException e) {\n                retryCount++;\n                if (retryCount >= MAX_RETRIES) {\n                    logError('Callout failed after retries', e);\n                    throw e;\n                }\n            }\n        }\n\n        logError('API returned: ' + res.getStatusCode(), null);\n        return res;\n    }\n\n    private static void logError(String msg, Exception e) {\n        Integration_Log__c log = new Integration_Log__c(\n            Message__c = msg,\n            Stack_Trace__c = e != null ? e.getStackTraceString() : '',\n            Timestamp__c = Datetime.now()\n        );\n        insert log;\n    }\n}"
         },
         {
           "kind": "heading",
@@ -485,7 +485,7 @@
         },
         {
           "kind": "code",
-          "code": "// Implement HttpCalloutMock for unit tests @IsTest global class MockHttpResponse implements HttpCalloutMock { global HttpResponse respond(HttpRequest req) { HttpResponse res = new HttpResponse(); res.setHeader('Content-Type', 'application/json'); res.setBody('{\"id\": \"ext-123\", \"status\": \"created\"}'); res.setStatusCode(201); return res; } } // In test method: @IsTest static void testCreateExternalRecord() { Test.setMock(HttpCalloutMock.class, new MockHttpResponse()); Test.startTest(); String extId = ExternalApiService.createExternalRecord( new Map<String,Object>{ 'name' => 'Test' } ); Test.stopTest(); System.assertEquals('ext-123', extId); } // Multi-callout mock (different responses per endpoint): global class MultiMock implements HttpCalloutMock { global HttpResponse respond(HttpRequest req) { if (req.getEndpoint().contains('/auth')) { // Return token } else if (req.getEndpoint().contains('/data')) { // Return data } } }"
+          "code": "// Implement HttpCalloutMock for unit tests\n@IsTest\nglobal class MockHttpResponse implements HttpCalloutMock {\n    global HttpResponse respond(HttpRequest req) {\n        HttpResponse res = new HttpResponse();\n        res.setHeader('Content-Type', 'application/json');\n        res.setBody('{\"id\": \"ext-123\", \"status\": \"created\"}');\n        res.setStatusCode(201);\n        return res;\n    }\n}\n\n// In test method:\n@IsTest\nstatic void testCreateExternalRecord() {\n    Test.setMock(HttpCalloutMock.class, new MockHttpResponse());\n\n    Test.startTest();\n    String extId = ExternalApiService.createExternalRecord(\n        new Map<String,Object>{ 'name' => 'Test' }\n    );\n    Test.stopTest();\n\n    System.assertEquals('ext-123', extId);\n}\n\n// Multi-callout mock (different responses per endpoint):\nglobal class MultiMock implements HttpCalloutMock {\n    global HttpResponse respond(HttpRequest req) {\n        if (req.getEndpoint().contains('/auth')) {\n            // Return token\n        } else if (req.getEndpoint().contains('/data')) {\n            // Return data\n        }\n    }\n}"
         },
         {
           "kind": "heading",
@@ -582,7 +582,7 @@
         },
         {
           "kind": "code",
-          "code": "import grpc from pubsub_api_pb2_grpc import PubSubStub from pubsub_api_pb2 import ( FetchRequest, TopicInfo, ReplayPreset ) # Connect via gRPC channel = grpc.secure_channel( 'api.pubsub.salesforce.com:7443', grpc.ssl_channel_credentials() ) stub = PubSubStub(channel) # Subscribe to platform event def fetch_req_stream(): while True: yield FetchRequest( topic_name='/event/Order_Event__e', replay_preset=ReplayPreset.LATEST, num_requested=10 # Flow control! ) for event_batch in stub.Subscribe( fetch_req_stream(), metadata=auth_metadata ): for event in event_batch.events: payload = decode_avro(event.event.payload) process_order(payload)"
+          "code": "import grpc\nfrom pubsub_api_pb2_grpc import PubSubStub\nfrom pubsub_api_pb2 import (\n    FetchRequest, TopicInfo, ReplayPreset\n)\n\n# Connect via gRPC\nchannel = grpc.secure_channel(\n    'api.pubsub.salesforce.com:7443',\n    grpc.ssl_channel_credentials()\n)\nstub = PubSubStub(channel)\n\n# Subscribe to platform event\ndef fetch_req_stream():\n    while True:\n        yield FetchRequest(\n            topic_name='/event/Order_Event__e',\n            replay_preset=ReplayPreset.LATEST,\n            num_requested=10  # Flow control!\n        )\n\nfor event_batch in stub.Subscribe(\n    fetch_req_stream(),\n    metadata=auth_metadata\n):\n    for event in event_batch.events:\n        payload = decode_avro(event.event.payload)\n        process_order(payload)"
         },
         {
           "kind": "heading",
@@ -591,7 +591,7 @@
         },
         {
           "kind": "code",
-          "code": "// Apex still publishes events normally // External apps consume via Pub/Sub API Order_Event__e evt = new Order_Event__e( Order_Id__c = order.Id, Status__c = 'Confirmed', Amount__c = order.Total_Amount__c ); Database.SaveResult sr = EventBus.publish(evt); // For external publish (gRPC client): // Use stub.Publish() with Avro-encoded payload"
+          "code": "// Apex still publishes events normally\n// External apps consume via Pub/Sub API\nOrder_Event__e evt = new Order_Event__e(\n    Order_Id__c = order.Id,\n    Status__c = 'Confirmed',\n    Amount__c = order.Total_Amount__c\n);\nDatabase.SaveResult sr =\n    EventBus.publish(evt);\n\n// For external publish (gRPC client):\n// Use stub.Publish() with Avro-encoded payload"
         }
       ]
     }

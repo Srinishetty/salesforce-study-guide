@@ -3,11 +3,731 @@
   "sourcePage": "mock-interview.html",
   "sections": [
     {
-      "title": "Section 1",
+      "title": "LWC questions",
       "blocks": [
         {
+          "kind": "heading",
+          "level": 2,
+          "text": "LWC questions"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. What is the difference between @api, @track, and reactive properties in LWC?"
+        },
+        {
           "kind": "paragraph",
-          "text": "All Topics ⚡ LWC ☕ Apex 🔄 Flow 🔗 Integration"
+          "text": "Difficulty: Easy"
+        },
+        {
+          "kind": "paragraph",
+          "text": "@api — Public property. Parent can set it. Changes from parent trigger re-render. Read-only from parent's perspective (child can modify internally but shouldn't)."
+        },
+        {
+          "kind": "paragraph",
+          "text": "@track — Still supported. Ordinary fields rerender when a new value is assigned and used by the template. Use @track when you need deep observation of mutations inside plain objects or arrays; it doesn't make values like Date, Map, or Set deeply reactive."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Reactive (no decorator) — A field used by the template or a referenced getter rerenders when its value changes. Object and array fields are observed shallowly by identity; for in-place nested updates, use @track on supported plain objects/arrays or assign a new reference."
+        },
+        {
+          "kind": "callout",
+          "text": "Interview Tip@track is not deprecated. It is often unnecessary for assigning a new object or array, but remains useful for deeply observing mutations to plain objects and arrays."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q2. Explain the LWC component lifecycle hooks in order. When would you use each one?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Difficulty: Medium"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Lifecycle order:"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "constructor() — Called first. Don't access DOM. Don't inspect child elements. Call super() first. Set initial state.",
+            "connectedCallback() — Component inserted into DOM. Safe for: fetch data, subscribe to events, add event listeners. Fires parent-first (parent before child).",
+            "renderedCallback() — After every render. Careful: can cause infinite loops! Use a flag (hasRendered) for one-time DOM operations. Fires child-first.",
+            "disconnectedCallback() — Removed from DOM. Clean up: unsubscribe, remove listeners, cancel timeouts.",
+            "errorCallback(error, stack) — Catches errors from child components (error boundary). Only in the PARENT. Not for self-errors."
+          ]
+        },
+        {
+          "kind": "callout",
+          "text": "Key InsightconnectedCallback fires parent→child (top-down), renderedCallback fires child→parent (bottom-up). This matters for DOM access timing."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q3. How does Shadow DOM work in LWC? What is the difference between native shadow and synthetic shadow? When would you use Light DOM?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Difficulty: Hard"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Shadow DOM encapsulates a component's internal DOM tree. Styles don't leak in/out. External JS can't reach inside via querySelector."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Synthetic Shadow: Lightning Experience and Experience Cloud commonly use LWC's synthetic implementation to emulate Shadow DOM. It provides component encapsulation while preserving platform compatibility."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Native Shadow: Uses the browser's Shadow DOM implementation where supported by the runtime. Don't assume every Salesforce container uses the same implementation."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Light DOM (static renderMode = 'light'): No shadow boundary at all. Component renders directly into parent DOM. Use cases:"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "SEO-critical content (Experience Cloud / LWR sites)",
+            "Third-party CSS framework integration (Bootstrap, Tailwind)",
+            "Accessibility tools that need DOM traversal",
+            "Scoped Slots (require Light DOM!)"
+          ]
+        },
+        {
+          "kind": "code",
+          "code": "// Enable Light DOM:\nexport default class MyComp extends LightningElement {\n    static renderMode = 'light';\n}"
+        },
+        {
+          "kind": "callout",
+          "text": "Trade-offLight DOM = no style encapsulation. Your CSS can bleed into parent/sibling components. Use BEM naming or CSS scope to mitigate."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q4. What are the ways to communicate between LWC components? When do you use each pattern?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Difficulty: Medium"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Parent → Child: @api properties & @api methods. For direct data passing.",
+            "Child → Parent: Custom Events (this.dispatchEvent(new CustomEvent('update', {detail: data}))). Custom events default to bubbles: false and composed: false; a parent can listen directly on the child host. Enable propagation only when ancestors need to listen.",
+            "Parent → deep child: Pass @api down each level (prop drilling) or use LMS.",
+            "Unrelated components (same page): Lightning Message Service (LMS) — publish/subscribe via message channels. Works across Aura + LWC + VF on same page.",
+            "Sibling components: LMS, or parent mediator (child A fires event → parent catches → sets @api on child B).",
+            "Across pages: URL parameters, platform events, or custom objects."
+          ]
+        },
+        {
+          "kind": "callout",
+          "text": "GuidanceUse a shared parent for components in one hierarchy and Lightning Message Service for unrelated components or cross-framework communication when supported. Older custom pubsub utilities are not a platform service and may be container-specific."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q5. What is the Lightning Data Service (LDS)? How does @wire work with getRecord? What happens to caching?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Difficulty: Hard"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Lightning Data Service (LDS) caches supported record data and shares it among LDS-backed components. When a record changes through LDS, components using relevant LDS wires are notified. Apex-provisioned data is not managed by the LDS cache and needs its own refresh strategy."
+        },
+        {
+          "kind": "paragraph",
+          "text": "@wire(getRecord):"
+        },
+        {
+          "kind": "code",
+          "code": "import { getRecord, getFieldValue } from 'lightning/uiRecordApi';\nimport NAME from '@salesforce/schema/Account.Name';\n\n@wire(getRecord, { recordId: '$recordId', fields: [NAME] })\naccount;"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Reactive: changing recordId re-fetches automatically ($ prefix = reactive parameter)",
+            "Returns {data, error} object or can use a function handler",
+            "Respects FLS/CRUD automatically",
+            "Cached: subsequent reads hit LDS cache (no server round-trip)",
+            "Shared cache: if component A loads Account.Name and component B loads same record, B uses cache"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "After an imperative Apex mutation, call notifyRecordUpdateAvailable([{recordId}]) when LDS components may hold stale records. The old getRecordNotifyChange API is deprecated."
+        },
+        {
+          "kind": "callout",
+          "text": "Key PointLDS is NOT just a \"wire adapter\" — it's a shared normalized cache. Understanding this explains why components auto-update when records change, and why it's better than imperative Apex for simple CRUD."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q6. How do you call Apex from LWC? What is the difference between @wire and imperative calls?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Difficulty: Easy"
+        },
+        {
+          "kind": "paragraph",
+          "text": "@wire (declarative):"
+        },
+        {
+          "kind": "code",
+          "code": "@wire(getAccounts, { searchKey: '$searchTerm' })\naccounts;"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Automatically calls when reactive params ($) change",
+            "Cached by LDS — repeated calls return cache",
+            "Cannot control WHEN it fires (reactive)",
+            "Best for: read-only data that depends on parameters"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Imperative (programmatic):"
+        },
+        {
+          "kind": "code",
+          "code": "async handleSave() {\n    try {\n        const result = await saveRecord({ record: this.data });\n        // success\n    } catch (error) {\n        // handle error\n    }\n}"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "YOU control when it fires (button click, lifecycle hook)",
+            "Required for DML operations (create/update/delete)",
+            "Not cached by default (use cacheable=true for reads only)",
+            "Can pass complex parameters"
+          ]
+        },
+        {
+          "kind": "callout",
+          "text": "Rule of ThumbREAD data = @wire. WRITE data = imperative. If you need to refresh wire data after DML, use refreshApex()."
+        }
+      ]
+    },
+    {
+      "title": "Apex questions",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Apex questions"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. What are Governor Limits in Salesforce? Name the most important ones and how to avoid hitting them."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Difficulty: Easy"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Governor Limits exist because Salesforce is multi-tenant — all customers share compute resources. Limits prevent one org from monopolizing resources."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Critical limits (per transaction):"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "100 SOQL queries (synchronous) / 200 (async)",
+            "50,000 records retrieved by SOQL",
+            "150 DML statements",
+            "10,000 records processed by DML",
+            "100 callouts",
+            "10 seconds CPU time (sync) / 60s (async)",
+            "6 MB heap (sync) / 12 MB (async)"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "How to avoid:"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Bulkify — never put SOQL/DML inside loops",
+            "Use collections (List, Set, Map) to batch operations",
+            "Use SOQL for-loops for large data sets (chunked 200 records)",
+            "Move heavy work to async (Batch, Queueable, Future)",
+            "Use Limits.getQueries() to monitor at runtime"
+          ]
+        },
+        {
+          "kind": "callout",
+          "text": "Interview FavoriteThey WILL ask \"what happens if you put SOQL in a for loop?\" Answer: If trigger handles 200 records, you'd fire 200 queries and hit the 100-query limit immediately."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q2. Explain the trigger execution order in Salesforce. What are before and after triggers?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Difficulty: Medium"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Execution order (simplified):"
+        },
+        {
+          "kind": "orderedList",
+          "items": [
+            "System validation rules (required fields, field format)",
+            "Before triggers fire",
+            "Custom validation rules",
+            "Duplicate rules",
+            "Record saved to database (NOT committed yet)",
+            "After triggers fire",
+            "Assignment rules, auto-response rules",
+            "Workflow rules (legacy)",
+            "Record-triggered flows",
+            "Escalation rules, roll-up summary fields",
+            "Commit to database"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Before triggers: Modify field values on the SAME record without extra DML. record.Field__c = 'value'; — no update needed."
+        },
+        {
+          "kind": "paragraph",
+          "text": "After triggers: Record has an ID. Use for related record operations, callouts (future), or when you need the committed state. Must use DML to update other records."
+        },
+        {
+          "kind": "callout",
+          "text": "Key InsightBefore triggers are more efficient for same-record changes (no DML). After triggers are needed for cross-object updates and when you need the auto-generated ID."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q3. What are the different types of asynchronous Apex? When would you choose each one?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Difficulty: Hard"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Future Methods (@future): Simple fire-and-forget. Max 50/transaction. Good for: callouts from triggers, simple async work. Limitation: can't chain, can't monitor, no complex types as params (only primitives + collections of primitives).",
+            "Queueable Apex: Modern replacement for @future. Supports complex types, can chain jobs (System.enqueueJob() in execute), returns job ID for monitoring. Use for: most async needs, chained operations.",
+            "Batch Apex (Database.Batchable): For processing large datasets (millions of records). Three phases: start (query locator), execute (chunks of 200), finish. Has its own governor limits per chunk. Use for: data cleansing, archiving, mass updates.",
+            "Schedulable Apex: Runs on a CRON schedule. Often wraps a Batch class. Use for: nightly jobs, periodic cleanup. Max 100 scheduled jobs.",
+            "Platform Events: Publish/subscribe async messaging. Use for: cross-system triggers, decoupled architecture, retry-safe operations."
+          ]
+        },
+        {
+          "kind": "callout",
+          "text": "Decision TreeSimple one-off → Queueable. Large data (10K+) → Batch. Needs scheduling → Schedulable + Batch. Fire-and-forget callout from trigger → @future(callout=true). Event-driven → Platform Events."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q4. How do you write test classes in Salesforce? What is the minimum coverage required? What best practices should you follow?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Difficulty: Medium"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Production deployment coverage: Generally requires at least 75% aggregate Apex coverage across the org, passing tests, and at least some coverage for each trigger. Package-specific requirements can differ. Aim for meaningful behavior coverage, not a percentage target alone."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Key annotations:"
+        },
+        {
+          "kind": "code",
+          "code": "@IsTest\nprivate class AccountServiceTest {\n    @TestSetup\n    static void setup() {\n        // Create test data ONCE, shared across test methods\n        Account a = new Account(Name='Test');\n        insert a;\n    }\n\n    @IsTest\n    static void testPositiveCase() {\n        Test.startTest();\n        // Call your method\n        Test.stopTest(); // Forces async to complete\n        // Assert results\n        Assert.areEqual(expected, actual, 'message');\n    }\n}"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Best practices:"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Use @TestSetup for shared data (runs once, rolled back per method)",
+            "Test positive, negative, bulk (200+ records), and permission scenarios",
+            "Test.startTest() / Test.stopTest() resets governor limits",
+            "Never use seeAllData=true (makes tests org-dependent)",
+            "Use the Assert class or the supported System.assert* methods consistently",
+            "Use HttpCalloutMock for external callouts"
+          ]
+        },
+        {
+          "kind": "callout",
+          "text": "Common MistakeTesting for coverage, not behavior. Every test should have meaningful Assert statements that verify business logic, not just \"it didn't throw an error.\""
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q5. How do USER_MODE, SYSTEM_MODE, and stripInaccessible() differ in Apex?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Difficulty: Hard"
+        },
+        {
+          "kind": "paragraph",
+          "text": "User Mode (modern approach):"
+        },
+        {
+          "kind": "code",
+          "code": "// SOQL in User Mode - respects FLS + CRUD + sharing\nList<Account> accts = [SELECT Name, Revenue__c\n    FROM Account WITH USER_MODE];\n\n// DML in User Mode\nDatabase.insert(records, AccessLevel.USER_MODE);"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Behavior: Enforces the current user's sharing, object permissions, and field-level security. A query or DML operation can fail when access is missing; inaccessible fields are not silently removed."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Security.stripInaccessible(): Removes inaccessible fields from records and lets the code decide whether to continue or report a controlled error."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Comparison:"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "USER_MODE — Enforces the running user's record sharing, CRUD, and FLS; access violations can fail the operation.",
+            "stripInaccessible() — Graceful option when inaccessible fields should be removed instead of failing the whole operation.",
+            "SYSTEM_MODE — Bypasses the user's CRUD/FLS checks; record sharing still depends on the class sharing declaration."
+          ]
+        },
+        {
+          "kind": "callout",
+          "text": "Version NoteStarting with API 67.0, Apex database operations and class sharing default to user enforcement. API 66.0 and earlier default database operations to system mode. Set access behavior explicitly when maintaining code across API versions."
+        }
+      ]
+    },
+    {
+      "title": "Flow questions",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Flow questions"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. What are the different types of Flows in Salesforce? When should you use each?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Difficulty: Easy"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Screen Flow: User-facing wizards/forms. Launched from buttons, pages, quick actions. Use for: multi-step data entry, guided processes, custom record creation.",
+            "Record-Triggered Flow: Replaces Process Builder & Workflow Rules. Fires on record create/update/delete. Has \"before-save\" (fast, no DML) and \"after-save\" (for related records) paths.",
+            "Schedule-Triggered Flow: Runs on a schedule (like batch). Use for: periodic data cleanup, reminders, recurring tasks.",
+            "Platform Event-Triggered Flow: Fires when a platform event is published. Use for: integration responses, async processing.",
+            "Autolaunched Flow (No Trigger): Called from Apex, other flows, or REST API. No UI. Use for: reusable business logic, subflows."
+          ]
+        },
+        {
+          "kind": "callout",
+          "text": "Interview TipFor new record automation, Salesforce recommends record-triggered Flow over legacy Workflow Rules and Process Builder. Existing automation needs a planned, tested migration. Before-save flows are more efficient for same-record field updates because they avoid a separate DML operation."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q2. What is the difference between a Before-Save and After-Save Record-Triggered Flow? When do you use each?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Difficulty: Medium"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Before-Save Flow:"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Runs BEFORE the record is committed to database",
+            "Can modify fields on the triggering record without DML (like before triggers)",
+            "Faster — no extra DML statement used",
+            "Cannot access the record ID on insert (not assigned yet)",
+            "Cannot create/update/delete OTHER records",
+            "Use for: field auto-population, validation, same-record updates"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "After-Save Flow:"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Runs after the record is saved to the database, but before the transaction commits",
+            "Record has an ID",
+            "CAN perform DML on other objects (create child records, update related)",
+            "Can send emails, post to Chatter, make callouts (via async)",
+            "Use for: creating related records, cross-object updates, notifications"
+          ]
+        },
+        {
+          "kind": "callout",
+          "text": "Performance TipPrefer before-save for same-record field updates when its available actions meet the requirement; it avoids a separate DML operation. Use after-save when you need the saved record ID, need to change related records, or need an after-save-only action."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q3. How do you handle errors in Flows? What happens when a Flow fails in a record-triggered context?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Difficulty: Hard"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Error handling in Screen Flows:"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Use Fault Connectors on DML/callout elements — routes to a screen showing error message",
+            "Display {!$Flow.FaultMessage} to user",
+            "Add retry logic or alternative paths"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Error handling in Record-Triggered Flows:"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Unhandled error — entire transaction rolls back and user sees a generic error",
+            "A handled fault path can recover or report the element error; an unhandled fault typically rolls back the transaction",
+            "Use a Custom Error element (Spring '23) to show user-friendly error messages"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Best practices:"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Add fault paths where supported and define whether to recover, log, notify, or rethrow the error",
+            "Log errors to a custom object (Error_Log__c) in a SEPARATE transaction (Platform Event)",
+            "For critical flows, use a Pause element + retry pattern",
+            "Test flows with invalid data to verify error paths work"
+          ]
+        },
+        {
+          "kind": "callout",
+          "text": "Key GotchaAn unhandled error in a record-triggered flow can roll back the transaction, including the initiating save. Fault paths should make failures actionable, but don’t swallow errors when the business operation must fail."
+        }
+      ]
+    },
+    {
+      "title": "Integration questions",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Integration questions"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. What are Named Credentials in Salesforce? Why should you always use them?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Difficulty: Easy"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Named Credentials store endpoint URL + authentication in a metadata record, so your code never contains secrets."
+        },
+        {
+          "kind": "code",
+          "code": "// Without Named Credentials (BAD - hardcoded!)\nreq.setEndpoint('https://api.example.com/v1/data');\nreq.setHeader('Authorization', 'Bearer ' + hardcodedToken);\n\n// With Named Credentials (GOOD!)\nreq.setEndpoint('callout:My_External_API/v1/data');\n// Auth header is auto-injected by Salesforce!"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Benefits:"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Secrets never in code (passes security review)",
+            "Admins can rotate credentials without code changes",
+            "Supports configured authentication protocols such as OAuth and JWT; exact options depend on the credential setup",
+            "Per-user or per-org authentication",
+            "Works in sandboxes (different creds per env)",
+            "Separates endpoint and authentication configuration from Apex code"
+          ]
+        },
+        {
+          "kind": "callout",
+          "text": "Security RuleNever hardcode API keys, tokens, or passwords in Apex. Named Credentials with External Credentials are Salesforce's preferred mechanism for Apex callouts; use an approved secure credential store for other integration architectures."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q2. Explain the difference between REST and SOAP APIs in Salesforce. When would you use each?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Difficulty: Medium"
+        },
+        {
+          "kind": "paragraph",
+          "text": "REST API:"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Lightweight, JSON-based (or XML)",
+            "Uses standard HTTP methods (GET, POST, PATCH, DELETE)",
+            "Stateless — each call is independent",
+            "Best for: mobile apps, web apps, modern integrations, CRUD operations",
+            "Salesforce REST: /services/data/vXX.0/sobjects/Account/"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "SOAP API:"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "XML-based with WSDL contract",
+            "Heavier payload, strict typing",
+            "Supports WS-Security, transactions",
+            "Best for: enterprise systems (SAP, Oracle), when WSDL is required, metadata operations",
+            "Salesforce SOAP: Enterprise WSDL or Partner WSDL"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Other Salesforce APIs:"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Bulk API — large data volumes (millions of records), async",
+            "Streaming API — real-time notifications (PushTopic, CDC)",
+            "Pub/Sub API — gRPC-based option for external event publishers and subscribers; CometD/EMP remains available for supported clients",
+            "GraphQL API — query exactly what you need, nested relationships",
+            "Composite API — multiple operations in one call (reduce round-trips)"
+          ]
+        },
+        {
+          "kind": "callout",
+          "text": "DecisionDefault to REST for new integrations. Use SOAP only if the external system requires it. Use Bulk API for data migration (50K+ records). Use Pub/Sub API for event-driven real-time integrations."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q3. What is the Pub/Sub API, and when would you choose it over CometD/EMP?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Difficulty: Hard"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Pub/Sub API is Salesforce's gRPC-based API for publishing and subscribing to platform events and change events from external applications. It complements rather than universally replaces CometD/EMP; choose based on client, platform, and offline requirements."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Key differences from CometD/EMP Connector:"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Protocol: gRPC (HTTP/2 binary streams) vs CometD (HTTP/1.1 long-polling JSON)",
+            "Direction: Supports publish and subscribe; CometD Streaming API clients typically subscribe to event channels",
+            "Flow control: Pub/Sub API exposes client-controlled flow control",
+            "Replay: Platform events and change events are retained for up to 72 hours; subscribers can resume within the retention window",
+            "Payload: Avro (compact binary) vs JSON (verbose)"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Use cases:"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "External systems subscribing to Platform Events or Change Data Capture",
+            "High-volume event processing (order processing, IoT)",
+            "Event replay and flow control for external consumers; build idempotency and retry handling into subscribers",
+            "Bidirectional — external system can PUBLISH events into Salesforce"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Endpoint: api.pubsub.salesforce.com:7443"
+        },
+        {
+          "kind": "callout",
+          "text": "ChoiceUse EMP API for subscriptions from supported Lightning clients. Consider Pub/Sub API for external integrations that need gRPC, publish/subscribe, or client-controlled flow. Neither API guarantees exactly-once processing; consumers must handle replay, duplicates, and failures."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q4. How do you make HTTP callouts from Apex? What are the limits and testing approach?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Difficulty: Medium"
+        },
+        {
+          "kind": "code",
+          "code": "public class ExternalService {\n    public static String getData(String endpoint) {\n        HttpRequest req = new HttpRequest();\n        req.setEndpoint('callout:MyNamedCred' + endpoint);\n        req.setMethod('GET');\n        req.setTimeout(120000); // Max 120 seconds\n\n        Http http = new Http();\n        HttpResponse res = http.send(req);\n\n        if (res.getStatusCode() == 200) {\n            return res.getBody();\n        }\n        throw new CalloutException('Error: ' + res.getStatus());\n    }\n}"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Limits:"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Max 100 callouts per transaction",
+            "Max 120 second timeout per callout",
+            "Max 12 MB response size (6 MB for sync Apex heap)",
+            "A trigger can't make a callout while its initiating DML is pending; enqueue async Apex implementing Database.AllowsCallouts",
+            "Use @future(callout=true) or Queueable to make callouts from triggers"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Testing:"
+        },
+        {
+          "kind": "code",
+          "code": "@IsTest\nprivate class ExternalServiceTest {\n    private class MockHttp implements HttpCalloutMock {\n        public HttpResponse respond(HttpRequest req) {\n            HttpResponse res = new HttpResponse();\n            res.setBody('{\"status\":\"ok\"}');\n            res.setStatusCode(200);\n            return res;\n        }\n    }\n\n    @IsTest\n    static void testCallout() {\n        Test.setMock(HttpCalloutMock.class, new MockHttp());\n        String result = ExternalService.getData('/api/test');\n        Assert.isTrue(result.contains('ok'));\n    }\n}"
+        },
+        {
+          "kind": "callout",
+          "text": "Key RuleYou CANNOT make real HTTP callouts in tests. Always use HttpCalloutMock. Test both success (200) and failure (4xx/5xx) scenarios."
         }
       ]
     }
