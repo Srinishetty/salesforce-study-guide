@@ -3,7 +3,7 @@
   "sourcePage": "platform-security.html",
   "sections": [
     {
-      "title": "Section 1",
+      "title": "Roadmap Overview & How to Use",
       "blocks": [
         {
           "kind": "heading",
@@ -12,7 +12,24 @@
         },
         {
           "kind": "paragraph",
-          "text": "Understand how Salesforce models data, connects records, and decides who can see or change them."
+          "text": "Start here if you are completely new to Salesforce. This guide explains how Salesforce stores data (Objects, Fields, Records, and Relationships), how permissions and record sharing work, and the exact order Salesforce runs automation when you save a record."
+        },
+        {
+          "kind": "callout",
+          "text": "Beginner Tip: Read Sections 2–7 (Data Model & Relationships) and Sections 15–20 (Custom Metadata, Security & Sharing, Order of Execution) first. Sections 8–14 cover intermediate Apex Custom Roll-Up Trigger patterns—feel free to skip them on your first pass and revisit after you learn Apex & SOQL."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "What You'll Learn"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Part 1 (Sections 2–7): Salesforce Data Model, Fields, 15/18-char Record IDs, Lookup vs. Master-Detail vs. Junction Objects, and standard Roll-Up Summary fields.",
+            "Part 2 (Sections 8–14 — Intermediate): Custom Roll-Up patterns using Apex Triggers and bulkification checks.",
+            "Part 3 (Sections 15–20): Custom Settings & Metadata, Profiles vs. Permission Sets, OWD/Role Hierarchy/Sharing Rules, Apex security enforcement, and Order of Execution."
+          ]
         }
       ]
     },
@@ -61,6 +78,10 @@
             "Can have custom fields, relationships, layouts, automation, and sharing settings",
             "Use sparingly: a custom object adds schema and requires its own access and lifecycle design"
           ]
+        },
+        {
+          "kind": "callout",
+          "text": "What does '__c' mean? Any API name ending in '__c' (like Course__c or Status__c) is a Custom Object or Custom Field created by an admin or developer. Standard Salesforce objects (Account, Contact, Opportunity, Case) never have '__c'."
         }
       ]
     },

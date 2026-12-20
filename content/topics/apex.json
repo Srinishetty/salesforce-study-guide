@@ -1,22 +1,37 @@
 {
-  "title": "APEX",
+  "title": "Apex & SOQL",
   "sourcePage": "apex.html",
   "sections": [
     {
-      "title": "Section 1",
+      "title": "Roadmap Overview & Plain-English Glossary",
       "blocks": [
         {
           "kind": "heading",
           "level": 1,
-          "text": "APEX"
+          "text": "Apex & SOQL — Complete Guide"
         },
         {
           "kind": "paragraph",
-          "text": "Server-side development on the Salesforce platform."
+          "text": "Apex is Salesforce's server-side programming language (similar to Java or C#). You use it when point-and-click tools like Salesforce Flow aren't enough—for complex business logic, bulk data processing, custom API integrations, or backend support for Lightning Web Components."
         },
         {
-          "kind": "paragraph",
-          "text": "Java-like strongly-typed language that runs on Salesforce servers"
+          "kind": "callout",
+          "text": "Recommended order in this guide: Start with Syntax & Fundamentals (Sections 2–3), learn SOQL/DML and Collections (Sections 4–6) BEFORE reading Triggers (Sections 7–10), then finish with Governor Limits, Async Apex, and Practice Problems."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Plain-English Glossary (Before You Begin)"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Strongly-Typed & Compile-Time Checking: You must declare every variable's data type (like String or Integer), and Salesforce checks for type errors before your code can even run.",
+            "Primitives: Basic built-in data types—String (text), Integer (whole number), Decimal (currency/precise numbers), Boolean (true/false), Date, and Id (Salesforce record ID).",
+            "ORM / sObjects: Every Salesforce table (like Account or Contact) is automatically available as a built-in Apex class—no manual database mapping needed.",
+            "Governor Limits: Because Salesforce is a shared multi-tenant cloud, Salesforce enforces strict per-transaction limits (e.g., max 100 SOQL queries and 150 DML statements) so one org can't slow down others.",
+            "75% Test Coverage: Before deploying Apex to Production, Salesforce requires automated Apex test classes that execute at least 75% of your code lines."
+          ]
         }
       ]
     },
@@ -351,6 +366,51 @@
               "Best-effort batch"
             ]
           ]
+        }
+      ]
+    },
+    {
+      "title": "Section 11",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Collections — List, Set, Map"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Collections are the foundation of bulkified Apex. They help process records efficiently, but governor limits still apply."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Quick recall: List = ordered list, Set = unique values, Map = key-value lookup. Use List for query results, Set for unique IDs, and Map for fast record lookup by Id."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "List — Ordered, Allows Duplicates"
+        },
+        {
+          "kind": "code",
+          "code": "List<String> names = new List<String>();\nnames.add('Alice');\nnames.add('Bob');\nnames.add('Alice'); // Allowed!\nSystem.debug(names[0]); // 'Alice'\nSystem.debug(names.size()); // 3\n\n// SOQL returns a List\nList<Account> accts = [SELECT Name FROM Account];\n\n// Common patterns\nnames.sort(); // Alphabetical\nnames.contains('Alice'); // true\nnames.remove(0); // Remove by index\nList<String> sub = new List<String>(names); // Clone"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Set — Unordered, No Duplicates"
+        },
+        {
+          "kind": "code",
+          "code": "Set<Id> accountIds = new Set<Id>();\naccountIds.add('001XX000003AAA');\naccountIds.add('001XX000003AAA'); // Ignored!\nSystem.debug(accountIds.size()); // 1\n\n// Perfect for: collecting unique IDs\nSet<Id> parentIds = new Set<Id>();\nfor (Contact c : contacts) {\n    parentIds.add(c.AccountId);\n}\n// Use in SOQL: WHERE Id IN :parentIds\n\n// Convert List → Set (remove dupes)\nSet<String> unique = new Set<String>(namesList);"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Map — Key → Value Lookup"
+        },
+        {
+          "kind": "code",
+          "code": "// The MOST important collection in Apex\nMap<Id, Account> acctMap = new Map<Id, Account>(\n    [SELECT Id, Name FROM Account WHERE Id IN :ids]\n);\n// ↑ SOQL result directly into Map! (keys = record Ids)\n\n// O(1) lookup by Id:\nAccount target = acctMap.get(someId);\n\n// Common patterns:\n// 1. Build lookup map from query\nMap<String, Decimal> priceMap = new Map<String, Decimal>();\nfor (Product2 p : products) {\n    priceMap.put(p.ProductCode, p.UnitPrice);\n}\n\n// 2. Group records by parent\nMap<Id, List<Contact>> byAccount = new Map<Id, List<Contact>>();\nfor (Contact c : contacts) {\n    if (!byAccount.containsKey(c.AccountId)) {\n        byAccount.put(c.AccountId, new List<Contact>());\n    }\n    byAccount.get(c.AccountId).add(c);\n}\n\n// 3. Check existence\nif (acctMap.containsKey(targetId)) { ... }\n\n// Map from SOQL (shortcut!)\nMap<Id, Account> m = new Map<Id, Account>(\n    [SELECT Id, Name FROM Account]\n);"
         }
       ]
     },
@@ -798,51 +858,6 @@
         {
           "kind": "code",
           "code": "// ❌ SOQL inside loop (100 limit)\nfor (Account acc : accounts) {\n    List<Contact> cons = [SELECT Id FROM Contact\n                          WHERE AccountId = :acc.Id];\n}\n\n// ✅ Query ONCE, use Map to organize\nMap<Id, List<Contact>> contactsByAcct = new Map<Id, List<Contact>>();\nfor (Contact c : [SELECT Id, AccountId FROM Contact\n                  WHERE AccountId IN :accounts]) {\n    if (!contactsByAcct.containsKey(c.AccountId)) {\n        contactsByAcct.put(c.AccountId, new List<Contact>());\n    }\n    contactsByAcct.get(c.AccountId).add(c);\n}\n\n// ❌ DML inside loop (150 limit)\nfor (Contact c : contacts) { update c; }\n\n// ✅ Collect all, DML once\nupdate contacts;\n\n// ❌ Multiple queries for same data\nAccount a = [SELECT Name FROM Account WHERE Id = :id];\nAccount b = [SELECT Industry FROM Account WHERE Id = :id];\n\n// ✅ One query, all fields\nAccount a = [SELECT Name, Industry FROM Account WHERE Id = :id];"
-        }
-      ]
-    },
-    {
-      "title": "Section 11",
-      "blocks": [
-        {
-          "kind": "heading",
-          "level": 2,
-          "text": "Collections — List, Set, Map"
-        },
-        {
-          "kind": "paragraph",
-          "text": "Collections are the foundation of bulkified Apex. They help process records efficiently, but governor limits still apply."
-        },
-        {
-          "kind": "paragraph",
-          "text": "Quick recall: List = ordered list, Set = unique values, Map = key-value lookup. Use List for query results, Set for unique IDs, and Map for fast record lookup by Id."
-        },
-        {
-          "kind": "heading",
-          "level": 3,
-          "text": "List — Ordered, Allows Duplicates"
-        },
-        {
-          "kind": "code",
-          "code": "List<String> names = new List<String>();\nnames.add('Alice');\nnames.add('Bob');\nnames.add('Alice'); // Allowed!\nSystem.debug(names[0]); // 'Alice'\nSystem.debug(names.size()); // 3\n\n// SOQL returns a List\nList<Account> accts = [SELECT Name FROM Account];\n\n// Common patterns\nnames.sort(); // Alphabetical\nnames.contains('Alice'); // true\nnames.remove(0); // Remove by index\nList<String> sub = new List<String>(names); // Clone"
-        },
-        {
-          "kind": "heading",
-          "level": 3,
-          "text": "Set — Unordered, No Duplicates"
-        },
-        {
-          "kind": "code",
-          "code": "Set<Id> accountIds = new Set<Id>();\naccountIds.add('001XX000003AAA');\naccountIds.add('001XX000003AAA'); // Ignored!\nSystem.debug(accountIds.size()); // 1\n\n// Perfect for: collecting unique IDs\nSet<Id> parentIds = new Set<Id>();\nfor (Contact c : contacts) {\n    parentIds.add(c.AccountId);\n}\n// Use in SOQL: WHERE Id IN :parentIds\n\n// Convert List → Set (remove dupes)\nSet<String> unique = new Set<String>(namesList);"
-        },
-        {
-          "kind": "heading",
-          "level": 3,
-          "text": "Map — Key → Value Lookup"
-        },
-        {
-          "kind": "code",
-          "code": "// The MOST important collection in Apex\nMap<Id, Account> acctMap = new Map<Id, Account>(\n    [SELECT Id, Name FROM Account WHERE Id IN :ids]\n);\n// ↑ SOQL result directly into Map! (keys = record Ids)\n\n// O(1) lookup by Id:\nAccount target = acctMap.get(someId);\n\n// Common patterns:\n// 1. Build lookup map from query\nMap<String, Decimal> priceMap = new Map<String, Decimal>();\nfor (Product2 p : products) {\n    priceMap.put(p.ProductCode, p.UnitPrice);\n}\n\n// 2. Group records by parent\nMap<Id, List<Contact>> byAccount = new Map<Id, List<Contact>>();\nfor (Contact c : contacts) {\n    if (!byAccount.containsKey(c.AccountId)) {\n        byAccount.put(c.AccountId, new List<Contact>());\n    }\n    byAccount.get(c.AccountId).add(c);\n}\n\n// 3. Check existence\nif (acctMap.containsKey(targetId)) { ... }\n\n// Map from SOQL (shortcut!)\nMap<Id, Account> m = new Map<Id, Account>(\n    [SELECT Id, Name FROM Account]\n);"
         }
       ]
     },

@@ -22,7 +22,7 @@
       {
         "label": "03 · Customize",
         "title": "Adjust the view",
-        "description": "Use A- and A+ for text size and the sun/moon control to switch the Home appearance."
+        "description": "Use A- and A+ for text size and the sun/moon button to switch Light or Dark mode across the entire site."
       }
     ],
     "resourcesTitle": "Quick resources",
@@ -40,7 +40,52 @@
         "label": "Salesforce Help",
         "url": "https://help.salesforce.com/"
       }
-    ]
+    ],
+    "learningPath": {
+      "eyebrow": "New to Salesforce?",
+      "title": "Start Here: Beginner Learning Path",
+      "description": "Salesforce is a cloud CRM and app platform used by companies to manage customers, sales, and service. Follow these 6 steps in order—and spin up a free Trailhead Playground so you can practice every lesson hands-on.",
+      "playgroundLabel": "Get a Free Trailhead Playground ↗",
+      "playgroundUrl": "https://trailhead.salesforce.com/content/learn/modules/trailhead_playground_management/create-a-trailhead-playground",
+      "steps": [
+        {
+          "step": "Step 1 · Foundation",
+          "title": "Platform & Security Fundamentals",
+          "description": "Learn Objects (tables), Records (rows), Fields (columns), Relationships, and Sharing/Permissions.",
+          "url": "topic.html?id=platform-security"
+        },
+        {
+          "step": "Step 2 · Business Apps",
+          "title": "Sales & Service Cloud",
+          "description": "See how real teams use Leads, Opportunities, Accounts, and Support Cases every day.",
+          "url": "topic.html?id=sales-cloud"
+        },
+        {
+          "step": "Step 3 · No-Code Automation",
+          "title": "Salesforce Flow",
+          "description": "Build point-and-click automation before writing a single line of code.",
+          "url": "topic.html?id=flow"
+        },
+        {
+          "step": "Step 4 · Server-Side Code",
+          "title": "Apex & SOQL",
+          "description": "Learn Salesforce's Java-like backend language, Collections, SOQL queries, and Triggers.",
+          "url": "topic.html?id=apex"
+        },
+        {
+          "step": "Step 5 · Modern UI",
+          "title": "LWC Step-by-Step Lessons",
+          "description": "Learn ES6+ JavaScript, Lightning Web Components, @wire/LDS, and 5 hands-on org builds.",
+          "url": "topic.html?id=lwc-step-by-step"
+        },
+        {
+          "step": "Step 6 · Job Readiness",
+          "title": "Deloitte & Interview Preparation",
+          "description": "Practice real interview questions, Async Apex comparisons, and mock scenarios.",
+          "url": "topic.html?id=deloitte-interview-prep"
+        }
+      ]
+    }
   },
   "navigation": [
     {
