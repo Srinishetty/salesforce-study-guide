@@ -230,6 +230,71 @@
         body.light .topic-section li { color:#334155; }
         body.light .topic-section .note-box { background:rgba(15,118,110,.08); color:#1e293b; }
         body.light .error { background:#fef2f2; border-color:#fca5a5; color:#991b1b; }
+        .quiz-toolbar {
+            display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;
+            margin:0 0 18px; padding:10px 14px; border:1px solid var(--border); border-radius:11px;
+            background:rgba(104,183,255,.08); font-size:.86rem; color:var(--text);
+        }
+        .quiz-toolbar-btns { display:flex; gap:8px; }
+        .quiz-toolbar button,.qa-toggle-btn {
+            border:1px solid var(--border); border-radius:8px; padding:6px 12px;
+            background:#17243b; color:var(--text); font:inherit; font-size:.82rem; font-weight:600; cursor:pointer;
+        }
+        .quiz-toolbar button:hover,.qa-toggle-btn:hover { border-color:var(--blue); background:rgba(104,183,255,.18); }
+        .qa-toggle-btn { margin:8px 0 10px; display:inline-flex; align-items:center; gap:6px; color:var(--cyan); }
+        .qa-answer.collapsed { display:none; }
+        body.light .quiz-toolbar { background:rgba(59,130,246,.07); }
+        body.light .quiz-toolbar button,body.light .qa-toggle-btn { background:#ffffff; color:#1d4ed8; }
+        .search-trigger {
+            display:inline-flex; align-items:center; gap:6px; height:34px; padding:0 10px;
+            border:1px solid var(--border); border-radius:9px; background:rgba(255,255,255,.04);
+            color:var(--muted); font:inherit; font-size:.8rem; cursor:pointer; white-space:nowrap;
+        }
+        .search-trigger:hover { color:var(--text); border-color:rgba(104,183,255,.55); background:rgba(104,183,255,.12); }
+        .search-trigger kbd {
+            padding:1px 5px; border:1px solid var(--border); border-radius:5px;
+            font-size:.7rem; font-family:inherit; opacity:.85;
+        }
+        body.light .search-trigger { background:#fff; color:#475569; }
+        body.light .search-trigger:hover { color:#172033; }
+        .search-backdrop {
+            position:fixed; inset:0; z-index:300; display:none; align-items:flex-start; justify-content:center;
+            padding:10vh 16px 16px; background:rgba(4,9,18,.68); backdrop-filter:blur(6px);
+        }
+        .search-backdrop.open { display:flex; }
+        .search-modal {
+            width:min(640px,100%); border:1px solid var(--border); border-radius:16px;
+            background:#0f1a2e; color:var(--text); box-shadow:0 24px 70px rgba(0,0,0,.55); overflow:hidden;
+        }
+        .search-input-row {
+            display:flex; align-items:center; gap:10px; padding:12px 16px; border-bottom:1px solid var(--border);
+        }
+        .search-input-row input {
+            flex:1; border:0; outline:0; background:transparent; color:var(--text); font:inherit; font-size:1rem;
+        }
+        .search-results { max-height:56vh; overflow-y:auto; padding:8px; }
+        .search-item {
+            display:block; padding:10px 12px; border-radius:10px; text-decoration:none; color:inherit;
+            border:1px solid transparent;
+        }
+        .search-item:hover,.search-item.active {
+            background:rgba(104,183,255,.14); border-color:rgba(104,183,255,.35);
+        }
+        .search-item-top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+        .search-item strong { font-size:.92rem; color:var(--text); }
+        .search-item-badge {
+            font-size:.72rem; padding:2px 7px; border-radius:999px;
+            background:rgba(77,217,203,.14); color:var(--cyan); white-space:nowrap;
+        }
+        .search-item p { margin:4px 0 0; font-size:.8rem; color:var(--muted); line-height:1.4; }
+        .search-empty { padding:20px; text-align:center; color:var(--muted); font-size:.9rem; }
+        .search-footer {
+            display:flex; justify-content:space-between; padding:8px 14px; border-top:1px solid var(--border);
+            font-size:.74rem; color:var(--muted);
+        }
+        body.light .search-modal { background:#ffffff; color:#172033; box-shadow:0 24px 70px rgba(15,23,42,.25); }
+        body.light .search-item:hover,body.light .search-item.active { background:rgba(59,130,246,.10); }
+        body.light .search-item-badge { background:rgba(15,118,110,.10); color:#0f766e; }
         @media (min-width:641px) and (max-width:980px) {
             main { width:min(760px,calc(100% - 40px)); }
             .topic-layout { grid-template-columns:200px minmax(0,1fr); }
@@ -252,7 +317,7 @@
             .topbar { padding:8px 12px; }
             .topbar-title { display:none; }
             .edit-btn { display:none; }
-            #topicFontDown,#topicFontUp { display:none; }
+            #topicFontDown,#topicFontUp,.search-trigger kbd { display:none; }
             .header-menu { display:none; }
             .topic-switcher { display:block; }
             .topic-switcher { margin-left:auto; }
@@ -290,6 +355,7 @@
             <nav class="topic-menu" id="topicMenu" aria-label="Choose a guide"></nav>
         </details>
         <div class="topic-controls" aria-label="Display controls">
+            <button type="button" id="openSearchBtn" class="search-trigger" title="Search all guides (Ctrl+K)" aria-label="Search all guides">🔍 <kbd>Ctrl+K</kbd></button>
             <button type="button" id="topicFontDown" title="Decrease text size" aria-label="Decrease text size">A-</button>
             <button type="button" id="topicFontUp" title="Increase text size" aria-label="Increase text size">A+</button>
             <button type="button" id="topicTheme" title="Toggle theme" aria-label="Toggle theme"></button>
@@ -312,6 +378,18 @@
             </div>
         </div>
     </main>
+    <div class="search-backdrop" id="searchBackdrop" role="dialog" aria-modal="true" aria-label="Search study guide">
+        <div class="search-modal">
+            <div class="search-input-row">
+                <span aria-hidden="true">🔍</span>
+                <input type="search" id="globalSearchInput" placeholder="Search all 17 guides (e.g., refreshApex, OWD, Batchable, lwc:if)…" autocomplete="off">
+                <button type="button" id="closeSearchBtn" class="search-trigger" aria-label="Close search">Esc</button>
+            </div>
+            <div class="search-results" id="globalSearchResults"></div>
+            <div class="search-footer"><span>↑↓ to navigate · Enter to open</span><span id="searchCountMeta">All guides</span></div>
+        </div>
+    </div>
+
     <script>
         (function initThemeAndFont() {
             let fontSize = 16;
@@ -735,6 +813,76 @@
                     pre.parentNode.insertBefore(wrap, pre);
                     wrap.append(header, pre);
                 });
+                (function enhanceQuizAnswers() {
+                    const isInterviewTopic = ['mock-interview', 'senior-interview', 'interview-experience'].includes(topic);
+                    const headings = Array.from(node.querySelectorAll('h3')).filter(h =>
+                        /^(Q\d+\.|Question\s+\d+)/i.test(h.textContent.trim()) || (isInterviewTopic && h.textContent.trim().endsWith('?'))
+                    );
+                    if (headings.length < 2) return;
+
+                    const toolbar = document.createElement('div');
+                    toolbar.className = 'quiz-toolbar';
+                    toolbar.innerHTML = '<span><strong>Self-Test Mode:</strong> Try answering each question before revealing the solution.</span>';
+                    const btns = document.createElement('div');
+                    btns.className = 'quiz-toolbar-btns';
+                    const showAllBtn = document.createElement('button');
+                    showAllBtn.type = 'button';
+                    showAllBtn.textContent = 'Show All Answers';
+                    const hideAllBtn = document.createElement('button');
+                    hideAllBtn.type = 'button';
+                    hideAllBtn.textContent = 'Hide All Answers';
+                    btns.append(showAllBtn, hideAllBtn);
+                    toolbar.appendChild(btns);
+                    const firstH = node.querySelector('h1,h2');
+                    if (firstH && firstH.nextSibling) node.insertBefore(toolbar, firstH.nextSibling);
+                    else node.prepend(toolbar);
+
+                    const toggles = [];
+                    headings.forEach(h3 => {
+                        const answerNodes = [];
+                        let sib = h3.nextElementSibling;
+                        // Keep Difficulty line or initial scenario prompt visible before collapsing answer
+                        while (sib && sib.tagName !== 'H3' && sib.tagName !== 'H2') {
+                            const txt = sib.textContent.trim();
+                            if (!answerNodes.length && (/^Difficulty:/i.test(txt) || (topic === 'senior-interview' && !/^(What a strong answer|Expected architecture|Answer)/i.test(txt) && sib.tagName === 'P' && !txt.startsWith('For ')))) {
+                                sib = sib.nextElementSibling;
+                                continue;
+                            }
+                            answerNodes.push(sib);
+                            sib = sib.nextElementSibling;
+                        }
+                        if (!answerNodes.length) return;
+                        const firstAns = answerNodes[0];
+                        const wrap = document.createElement('div');
+                        wrap.className = 'qa-answer collapsed';
+                        firstAns.parentNode.insertBefore(wrap, firstAns);
+                        answerNodes.forEach(el => wrap.appendChild(el));
+
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'qa-toggle-btn';
+                        btn.textContent = '👁 Show Answer';
+                        btn.addEventListener('click', () => {
+                            const hidden = wrap.classList.toggle('collapsed');
+                            btn.textContent = hidden ? '👁 Show Answer' : '🙈 Hide Answer';
+                        });
+                        wrap.parentNode.insertBefore(btn, wrap);
+                        toggles.push({ wrap, btn });
+                    });
+
+                    showAllBtn.addEventListener('click', () => {
+                        toggles.forEach(({ wrap, btn }) => {
+                            wrap.classList.remove('collapsed');
+                            btn.textContent = '🙈 Hide Answer';
+                        });
+                    });
+                    hideAllBtn.addEventListener('click', () => {
+                        toggles.forEach(({ wrap, btn }) => {
+                            wrap.classList.add('collapsed');
+                            btn.textContent = '👁 Show Answer';
+                        });
+                    });
+                })();
 
                 document.getElementById('progressText').textContent =
                     `Section ${index + 1} of ${sections.length} · ${completed.size} complete`;
@@ -832,6 +980,106 @@
             document.getElementById('pageTitle').textContent = 'Unable to load guide';
             mount.innerHTML = `<div class="error">${error.message}</div>`;
         });
+
+        (function initGlobalSearch() {
+            const backdrop = document.getElementById('searchBackdrop');
+            const input = document.getElementById('globalSearchInput');
+            const resultsEl = document.getElementById('globalSearchResults');
+            const metaEl = document.getElementById('searchCountMeta');
+            if (!backdrop || !input || !resultsEl) return;
+            let indexData = null;
+            let activeIdx = 0;
+            let currentMatches = [];
+
+            async function ensureIndex() {
+                if (indexData) return indexData;
+                try {
+                    const res = await fetch('search-index.json', { cache: 'no-store' });
+                    if (res.ok) indexData = await res.json();
+                } catch (e) {}
+                return indexData;
+            }
+
+            function renderMatches(query) {
+                if (!indexData) {
+                    resultsEl.innerHTML = '<div class="search-empty">Loading search index…</div>';
+                    return;
+                }
+                const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+                if (!terms.length) {
+                    currentMatches = indexData.entries.slice(0, 10);
+                    metaEl.textContent = `${indexData.entries.length} sections indexed`;
+                } else {
+                    currentMatches = indexData.entries
+                        .filter(entry => terms.every(term => entry.q.includes(term)))
+                        .slice(0, 18);
+                    metaEl.textContent = `${currentMatches.length} match${currentMatches.length === 1 ? '' : 'es'}`;
+                }
+                activeIdx = 0;
+                if (!currentMatches.length) {
+                    resultsEl.innerHTML = '<div class="search-empty">No matching sections found. Try a keyword like Apex, @wire, OWD, Flow, or Datatable.</div>';
+                    return;
+                }
+                resultsEl.replaceChildren();
+                currentMatches.forEach((entry, i) => {
+                    const a = document.createElement('a');
+                    a.className = 'search-item' + (i === 0 ? ' active' : '');
+                    a.href = `topic.html?id=${encodeURIComponent(entry.t)}#${encodeURIComponent(entry.h)}`;
+                    const top = document.createElement('div');
+                    top.className = 'search-item-top';
+                    const title = document.createElement('strong');
+                    title.textContent = entry.st;
+                    const badge = document.createElement('span');
+                    badge.className = 'search-item-badge';
+                    badge.textContent = entry.tt;
+                    top.append(title, badge);
+                    const p = document.createElement('p');
+                    p.textContent = entry.sn;
+                    a.append(top, p);
+                    a.addEventListener('click', () => closeSearch());
+                    resultsEl.appendChild(a);
+                });
+            }
+
+            async function openSearch() {
+                backdrop.classList.add('open');
+                input.focus();
+                input.select();
+                await ensureIndex();
+                renderMatches(input.value);
+            }
+            function closeSearch() {
+                backdrop.classList.remove('open');
+            }
+            function moveActive(delta) {
+                const items = resultsEl.querySelectorAll('.search-item');
+                if (!items.length) return;
+                items[activeIdx]?.classList.remove('active');
+                activeIdx = (activeIdx + delta + items.length) % items.length;
+                items[activeIdx]?.classList.add('active');
+                items[activeIdx]?.scrollIntoView({ block: 'nearest' });
+            }
+
+            document.getElementById('openSearchBtn')?.addEventListener('click', openSearch);
+            document.getElementById('closeSearchBtn')?.addEventListener('click', closeSearch);
+            backdrop.addEventListener('click', e => { if (e.target === backdrop) closeSearch(); });
+            input.addEventListener('input', () => renderMatches(input.value));
+            input.addEventListener('keydown', e => {
+                if (e.key === 'ArrowDown') { e.preventDefault(); moveActive(1); }
+                else if (e.key === 'ArrowUp') { e.preventDefault(); moveActive(-1); }
+                else if (e.key === 'Enter') {
+                    const active = resultsEl.querySelector('.search-item.active');
+                    if (active) { e.preventDefault(); location.href = active.href; closeSearch(); }
+                } else if (e.key === 'Escape') { closeSearch(); }
+            });
+            document.addEventListener('keydown', e => {
+                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                    e.preventDefault();
+                    if (backdrop.classList.contains('open')) closeSearch();
+                    else openSearch();
+                }
+            });
+        })();
     </script>
 </body>
 </html>
