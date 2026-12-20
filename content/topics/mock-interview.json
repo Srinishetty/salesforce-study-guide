@@ -1,5 +1,5 @@
 {
-  "title": "Mock Interview",
+  "title": "Redirecting…",
   "sourcePage": "mock-interview.html",
   "sections": [
     {
@@ -7,7 +7,7 @@
       "blocks": [
         {
           "kind": "paragraph",
-          "text": "All Topics ⚡ LWC ☕ Apex 🔄 Flow 🔗 Integration"
+          "text": "Loading the current guide…"
         }
       ]
     }
