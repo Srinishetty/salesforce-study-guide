@@ -1,13 +1,932 @@
 {
-  "title": "Redirecting…",
+  "title": "Platform & Security Fundamentals",
   "sourcePage": "platform-security.html",
   "sections": [
     {
       "title": "Section 1",
       "blocks": [
         {
+          "kind": "heading",
+          "level": 1,
+          "text": "Platform & Security Fundamentals"
+        },
+        {
           "kind": "paragraph",
-          "text": "Loading the current guide…"
+          "text": "Understand how Salesforce models data, connects records, and decides who can see or change them."
+        }
+      ]
+    },
+    {
+      "title": "Section 2",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Salesforce Data Model"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Salesforce stores business information in objects, records, and fields. Think of an object as a table, a record as a row, and a field as a column."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Standard objects"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Provided and maintained by Salesforce for common business concepts."
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Examples: Account, Contact, Lead, Opportunity, Case",
+            "Come with standard fields, relationships, UI, and platform behavior",
+            "Prefer a standard object when its purpose matches the business record"
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Custom objects"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Created to represent organization-specific data that does not fit a standard object."
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Examples: Course__c, Subscription__c, Project__c",
+            "Can have custom fields, relationships, layouts, automation, and sharing settings",
+            "Use sparingly: a custom object adds schema and requires its own access and lifecycle design"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Section 3",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Fields, Data Types & Schema"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Field data types"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Every field has a platform-defined type that controls storage, validation, and display."
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Text: Text, Long Text Area, Email, Phone, URL",
+            "Numbers: Number, Currency, Percent",
+            "Other: Date, Date/Time, Checkbox, Picklist, Formula",
+            "Relationships: Lookup, Master-Detail, External Lookup"
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Schema describe in Apex"
+        },
+        {
+          "kind": "code",
+          "code": "Schema.SObjectType accountType = Account.SObjectType;\nSchema.DescribeSObjectResult details = accountType.getDescribe();\nMap<String, Schema.SObjectType> allObjects =\n    Schema.getGlobalDescribe();"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Schema describe APIs inspect objects and fields dynamically, for example when building reusable services or validating field access."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Custom Apex type"
+        },
+        {
+          "kind": "code",
+          "code": "public class ImportRow {\n    public String externalKey;\n    public Decimal amount;\n}"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Use a class when code needs a structured value that is not itself a persisted Salesforce record."
+        }
+      ]
+    },
+    {
+      "title": "Section 4",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Salesforce Record IDs"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "15-character ID"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Case-sensitive representation",
+            "Commonly seen in the Salesforce UI and URLs",
+            "Can be corrupted by case-insensitive tools such as some spreadsheets"
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "18-character ID"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Case-insensitive representation with a three-character checksum suffix",
+            "Safer when IDs pass through integrations, spreadsheets, or databases",
+            "Both forms identify the same record; the 18-character form does not grant access"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Section 5",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Relationship Types"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Type",
+            "What it connects",
+            "Typical use"
+          ],
+          "rows": [
+            [
+              "Lookup",
+              "A record to a related parent; the link can often be optional",
+              "Contact to an optional Account"
+            ],
+            [
+              "Master-Detail",
+              "A tightly coupled detail record to its required master",
+              "Line item to its order"
+            ],
+            [
+              "Many-to-Many",
+              "Two objects through a junction object",
+              "Students enrolled in many courses"
+            ],
+            [
+              "Self Relationship",
+              "Records of one object relate to other records of that object",
+              "Account parent-child structure"
+            ],
+            [
+              "Hierarchical",
+              "A special self-reference on the User object",
+              "Manager or other user hierarchy"
+            ],
+            [
+              "External Lookup",
+              "An external object to a parent external object by external ID",
+              "Related data in an external system"
+            ],
+            [
+              "Indirect Lookup",
+              "An external object to a Salesforce object by an external ID field",
+              "Connect external data to a Salesforce parent"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Section 6",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Lookup, Master-Detail & Junction Objects"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Lookup vs. Master-Detail"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Behavior",
+            "Lookup",
+            "Master-Detail"
+          ],
+          "rows": [
+            [
+              "Parent required",
+              "Usually optional",
+              "Yes"
+            ],
+            [
+              "Ownership and sharing",
+              "Detail record can have its own",
+              "Inherited from master"
+            ],
+            [
+              "Delete parent",
+              "Configurable behavior",
+              "Deletes related detail records"
+            ],
+            [
+              "Roll-up summary",
+              "Not natively supported",
+              "Supported on the master"
+            ]
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "When to choose"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Choose Lookup when the child can exist independently or needs separate ownership/sharing.",
+            "Choose Master-Detail when the detail record cannot exist without its master and should inherit its access and lifecycle."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Junction object"
+        },
+        {
+          "kind": "paragraph",
+          "text": "For many-to-many, create a custom object with two Master-Detail relationships, such as Enrollment__c between Student__c and Course__c."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Each enrollment joins one student to one course; either parent can have many enrollment records."
+        }
+      ]
+    },
+    {
+      "title": "Section 7",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Roll-Up Summary: What Salesforce Supports"
+        },
+        {
+          "kind": "paragraph",
+          "text": "A roll-up summary calculates a value on a master record from related detail records. Salesforce can support this natively only where the platform relationship also supports it."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Standard Roll-Up Summary"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Available on a Master-Detail relationship.",
+            "Common operations: COUNT, SUM, MIN, and MAX.",
+            "Supports optional record criteria for some operations.",
+            "Maintained automatically by Salesforce.",
+            "Reduces custom trigger code for simple calculations."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Typical Configuration"
+        },
+        {
+          "kind": "orderedList",
+          "items": [
+            "Create the roll-up field on the master object.",
+            "Select a detail object relationship.",
+            "Choose COUNT, SUM, MIN, or MAX.",
+            "Select the detail field or record count.",
+            "Add a filter criterion when only matching records should be included."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Native Limitations"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Lookup relationships do not support standard roll-up summary fields.",
+            "Formula and cross-object calculations may be restricted.",
+            "Not every relationship or field type is supported.",
+            "Complex criteria or cross-object aggregation may require another solution.",
+            "Master-Detail ownership and delete behavior must fit the business model."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Example"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Parent: Opportunity / Detail: Opportunity Line Item Need: total confirmed quantity Result: use a standard SUM roll-up only if this is a true Master-Detail relationship and the field is supported."
+        }
+      ]
+    },
+    {
+      "title": "Section 8",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Custom Roll-Up: Ways to Implement It"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Use the simplest reliable method that satisfies the calculation, volume, and maintenance requirements."
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Approach",
+            "Best used when",
+            "Benefits",
+            "Limitations"
+          ],
+          "rows": [
+            [
+              "Standard roll-up",
+              "Master-Detail plus standard COUNT/SUM/MIN/MAX",
+              "Declarative, automatically maintained, low code",
+              "Relationship, criteria, and formula restrictions"
+            ],
+            [
+              "Record-Triggered Flow",
+              "Small volumes, simple lookup roll-up, one or two parent fields",
+              "Declarative, visible configuration, no custom class for simple cases",
+              "Can become complex; bulk and re-parenting scenarios need careful testing"
+            ],
+            [
+              "Scheduled Flow",
+              "Periodic recalculation is acceptable",
+              "Handles large resynchronization safely",
+              "Not real-time and may need full or incremental recalc"
+            ],
+            [
+              "Apex trigger",
+              "Immediate, high-volume, conditional, or cross-object calculations",
+              "Bulk-safe, reusable, supports complex validation and transaction control",
+              "More code, testing, deployment, and maintenance"
+            ],
+            [
+              "Batch/Queueable Apex",
+              "Large historical recalculation or asynchronous follow-up",
+              "Scales beyond a record save and avoids synchronous limits",
+              "Eventual consistency and async error handling"
+            ],
+            [
+              "Third-party roll-up package",
+              "Many lookup roll-ups or changing business rules need configuration",
+              "Reusable declarative setup and support",
+              "Package cost, governance, limits, and dependency"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Section 9",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Scenario: Count Related Records by Status"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Business requirement: on a parent record, maintain the number of child records in each status such as Open, In Progress, and Closed."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Why a Standard Roll-Up May Not Work"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "The relationship may be Lookup.",
+            "Each parent field needs a separate status count.",
+            "The status criterion may change dynamically.",
+            "Delete, insert, undelete, and re-parent operations must all update the parent."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Preferred Method Decision"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Few records and a single status: use Flow.",
+            "Many statuses or large volumes: use reusable Apex.",
+            "Existing lookup relationship: Flow or Apex unless a package is already approved.",
+            "Historical one-time correction: Batch Apex or scheduled recalculation."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Event Coverage"
+        },
+        {
+          "kind": "code",
+          "code": "before insert:  collect parent IDs\nbefore update:  collect old and new parent IDs\nbefore delete:  collect old parent IDs\nafter undelete: collect restored parent IDs"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Bulkification Rule"
+        },
+        {
+          "kind": "paragraph",
+          "text": "One trigger invocation receives many records. Collect all affected parent IDs first, then run one query and one update."
+        }
+      ]
+    },
+    {
+      "title": "Section 10",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Generic Roll-Up Pattern: Syntax and Structure"
+        },
+        {
+          "kind": "paragraph",
+          "text": "The reusable pattern separates which records changed, how aggregation is calculated, and how parent fields are updated."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Reusable Specification"
+        },
+        {
+          "kind": "code",
+          "code": "public class RollupRequest {\n    public Id parentId;\n    public String childObjectApiName;\n    public String parentLookupField;\n    public String statusField;\n    public String statusValue;\n    public String parentCountField;\n}"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Reusable Trigger Flow"
+        },
+        {
+          "kind": "code",
+          "code": "Set<Id> parentIds = new Set<Id>();\n// 1. collect affected IDs from new/old\nRollupEngine.recalculate(requests, parentIds);\n// 2. engine queries, aggregates, updates\n// 3. caller performs no SOQL or DML in loops"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Config-Driven Engine Skeleton"
+        },
+        {
+          "kind": "code",
+          "code": "public static void recalculate(\n    RollupRequest request,\n    Set<Id> parentIds\n) {\n    if (request == null || parentIds.isEmpty()) return;\n\n    Map<Id, Decimal> counts = new Map<Id, Decimal>();\n    for (Id parentId : parentIds) counts.put(parentId, 0);\n\n    String query =\n        'SELECT ' + request.parentLookupField + ' parentId, '\n        + 'COUNT(Id) recordCount '\n        + 'FROM ' + request.childObjectApiName\n        + ' WHERE ' + request.parentLookupField + ' IN :parentIds'\n        + ' AND ' + request.statusField + ' = :statusValue'\n        + ' WITH SECURITY_ENFORCED GROUP BY '\n        + request.parentLookupField;\n\n    for (AggregateResult result : Database.query(query)) {\n        Id parentId = (Id) result.get('parentId');\n        counts.put(parentId, (Decimal) result.get('recordCount'));\n    }\n\n    SObjectType parentType = parentIds.iterator().next().getSObjectType();\n    List<SObject> parents = new List<SObject>();\n    for (Id parentId : parentIds) {\n        SObject parent = parentType.newSObject(parentId);\n        parent.put(request.parentCountField, counts.get(parentId));\n        parents.add(parent);\n    }\n    update parents;\n}"
+        }
+      ]
+    },
+    {
+      "title": "Section 11",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Complete Example: Child Trigger and Status Counts"
+        },
+        {
+          "kind": "paragraph",
+          "text": "This example is syntax-level and business-neutral. Replace the object and field names for a real scenario."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Trigger"
+        },
+        {
+          "kind": "code",
+          "code": "trigger ChildTrigger on Child__c (\n    after insert,\n    after update,\n    after delete,\n    after undelete\n) {\n    Set<Id> parentIds = new Set<Id>();\n\n    if (Trigger.isInsert || Trigger.isUpdate || Trigger.isUnDelete) {\n        for (Child__c row : Trigger.new) {\n            if (row.Parent__c != null) parentIds.add(row.Parent__c);\n        }\n    }\n\n    if (Trigger.isUpdate || Trigger.isDelete) {\n        for (Child__c row : Trigger.old) {\n            if (row.Parent__c != null) parentIds.add(row.Parent__c);\n        }\n    }\n\n    RollupEngine.recalculateOpenCount(parentIds);\n}"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Engine Method"
+        },
+        {
+          "kind": "code",
+          "code": "public static void recalculateOpenCount(Set<Id> parentIds) {\n    if (parentIds.isEmpty()) return;\n\n    Map<Id, Integer> counts = new Map<Id, Integer>();\n    for (Id id : parentIds) counts.put(id, 0);\n\n    for (AggregateResult ar : [\n        SELECT Parent__c parentId, COUNT(Id) amount\n        FROM Child__c\n        WHERE Parent__c IN :parentIds\n        AND Status__c = 'Open'\n        WITH SECURITY_ENFORCED\n        GROUP BY Parent__c\n    ]) {\n        counts.put((Id) ar.get('parentId'),\n                   (Integer) ar.get('amount'));\n    }\n\n    List<Parent__c> parents = [\n        SELECT Id, Open_Child_Count__c\n        FROM Parent__c\n        WHERE Id IN :parentIds\n        WITH SECURITY_ENFORCED\n    ];\n    for (Parent__c parent : parents) {\n        parent.Open_Child_Count__c = counts.get(parent.Id);\n    }\n    update parents;\n}"
+        }
+      ]
+    },
+    {
+      "title": "Section 12",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Roll-Up Limitations and Production Improvements"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Limitations"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "SOQL or query governor limits",
+            "Concurrent trigger updates",
+            "Re-parenting old and new parents",
+            "High child-to-parent ratios",
+            "Async inconsistency and retry handling",
+            "Dynamic field security or invalid configuration"
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Improve Reliability"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Aggregate with GROUP BY instead of one query per parent",
+            "Update parents once per transaction",
+            "Use a static Set or transaction marker for recursion",
+            "Include insert, update, delete, undelete",
+            "Handle re-parenting explicitly",
+            "Schedule a reconciliation job"
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Improve Reusability"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Store object and field API names in configuration",
+            "Separate event collection from aggregation",
+            "Add SUM, COUNT, MIN, and MAX operations",
+            "Use Custom Metadata for criteria and target fields",
+            "Use a trigger framework for consistent dispatch",
+            "Add unit tests for every DML event"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Section 13",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Roll-Up Interview Knowledge Check"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Scenario-based question 1 of 2"
+        },
+        {
+          "kind": "paragraph",
+          "text": "A detail object uses a Lookup relationship, and the business needs an immediate count of only “Open” detail records on the parent. What should you recommend first?"
+        }
+      ]
+    },
+    {
+      "title": "Section 14",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Bulk and Reusability Knowledge Check"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Scenario-based question 2 of 2"
+        },
+        {
+          "kind": "paragraph",
+          "text": "The trigger receives 2,000 child records across 300 affected parents. What is the best implementation direction?"
+        }
+      ]
+    },
+    {
+      "title": "Section 15",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Custom Settings & Custom Metadata Types"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Use these features for configuration, not as a substitute for ordinary business records. The right choice depends on who maintains the values and how they move between environments."
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Feature",
+            "Custom Settings",
+            "Custom Metadata Types"
+          ],
+          "rows": [
+            [
+              "Forms",
+              "List or Hierarchy",
+              "Metadata type with records"
+            ],
+            [
+              "Best fit",
+              "Runtime values, including org/profile/user overrides with Hierarchy settings",
+              "Application configuration that should travel with the app"
+            ],
+            [
+              "Deployment",
+              "Definition is metadata; setting values are data and need a data migration/deployment approach",
+              "Type and records are metadata and can be deployed/package versioned"
+            ],
+            [
+              "Access pattern",
+              "Cached accessors such as getInstance() and getOrgDefaults()",
+              "Cached accessors such as getInstance() and getAll(); records can also be queried"
+            ],
+            [
+              "Tradeoff",
+              "Useful hierarchy overrides; values are less portable as configuration",
+              "Strong portability and packageability; not designed for per-user runtime preferences"
+            ]
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Benefits: central configuration, reusable values, and less hard-coding. Drawbacks: added schema and maintenance; neither should hold secrets, and ordinary record data usually belongs in a custom object."
+        }
+      ]
+    },
+    {
+      "title": "Section 16",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Security Layers & User Permissions"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Salesforce access is layered. A user generally needs object permission, field permission, and record access to perform an operation on a field of a record."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Object access"
+        },
+        {
+          "kind": "paragraph",
+          "text": "CRUD: Create, Read, Edit, and Delete permissions on an object."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Field access"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Field-Level Security controls whether a user can read or edit each field."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Record access"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Sharing controls which individual records a user can see or edit."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Profile"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Every user has one profile. It provides baseline permissions and settings, including object and field access."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Permission sets"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Add permissions without changing the user’s profile. A user can have multiple permission sets; permission set groups bundle them for job roles."
+        }
+      ]
+    },
+    {
+      "title": "Section 17",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Record Sharing: From Restrictive to Specific"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Control",
+            "Purpose",
+            "How to think about it"
+          ],
+          "rows": [
+            [
+              "OWD",
+              "Sets the default record access for users who do not own a record",
+              "Start with the least access users need"
+            ],
+            [
+              "Role hierarchy",
+              "Opens access upward in the reporting hierarchy",
+              "Managers can inherit access to records owned below them; custom objects can disable this behavior"
+            ],
+            [
+              "Sharing rules",
+              "Extend access to groups based on ownership or criteria",
+              "They open access; they do not take access away"
+            ],
+            [
+              "Manual sharing",
+              "Grant record access to selected users or groups",
+              "Useful for exceptions; owner changes can remove manual shares on custom objects"
+            ]
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Sharing grants are additive: if a user receives access through multiple paths, the broadest granted access applies. Apex sharing can support managed, repeatable sharing requirements that ordinary rules cannot express."
+        }
+      ]
+    },
+    {
+      "title": "Section 18",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Enforce Security in Apex"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Record-level sharing"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "with sharing enforces record sharing for the class",
+            "without sharing bypasses record sharing only; it does not itself bypass object or field permissions",
+            "inherited sharing follows the caller’s sharing context"
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "CRUD and field-level security"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Sharing keywords alone do not enforce object CRUD or field access",
+            "Use user-mode SOQL/DML where appropriate",
+            "Use describe checks or Security.stripInaccessible() when the design requires explicit handling"
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Security checklist"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Use the minimum required object and field permissions",
+            "Enforce record sharing and CRUD/FLS at the server boundary",
+            "Test with users who have limited access, not only as an administrator",
+            "Never treat hidden UI controls as a security boundary"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Section 19",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Salesforce Order of Execution"
+        },
+        {
+          "kind": "paragraph",
+          "text": "This sequence summarizes a standard insert, update, or upsert. Some validation details depend on the request source; automation can also start additional save procedures."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Initial save and triggers"
+        },
+        {
+          "kind": "orderedList",
+          "items": [
+            "Load the original record or initialize an upsert record; apply request values and initial system validation",
+            "Run before-save record-triggered flows",
+            "Run before Apex triggers",
+            "Run system validation again and custom validation rules",
+            "Run duplicate rules",
+            "Save to the database, but do not commit",
+            "Run after Apex triggers",
+            "Run assignment rules, auto-response rules, then workflow rules"
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Automation, commit and post-commit"
+        },
+        {
+          "kind": "orderedList",
+          "items": [
+            "Workflow field updates can cause one more before-update and after-update trigger pass",
+            "Run escalation rules",
+            "Run Process Builder processes and workflow-launched flows; their order isn’t guaranteed",
+            "Run after-save record-triggered flows",
+            "Run entitlement rules",
+            "Recalculate parent and grandparent roll-up summaries as needed",
+            "Evaluate criteria-based sharing",
+            "Commit the transaction",
+            "Run post-commit work, such as queued Apex, asynchronous Flow paths, and email"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Section 20",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Quick Design Check"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Model the data"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Is there a standard object that already represents this record?",
+            "Can the child exist without its parent?",
+            "Is the relationship one-to-many or many-to-many?",
+            "Does this value belong in a field, an Apex type, a setting, or a business-data object?"
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Protect the data"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "What CRUD and field permissions are required?",
+            "What should OWD be before sharing is added?",
+            "Which users should gain access through roles or rules?",
+            "Does Apex enforce record sharing and CRUD/FLS?"
+          ]
         }
       ]
     }

@@ -1,13 +1,68 @@
 {
-  "title": "Redirecting…",
+  "title": "Interview Preparation Hub",
   "sourcePage": "interview-prep.html",
   "sections": [
     {
       "title": "Section 1",
       "blocks": [
         {
+          "kind": "heading",
+          "level": 2,
+          "text": "Interview Preparation Hub"
+        },
+        {
           "kind": "paragraph",
-          "text": "Loading the current guide…"
+          "text": "Open the interview card view to choose your path: mock questions, senior scenarios, prep templates, or TCS-specific experience."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "How to use this page"
+        },
+        {
+          "kind": "orderedList",
+          "items": [
+            "If you're just starting, open Interview Prep Guide first to learn answer frameworks and common formats.",
+            "Then try Mock Interview for hands-on question drills and fast self-practice.",
+            "If you have 5+ years of experience, explore Senior Interview for deeper scenario thinking.",
+            "Use TCS Interview Experience for company-specific tips and real-world preparation notes."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Mock Interview"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Practice core Salesforce developer questions with a structured self-study walkthrough."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Senior Interview (5+ YOE)"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Simulate senior-level rounds covering architecture, leadership, design, and complex scenario thinking."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Interview Prep Guide"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Read structured answer templates, interview frameworks, and language for Salesforce technical discussions."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "TCS Interview Experience"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Review a dedicated TCS path with real interview questions, response style, and company-specific preparation notes."
         }
       ]
     }

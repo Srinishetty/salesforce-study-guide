@@ -110,6 +110,10 @@
         .topic-section img { max-width:100%; height:auto; }
         .topic-section ul,.topic-section ol { padding-left:1.35em; }
         .topic-section li { padding-left:.15em; }
+        .topic-section .note-box {
+            margin:16px 0; padding:12px 14px; border-left:4px solid var(--cyan); border-radius:8px;
+            background:rgba(77,217,203,.08); color:#c9d1d9; line-height:1.65;
+        }
         .topic-section .lesson-label,.topic-section [class*="lesson"] { color:var(--cyan); }
         .topic-section[hidden] { display:none; }
         .error { border:1px solid #7f1d1d; background:#2a1114; border-radius:12px; padding:16px; color:#fecaca; }
@@ -263,6 +267,33 @@
         }
         renderFallbackHeaderMenu();
 
+        const menuLinks = [];
+
+        function itemTarget(item) {
+            try {
+                const url = new URL(item.url, location.href);
+                return { id: url.searchParams.get('id'), hash: url.hash.slice(1) };
+            } catch (error) {
+                return { id: null, hash: '' };
+            }
+        }
+
+        // Highlight the menu entry for the open guide. Entries that point at a section of the
+        // same guide (topic.html?id=x#section) are told apart by the current URL fragment.
+        function updateMenuActive() {
+            const fragment = location.hash.slice(1);
+            const sameTopic = menuLinks.filter(entry => itemTarget(entry.item).id === topic);
+            const exact = sameTopic.find(entry => {
+                const target = itemTarget(entry.item);
+                return target.hash && target.hash === fragment;
+            });
+            const chosen = exact ? [exact] : sameTopic.filter(entry => !itemTarget(entry.item).hash);
+            menuLinks.forEach(entry => entry.link.classList.toggle('active', chosen.includes(entry)));
+            const title = document.getElementById('pageTitle').textContent;
+            document.getElementById('topicSwitcherLabel').textContent =
+                chosen.length ? chosen[0].item.label : (title && title !== 'Loading guide…' ? title : 'Choose guide');
+        }
+
         async function renderTopicMenu() {
             try {
                 const response = await fetch('guide-config.json', { cache: 'no-store' });
@@ -282,19 +313,11 @@
                         const link = document.createElement('a');
                         link.href = item.url;
                         link.textContent = item.label;
-                        if (item.url.includes(`id=${topic}`)) link.classList.add('active');
+                        menuLinks.push({ link, item });
                         menu.appendChild(link);
                     });
                 });
-
-                for (const group of config.navigation || []) {
-                    for (const item of group.items || []) {
-                        if (item.url.includes(`id=${topic}`)) {
-                            document.getElementById('topicSwitcherLabel').textContent = item.label;
-                            return;
-                        }
-                    }
-                }
+                updateMenuActive();
             } catch (error) {
                 console.error(error);
             }
@@ -351,8 +374,26 @@
                 section.kind === 'html' || Array.isArray(section.blocks) || section.text
             );
             const storageKey = `study-guide-complete:${topic}`;
-            const completed = new Set(JSON.parse(localStorage.getItem(storageKey) || '[]'));
-            let current = Math.max(0, Math.min(sections.length - 1, Number(location.hash.replace('#section-', '')) || 0));
+            // Browser storage can be blocked (private mode); progress then simply is not remembered.
+            function readCompleted() {
+                try {
+                    return new Set(JSON.parse(localStorage.getItem(storageKey) || '[]'));
+                } catch (error) {
+                    return new Set();
+                }
+            }
+            const completed = readCompleted();
+
+            // #section-3 opens the fourth section; #some-id opens the section whose "id" matches.
+            function indexFromHash() {
+                const fragment = location.hash.slice(1);
+                const byId = sections.findIndex(section => section.id && section.id === fragment);
+                if (byId >= 0) return byId;
+                const match = /^section-(\d+)$/.exec(fragment);
+                const number = match ? Number(match[1]) : 0;
+                return Math.max(0, Math.min(sections.length - 1, number));
+            }
+            let current = indexFromHash();
 
             function sectionTitle(section, index) {
                 if (section.title && !/^Section \d+$/.test(section.title)) return section.title;
@@ -361,7 +402,11 @@
             }
 
             function saveCompleted() {
-                localStorage.setItem(storageKey, JSON.stringify([...completed]));
+                try {
+                    localStorage.setItem(storageKey, JSON.stringify([...completed]));
+                } catch (error) {
+                    /* storage unavailable: keep going without saving */
+                }
             }
 
             function renderIndex() {
@@ -394,7 +439,8 @@
             function showSection(index) {
                 if (!sections[index]) return;
                 current = index;
-                history.replaceState(null, '', `?id=${encodeURIComponent(topic)}#section-${index}`);
+                const target = sections[index].id || `section-${index}`;
+                history.replaceState(null, '', `?id=${encodeURIComponent(topic)}#${target}`);
                 mount.replaceChildren();
                 const section = sections[index];
                 const node = document.createElement('section');
@@ -414,6 +460,7 @@
                 completeButton.textContent = completed.has(index) ? 'Mark incomplete' : 'Mark complete';
                 completeButton.disabled = false;
                 renderIndex();
+                updateMenuActive();
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             }
 
@@ -428,6 +475,8 @@
             document.getElementById('mobileSectionPicker').addEventListener('change', event =>
                 showSection(Number(event.target.value))
             );
+            // Menu links that differ only by #fragment change the section without reloading the page.
+            window.addEventListener('hashchange', () => showSection(indexFromHash()));
             showSection(current);
 
             function renderBlock(block) {
@@ -492,9 +541,6 @@
                 const fallback = document.createElement('p');
                 fallback.textContent = block.text || '';
                 return fallback;
-            }
-            if (location.hash) {
-                requestAnimationFrame(() => document.querySelector(location.hash)?.scrollIntoView());
             }
         }).catch(error => {
             document.getElementById('pageTitle').textContent = 'Unable to load guide';

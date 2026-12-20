@@ -1,13 +1,987 @@
 {
-  "title": "Redirecting…",
+  "title": "Senior Developer Interview",
   "sourcePage": "senior-interview.html",
   "sections": [
     {
-      "title": "Section 1",
+      "title": "Round 1: Technical Deep Dive",
       "blocks": [
         {
+          "kind": "heading",
+          "level": 2,
+          "text": "Round 1: Technical Deep Dive"
+        },
+        {
           "kind": "paragraph",
-          "text": "Loading the current guide…"
+          "text": "Core platform knowledge, architecture decisions, and hands-on coding patterns."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Question 1"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Let's start with something fundamental. You have a trigger on Account that needs to update all related Contacts when a field changes. Walk me through how you'd architect this. What patterns would you use?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Follow-up: What if this trigger processes 10,000 Accounts in a batch context? How does your design hold up?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "What a strong answer includes:"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Expected architecture:"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Trigger Handler Pattern — Separate trigger logic from trigger file. One trigger per object, delegating to a handler class.",
+            "Recursion prevention — Static Set<Id> to track processed records, NOT a simple boolean flag (boolean fails in bulk).",
+            "Bulkified query — Query contacts WHERE AccountId IN :accountIds (one SOQL, not per-account).",
+            "Map-based processing — Map<Id, Account> to match contacts to their accounts efficiently.",
+            "Single DML — Collect all contact updates in a List, one update statement at the end."
+          ]
+        },
+        {
+          "kind": "code",
+          "code": "// Trigger (thin)\ntrigger AccountTrigger on Account (after update) {\n    AccountTriggerHandler.handleAfterUpdate(Trigger.newMap, Trigger.oldMap);\n}\n\n// Handler\npublic class AccountTriggerHandler {\n    private static Set<Id> processed = new Set<Id>();\n\n    public static void handleAfterUpdate(Map<Id, Account> newMap, Map<Id, Account> oldMap) {\n        List<Id> changedAccounts = new List<Id>();\n        for (Id accId : newMap.keySet()) {\n            if (processed.contains(accId)) continue;\n            if (newMap.get(accId).Status__c != oldMap.get(accId).Status__c) {\n                changedAccounts.add(accId);\n                processed.add(accId);\n            }\n        }\n        if (changedAccounts.isEmpty()) return;\n\n        List<Contact> contactsToUpdate = [\n            SELECT Id, Account_Status__c FROM Contact\n            WHERE AccountId IN :changedAccounts\n        ];\n        for (Contact c : contactsToUpdate) {\n            c.Account_Status__c = newMap.get(c.AccountId).Status__c;\n        }\n        update contactsToUpdate;\n    }\n}"
+        },
+        {
+          "kind": "paragraph",
+          "text": "For 10K Accounts in batch: The code is already bulk-safe. One SOQL query, one DML. But if contacts per account is high (50K+ total contacts), consider processing in chunks or using Queueable chaining."
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Trigger handler pattern (not raw trigger logic)",
+            "Recursion control with Set, not boolean",
+            "Governor limit awareness (SOQL/DML not in loops)",
+            "Understanding batch context implications"
+          ]
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Mentions using SOQL for-loop if contacts might exceed 50K",
+            "Discusses trigger frameworks (fflib, or custom TriggerHandler base class)",
+            "Mentions @TestVisible for unit testing the static set"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "How a strong candidate says it:"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Question 2"
+        },
+        {
+          "kind": "paragraph",
+          "text": "You mentioned LWC on your resume. Explain how you'd build a complex parent-child component where the parent has a data table and clicking a row opens a modal for editing. How do you manage state?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Follow-up: How do you handle the scenario where the user edits data in the modal, saves, and the table needs to refresh? What if the save partially fails?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "What a strong answer includes:"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Architecture:"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Parent component: Holds the data (single source of truth). Passes row data to modal via @api. Listens for custom events from modal.",
+            "Modal component: Receives data via @api, works on a CLONE (never mutate parent's data directly). Dispatches 'save' event with changed data.",
+            "State management: Parent owns the canonical data array. Modal gets a deep copy. On save, parent merges changes back."
+          ]
+        },
+        {
+          "kind": "code",
+          "code": "// Parent\nhandleRowClick(event) {\n    this.selectedRow = JSON.parse(JSON.stringify(event.detail.row)); // Deep clone!\n    this.showModal = true;\n}\n\nhandleModalSave(event) {\n    const updatedRow = event.detail;\n    // Optimistic UI: update table immediately\n    this.data = this.data.map(row =>\n        row.Id === updatedRow.Id ? updatedRow : row\n    );\n    this.showModal = false;\n    // Then persist to server\n    this.saveToServer(updatedRow);\n}\n\nasync saveToServer(record) {\n    try {\n        await updateRecord({ fields: record });\n    } catch (error) {\n        // Rollback optimistic update\n        await refreshApex(this.wiredData);\n        this.showToast('Error', error.body.message, 'error');\n    }\n}"
+        },
+        {
+          "kind": "paragraph",
+          "text": "For partial failures: Use Database.update(records, false) (allOrNone=false) on server, return SaveResult[] to client. Client marks failed rows with error state and only refreshes those rows."
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Deep clone to avoid reference mutation",
+            "Custom events for child→parent communication",
+            "Single source of truth pattern",
+            "Optimistic UI with rollback strategy",
+            "refreshApex() for re-fetching wire data"
+          ]
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Mentions tracking draft state per row",
+            "Error boundary (errorCallback) in parent",
+            "Accessibility: focus management when modal opens/closes"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "How a strong candidate says it:"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Question 3"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Tell me about a time you had to debug a production issue with governor limits. What was happening, how did you diagnose it, and what was the fix?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Follow-up: How would you prevent similar issues from happening again? What monitoring would you put in place?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "What a strong answer includes:"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Expected structured answer (STAR method):"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Situation: Production users getting \"Too many SOQL queries: 101\" when saving Opportunities with many line items."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Diagnosis approach:"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Check Debug Logs — enable for affected user, reproduce the issue",
+            "Look at SOQL_QUERIES_ISSUED in log header",
+            "Identify the loop — trigger or process builder calling SOQL per record",
+            "Check Limits.getQueries() at key points",
+            "Review ALL automation on the object (triggers, flows, process builders can stack)"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Common root causes for 5-year devs to know:"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Trigger calling helper method with SOQL, invoked per-record in bulk",
+            "Multiple automations stacking (trigger + flow + PB all querying same object)",
+            "Recursive trigger re-entry",
+            "@wire in LWC calling cacheable Apex that itself makes queries (N+1 on client)"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Prevention:"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Code reviews checking for SOQL/DML in loops",
+            "Apex unit tests with 200+ records (forces bulk)",
+            "Static analysis tools (PMD, Clayton)",
+            "Monitoring: Limits.getQueries() logging, Event Monitoring (Shield)",
+            "Governor limit custom alerts via Platform Events"
+          ]
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Mentions debug log analysis technique",
+            "Understands automation stacking problem",
+            "Has a prevention strategy (not just reactive fixes)",
+            "Discusses team-level practices (code review, testing standards)"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "How a strong candidate says it:"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Question 4"
+        },
+        {
+          "kind": "paragraph",
+          "text": "You need to make an HTTP callout to an external system from a trigger. Walk me through the constraints and your solution."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Follow-up: What if the external system is unreliable and sometimes takes 30 seconds to respond? What if you need guaranteed delivery?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "What a strong answer includes:"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Core constraints:"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "A trigger can't make a callout while its initiating DML is pending",
+            "A transaction can include callouts and DML, but a callout can't run after pending DML; use the correct order or an async boundary",
+            "Must use async: @future(callout=true) or Queueable with Database.AllowsCallouts"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Basic solution:"
+        },
+        {
+          "kind": "code",
+          "code": "// Trigger\ntrigger OrderTrigger on Order__c (after insert) {\n    OrderCalloutService.sendOrdersAsync(Trigger.newMap.keySet());\n}\n\n// Service\npublic class OrderCalloutService {\n    @future(callout=true)\n    public static void sendOrdersAsync(Set<Id> orderIds) {\n        List<Order__c> orders = [SELECT Id, Name, Amount__c FROM Order__c WHERE Id IN :orderIds];\n        HttpRequest req = new HttpRequest();\n        req.setEndpoint('callout:OrderAPI/orders');\n        req.setMethod('POST');\n        req.setBody(JSON.serialize(orders));\n        req.setTimeout(120000);\n        HttpResponse res = new Http().send(req);\n        // Handle response...\n    }\n}"
+        },
+        {
+          "kind": "paragraph",
+          "text": "For unreliable systems (30s timeout):"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Use Queueable (not @future) — can chain retries",
+            "Set timeout: req.setTimeout(120000) (max 120s)",
+            "Implement retry with exponential backoff (Queueable chains)",
+            "Circuit breaker: after N failures, stop trying, alert admin"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "For durable event-driven integration:"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Platform Events — choose Publish After Commit when subscribers must only see committed business changes. Publish Immediately can publish even if the transaction later rolls back.",
+            "Events can be replayed within the 72-hour retention window; consumers still need idempotency, retry handling, and monitoring. This is not an exactly-once delivery guarantee.",
+            "For durable business delivery beyond the event retention window, persist an outbox/retry record and monitor completion."
+          ]
+        },
+        {
+          "kind": "list",
+          "items": [
+            "No callouts in trigger directly (DML/callout mix)",
+            "Named Credentials (never hardcode endpoints)",
+            "Timeout handling",
+            "Retry strategy for unreliable systems"
+          ]
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Platform Events for decoupling and replay within retention",
+            "Circuit breaker pattern",
+            "Idempotency (safe to retry)",
+            "Monitoring/alerting on callout failures"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "How a strong candidate says it:"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Question 5"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Explain your understanding of the LWC Security Model. If I have a component that needs to display sensitive data (SSN, salary) only to certain users, how would you implement that?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Follow-up: Can a user bypass your client-side checks using browser dev tools? How do you ensure true security?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "What a strong answer includes:"
+        },
+        {
+          "kind": "paragraph",
+          "text": "LWC Security layers:"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Locker Service / Lightning Web Security (LWS) — Runtime sandbox. Components can't access other components' DOM. No global window manipulation. Strict mode JS.",
+            "FLS/CRUD enforcement — Lightning Data Service respects field-level security automatically. Custom Apex must enforce manually.",
+            "CSP (Content Security Policy) — No inline scripts, no eval(), no external scripts without CSP trusted sites."
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "For sensitive data:"
+        },
+        {
+          "kind": "code",
+          "code": "// APEX (server-side enforcement - THE REAL SECURITY)\n@AuraEnabled(cacheable=true)\npublic static EmployeeData getEmployeeData(Id empId) {\n    // Check custom permission FIRST\n    if (!FeatureManagement.checkPermission('View_Sensitive_Data')) {\n        throw new AuraHandledException('Access denied');\n    }\n    // Also check FLS\n    if (!Schema.SObjectType.Employee__c.fields.SSN__c.isAccessible()) {\n        throw new AuraHandledException('Field not accessible');\n    }\n    return [SELECT Name, SSN__c, Salary__c FROM Employee__c WHERE Id = :empId WITH USER_MODE];\n}"
+        },
+        {
+          "kind": "code",
+          "code": "// LWC (client-side - UX only, NOT security)\nimport HAS_PERMISSION from '@salesforce/customPermission/View_Sensitive_Data';\n\nget canViewSensitive() { return HAS_PERMISSION; }\n// Template: <template lwc:if={canViewSensitive}> ... </template>"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Critical point: Client-side checks (lwc:if, JS conditionals) are for UX only. A user CAN open DevTools and see the component structure. True security must be server-side — Apex should never return sensitive data to unauthorized users. The Apex method is the security boundary."
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Security is enforced SERVER-SIDE (Apex), not client-side",
+            "Custom Permissions for feature-level access control",
+            "WITH USER_MODE or explicit FLS checks in Apex",
+            "Client-side checks are UX convenience only",
+            "Never trust the client"
+          ]
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Mentions LWS vs old Locker Service differences",
+            "Data masking patterns (show last 4 of SSN)",
+            "Field Set usage for dynamic field visibility"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "How a strong candidate says it:"
+        }
+      ]
+    },
+    {
+      "title": "Round 2: System Design & Architecture",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Round 2: System Design & Architecture"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Large-scale design decisions, integration architecture, and scalability."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Question 1"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Design a system where Salesforce needs to sync Account and Contact data bidirectionally with an external ERP system. Updates can happen on both sides. How would you architect this?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Follow-up: How do you handle conflicts when both systems update the same record within seconds of each other?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "What a strong answer includes:"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Architecture components:"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Salesforce → ERP: Platform Events or Change Data Capture → Middleware (MuleSoft/Heroku) → ERP API",
+            "ERP → Salesforce: ERP publishes event → Middleware → Salesforce REST API or Platform Events",
+            "Middleware layer: Handles transformation, routing, retry logic, conflict resolution",
+            "External ID field: ERP_Id__c (unique, indexed) on Account/Contact for matching"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Key design decisions:"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Event-driven (not polling) — near real-time, lower resource usage",
+            "Idempotent operations — Use upsert with External ID, safe to retry",
+            "Change tracking — Last_Modified_Source__c field ('Salesforce' or 'ERP') + Last_Sync_Date__c",
+            "Error handling — Dead letter queue for failed syncs, admin notifications"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Conflict resolution strategy:"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Last-write-wins (simplest) — compare timestamps, most recent change takes priority",
+            "Source-of-truth per field — e.g., ERP owns financial fields, Salesforce owns relationship fields",
+            "Manual resolution queue — If both modified within X seconds, flag for human review",
+            "Conflict detection: Before update, check if Last_Modified_Date > Last_Sync_Date. If yes, potential conflict."
+          ]
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Middleware layer (never point-to-point for enterprise)",
+            "External IDs for matching/upsert",
+            "Event-driven over polling",
+            "Conflict resolution strategy",
+            "Error handling and retry mechanism"
+          ]
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Mentions CDC (Change Data Capture) specifically",
+            "Discusses Pub/Sub API for the external subscriber",
+            "Talks about field-level sync rules",
+            "Mentions monitoring/observability (integration dashboards)"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "How a strong candidate says it:"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Question 2"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Your org has 50 million records in a custom object. Users complain that reports and list views are slow. An admin asks you to \"fix performance.\" What do you do?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Follow-up: Would you recommend Big Objects or External Objects? When would you use Data Archiving?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "What a strong answer includes:"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Investigation approach:"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Check which queries are slow (Setup → Query Plan tool, Debug Logs with DB_TOTAL)",
+            "Look at indexes — are filter fields indexed?",
+            "Check Query Plan. Selectivity thresholds differ: standard indexes use 30% of the first million plus 15% of each additional million (capped at 1 million); custom indexes use 10% plus 5% (capped at 333,333). These are optimizer thresholds, not a guarantee an index will drive every query.",
+            "Look at sharing model — Private sharing with complex role hierarchy = slow queries"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Optimization strategies:"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Custom indexes — Request from Salesforce Support for non-standard fields. Composite indexes for multi-field filters.",
+            "Skinny tables — Request for frequently queried field combinations (bypasses wide table reads)",
+            "Selective queries — Ensure WHERE clauses use indexed fields first",
+            "Archiving old data — Move records older than X years to Big Objects or external storage",
+            "Data skew — Check for Account data skew (one account with millions of children)"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Big Objects vs External Objects vs Archiving:"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Big Objects: For massive historical/audit data (billions of records) that needs SOQL queries. Limited query capabilities (only indexed fields, no aggregate). Use for: IoT data, event logs, historical metrics.",
+            "External Objects: Data stays in external system, accessed via OData or custom adapter. No storage in Salesforce. Use for: ERP data you need to display but not own.",
+            "Data Archiving: Move old records to Big Objects or external system, delete from main object. Reduces working set. Use for: closed cases, old opportunities, expired contracts."
+          ]
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Query selectivity and indexes",
+            "Investigation before solution (don't guess)",
+            "Skinny tables for performance",
+            "Data archiving as a strategy",
+            "Sharing model impact on query performance"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "How a strong candidate says it:"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Question 3"
+        },
+        {
+          "kind": "paragraph",
+          "text": "You're tasked with building a multi-step approval process where the steps are dynamic (different for each department, configurable by admins without code). How would you design this?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Follow-up: How do you handle the case where an approver is on vacation? What about parallel approvals?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "What a strong answer includes:"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Design approach — Metadata-driven:"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Custom Metadata Types for configuration (deployable, admin-editable, cacheable)",
+            "Approval_Config__mdt: Department, Step Number, Approver Role/Queue, Criteria formula, Is Parallel, Timeout Days",
+            "Apex process engine that reads metadata and routes approvals dynamically",
+            "Could leverage standard Approval Process with dynamic initial submitter (limited) OR build fully custom"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Custom solution architecture:"
+        },
+        {
+          "kind": "code",
+          "code": "// Custom objects:\n// Approval_Request__c (junction: Record Id, Status, Current Step)\n// Approval_Step__c (child: Approver, Status, Decision, Comments, Date)\n\n// Engine reads CMT config for department:\nList<Approval_Config__mdt> steps = [\n    SELECT Step_Number__c, Approver_Role__c, Is_Parallel__c, Timeout_Days__c\n    FROM Approval_Config__mdt\n    WHERE Department__c = :dept\n    ORDER BY Step_Number__c\n];\n\n// Create Approval_Step__c records for current step\n// If Is_Parallel = true, create multiple steps at same Step_Number\n// Platform Event for notifications"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Vacation/delegation:"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Delegated Approver field on User (standard Salesforce feature)",
+            "OR custom: Delegation__c object (User, Delegate, Start Date, End Date)",
+            "Engine checks active delegations before assigning",
+            "Timeout: Scheduled job checks overdue steps, auto-escalates or auto-approves based on config"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Parallel approvals: Multiple Approval_Step__c records at same step number. All must approve (AND) or any can approve (OR) — configurable in metadata."
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Custom Metadata for admin-configurable rules",
+            "Separation of engine (code) from configuration (metadata)",
+            "Delegation/vacation handling",
+            "Timeout and escalation mechanism"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "How a strong candidate says it:"
+        }
+      ]
+    },
+    {
+      "title": "Round 3: Scenario-Based Problem Solving",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Round 3: Scenario-Based Problem Solving"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Real-world problems that test your ability to think on your feet."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Question 1"
+        },
+        {
+          "kind": "paragraph",
+          "text": "A business user reports: \"When I create an Opportunity and add Products, sometimes the total amount is wrong. It only happens for some users.\" How do you troubleshoot this?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Follow-up: You find it's caused by a trigger and a flow both updating the Amount field. How do you resolve the conflict?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "What a strong answer includes:"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Troubleshooting approach:"
+        },
+        {
+          "kind": "orderedList",
+          "items": [
+            "Reproduce — Get exact steps, which users, which products. \"Sometimes\" = specific conditions.",
+            "Check automation inventory — ALL triggers, flows, process builders, workflow rules on Opportunity and OpportunityLineItem.",
+            "Check profiles/permission sets — \"Only some users\" = likely permission-dependent. Maybe a trigger runs conditionally based on profile, or a Flow has entry criteria tied to a permission.",
+            "Debug log for affected user — Reproduce with logging enabled. Look at field values at each step of execution order.",
+            "Check order of execution — Before trigger → validation → after trigger → workflow → flow. Multiple automations overwriting each other?"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Conflict resolution (trigger vs flow both updating Amount):"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Option 1: Single owner — Pick ONE automation to own Amount calculation. Delete/deactivate the other. Best practice: ONE automation per field.",
+            "Option 2: Execution order awareness — If both must exist, understand that flows run AFTER triggers (in standard order). The flow's value will \"win.\" Restructure accordingly.",
+            "Option 3: Before-save flow ONLY — Move calculation to before-save flow (runs before triggers in record-triggered context). Or move entirely to before trigger.",
+            "Documentation — Create automation inventory document. Each field should have ONE owner."
+          ]
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Systematic debugging approach (not guessing)",
+            "\"Some users\" = permission/profile/role related",
+            "Automation inventory (know ALL automations on object)",
+            "Execution order awareness",
+            "ONE automation should own each field"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "How a strong candidate says it:"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Question 2"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Your team is deploying a release this weekend. It includes: 2 new triggers, a Flow, 5 Apex classes, 3 LWC components, and a Custom Metadata change. Walk me through your deployment strategy."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Follow-up: The deployment fails at 2 AM because a test class is failing in production (passes in sandbox). What do you do?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "What a strong answer includes:"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Deployment strategy:"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Pre-deployment: Validate in production (deploy with checkOnly=true) days before Run all tests in prod sandbox (Full copy) to catch org-specific issues Create rollback plan (know what to delete/deactivate if things go wrong) Communication: email stakeholders with timeline, expected downtime Freeze change sets / PRs to main branch",
+            "Deployment order matters: 1. Custom objects/fields (metadata dependencies) 2. Apex classes (triggers depend on these) 3. Triggers 4. LWC components 5. Flows (may reference Apex or fields) 6. Custom Metadata records (data, not metadata) 7. Permission Sets / Profiles",
+            "Post-deployment: Smoke testing, monitoring error logs, check scheduled jobs"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "When test fails at 2 AM:"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "DON'T panic. Read the error message carefully.",
+            "Common cause: org-specific data — test queries real data, or seeAllData somewhere",
+            "Common cause: Other automation in prod that doesn't exist in sandbox (managed package trigger, admin-created flow)",
+            "Options: (a) Quick fix the test if obvious. (b) Exclude that test and redeploy with --testlevel RunSpecifiedTests. (c) Abort and fix Monday if non-critical.",
+            "Decision framework: Is it a test issue or a real logic issue? If the actual feature code is fine and only the test is failing due to org context, option (b) is acceptable with a follow-up ticket."
+          ]
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Validate in production beforehand",
+            "Deployment order awareness",
+            "Rollback plan",
+            "RunSpecifiedTests as a safety valve",
+            "Difference between test failure and logic failure"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "How a strong candidate says it:"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Question 3"
+        },
+        {
+          "kind": "paragraph",
+          "text": "A new requirement comes in: \"We need to send real-time notifications to 50 external partner systems whenever an Order is confirmed.\" Each partner has a different API endpoint. How do you design this without hitting governor limits?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Follow-up: What happens if 5 of the 50 partners are down? How do you ensure they eventually get the data?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "What a strong answer includes:"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Design (50 callouts fit under the per-transaction count limit, but a fan-out is usually more resilient):"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Platform Events: Order confirmation publishes Order_Confirmed__e platform event",
+            "Fan-out architecture: External middleware (MuleSoft, AWS EventBridge, Heroku) subscribes via Pub/Sub API and fans out to all 50 partners",
+            "Alternative: If must stay on-platform, use Queueable chaining (each job makes 5-10 callouts, chains next batch). But middleware is strongly preferred."
+          ]
+        },
+        {
+          "kind": "code",
+          "code": "// Trigger publishes an event for decoupled processing\nOrder_Confirmed__e event = new Order_Confirmed__e(\n    Order_Id__c = order.Id,\n    Order_Data__c = JSON.serialize(orderData)\n);\nEventBus.publish(event);\n\n// External middleware subscribes via Pub/Sub API\n// Middleware fans out to 50 partners in parallel\n// Each with its own retry policy"
+        },
+        {
+          "kind": "paragraph",
+          "text": "For down partners:"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Middleware handles retry with exponential backoff per partner",
+            "Dead letter queue for messages that fail after N retries",
+            "Partner health dashboard showing delivery status",
+            "Webhook retry or pull model as fallback (partners can poll for missed events)",
+            "If on-platform only: Custom object Outbound_Notification__c with status per partner, batch job retries failures"
+          ]
+        },
+        {
+          "kind": "list",
+          "items": [
+            "50 is under the 100-callout count limit, but cumulative timeout and transaction duration matter",
+            "Platform Events for decoupling, with explicit publish behavior",
+            "Middleware for fan-out (enterprise pattern)",
+            "Retry and dead letter queue for reliability",
+            "Idempotent handling and event replay within retention"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "How a strong candidate says it:"
+        }
+      ]
+    },
+    {
+      "title": "Round 4: Leadership & Best Practices",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Round 4: Leadership & Best Practices"
+        },
+        {
+          "kind": "paragraph",
+          "text": "How you lead technically, mentor juniors, and make architectural decisions."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Question 1"
+        },
+        {
+          "kind": "paragraph",
+          "text": "A junior developer on your team writes a trigger with SOQL inside a for loop. They argue \"it works fine in my testing.\" How do you handle this?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Follow-up: How do you build a culture where these issues are caught before code review?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "What a strong answer includes:"
+        },
+        {
+          "kind": "paragraph",
+          "text": "How to handle (demonstrate both technical leadership and empathy):"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Don't just say \"it's wrong\" — Explain WHY. Show what happens with Data Loader (200 records per batch). Calculate: 200 iterations × 1 query = 200 queries > 100 limit = FAILURE in production.",
+            "Pair program the fix — Don't just rewrite it. Walk them through the bulkified version together. They learn more by doing.",
+            "Code review comment should be educational, not critical: \"This works for single-record testing, but in production, Data Loader, batch jobs, and bulk APIs process 200+ records at once. Here's the pattern...\"",
+            "Create a teaching moment — Write a unit test that inserts 201 records and prove it fails. Make it tangible."
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Building preventive culture:"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Team coding standards doc — Clear patterns with examples (do this, not that)",
+            "PR template checklist — \"No SOQL/DML in loops?\" checkbox",
+            "Static analysis in CI pipeline (PMD rules, Salesforce Code Analyzer)",
+            "Test requirements — All test methods must include 200+ record scenarios",
+            "Lunch & learns — Monthly sessions on common anti-patterns",
+            "Shared trigger framework — Enforces patterns structurally (hard to do it wrong)"
+          ]
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Empathy + education (not just authority)",
+            "Concrete strategies (not vague \"I'd talk to them\")",
+            "System-level prevention (CI, frameworks, standards)",
+            "Understanding that their test \"worked\" because it was single-record"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "How a strong candidate says it:"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Question 2"
+        },
+        {
+          "kind": "paragraph",
+          "text": "You're asked to evaluate whether to build a feature using Flow or Apex. What's your decision framework? Give me a specific example where you chose one over the other and why."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Follow-up: An admin who knows Flow well says they can build it in Flow in 2 hours. You think Apex is better for maintainability. How do you handle the discussion?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "What a strong answer includes:"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Decision framework:"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Use Flow when: Simple field updates, email alerts, task creation Admin team needs to maintain/modify without developer Requirements change frequently (declarative = faster changes) Simple branching logic (if/else, decision elements) Screen-based user input gathering",
+            "Use Apex when: Complex business logic (multi-object transactions, calculations) Need unit testing and version control (CI/CD pipeline) Performance critical (bulk operations, complex queries) Integration callouts Reusable logic called from multiple places Error handling needs to be sophisticated"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Handling the discussion with admin:"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Respect their expertise — \"You're right, Flow can do this. Let me share my concerns...\"",
+            "Frame as trade-offs, not right/wrong — Show maintainability over 2 years (who debugs it when it breaks at 2 AM?)",
+            "Propose hybrid — Flow for the simple routing, invocable Apex for the complex calculation",
+            "Use data — \"Last quarter, 3 production issues were complex Flows that took days to debug. Similar Apex issues took hours.\"",
+            "Agree on criteria TOGETHER — Create a shared decision tree the whole team uses"
+          ]
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Clear decision framework (not dogmatic \"always use Apex\")",
+            "Acknowledges Flow's strengths (not dismissive)",
+            "Considers maintainability and team skills",
+            "Handles disagreement professionally",
+            "Mentions invocable Apex as a bridge pattern"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "How a strong candidate says it:"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Question 3"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Tell me about the most complex Salesforce project you've delivered. What was the architecture? What would you do differently if you did it again?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Follow-up: What was the hardest technical decision you made on that project?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "What a strong answer includes:"
+        },
+        {
+          "kind": "paragraph",
+          "text": "What interviewers evaluate:"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Scope and complexity — Multi-object? Integration? Custom UI? How many users?",
+            "Your role — Did you architect it or just implement someone else's design?",
+            "Technical depth — Can you explain WHY you made specific technology choices?",
+            "Self-awareness — Admitting what you'd change shows growth and honesty.",
+            "Communication — Can you explain complex systems clearly?"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Strong answer structure:"
+        },
+        {
+          "kind": "orderedList",
+          "items": [
+            "Context: What problem were you solving? Business impact?",
+            "Architecture: Draw the high-level picture (objects, integrations, components). Name specific patterns used.",
+            "Challenges: What was genuinely hard? Governor limits? Performance? Complex requirements?",
+            "Outcome: Metrics if possible (users, records, performance improvements)",
+            "Retrospective: \"If I did it again, I'd...\" (shows maturity)"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Good \"do differently\" answers:"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "\"I'd introduce a trigger framework from day 1 instead of retrofitting later\"",
+            "\"I'd use Platform Events instead of synchronous callouts for better reliability\"",
+            "\"I'd push back on the timeline more — we cut testing short and paid for it in bugs\"",
+            "\"I'd invest more in Custom Metadata instead of hardcoded values\""
+          ]
+        },
+        {
+          "kind": "list",
+          "items": [
+            "\"Everything went perfectly\" (lacks self-awareness)",
+            "Can't explain technical decisions",
+            "Takes all credit (no team acknowledgment)",
+            "No concrete metrics or outcomes"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "How a strong candidate says it:"
         }
       ]
     }

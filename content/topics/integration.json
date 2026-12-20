@@ -1,13 +1,597 @@
 {
-  "title": "Redirecting…",
+  "title": "Integration",
   "sourcePage": "integration.html",
   "sections": [
     {
       "title": "Section 1",
       "blocks": [
         {
+          "kind": "heading",
+          "level": 1,
+          "text": "Salesforce Integration"
+        },
+        {
           "kind": "paragraph",
-          "text": "Loading the current guide…"
+          "text": "Connecting Salesforce to External Systems"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Inbound (external → SF) & Outbound (SF → external) patterns"
+        }
+      ]
+    },
+    {
+      "title": "Section 2",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Syntax First, Then Example"
+        },
+        {
+          "kind": "paragraph",
+          "text": "When you know the integration concept but freeze on the implementation, remember the structure first. Build the callout skeleton, then fill in the details."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "HTTP callout structure"
+        },
+        {
+          "kind": "code",
+          "code": "HttpRequest req = new HttpRequest();\nreq.setEndpoint('callout:Named_Credential/endpoint');\nreq.setMethod('GET');\n\nHttp http = new Http();\nHttpResponse res = http.send(req);"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Start by creating the request, set the endpoint and method, then send it and inspect the response."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Response handling pattern"
+        },
+        {
+          "kind": "code",
+          "code": "if (res.getStatusCode() == 200) {\n    String body = res.getBody();\n    // parse JSON / process data\n} else {\n    throw new CalloutException('Request failed');\n}"
+        },
+        {
+          "kind": "paragraph",
+          "text": "The most common recall pattern is: send request, check status code, then process success or failure."
+        }
+      ]
+    },
+    {
+      "title": "Section 3",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Integration Patterns — The Big Picture"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Every integration is either Inbound (data coming INTO Salesforce) or Outbound (Salesforce calling OUT). Choose sync vs async based on timing requirements."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Inbound (External → Salesforce)"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Method",
+            "Use Case"
+          ],
+          "rows": [
+            [
+              "REST API",
+              "External apps CRUD Salesforce records"
+            ],
+            [
+              "SOAP API",
+              "Enterprise systems (WSDL-based)"
+            ],
+            [
+              "Bulk API",
+              "Load millions of records"
+            ],
+            [
+              "Streaming API",
+              "Real-time notifications to subscribers"
+            ],
+            [
+              "Composite API",
+              "Multiple operations in one call"
+            ],
+            [
+              "Custom REST/SOAP",
+              "Custom Apex endpoints"
+            ],
+            [
+              "Platform Events",
+              "Event-driven (publish/subscribe)"
+            ],
+            [
+              "Salesforce Connect",
+              "Virtual objects (OData/custom)"
+            ]
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Outbound (Salesforce → External)"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Method",
+            "Use Case"
+          ],
+          "rows": [
+            [
+              "HTTP Callout",
+              "Call any REST/SOAP endpoint"
+            ],
+            [
+              "Named Credentials",
+              "Secure credential management"
+            ],
+            [
+              "External Services",
+              "Declarative (OpenAPI/Swagger)"
+            ],
+            [
+              "Outbound Messages",
+              "Workflow-triggered SOAP push"
+            ],
+            [
+              "Change Data Capture",
+              "Stream record changes out"
+            ],
+            [
+              "Canvas App",
+              "Embed external app in SF"
+            ]
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Pattern Decision Matrix"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Need",
+            "Pattern"
+          ],
+          "rows": [
+            [
+              "Real-time, user waits",
+              "Synchronous callout"
+            ],
+            [
+              "Fire-and-forget",
+              "@future(callout=true) / Queueable"
+            ],
+            [
+              "Batch data sync (nightly)",
+              "Scheduled Batch + HTTP callout"
+            ],
+            [
+              "External system pushes to SF",
+              "REST API / Platform Events"
+            ],
+            [
+              "SF notifies external on change",
+              "Platform Events / Outbound Msg"
+            ],
+            [
+              "Large data volume (millions)",
+              "Bulk API 2.0"
+            ],
+            [
+              "Real-time bidirectional",
+              "Streaming API / Pub/Sub API"
+            ]
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Authentication Methods"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Method",
+            "Use When"
+          ],
+          "rows": [
+            [
+              "OAuth 2.0 (JWT)",
+              "Server-to-server, no user"
+            ],
+            [
+              "OAuth 2.0 (Web Flow)",
+              "User-interactive login"
+            ],
+            [
+              "Named Credential",
+              "Best practice for all callouts"
+            ],
+            [
+              "Session ID",
+              "Already authenticated user"
+            ],
+            [
+              "External Client App",
+              "OAuth client setup for new external integrations; follow org policy"
+            ],
+            [
+              "Connected App",
+              "Existing OAuth integrations; check current Salesforce creation and migration guidance"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Section 4",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "HTTP Callouts — Calling External APIs from Apex"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Salesforce can call any REST/SOAP endpoint. Always use Named Credentials for security. Remember: no callouts in synchronous triggers."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Basic REST Callout"
+        },
+        {
+          "kind": "code",
+          "code": "public class ExternalApiService {\n\n    // ✅ Using Named Credential (BEST PRACTICE)\n    public static String getExternalData(String endpoint) {\n        HttpRequest req = new HttpRequest();\n        req.setEndpoint('callout:My_Named_Credential/' + endpoint);\n        req.setMethod('GET');\n        req.setHeader('Content-Type', 'application/json');\n        req.setTimeout(30000); // 30 second timeout\n\n        Http http = new Http();\n        HttpResponse res = http.send(req);\n\n        if (res.getStatusCode() == 200) {\n            return res.getBody();\n        } else {\n            throw new CalloutException(\n                'API Error: ' + res.getStatusCode()\n                + ' ' + res.getBody()\n            );\n        }\n    }\n\n    // POST with JSON body\n    public static String createExternalRecord(Map<String,Object> payload) {\n        HttpRequest req = new HttpRequest();\n        req.setEndpoint('callout:My_Named_Credential/api/records');\n        req.setMethod('POST');\n        req.setHeader('Content-Type', 'application/json');\n        req.setBody(JSON.serialize(payload));\n\n        Http http = new Http();\n        HttpResponse res = http.send(req);\n\n        if (res.getStatusCode() == 201) {\n            Map<String,Object> result = (Map<String,Object>)\n                JSON.deserializeUntyped(res.getBody());\n            return (String) result.get('id');\n        }\n        throw new CalloutException('Create failed: ' + res.getBody());\n    }\n}"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Named Credentials Setup"
+        },
+        {
+          "kind": "code",
+          "code": "// Named Credential stores:\n// - Endpoint URL (base)\n// Authentication is configured through the referenced External Credential.\n// - Certificate (for mutual TLS)\n\n// Setup → Named Credentials → New\n// Configure the External Credential and principal as required.\n// Label: My External API\n// URL: https://api.example.com\n// Identity Type: Named Principal / Per User\n// Authentication: OAuth 2.0 / Password / JWT\n\n// In Apex — just reference by name:\nreq.setEndpoint('callout:My_External_API/v2/accounts');\n// ↑ Framework handles auth headers automatically!\n\n// ⚠️ DON'T hardcode credentials:\n// ❌ req.setHeader('Authorization', 'Bearer ' + token);\n// ✅ Use Named Credential (auto-injects auth)\n\n// Remote Site Settings (if not using Named Cred):\n// Setup → Remote Site Settings → New\n// Must whitelist every external domain"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Callout Rules & Limits"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Rule",
+            "Detail"
+          ],
+          "rows": [
+            [
+              "Max callouts",
+              "100 per transaction"
+            ],
+            [
+              "Max timeout",
+              "120 seconds per callout; 120 seconds cumulative per transaction"
+            ],
+            [
+              "Max response size",
+              "6 MB synchronous, 12 MB asynchronous (Apex heap limits also apply)"
+            ],
+            [
+              "From triggers?",
+              "❌ No — use @future(callout=true)"
+            ],
+            [
+              "From batch?",
+              "✅ Yes — implement Database.AllowsCallouts"
+            ],
+            [
+              "After pending DML?",
+              "❌ No — make the callout first or move it to an async transaction"
+            ]
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Key rule: A transaction can include both callouts and DML, but a callout can’t run while there are pending operations such as uncommitted DML. Call out first, then perform DML, or use an async boundary."
+        }
+      ]
+    },
+    {
+      "title": "Section 5",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Custom REST & SOAP APIs — Exposing Salesforce"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Create custom API endpoints in Apex that external systems can call. REST is simpler; SOAP generates a WSDL for enterprise clients."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Custom REST API"
+        },
+        {
+          "kind": "code",
+          "code": "@RestResource(urlMapping='/accounts/*')\nglobal with sharing class AccountRestService {\n\n    @HttpGet\n    global static Account getAccount() {\n        RestRequest req = RestContext.request;\n        // URL: /services/apexrest/accounts/001XX000003ABC\n        String accId = req.requestURI.substringAfterLast('/');\n        return [SELECT Id, Name, Industry, Phone\n                FROM Account WHERE Id = :accId];\n    }\n\n    @HttpPost\n    global static Id createAccount(String name, String industry) {\n        Account acc = new Account(\n            Name = name,\n            Industry = industry\n        );\n        insert acc;\n        return acc.Id;\n    }\n\n    @HttpPut\n    global static Account updateAccount(Id id, String name) {\n        Account acc = [SELECT Id FROM Account WHERE Id = :id];\n        acc.Name = name;\n        update acc;\n        return acc;\n    }\n\n    @HttpDelete\n    global static void deleteAccount() {\n        RestRequest req = RestContext.request;\n        String accId = req.requestURI.substringAfterLast('/');\n        delete [SELECT Id FROM Account WHERE Id = :accId];\n    }\n}\n\n// External call:\n// GET https://myDomain.my.salesforce.com/services/apexrest/accounts/001XX\n// Headers: Authorization: Bearer <access_token>"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Custom SOAP API (Web Service)"
+        },
+        {
+          "kind": "code",
+          "code": "global class AccountSoapService {\n\n    webService static Account getAccountById(Id accountId) {\n        return [SELECT Id, Name, Industry\n                FROM Account WHERE Id = :accountId];\n    }\n\n    webService static Id createAccount(String name) {\n        Account acc = new Account(Name = name);\n        insert acc;\n        return acc.Id;\n    }\n}\n\n// Enterprise client:\n// 1. Generate WSDL: Setup → Apex Classes → WSDL\n// 2. Client imports WSDL, generates proxy classes\n// 3. Calls methods like local functions"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "REST vs SOAP — Which to Build"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Feature",
+            "REST (@RestResource)",
+            "SOAP (webService)"
+          ],
+          "rows": [
+            [
+              "Format",
+              "JSON (lightweight)",
+              "XML (verbose)"
+            ],
+            [
+              "Discovery",
+              "Documentation",
+              "WSDL (auto)"
+            ],
+            [
+              "Multiple methods",
+              "1 per HTTP verb per class",
+              "Unlimited per class"
+            ],
+            [
+              "Modern clients",
+              "✅ Preferred",
+              "Legacy systems"
+            ],
+            [
+              "Bulk data",
+              "Better (streaming)",
+              "Heavy (XML overhead)"
+            ],
+            [
+              "Error handling",
+              "HTTP status codes",
+              "SOAP faults"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Section 6",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Platform Events — Event-Driven Architecture"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Platform Events enable loosely-coupled, real-time communication between Salesforce and external systems. Publish/Subscribe pattern — producers don't know consumers."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Define & Publish Events"
+        },
+        {
+          "kind": "code",
+          "code": "// 1. Define: Setup → Platform Events → New\n// Name: Order_Status__e (__e = event suffix)\n// Fields: Order_Id__c (Text), Status__c (Text),\n//         Amount__c (Number)\n\n// 2. Publish from Apex:\nOrder_Status__e event = new Order_Status__e(\n    Order_Id__c = order.Id,\n    Status__c = 'Shipped',\n    Amount__c = order.Total_Amount__c\n);\nDatabase.SaveResult sr = EventBus.publish(event);\n\nif (sr.isSuccess()) {\n    System.debug('Event published: ' + sr.getId());\n} else {\n    System.debug('Error: ' + sr.getErrors()[0].getMessage());\n}\n\n// Publish multiple events (bulkified):\nList<Order_Status__e> events = new List<Order_Status__e>();\nfor (Order ord : orders) {\n    events.add(new Order_Status__e(\n        Order_Id__c = ord.Id,\n        Status__c = ord.Status\n    ));\n}\nList<Database.SaveResult> results = EventBus.publish(events);\n\n// Publish from Flow:\n// Create Records element → Object: Order_Status__e"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Subscribe to Events"
+        },
+        {
+          "kind": "code",
+          "code": "// Subscribe in Apex Trigger:\ntrigger OrderStatusTrigger on Order_Status__e (after insert) {\n    List<Task> tasks = new List<Task>();\n    for (Order_Status__e event : Trigger.new) {\n        if (event.Status__c == 'Shipped') {\n            tasks.add(new Task(\n                Subject = 'Follow up: Order shipped',\n                WhatId = event.Order_Id__c,\n                ActivityDate = Date.today().addDays(3)\n            ));\n        }\n    }\n    insert tasks;\n}\n\n// Subscribe in LWC (EMP API):\nimport { subscribe } from 'lightning/empApi';\nsubscribe('/event/Order_Status__e', -1, (message) => {\n    const payload = message.data.payload;\n    this.updateOrderStatus(payload.Order_Id__c, payload.Status__c);\n});\n\n// Subscribe from External (CometD / Pub/Sub API):\n// gRPC-based Pub/Sub API (modern)\n// /event/Order_Status__e channel"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Platform Events vs Change Data Capture"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Feature",
+            "Platform Events",
+            "Change Data Capture"
+          ],
+          "rows": [
+            [
+              "What it does",
+              "Custom event bus",
+              "Auto-publishes on record change"
+            ],
+            [
+              "Schema",
+              "You define fields",
+              "Auto from object fields"
+            ],
+            [
+              "Published by",
+              "Your code/flow",
+              "Salesforce automatically"
+            ],
+            [
+              "Use case",
+              "Business events",
+              "Sync record changes"
+            ],
+            [
+              "Replay",
+              "72 hours",
+              "72 hours"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Section 7",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Integration Best Practices & Error Handling"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Retry Pattern with Error Logging"
+        },
+        {
+          "kind": "code",
+          "code": "public class IntegrationService {\n    private static final Integer MAX_RETRIES = 3;\n\n    public static HttpResponse callWithRetry(HttpRequest req) {\n        HttpResponse res;\n        Integer retryCount = 0;\n\n        while (retryCount < MAX_RETRIES) {\n            try {\n                Http h = new Http();\n                res = h.send(req);\n\n                if (res.getStatusCode() == 200 ||\n                    res.getStatusCode() == 201) {\n                    return res; // Success!\n                }\n\n                // 5xx = server error, retry\n                if (res.getStatusCode() >= 500) {\n                    retryCount++;\n                    continue;\n                }\n\n                // 4xx = client error, don't retry\n                break;\n\n            } catch (CalloutException e) {\n                retryCount++;\n                if (retryCount >= MAX_RETRIES) {\n                    logError('Callout failed after retries', e);\n                    throw e;\n                }\n            }\n        }\n\n        logError('API returned: ' + res.getStatusCode(), null);\n        return res;\n    }\n\n    private static void logError(String msg, Exception e) {\n        Integration_Log__c log = new Integration_Log__c(\n            Message__c = msg,\n            Stack_Trace__c = e != null ? e.getStackTraceString() : '',\n            Timestamp__c = Datetime.now()\n        );\n        insert log;\n    }\n}"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Mock Callouts for Testing"
+        },
+        {
+          "kind": "code",
+          "code": "// Implement HttpCalloutMock for unit tests\n@IsTest\nglobal class MockHttpResponse implements HttpCalloutMock {\n    global HttpResponse respond(HttpRequest req) {\n        HttpResponse res = new HttpResponse();\n        res.setHeader('Content-Type', 'application/json');\n        res.setBody('{\"id\": \"ext-123\", \"status\": \"created\"}');\n        res.setStatusCode(201);\n        return res;\n    }\n}\n\n// In test method:\n@IsTest\nstatic void testCreateExternalRecord() {\n    Test.setMock(HttpCalloutMock.class, new MockHttpResponse());\n\n    Test.startTest();\n    String extId = ExternalApiService.createExternalRecord(\n        new Map<String,Object>{ 'name' => 'Test' }\n    );\n    Test.stopTest();\n\n    System.assertEquals('ext-123', extId);\n}\n\n// Multi-callout mock (different responses per endpoint):\nglobal class MultiMock implements HttpCalloutMock {\n    global HttpResponse respond(HttpRequest req) {\n        if (req.getEndpoint().contains('/auth')) {\n            // Return token\n        } else if (req.getEndpoint().contains('/data')) {\n            // Return data\n        }\n    }\n}"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Integration Checklist"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "✅ Named Credentials — never hardcode secrets",
+            "✅ Error handling — log failures, retry transients",
+            "✅ Timeout handling — set appropriate timeouts",
+            "✅ Bulkify — batch records in callout body",
+            "✅ Idempotency — safe to retry (use external IDs)",
+            "✅ Rate limiting — respect external API limits",
+            "✅ Mock tests — 100% testable with HttpCalloutMock",
+            "✅ Monitoring — custom object for integration logs",
+            "✅ Circuit breaker — stop calling if endpoint is down"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Section 8",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Pub/Sub API — gRPC-Based Event Streaming"
+        },
+        {
+          "kind": "paragraph",
+          "text": "A gRPC option for external applications that publish or subscribe to Salesforce events. EMP API remains the supported choice for Lightning component subscriptions."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "What Is Pub/Sub API?"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Protocol: gRPC (binary, HTTP/2), compared with CometD's Bayeux protocol",
+            "Use: External integrations needing gRPC-based event publish/subscribe; it doesn't replace EMP API in Lightning components",
+            "Supports: Platform Events, Change Data Capture (CDC), Custom Channels",
+            "Features: Bidirectional streaming, flow control, custom replayId management",
+            "Auth: OAuth 2.0 (same as REST/SOAP), uses session token or JWT",
+            "Endpoint: api.pubsub.salesforce.com:7443",
+            "Languages: Java, Python, Go, Node.js, .NET (any gRPC-supported language)"
+          ]
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Feature",
+            "CometD (Legacy)",
+            "Pub/Sub API"
+          ],
+          "rows": [
+            [
+              "Protocol",
+              "HTTP/1.1 long-polling",
+              "gRPC (HTTP/2 streams)"
+            ],
+            [
+              "Payload",
+              "JSON",
+              "Avro (binary, compact)"
+            ],
+            [
+              "Direction",
+              "Subscribe only",
+              "Subscribe + Publish"
+            ],
+            [
+              "Flow control",
+              "None (flood risk)",
+              "Client-managed batches"
+            ],
+            [
+              "Throughput",
+              "Depends on org, event type, client, and workload; benchmark representative traffic"
+            ],
+            [
+              "Replay",
+              "Platform and change events are retained for up to 72 hours; subscribers can replay within that window"
+            ]
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Subscribe Example (Python)"
+        },
+        {
+          "kind": "code",
+          "code": "import grpc\nfrom pubsub_api_pb2_grpc import PubSubStub\nfrom pubsub_api_pb2 import (\n    FetchRequest, TopicInfo, ReplayPreset\n)\n\n# Connect via gRPC\nchannel = grpc.secure_channel(\n    'api.pubsub.salesforce.com:7443',\n    grpc.ssl_channel_credentials()\n)\nstub = PubSubStub(channel)\n\n# Subscribe to platform event\ndef fetch_req_stream():\n    while True:\n        yield FetchRequest(\n            topic_name='/event/Order_Event__e',\n            replay_preset=ReplayPreset.LATEST,\n            num_requested=10  # Flow control!\n        )\n\nfor event_batch in stub.Subscribe(\n    fetch_req_stream(),\n    metadata=auth_metadata\n):\n    for event in event_batch.events:\n        payload = decode_avro(event.event.payload)\n        process_order(payload)"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Publish Example (Apex)"
+        },
+        {
+          "kind": "code",
+          "code": "// Apex still publishes events normally\n// External apps consume via Pub/Sub API\nOrder_Event__e evt = new Order_Event__e(\n    Order_Id__c = order.Id,\n    Status__c = 'Confirmed',\n    Amount__c = order.Total_Amount__c\n);\nDatabase.SaveResult sr =\n    EventBus.publish(evt);\n\n// For external publish (gRPC client):\n// Use stub.Publish() with Avro-encoded payload"
         }
       ]
     }

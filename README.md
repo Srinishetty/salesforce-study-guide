@@ -61,3 +61,18 @@ Legacy HTML is supported only as a temporary fallback.
 
 Run `python build_structured_topics.py` only for a deliberate re-import from legacy HTML.
 Re-importing overwrites existing topic JSON, so normally edit JSON directly.
+
+The legacy `.html` pages in the repo root are redirect stubs, so the script skips them
+and writes nothing (it exits with an error instead). To re-import, extract the original
+pages into another folder and point the script at it:
+
+```
+git archive 325b0ff | tar -x -C /tmp/old-pages
+python build_structured_topics.py --source-dir /tmp/old-pages --out-dir /tmp/new-topics
+```
+
+`mock-interview` and `senior-interview` keep their questions in JavaScript data, so the
+script needs Node.js (`node`) to read them.
+
+A section can have an `"id"`; a menu link such as `topic.html?id=interview-experience#tcs-experience`
+opens the section with that id.

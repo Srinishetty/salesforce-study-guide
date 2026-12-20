@@ -1,13 +1,1260 @@
 {
-  "title": "Redirecting…",
+  "title": "APEX",
   "sourcePage": "apex.html",
   "sections": [
     {
       "title": "Section 1",
       "blocks": [
         {
+          "kind": "heading",
+          "level": 1,
+          "text": "APEX"
+        },
+        {
           "kind": "paragraph",
-          "text": "Loading the current guide…"
+          "text": "Server-side development on the Salesforce platform."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Java-like strongly-typed language that runs on Salesforce servers"
+        }
+      ]
+    },
+    {
+      "title": "Section 2",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Syntax First, Then Example"
+        },
+        {
+          "kind": "paragraph",
+          "text": "When you know the concept but freeze while writing code, start by writing the outer shape. Use the pattern names below as memory hooks."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Apex class structure"
+        },
+        {
+          "kind": "code",
+          "code": "public with sharing class ExampleService {\n    @AuraEnabled\n    public static void doWork() {\n        // business logic\n    }\n}"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Remember: class → method → logic. If you forget details, write the class header first, then stub the method, then add the body comments."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Trigger handler pattern"
+        },
+        {
+          "kind": "code",
+          "code": "trigger AccountTrigger on Account (before insert, before update) {\n    if (Trigger.isBefore) {\n        AccountHandler.handle(Trigger.new, Trigger.oldMap);\n    }\n}"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Memory tip: thin trigger, thick handler. The trigger only routes events; the handler contains the logic. That skeleton is what most interviewers want to hear."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "SOQL + loop pattern"
+        },
+        {
+          "kind": "code",
+          "code": "List<Contact> contacts = [SELECT Id, AccountId FROM Contact WHERE AccountId IN :accountIds];\nfor (Contact c : contacts) {\n    // process record\n}"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Recall rule: Q → L. Write the query first, then write the for-loop. If you forget the fields, use placeholders and fill them after."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Process skeleton"
+        },
+        {
+          "kind": "code",
+          "code": "Start → Decision → Action → End"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Use this map: begin with the problem, decide the path, perform the action, then finish. That helps you sketch solutions without freezing on exact syntax."
+        }
+      ]
+    },
+    {
+      "title": "Section 3",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Apex Fundamentals — What Makes It Different"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Apex looks like Java but runs inside Salesforce. It has built-in database access, automatic governor limits, and is designed for multi-tenant cloud computing."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Key Characteristics"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Feature",
+            "Description"
+          ],
+          "rows": [
+            [
+              "Strongly Typed",
+              "Compile-time checking, no dynamic types"
+            ],
+            [
+              "Multi-tenant",
+              "Shared infrastructure = governor limits"
+            ],
+            [
+              "Integrated",
+              "Native SOQL/DML — no ORM needed"
+            ],
+            [
+              "Testable",
+              "Production deployments generally require 75% aggregate Apex coverage, passing tests, and at least some coverage for each trigger"
+            ],
+            [
+              "Versioned",
+              "API version per class (backward compat)"
+            ],
+            [
+              "Case Insensitive",
+              "Account = ACCOUNT = account"
+            ]
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Data Types"
+        },
+        {
+          "kind": "code",
+          "code": "// Primitives\nInteger count = 0;\nDecimal price = 19.99;\nString name = 'Hello';\nBoolean isActive = true;\nDate today = Date.today();\nDatetime now = Datetime.now();\nId recordId = '001XX000003ABC';\n\n// Collections\nList<Account> accts = new List<Account>();\nSet<Id> uniqueIds = new Set<Id>();\nMap<Id, Account> acctMap = new Map<Id, Account>();\n\n// sObject (any Salesforce record)\nAccount a = new Account(Name = 'Acme');\nSObject generic = a; // Polymorphic"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Your First Apex Class"
+        },
+        {
+          "kind": "code",
+          "code": "public with sharing class AccountService {\n    // Instance method\n    public List<Account> getActiveAccounts() {\n        return [SELECT Id, Name, Industry\n                FROM Account\n                WHERE IsActive__c = true\n                ORDER BY Name\n                LIMIT 100];\n    }\n\n    // Static method (called without instantiation)\n    public static Account createAccount(String name) {\n        Account acc = new Account(Name = name);\n        insert acc;\n        return acc;\n    }\n}\n\n// Usage:\nAccountService svc = new AccountService();\nList<Account> accts = svc.getActiveAccounts();\n\n// Static:\nAccount newAcc = AccountService.createAccount('Acme');"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Access Modifiers & Sharing"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Keyword",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "public",
+              "Visible everywhere in namespace"
+            ],
+            [
+              "private",
+              "Visible only in this class"
+            ],
+            [
+              "global",
+              "Visible across namespaces (packages)"
+            ],
+            [
+              "with sharing",
+              "Respects user's record access"
+            ],
+            [
+              "without sharing",
+              "Bypasses record-level sharing only; it does not by itself bypass CRUD or FLS"
+            ],
+            [
+              "inherited sharing",
+              "Inherits caller's context"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Section 4",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "SOQL & SOSL — Querying Data"
+        },
+        {
+          "kind": "paragraph",
+          "text": "SOQL = Salesforce Object Query Language (like SQL for one object + relationships). SOSL = Salesforce Object Search Language (full-text search across multiple objects)."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Quick recall: A common SOQL form assigns query results to a List<SObject>; a single-row query can also be assigned to one sObject. SOSL returns a list of result lists, one for each returned object type."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "SOQL Fundamentals"
+        },
+        {
+          "kind": "code",
+          "code": "// Basic query\nList<Account> accts = [\n    SELECT Id, Name, Industry, AnnualRevenue\n    FROM Account\n    WHERE Industry = 'Technology'\n    AND AnnualRevenue > 1000000\n    ORDER BY Name ASC\n    LIMIT 50\n    OFFSET 10\n];\n\n// Relationship queries (parent → child)\nList<Account> withContacts = [\n    SELECT Name,\n        (SELECT FirstName, LastName, Email\n         FROM Contacts\n         WHERE IsActive__c = true)\n    FROM Account\n    WHERE Id IN :accountIds\n];\n\n// Child → parent (dot notation)\nList<Contact> contacts = [\n    SELECT FirstName, Account.Name, Account.Industry\n    FROM Contact\n    WHERE Account.Industry = 'Tech'\n];\n\n// Aggregate queries\nList<AggregateResult> results = [\n    SELECT Industry, COUNT(Id) cnt, SUM(AnnualRevenue) total\n    FROM Account\n    GROUP BY Industry\n    HAVING COUNT(Id) > 5\n];"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "SOSL — Full-Text Search"
+        },
+        {
+          "kind": "code",
+          "code": "// Search across multiple objects at once\nList<List<SObject>> results = [\n    FIND 'Acme*' IN ALL FIELDS\n    RETURNING\n        Account(Name, Industry WHERE Industry = 'Tech'),\n        Contact(FirstName, LastName, Email),\n        Opportunity(Name, Amount)\n    LIMIT 20\n];\nList<Account> accts = (List<Account>) results[0];\nList<Contact> contacts = (List<Contact>) results[1];"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Dynamic SOQL (Safe)"
+        },
+        {
+          "kind": "code",
+          "code": "// Build queries dynamically\nString objectName = 'Account';\nString fields = 'Id, Name, Industry';\nString conditions = 'Industry = :industry';\n\nString query = 'SELECT ' + fields\n    + ' FROM ' + objectName\n    + ' WHERE ' + conditions;\n\n// ⚠️ SECURITY: Use bind variables, not concatenation!\n// ✅ Safe: WHERE Name = :userInput\n// ❌ Unsafe: WHERE Name = \\'' + userInput + '\\''\n// ❌ = SQL Injection vulnerability!\n\nList<Account> results = Database.query(query);"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "SOQL vs SOSL"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Feature",
+            "SOQL",
+            "SOSL"
+          ],
+          "rows": [
+            [
+              "Objects",
+              "One (+ relationships)",
+              "Multiple at once"
+            ],
+            [
+              "Search type",
+              "Exact field match",
+              "Full-text (tokenized)"
+            ],
+            [
+              "In triggers",
+              "✅ Yes",
+              "❌ No"
+            ],
+            [
+              "Use when",
+              "Know exact object/field",
+              "Global search bar"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Section 5",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "DML Operations — Creating, Updating, Deleting Records"
+        },
+        {
+          "kind": "paragraph",
+          "text": "DML (Data Manipulation Language) statements persist changes to the database. Always bulkify — operate on lists, not single records."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Quick recall: DML patterns are insert records;, update records;, delete records;, upsert records External_Id__c;, undelete records;, merge master dupe;."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "6 DML Statements"
+        },
+        {
+          "kind": "code",
+          "code": "// INSERT — create new records\nAccount acc = new Account(Name = 'New Corp');\ninsert acc;\n// acc.Id is now populated!\n\n// UPDATE — modify existing records\nacc.Industry = 'Technology';\nupdate acc;\n\n// UPSERT — insert or update based on external ID\nAccount[] accts = getExternalData();\nupsert accts External_Id__c; // Match on this field\n\n// DELETE — move to Recycle Bin\ndelete acc;\n\n// UNDELETE — restore from Recycle Bin\nundelete acc;\n\n// MERGE — combine duplicate records\nAccount master = [SELECT Id FROM Account WHERE Name = 'Acme'];\nAccount dupe = [SELECT Id FROM Account WHERE Name = 'ACME Corp'];\nmerge master dupe;\n// dupe's children re-parented to master"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Bulkification Pattern"
+        },
+        {
+          "kind": "code",
+          "code": "// ❌ BAD — DML inside loop (governor limit!)\nfor (Contact c : contacts) {\n    c.Status__c = 'Active';\n    update c; // 150 DML limit hit at record 150!\n}\n\n// ✅ GOOD — Collect and execute once\nfor (Contact c : contacts) {\n    c.Status__c = 'Active';\n}\nupdate contacts; // ONE DML for all records"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Database Methods (Partial Success)"
+        },
+        {
+          "kind": "code",
+          "code": "// Database.insert allows partial success\nDatabase.SaveResult[] results = Database.insert(\n    accounts, false // allOrNone = false\n);\n\nfor (Database.SaveResult sr : results) {\n    if (sr.isSuccess()) {\n        System.debug('Inserted: ' + sr.getId());\n    } else {\n        for (Database.Error err : sr.getErrors()) {\n            System.debug('Error: ' + err.getMessage());\n            System.debug('Fields: ' + err.getFields());\n        }\n    }\n}\n\n// vs. standard DML (all or nothing):\n// insert accounts; ← throws exception if ANY fail"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "DML Statement vs Database Method"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Feature",
+            "DML Statement",
+            "Database Method"
+          ],
+          "rows": [
+            [
+              "Partial success",
+              "❌ All or nothing",
+              "✅ Partial allowed"
+            ],
+            [
+              "Error handling",
+              "try/catch",
+              "SaveResult[]"
+            ],
+            [
+              "Syntax",
+              "insert accs;",
+              "Database.insert(accs, false)"
+            ],
+            [
+              "Use when",
+              "Must all succeed together",
+              "Best-effort batch"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Section 6",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Triggers — Automating on Record Changes"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Triggers execute Apex code before or after DML events on records. Always use a handler pattern — never put logic directly in the trigger."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Quick recall: Trigger skeleton = trigger Name on Object(events) { if (Trigger.isBefore) { ... } if (Trigger.isAfter) { ... } }. Then delegate to handler methods by event."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Trigger Syntax & Events"
+        },
+        {
+          "kind": "code",
+          "code": "// AccountTrigger.trigger\ntrigger AccountTrigger on Account (\n    before insert, before update, before delete,\n    after insert, after update, after delete,\n    after undelete\n) {\n    AccountTriggerHandler handler = new AccountTriggerHandler();\n\n    if (Trigger.isBefore) {\n        if (Trigger.isInsert) handler.beforeInsert(Trigger.new);\n        if (Trigger.isUpdate) handler.beforeUpdate(Trigger.new, Trigger.oldMap);\n        if (Trigger.isDelete) handler.beforeDelete(Trigger.old);\n    }\n    if (Trigger.isAfter) {\n        if (Trigger.isInsert) handler.afterInsert(Trigger.new);\n        if (Trigger.isUpdate) handler.afterUpdate(Trigger.new, Trigger.oldMap);\n        if (Trigger.isDelete) handler.afterDelete(Trigger.old);\n    }\n}"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Trigger Context Variables"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Variable",
+            "Description"
+          ],
+          "rows": [
+            [
+              "Trigger.new",
+              "List of NEW records (insert/update)"
+            ],
+            [
+              "Trigger.old",
+              "List of OLD records (update/delete)"
+            ],
+            [
+              "Trigger.newMap",
+              "Map<Id, SObject> of new records"
+            ],
+            [
+              "Trigger.oldMap",
+              "Map<Id, SObject> of old records"
+            ],
+            [
+              "Trigger.isInsert",
+              "Boolean — is this an insert?"
+            ],
+            [
+              "Trigger.isBefore",
+              "Boolean — is this before DML?"
+            ],
+            [
+              "Trigger.size",
+              "Total records in trigger batch"
+            ]
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Handler Pattern (Best Practice)"
+        },
+        {
+          "kind": "code",
+          "code": "public class AccountTriggerHandler {\n\n    public void beforeUpdate(List<Account> newAccs,\n                             Map<Id, Account> oldMap) {\n        List<Account> changedIndustry = new List<Account>();\n\n        for (Account acc : newAccs) {\n            Account old = oldMap.get(acc.Id);\n            // Only process records where field actually changed\n            if (acc.Industry != old.Industry) {\n                changedIndustry.add(acc);\n            }\n        }\n\n        if (!changedIndustry.isEmpty()) {\n            updateRelatedContacts(changedIndustry);\n        }\n    }\n\n    private void updateRelatedContacts(List<Account> accs) {\n        // Bulkified helper logic\n        List<Contact> toUpdate = [\n            SELECT Id, Account.Industry\n            FROM Contact\n            WHERE AccountId IN :accs\n        ];\n        for (Contact c : toUpdate) {\n            c.Industry__c = c.Account.Industry;\n        }\n        update toUpdate;\n    }\n}"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Before vs After — When to Use"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Use Before",
+            "Use After"
+          ],
+          "rows": [
+            [
+              "Validate field values",
+              "Update related/child records"
+            ],
+            [
+              "Set default values",
+              "Send email notifications"
+            ],
+            [
+              "Modify same record (no DML needed!)",
+              "Create audit log records"
+            ],
+            [
+              "Prevent save with addError()",
+              "Call external systems"
+            ]
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Rule: Use before to modify the SAME record (it's free — no extra DML). Use after when you need the Id (insert) or need to modify OTHER records."
+        }
+      ]
+    },
+    {
+      "title": "Section 7",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Trigger Scenarios 1 — Before Insert Defaults & Updates"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Use before insert when values belong on the records being saved. Update the same record; do not insert or update it again."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "1. Email Case defaults"
+        },
+        {
+          "kind": "paragraph",
+          "text": "When Origin = 'Email', set Status to New and Priority to Medium."
+        },
+        {
+          "kind": "code",
+          "code": "for (Case c : newCases) {\n    if (c.Origin == 'Email') {\n        c.Status = 'New';\n        c.Priority = 'Medium';\n    }\n}"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "2. Lead rating"
+        },
+        {
+          "kind": "paragraph",
+          "text": "For Web leads set Rating to Cold; otherwise set Hot."
+        },
+        {
+          "kind": "code",
+          "code": "l.Rating = l.LeadSource == 'Web'\n    ? 'Cold' : 'Hot';"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "6. Media Account rating"
+        },
+        {
+          "kind": "paragraph",
+          "text": "If Industry = 'Media', set Rating to Hot."
+        },
+        {
+          "kind": "code",
+          "code": "if (acc.Industry == 'Media') {\n    acc.Rating = 'Hot';\n}"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "7. Hot Opportunity"
+        },
+        {
+          "kind": "paragraph",
+          "text": "When Amount is greater than 100000, set Description to “Hot Opportunity”."
+        },
+        {
+          "kind": "code",
+          "code": "if (opp.Amount != null\n        && opp.Amount > 100000) {\n    opp.Description = 'Hot Opportunity';\n}"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "8. Copy Billing address"
+        },
+        {
+          "kind": "paragraph",
+          "text": "If Copy Billing checkbox is checked, copy Billing fields to Shipping fields."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "9. Position defaults"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Fill blank Open Date, Min Pay, and Max Pay values with Today, 10000, and 15000."
+        }
+      ]
+    },
+    {
+      "title": "Section 8",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Trigger Scenarios 2 — After Insert Related Records"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Use after insert when child records need parent record Ids or other records must be changed."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "3. Contact for every Account"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Create a Contact for each new Account. Build a list and insert once."
+        },
+        {
+          "kind": "code",
+          "code": "List<Contact> contacts = new List<Contact>();\nfor (Account acc : newAccounts) {\n    contacts.add(new Contact(\n        LastName = acc.Name,\n        AccountId = acc.Id\n    ));\n}\ninsert contacts;"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "4. Banking Account Contact"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Filter Banking Accounts, create matching Contacts, and insert only if the list is not empty."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "5. Contacts by locations"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Create as many Contacts as NumberofLocations__c requests."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Limit warning: validate the field and consider DML row limits; unbounded values can exceed the transaction limit."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "10. Default related Contact"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Create a Contact using the Account Id, Account Name, and phone."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "11. Default related Opportunity"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Create an Opportunity with Account Id, Account Name, Qualification stage, and Today close date."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Bulk pattern"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Collect records in a list, keep SOQL/DML out of loops, and perform one DML statement for the collected records."
+        }
+      ]
+    },
+    {
+      "title": "Section 9",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Trigger Scenarios 3 — Advanced Updates & Event Coverage"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "12. Latest Case Number on Account"
+        },
+        {
+          "kind": "paragraph",
+          "text": "When a Case is created on an Account, collect Account Ids and query each Account's latest Case in a parent query/subquery. Write the CaseNumber to a custom Account field."
+        },
+        {
+          "kind": "code",
+          "code": "Set<Id> accountIds = new Set<Id>();\nfor (Case c : newCases) {\n    if (c.AccountId != null) {\n        accountIds.add(c.AccountId);\n    }\n}\n// Query latest child and update Accounts."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Why after insert: the Case may need to exist before querying its latest relationship result."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "13. Recent Opportunity Amount"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Keep an Account field synchronized with the most recently created Opportunity Amount."
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Event",
+            "Why handle it"
+          ],
+          "rows": [
+            [
+              "Insert",
+              "New Opportunity may become most recent."
+            ],
+            [
+              "Update",
+              "Amount or Account may change."
+            ],
+            [
+              "Delete",
+              "Removed Opportunity may have been the latest."
+            ],
+            [
+              "Undelete",
+              "Restored Opportunity may become latest."
+            ]
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Collect old and new Account Ids for update/reparenting, collect deleted Account Ids, query latest Opportunities, and update Accounts once."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "13-scenario key takeaways"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Use before for same-record defaults/validation.",
+            "Use after when an Id or related-record DML is needed.",
+            "Keep triggers thin and delegate logic to a handler.",
+            "Use collections and one DML statement for bulk operations.",
+            "Check null values and empty collections.",
+            "Cover insert/update/delete/undelete/reparenting when the requirement depends on all changes."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Before changing the scenario"
+        },
+        {
+          "kind": "orderedList",
+          "items": [
+            "Which object and event?",
+            "Before or after?",
+            "Same record or related record?",
+            "What fields can be null?",
+            "How should bulk/large-volume input behave?",
+            "Which DML or SOQL is needed outside loops?"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Section 10",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Governor Limits — The #1 Interview Topic"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Salesforce is multi-tenant — one org's bad code can't bring down others. Governor limits enforce fair resource usage per transaction."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Critical Limits (Synchronous)"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Resource",
+            "Limit"
+          ],
+          "rows": [
+            [
+              "SOQL queries",
+              "100 per transaction"
+            ],
+            [
+              "SOQL rows returned",
+              "50,000 rows"
+            ],
+            [
+              "DML statements",
+              "150 per transaction"
+            ],
+            [
+              "DML rows",
+              "10,000 records"
+            ],
+            [
+              "Callouts",
+              "100 per transaction"
+            ],
+            [
+              "CPU time",
+              "10,000 ms"
+            ],
+            [
+              "Heap size",
+              "6 MB (sync) / 12 MB (async)"
+            ],
+            [
+              "Future calls",
+              "50 per transaction"
+            ]
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Check Limits at Runtime"
+        },
+        {
+          "kind": "code",
+          "code": "System.debug('SOQL queries used: ' +\n    Limits.getQueries() + '/' + Limits.getLimitQueries());\nSystem.debug('DML used: ' +\n    Limits.getDmlStatements() + '/' + Limits.getLimitDmlStatements());\nSystem.debug('CPU time: ' +\n    Limits.getCpuTime() + '/' + Limits.getLimitCpuTime());\nSystem.debug('Heap: ' +\n    Limits.getHeapSize() + '/' + Limits.getLimitHeapSize());"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "How to Avoid Hitting Limits"
+        },
+        {
+          "kind": "code",
+          "code": "// ❌ SOQL inside loop (100 limit)\nfor (Account acc : accounts) {\n    List<Contact> cons = [SELECT Id FROM Contact\n                          WHERE AccountId = :acc.Id];\n}\n\n// ✅ Query ONCE, use Map to organize\nMap<Id, List<Contact>> contactsByAcct = new Map<Id, List<Contact>>();\nfor (Contact c : [SELECT Id, AccountId FROM Contact\n                  WHERE AccountId IN :accounts]) {\n    if (!contactsByAcct.containsKey(c.AccountId)) {\n        contactsByAcct.put(c.AccountId, new List<Contact>());\n    }\n    contactsByAcct.get(c.AccountId).add(c);\n}\n\n// ❌ DML inside loop (150 limit)\nfor (Contact c : contacts) { update c; }\n\n// ✅ Collect all, DML once\nupdate contacts;\n\n// ❌ Multiple queries for same data\nAccount a = [SELECT Name FROM Account WHERE Id = :id];\nAccount b = [SELECT Industry FROM Account WHERE Id = :id];\n\n// ✅ One query, all fields\nAccount a = [SELECT Name, Industry FROM Account WHERE Id = :id];"
+        }
+      ]
+    },
+    {
+      "title": "Section 11",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Collections — List, Set, Map"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Collections are the foundation of bulkified Apex. They help process records efficiently, but governor limits still apply."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Quick recall: List = ordered list, Set = unique values, Map = key-value lookup. Use List for query results, Set for unique IDs, and Map for fast record lookup by Id."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "List — Ordered, Allows Duplicates"
+        },
+        {
+          "kind": "code",
+          "code": "List<String> names = new List<String>();\nnames.add('Alice');\nnames.add('Bob');\nnames.add('Alice'); // Allowed!\nSystem.debug(names[0]); // 'Alice'\nSystem.debug(names.size()); // 3\n\n// SOQL returns a List\nList<Account> accts = [SELECT Name FROM Account];\n\n// Common patterns\nnames.sort(); // Alphabetical\nnames.contains('Alice'); // true\nnames.remove(0); // Remove by index\nList<String> sub = new List<String>(names); // Clone"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Set — Unordered, No Duplicates"
+        },
+        {
+          "kind": "code",
+          "code": "Set<Id> accountIds = new Set<Id>();\naccountIds.add('001XX000003AAA');\naccountIds.add('001XX000003AAA'); // Ignored!\nSystem.debug(accountIds.size()); // 1\n\n// Perfect for: collecting unique IDs\nSet<Id> parentIds = new Set<Id>();\nfor (Contact c : contacts) {\n    parentIds.add(c.AccountId);\n}\n// Use in SOQL: WHERE Id IN :parentIds\n\n// Convert List → Set (remove dupes)\nSet<String> unique = new Set<String>(namesList);"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Map — Key → Value Lookup"
+        },
+        {
+          "kind": "code",
+          "code": "// The MOST important collection in Apex\nMap<Id, Account> acctMap = new Map<Id, Account>(\n    [SELECT Id, Name FROM Account WHERE Id IN :ids]\n);\n// ↑ SOQL result directly into Map! (keys = record Ids)\n\n// O(1) lookup by Id:\nAccount target = acctMap.get(someId);\n\n// Common patterns:\n// 1. Build lookup map from query\nMap<String, Decimal> priceMap = new Map<String, Decimal>();\nfor (Product2 p : products) {\n    priceMap.put(p.ProductCode, p.UnitPrice);\n}\n\n// 2. Group records by parent\nMap<Id, List<Contact>> byAccount = new Map<Id, List<Contact>>();\nfor (Contact c : contacts) {\n    if (!byAccount.containsKey(c.AccountId)) {\n        byAccount.put(c.AccountId, new List<Contact>());\n    }\n    byAccount.get(c.AccountId).add(c);\n}\n\n// 3. Check existence\nif (acctMap.containsKey(targetId)) { ... }\n\n// Map from SOQL (shortcut!)\nMap<Id, Account> m = new Map<Id, Account>(\n    [SELECT Id, Name FROM Account]\n);"
+        }
+      ]
+    },
+    {
+      "title": "Section 12",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Asynchronous Apex — Beyond the Transaction"
+        },
+        {
+          "kind": "paragraph",
+          "text": "When you need higher limits, callouts from triggers, or scheduled processing — use async Apex. Each method has different strengths."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "@future — Simple Async"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Quick recall: @future methods are fire-and-forget. Syntax: public static void methodName(Set<Id> ids) with @future(callout=true) above it."
+        },
+        {
+          "kind": "code",
+          "code": "// Fire-and-forget. No return value. No chaining.\npublic class CalloutService {\n    @future(callout=true)\n    public static void sendToExternal(Set<Id> recordIds) {\n        // Higher limits: 60s timeout, 12MB heap\n        List<Account> accts = [SELECT Name, Phone\n            FROM Account WHERE Id IN :recordIds];\n        // Make HTTP callout...\n    }\n}\n\n// Limitations:\n// - Can't call @future from @future\n// - Can't call from Batch\n// - Parameters: only primitives or collections of primitives\n// - No tracking (fire & forget)"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Queueable — Modern Async"
+        },
+        {
+          "kind": "code",
+          "code": "public class ProcessRecordsJob implements Queueable {\n    private List<Account> accounts;\n\n    public ProcessRecordsJob(List<Account> accts) {\n        this.accounts = accts;\n    }\n\n    public void execute(QueueableContext ctx) {\n        // Process records...\n        // Can chain: enqueue another job\n        if (moreWork) {\n            System.enqueueJob(new ProcessRecordsJob(remaining));\n        }\n    }\n}\n\n// Enqueue:\nId jobId = System.enqueueJob(new ProcessRecordsJob(accts));\n\n// Advantages over @future:\n// ✅ Can pass complex objects (sObjects, custom classes)\n// ✅ Can chain jobs (one after another)\n// ✅ Returns a Job ID for monitoring\n// ✅ Can implement Database.AllowsCallouts"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Batch Apex — Large Data Volumes"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Remember: Collect → Process → Finish. Batch classes always have the same 3 methods: start(), execute(), finish()."
+        },
+        {
+          "kind": "list",
+          "items": [
+            "class MyBatch implements Database.Batchable<SObject>",
+            "public Database.QueryLocator start(Database.BatchableContext bc) { ... }",
+            "public void execute(Database.BatchableContext bc, List<Account> scope) { ... }",
+            "public void finish(Database.BatchableContext bc) { ... }",
+            "Database.executeBatch(new MyBatch(), 200);"
+          ]
+        },
+        {
+          "kind": "code",
+          "code": "public class CleanupBatch implements\n    Database.Batchable<SObject>, Database.Stateful {\n\n    public Integer recordsProcessed = 0; // Stateful!\n\n    // 1. Collect records to process\n    public Database.QueryLocator start(Database.BatchableContext bc) {\n        return Database.getQueryLocator(\n            'SELECT Id FROM Account WHERE LastModifiedDate < LAST_YEAR'\n        );\n    }\n\n    // 2. Process in chunks (default 200)\n    public void execute(Database.BatchableContext bc,\n                        List<Account> scope) {\n        delete scope;\n        recordsProcessed += scope.size();\n    }\n\n    // 3. Finish (send email, chain next batch)\n    public void finish(Database.BatchableContext bc) {\n        System.debug('Processed: ' + recordsProcessed);\n    }\n}\n\n// Execute (200 records per batch by default):\nDatabase.executeBatch(new CleanupBatch(), 200);\n// For callouts: use batch size 1-100"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Batch Mnemonic: class → start → execute → finish → executeBatch. If asked in an interview, write the skeleton first, then fill the query and chunk logic."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "When to Use What"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Method",
+            "Use When",
+            "Limit"
+          ],
+          "rows": [
+            [
+              "@future",
+              "Simple callout from trigger",
+              "50/txn"
+            ],
+            [
+              "Queueable",
+              "Complex processing, chaining",
+              "50/txn"
+            ],
+            [
+              "Batch",
+              "10K+ records, long processes",
+              "50M rows"
+            ],
+            [
+              "Schedulable",
+              "Recurring (hourly/daily)",
+              "100 scheduled"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Section 13",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Exception Handling & Best Practices"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Exception Hierarchy"
+        },
+        {
+          "kind": "code",
+          "code": "// Apex exception types\ntry {\n    insert accounts;\n} catch (DmlException e) {\n    // Specific DML failure\n    System.debug('DML Error: ' + e.getDmlMessage(0));\n    System.debug('Field: ' + e.getDmlFields(0));\n    System.debug('Status: ' + e.getDmlStatusCode(0));\n} catch (QueryException e) {\n    // SOQL failure (no rows, too many rows)\n    System.debug('Query Error: ' + e.getMessage());\n} catch (CalloutException e) {\n    // HTTP callout failure\n    System.debug('Callout Error: ' + e.getMessage());\n} catch (Exception e) {\n    // Catch-all (always last)\n    System.debug('Type: ' + e.getTypeName());\n    System.debug('Message: ' + e.getMessage());\n    System.debug('Stack: ' + e.getStackTraceString());\n} finally {\n    // Always runs (cleanup)\n}"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Custom Exception"
+        },
+        {
+          "kind": "code",
+          "code": "public class ServiceException extends Exception {}\n\n// Usage:\nif (accounts.isEmpty()) {\n    throw new ServiceException('No accounts found for criteria');\n}\n\n// AuraHandledException (for LWC)\nthrow new AuraHandledException('User-friendly message');\n// ↑ This is what LWC error.body.message shows"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Apex Best Practices Checklist"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Bulkify everything — no SOQL/DML inside loops",
+            "One trigger per object — use handler classes",
+            "with sharing by default — security first",
+            "75%+ test coverage — with meaningful assertions",
+            "Use maps for lookups — O(1) vs O(n) loops",
+            "Avoid hardcoded IDs — use Custom Labels/Custom Metadata",
+            "Separation of concerns — Trigger → Handler → Service → Selector",
+            "Null-check everything — prevent NullPointerException",
+            "Limit-aware patterns — check Limits class in long operations",
+            "Meaningful test names — testBulkInsert_200Records_NoErrors"
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Testing Pattern"
+        },
+        {
+          "kind": "code",
+          "code": "@IsTest\nprivate class AccountServiceTest {\n    @TestSetup\n    static void setup() {\n        // Create test data ONCE for all methods\n        List<Account> accts = TestDataFactory.createAccounts(200);\n        insert accts;\n    }\n\n    @IsTest\n    static void testBulkInsert_Success() {\n        // Given\n        List<Account> testAccs = [SELECT Id FROM Account];\n\n        // When\n        Test.startTest();\n        AccountService.processAccounts(testAccs);\n        Test.stopTest(); // Forces async to complete\n\n        // Then\n        List<Account> results = [SELECT Status__c FROM Account];\n        for (Account a : results) {\n            System.assertEquals('Processed', a.Status__c,\n                'Each account should be marked processed');\n        }\n    }\n}"
+        }
+      ]
+    },
+    {
+      "title": "Section 14",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Apex Design Patterns — Enterprise Architecture"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Real-world Salesforce projects use layered architecture. These patterns make code maintainable, testable, and scalable."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Service Layer Pattern"
+        },
+        {
+          "kind": "code",
+          "code": "// Service class: business logic lives HERE\npublic with sharing class OpportunityService {\n\n    public static void closeWonOpportunities(Set<Id> oppIds) {\n        // 1. Validate\n        if (oppIds == null || oppIds.isEmpty()) return;\n\n        // 2. Query (use Selector)\n        List<Opportunity> opps = OpportunitySelector.getByIds(oppIds);\n\n        // 3. Business logic\n        List<Opportunity> toUpdate = new List<Opportunity>();\n        for (Opportunity opp : opps) {\n            if (opp.Amount > 0 && opp.HasProducts__c) {\n                opp.StageName = 'Closed Won';\n                opp.CloseDate = Date.today();\n                toUpdate.add(opp);\n            }\n        }\n\n        // 4. DML (use Unit of Work pattern for complex)\n        if (!toUpdate.isEmpty()) {\n            update toUpdate;\n        }\n    }\n}\n\n// Called from: Trigger, LWC Controller, Batch, Flow"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Selector Pattern"
+        },
+        {
+          "kind": "code",
+          "code": "// Centralize ALL queries for an object\npublic with sharing class OpportunitySelector {\n\n    public static List<Opportunity> getByIds(Set<Id> ids) {\n        return [SELECT Id, Name, StageName, Amount,\n                       CloseDate, HasProducts__c,\n                       Account.Name\n                FROM Opportunity\n                WHERE Id IN :ids];\n    }\n\n    public static List<Opportunity> getOpenByAccount(Id accountId) {\n        return [SELECT Id, Name, Amount, StageName\n                FROM Opportunity\n                WHERE AccountId = :accountId\n                AND IsClosed = false\n                ORDER BY CloseDate ASC];\n    }\n}"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Architecture Layers"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Layer",
+            "Responsibility",
+            "Example"
+          ],
+          "rows": [
+            [
+              "Trigger",
+              "Route events only",
+              "AccountTrigger"
+            ],
+            [
+              "Handler",
+              "Filter changed records",
+              "AccountTriggerHandler"
+            ],
+            [
+              "Service",
+              "Business logic",
+              "AccountService"
+            ],
+            [
+              "Selector",
+              "SOQL queries",
+              "AccountSelector"
+            ],
+            [
+              "Domain",
+              "Record validation",
+              "Accounts (plural)"
+            ],
+            [
+              "Controller",
+              "LWC @AuraEnabled bridge",
+              "AccountController"
+            ]
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Each layer only talks to adjacent layers. Controller → Service → Selector. Never Controller → SOQL directly."
+        }
+      ]
+    },
+    {
+      "title": "Section 15",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Modern Apex Features (2023-2026)"
+        },
+        {
+          "kind": "paragraph",
+          "text": "These features are now GA and widely used in production. Interviewers expect you to know them."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Safe Navigation Operator (?.)"
+        },
+        {
+          "kind": "code",
+          "code": "// BEFORE: Null checks everywhere\nString name = null;\nif (acc != null && acc.Owner != null) {\n    name = acc.Owner.Name;\n}\n\n// AFTER: Safe navigation (Spring '21+)\nString name = acc?.Owner?.Name;\n// Returns null if ANY part is null — no NullPointerException!\n\n// Works with methods too:\nInteger len = myString?.length();\n// Returns null (not exception) if myString is null\n\n// Works with collections:\nString first = myList?.get(0)?.Name;\n\n// Works after query in Apex expressions:\nContact firstContact = [SELECT Account.Name FROM Contact LIMIT 1];\nString accountName = firstContact.Account?.Name;\n\n// Common patterns:\nString msg = error?.body?.message ?? 'Unknown error';\nBoolean isActive = record?.IsActive__c == true;"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Null Coalescing Operator (??)"
+        },
+        {
+          "kind": "code",
+          "code": "// Returns left side if not null, otherwise right side\nString name = inputName ?? 'Default Name';\n// Equivalent to: inputName != null ? inputName : 'Default'\n\n// Chain multiple fallbacks:\nString label = customLabel ?? fieldLabel ?? 'Untitled';\n\n// With safe navigation:\nString city = account?.BillingCity ?? 'No City';\n\n// In assignments:\nInteger count = existingCount ?? 0;"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Switch Statement"
+        },
+        {
+          "kind": "code",
+          "code": "// Clean alternative to long if/else chains\nswitch on stage {\n    when 'Prospecting', 'Qualification' {\n        priority = 'Low';\n    }\n    when 'Proposal', 'Negotiation' {\n        priority = 'Medium';\n    }\n    when 'Closed Won' {\n        priority = 'Completed';\n    }\n    when else {\n        priority = 'Unknown';\n    }\n}\n\n// Switch on SObject type:\nswitch on record {\n    when Account acc {\n        System.debug('Account: ' + acc.Name);\n    }\n    when Contact con {\n        System.debug('Contact: ' + con.Email);\n    }\n    when null {\n        System.debug('Null record');\n    }\n    when else {\n        System.debug('Other type');\n    }\n}\n\n// Switch on Enum:\nswitch on season {\n    when WINTER { return 'Cold'; }\n    when SUMMER { return 'Hot'; }\n    when else { return 'Moderate'; }\n}"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "User Mode Database Operations"
+        },
+        {
+          "kind": "code",
+          "code": "// Explicit user-mode query (available since Spring '23)\nList<Account> accts = [\n    SELECT Name, Phone, Secret_Field__c\n    FROM Account\n    WITH USER_MODE  // Enforces sharing, CRUD, and FLS; access violations can fail the query\n];\n\n// Database class with AccessLevel:\nList<Account> results = Database.query(\n    'SELECT Name FROM Account',\n    AccessLevel.USER_MODE  // Enforces all security\n);\n\n// DML with User Mode:\nDatabase.insert(records, AccessLevel.USER_MODE);\nDatabase.update(records, AccessLevel.USER_MODE);\n\n// Explicit system mode bypasses user CRUD/FLS checks.\n// Record sharing still depends on the class sharing declaration.\nDatabase.query(q, AccessLevel.SYSTEM_MODE);\n\n// Graceful field/object sanitization when stripping is preferred:\nSObjectAccessDecision decision = Security.stripInaccessible(\n    AccessType.READABLE, records\n);\nList<Account> sanitized = decision.getRecords();\n// Fields user lacks FLS for are removed"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Version note: API 67.0+ defaults Apex database operations to user mode and enforces record sharing by default. API 66.0 and earlier default database operations to system mode. Explicitly set access mode and sharing behavior for clarity. Use stripInaccessible() when graceful removal of inaccessible fields is required."
+        }
+      ]
+    },
+    {
+      "title": "Section 16",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Custom Permissions, Labels & Metadata in Apex"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Configuration-driven development — change behavior without code changes."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Custom Permissions"
+        },
+        {
+          "kind": "code",
+          "code": "// Check if current user has a Custom Permission\nBoolean canApprove = FeatureManagement.checkPermission(\n    'Can_Approve_Large_Deals'\n);\n\nif (canApprove) {\n    // User has this permission (via Permission Set)\n    approveRecord(recordId);\n} else {\n    throw new AuraHandledException('Insufficient permissions');\n}\n\n// In LWC — check from client side:\nimport hasPermission from '@salesforce/customPermission/Can_Approve_Large_Deals';\n\n// In template:\n// <template lwc:if={hasPermission}>\n//     <lightning-button label=\"Approve\"></lightning-button>\n// </template>\n\n// Use cases:\n// - Feature flags (enable/disable features per user group)\n// - Role-based UI (show/hide buttons)\n// - Tiered access (Basic vs Premium users)"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Custom Metadata Types in Apex"
+        },
+        {
+          "kind": "code",
+          "code": "// Query CMT records (NO SOQL governor limit cost!)\nList<Validation_Rule__mdt> rules =\n    Validation_Rule__mdt.getAll().values();\n\n// Or query specific records:\nList<Validation_Rule__mdt> rules = [\n    SELECT Field_Name__c, Error_Message__c,\n           Expression__c, Is_Active__c\n    FROM Validation_Rule__mdt\n    WHERE Is_Active__c = true\n    AND Object_Name__c = 'Account'\n];\n// ↑ This does NOT count against 100 SOQL limit!\n\n// Use for:\n// - Configuration (field mappings, validation rules)\n// - Feature toggles (enable/disable per org)\n// - Integration endpoints (URLs per environment)\n// - App settings (no hardcoded values)\n\n// Custom Labels in Apex:\nString msg = System.Label.Error_Required_Field;\n// Automatically translated per user's language"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Apex Features & Version Notes"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Feature",
+            "Version",
+            "Description"
+          ],
+          "rows": [
+            [
+              "?. operator",
+              "Spring '21",
+              "Safe navigation — no NullPointerException"
+            ],
+            [
+              "?? operator",
+              "Winter '24",
+              "Null coalescing — default values"
+            ],
+            [
+              "USER_MODE",
+              "Spring '23",
+              "Enforce FLS/CRUD/Sharing in queries"
+            ],
+            [
+              "User-mode defaults",
+              "API 67.0+",
+              "Database operations and class sharing default to user enforcement; older API versions differ"
+            ],
+            [
+              "Assert class",
+              "Spring '23",
+              "Assert.areEqual() adds a dedicated assertion API; System.assertEquals() remains supported"
+            ],
+            [
+              "Set literals",
+              "Spring '24",
+              "Set<String> s = {'a', 'b', 'c'};"
+            ],
+            [
+              "Multi-currency SOQL",
+              "Summer '24",
+              "convertCurrency() in SOQL"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Section 17",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Apex Practice Problems"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Practice makes experts. Take your Apex journey to the next level with a growing collection of Apex practice problems!"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "ApexSandbox"
+        },
+        {
+          "kind": "paragraph",
+          "text": "It's easy and free. Log in with a Salesforce Developer Edition (sign up on developer.salesforce.com/signup) and start knocking out problems!"
+        },
+        {
+          "kind": "paragraph",
+          "text": "https://www.apexsandbox.io/"
+        },
+        {
+          "kind": "paragraph",
+          "text": "CampApex: https://www.campapex.org/"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "CodeSteps.dev | Zero Coding Experience?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "I just launched CodeSteps.dev, free interactive programming lessons for complete beginners. CodeSteps.dev focuses on JavaScript, the language used by Lightning Web Components."
         }
       ]
     }

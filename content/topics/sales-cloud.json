@@ -1,13 +1,263 @@
 {
-  "title": "Redirecting…",
+  "title": "Sales Cloud",
   "sourcePage": "sales-cloud.html",
   "sections": [
     {
       "title": "Section 1",
       "blocks": [
         {
+          "kind": "heading",
+          "level": 1,
+          "text": "Sales Cloud"
+        },
+        {
           "kind": "paragraph",
-          "text": "Loading the current guide…"
+          "text": "Sales automation for lead management, opportunities, and revenue forecasting."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Start with the data model, then move to process flow, pricing, and forecasting."
+        }
+      ]
+    },
+    {
+      "title": "Section 2",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Sales Cloud Data Model"
+        },
+        {
+          "kind": "paragraph",
+          "text": "The core Sales Cloud objects model the revenue lifecycle. Understanding these relationships is essential for any Salesforce developer."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Core Objects"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Lead — prospect before qualification.",
+            "Account — company or partner record.",
+            "Contact — person linked to an account.",
+            "Opportunity — potential revenue deal.",
+            "Product — catalog item sold through Opportunity."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Relationships"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Object",
+            "Relationship"
+          ],
+          "rows": [
+            [
+              "Contact",
+              "Lookup to Account"
+            ],
+            [
+              "Opportunity",
+              "Lookup to Account"
+            ],
+            [
+              "OpportunityLineItem",
+              "Master-detail to Opportunity, lookup to Product"
+            ],
+            [
+              "Quote",
+              "Lookup to Opportunity"
+            ],
+            [
+              "PricebookEntry",
+              "Lookup to Price Book and Product"
+            ]
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Sales Cloud Rules"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Leads are converted into Account/Contact/Opportunity.",
+            "Opportunities use Stage and Probability to track progress.",
+            "Products are attached to Opportunities via OpportunityLineItems.",
+            "Price Books manage standard and custom pricing."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Section 3",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Lead Conversion Flow"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Lead conversion is the gateway from marketing to sales. Know which fields carry over and what can be automatically created."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Convert Lead"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Create Account and Contact from Lead.",
+            "Create Opportunity optionally.",
+            "Map Lead fields to Account/Contact/Opportunity fields.",
+            "Retain history via Lead History and Activities."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Developer Notes"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Use Database.LeadConvert for automation.",
+            "Custom mapping happens in Lead Field Mapping.",
+            "Ensure required Account/Contact fields are populated.",
+            "Converted leads are read-only for most users; users with the appropriate permission can edit converted leads."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Common Interview Points"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Explain when to convert a lead manually vs automatically.",
+            "Mention how lead assignment rules and queues work first.",
+            "Campaign history is associated with the converted Contact; Opportunity campaign attribution depends on conversion and campaign configuration."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Section 4",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Product, Price Book, Quote"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Sales Cloud pricing objects determine how products and discounts appear on opportunities and quotes."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Products & Price Books"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Product defines the item or service.",
+            "Price Book groups prices; standard price book is required.",
+            "PricebookEntry links a product to a price book.",
+            "Opportunities use price book entries to create line items."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Quote Process"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Create a quote from an opportunity.",
+            "Sync quote line items with opportunity line items.",
+            "Generate PDF quote documents.",
+            "Use quote templates for consistent formatting."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Salesforce Rules"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Opportunity line items must use the opportunity's price book.",
+            "To add a product to a new line item, the product and its price book entry must be active.",
+            "Quote sync updates mapped Opportunity fields from the synced quote; review field mappings and sync direction."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Section 5",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Forecasting and Sales Operations"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Forecasting turns opportunity data into predictable revenue. Understand the difference between collaborative and custom forecasts."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Forecast Basics"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Forecast categories map to opportunity stages.",
+            "Commit types: commit, best case, pipeline.",
+            "Forecasts can be by owner, product family, or territory.",
+            "Forecast adjustments allow manual overrides."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Sales Processes"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Sales process defines which opportunity stages are available.",
+            "Record types can use different page layouts per process.",
+            "Validation rules enforce stage-specific requirements."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Developer checklist"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Use Apex or Flow to update quotes when opportunity changes.",
+            "Protect forecast fields with field level security.",
+            "Use custom objects only when standard product/opportunity model isn't sufficient."
+          ]
         }
       ]
     }

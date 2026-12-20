@@ -1,13 +1,350 @@
 {
-  "title": "Redirecting…",
+  "title": "Visualforce",
   "sourcePage": "visualforce.html",
   "sections": [
     {
       "title": "Section 1",
       "blocks": [
         {
+          "kind": "heading",
+          "level": 1,
+          "text": "Visualforce"
+        },
+        {
           "kind": "paragraph",
-          "text": "Loading the current guide…"
+          "text": "Server-Side Rendered UI Framework"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Legacy but still used — PDF generation, email templates, complex overrides, Experience Cloud"
+        }
+      ]
+    },
+    {
+      "title": "Section 2",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Syntax First, Then Example"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Visualforce feels easier once you remember the basic page structure. Start with the page tag, then add the markup and controller binding."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Visualforce page structure"
+        },
+        {
+          "kind": "code",
+          "code": "<apex:page standardController=\"Account\">\n    <apex:pageBlock title=\"Account Details\">\n        <apex:outputField value=\"{!Account.Name}\"/>\n    </apex:pageBlock>\n</apex:page>"
+        },
+        {
+          "kind": "paragraph",
+          "text": "The page starts with apex:page, then you place sections and fields inside it."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Expression syntax pattern"
+        },
+        {
+          "kind": "code",
+          "code": "{!Account.Name}\n{!Account.Contacts.size}\n{!IF(condition, 'Yes', 'No')}"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Remember that Visualforce expressions use {! ... } and that they bind data from the page or controller."
+        }
+      ]
+    },
+    {
+      "title": "Section 3",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Visualforce Fundamentals"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Visualforce is a tag-based markup language similar to HTML/JSP. Pages run on the Salesforce server and render HTML to the browser. Still relevant for PDF generation, email templates, and legacy maintenance."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Your First Visualforce Page"
+        },
+        {
+          "kind": "code",
+          "code": "<apex:page standardController=\"Account\">\n    <apex:pageBlock title=\"Account Details\">\n        <apex:pageBlockSection columns=\"2\">\n            <apex:outputField value=\"{!Account.Name}\"/>\n            <apex:outputField value=\"{!Account.Industry}\"/>\n            <apex:outputField value=\"{!Account.Phone}\"/>\n            <apex:outputField value=\"{!Account.AnnualRevenue}\"/>\n        </apex:pageBlockSection>\n    </apex:pageBlock>\n\n    <!-- Related Contacts -->\n    <apex:pageBlock title=\"Contacts\">\n        <apex:pageBlockTable value=\"{!Account.Contacts}\" var=\"c\">\n            <apex:column value=\"{!c.FirstName}\"/>\n            <apex:column value=\"{!c.LastName}\"/>\n            <apex:column value=\"{!c.Email}\"/>\n        </apex:pageBlockTable>\n    </apex:pageBlock>\n</apex:page>"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Access at: /apex/PageName?id=001XX000003ABC"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "VF vs LWC — When to Use VF"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Use Visualforce For",
+            "Use LWC For"
+          ],
+          "rows": [
+            [
+              "PDF generation (renderAs=\"pdf\")",
+              "Modern interactive UI"
+            ],
+            [
+              "Email templates (rich HTML)",
+              "Record pages & app builder"
+            ],
+            [
+              "Complex page overrides (legacy)",
+              "Mobile & tablet apps"
+            ],
+            [
+              "Inline editing pages",
+              "Real-time reactive UX"
+            ],
+            [
+              "Sites/Experience Cloud (legacy)",
+              "Modern Experience Cloud"
+            ]
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Architecture"
+        },
+        {
+          "kind": "code",
+          "code": "// How VF works:\n// 1. Browser requests /apex/MyPage?id=001XX\n// 2. Server finds the VF page markup\n// 3. Server calls the Controller to get data\n// 4. Server renders HTML (server-side!)\n// 5. HTML sent to browser (no client JS needed)\n\n// Key difference from LWC:\n// VF = Server-rendered (like PHP/JSP)\n// LWC = Client-rendered (like React/Angular)\n\n// Expression syntax: {!expression}\n{!Account.Name}              // Field value\n{!Account.Contacts.size}     // Collection size\n{!YEAR(TODAY())}             // Formula function\n{!IF(isAdmin, 'Yes', 'No')} // Conditional\n{!URLFOR($Resource.MyZip, 'img/logo.png')} // Static resource"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Key Components Reference"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Component",
+            "Purpose"
+          ],
+          "rows": [
+            [
+              "apex:page",
+              "Top-level container (required)"
+            ],
+            [
+              "apex:pageBlock",
+              "Styled section with header"
+            ],
+            [
+              "apex:form",
+              "HTML form for input"
+            ],
+            [
+              "apex:inputField",
+              "Auto-renders correct input type"
+            ],
+            [
+              "apex:outputField",
+              "Display field (formatted)"
+            ],
+            [
+              "apex:pageBlockTable",
+              "Data table with auto-columns"
+            ],
+            [
+              "apex:commandButton",
+              "Button that calls controller"
+            ],
+            [
+              "apex:actionFunction",
+              "JS-callable Apex method"
+            ],
+            [
+              "apex:repeat",
+              "Loop/iteration in markup"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Section 4",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Visualforce Controllers"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Controllers provide data and handle actions. Choose between Standard, Custom, and Extensions based on your needs."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Standard Controller (Zero Code)"
+        },
+        {
+          "kind": "code",
+          "code": "<!-- Uses built-in Account controller -->\n<apex:page standardController=\"Account\">\n    <!-- Automatically gets record from URL ?id=xxx -->\n    <p>{!Account.Name}</p>\n\n    <!-- Built-in actions: -->\n    <apex:form>\n        <apex:commandButton action=\"{!save}\" value=\"Save\"/>\n        <apex:commandButton action=\"{!edit}\" value=\"Edit\"/>\n        <apex:commandButton action=\"{!delete}\" value=\"Delete\"/>\n        <apex:commandButton action=\"{!cancel}\" value=\"Cancel\"/>\n    </apex:form>\n</apex:page>\n\n<!-- Standard List Controller (for list views) -->\n<apex:page standardController=\"Account\" recordSetVar=\"accounts\">\n    <apex:pageBlockTable value=\"{!accounts}\" var=\"a\">\n        <apex:column value=\"{!a.Name}\"/>\n    </apex:pageBlockTable>\n    <!-- Built-in pagination: -->\n    <apex:commandLink action=\"{!next}\" value=\"Next\"/>\n    <apex:commandLink action=\"{!previous}\" value=\"Prev\"/>\n</apex:page>"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Custom Controller (Full Control)"
+        },
+        {
+          "kind": "code",
+          "code": "<!-- Page references the controller -->\n<apex:page controller=\"AccountSearchController\">\n    <apex:form>\n        <apex:inputText value=\"{!searchTerm}\"/>\n        <apex:commandButton value=\"Search\"\n                           action=\"{!doSearch}\"\n                           reRender=\"results\"/>\n    </apex:form>\n    <apex:outputPanel id=\"results\">\n        <apex:pageBlockTable value=\"{!results}\" var=\"a\">\n            <apex:column value=\"{!a.Name}\"/>\n        </apex:pageBlockTable>\n    </apex:outputPanel>\n</apex:page>"
+        },
+        {
+          "kind": "code",
+          "code": "// Apex Controller class\npublic with sharing class AccountSearchController {\n    public String searchTerm { get; set; }\n    public List<Account> results { get; set; }\n\n    public AccountSearchController() {\n        results = new List<Account>();\n    }\n\n    public void doSearch() {\n        String term = '%' + String.escapeSingleQuotes(searchTerm) + '%';\n        results = [SELECT Name, Industry, Phone\n                   FROM Account\n                   WHERE Name LIKE :term\n                   LIMIT 50];\n    }\n\n    // Page navigation\n    public PageReference goToRecord() {\n        return new PageReference('/' + selectedId);\n    }\n}"
+        }
+      ]
+    },
+    {
+      "title": "Section 5",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Controller Extensions & Advanced Patterns"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Controller Extension (Best of Both)"
+        },
+        {
+          "kind": "code",
+          "code": "<!-- Gets standard controller + custom logic -->\n<apex:page standardController=\"Account\"\n           extensions=\"AccountExtension\">\n    <p>{!Account.Name}</p>\n    <p>Custom Data: {!relatedOpportunityCount}</p>\n    <apex:commandButton value=\"Custom Action\"\n                       action=\"{!doCustomAction}\"/>\n</apex:page>"
+        },
+        {
+          "kind": "code",
+          "code": "// Extension class — augments standard controller\npublic with sharing class AccountExtension {\n    private final Account acct;\n\n    // MUST have this constructor signature\n    public AccountExtension(ApexPages.StandardController std) {\n        this.acct = (Account) std.getRecord();\n    }\n\n    public Integer getRelatedOpportunityCount() {\n        return [SELECT COUNT() FROM Opportunity\n                WHERE AccountId = :acct.Id];\n    }\n\n    public PageReference doCustomAction() {\n        // Custom logic here\n        acct.Status__c = 'Reviewed';\n        update acct;\n        ApexPages.addMessage(new ApexPages.Message(\n            ApexPages.Severity.CONFIRM, 'Account reviewed!'));\n        return null; // Stay on same page\n    }\n}"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "PDF Generation (VF's Killer Feature)"
+        },
+        {
+          "kind": "code",
+          "code": "<!-- Render entire page as PDF -->\n<apex:page standardController=\"Account\"\n           renderAs=\"pdf\"\n           applyBodyTag=\"false\">\n    <head>\n        <style>\n            body { font-family: Arial, sans-serif; }\n            .header { background: #003366; color: white;\n                      padding: 20px; }\n            table { width: 100%; border-collapse: collapse; }\n            td { border: 1px solid #ddd; padding: 8px; }\n        </style>\n    </head>\n    <body>\n        <div class=\"header\">\n            <h1>Invoice: {!Account.Name}</h1>\n            <p>Date: {!TODAY()}</p>\n        </div>\n        <table>\n            <apex:repeat value=\"{!Account.Opportunities}\" var=\"opp\">\n                <tr>\n                    <td>{!opp.Name}</td>\n                    <td>{!opp.Amount}</td>\n                </tr>\n            </apex:repeat>\n        </table>\n    </body>\n</apex:page>\n\n// Generate PDF from Apex:\nPageReference pdf = Page.InvoicePdf;\npdf.getParameters().put('id', accountId);\nBlob pdfBlob = pdf.getContentAsPDF();"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "VF Security Essentials"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "CRUD/FLS — Standard controller respects automatically; custom controller must check manually",
+            "XSS Prevention — Use {!HTMLENCODE(value)} or {!JSENCODE(value)} for user input",
+            "CSRF — Built-in ViewState token protects forms automatically",
+            "Sharing — Custom controllers should use with sharing",
+            "Output Encoding — <apex:outputText escape=\"true\"/> (default)"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Section 6",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Visualforce in Lightning Experience"
+        },
+        {
+          "kind": "paragraph",
+          "text": "VF pages can still run in Lightning but with limitations. Know how to embed them and when to migrate."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Embedding VF in Lightning"
+        },
+        {
+          "kind": "code",
+          "code": "<!-- Enable SLDS styling when desired; this doesn't control whether the page runs in Lightning -->\n<apex:page lightningStylesheets=\"true\">\n    <!-- Applies SLDS styling to this Visualforce page -->\n</apex:page>\n\n<!-- 2. Place on Lightning page via App Builder -->\n<!-- Drag \"Visualforce\" component -->\n<!-- Select your page, set height -->\n\n<!-- 3. VF in Lightning Tab -->\n<!-- Setup → Tabs → Visualforce Tabs -->\n\n<!-- 4. VF as Quick Action -->\n<!-- Object → Buttons & Actions → New Action -->\n<!-- Type: Visualforce, select page -->\n\n<!-- 5. Communication: VF → Lightning -->\n<script>\n    // Fire Lightning event from VF\n    var lexOrigin = 'https://myDomain.lightning.force.com';\n    parent.postMessage({\n        type: 'recordUpdated',\n        recordId: '{!Account.Id}'\n    }, lexOrigin);\n</script>"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "VF Limitations in Lightning"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "iFrame — VF pages render inside an iframe (limited communication)",
+            "No $A — Aura framework not available in VF",
+            "JavaScript remoting — Still works but prefer LWC",
+            "ViewState limit — 170KB (watch complex pages)",
+            "No shadow DOM — CSS leaks possible",
+            "Mobile — Limited mobile support vs LWC"
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Migration Path: VF → LWC"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "VF Pattern",
+            "LWC Equivalent"
+          ],
+          "rows": [
+            [
+              "apex:inputField",
+              "lightning-input-field"
+            ],
+            [
+              "apex:pageBlockTable",
+              "lightning-datatable"
+            ],
+            [
+              "apex:commandButton",
+              "lightning-button + handler"
+            ],
+            [
+              "apex:actionFunction",
+              "imperative Apex call"
+            ],
+            [
+              "{!field} merge",
+              "{property} binding"
+            ],
+            [
+              "reRender",
+              "Reactive properties (automatic)"
+            ],
+            [
+              "ViewState",
+              "Not needed (client-side state)"
+            ],
+            [
+              "Controller getter",
+              "@wire / imperative Apex"
+            ]
+          ]
         }
       ]
     }
