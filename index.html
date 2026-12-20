@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="A modern Salesforce developer study guide navigation hub.">
     <title>Salesforce Developer Study Guide</title>
+    <script src="guide-config.js"></script>
     <style>
         :root {
             --page: #07111f;
@@ -239,9 +240,19 @@
 
     <script>
         async function loadGuideConfig() {
-            const response = await fetch('guide-config.json', { cache: 'no-store' });
-            if (!response.ok) throw new Error('Unable to load guide-config.json');
-            return response.json();
+            if (location.protocol !== 'file:' && window.GUIDE_CONFIG === undefined) {
+                const response = await fetch('guide-config.json', { cache: 'no-store' });
+                if (!response.ok) throw new Error('Unable to load guide-config.json');
+                return response.json();
+            }
+            if (location.protocol !== 'file:') {
+                try {
+                    const response = await fetch('guide-config.json', { cache: 'no-store' });
+                    if (response.ok) return response.json();
+                } catch (error) {}
+            }
+            if (window.GUIDE_CONFIG) return window.GUIDE_CONFIG;
+            throw new Error('Guide configuration is unavailable.');
         }
 
         function renderElement(tag, className, text) {
