@@ -428,6 +428,11 @@
           "text": "Triggers — Automating on Record Changes"
         },
         {
+          "kind": "diagram",
+          "caption": "Visual Guide: Before Trigger vs. After Trigger (When to Use Which)",
+          "svg": "<svg viewBox=\"0 0 760 185\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"Inter,Segoe UI,sans-serif\">\n  <rect x=\"18\" y=\"18\" width=\"348\" height=\"148\" rx=\"12\" fill=\"#1e293b\" stroke=\"#4dd9cb\" stroke-width=\"1.8\"/>\n  <text x=\"192\" y=\"44\" fill=\"#4dd9cb\" font-size=\"14\" font-weight=\"700\" text-anchor=\"middle\">BEFORE TRIGGER (before insert / update)</text>\n  <text x=\"192\" y=\"70\" fill=\"#e2e8f0\" font-size=\"11.5\" text-anchor=\"middle\">Runs BEFORE record is saved to database</text>\n  <text x=\"192\" y=\"96\" fill=\"#86efac\" font-size=\"11.5\" font-weight=\"600\" text-anchor=\"middle\">✓ Modify fields on Trigger.new directly (NO DML needed!)</text>\n  <text x=\"192\" y=\"118\" fill=\"#86efac\" font-size=\"11.5\" font-weight=\"600\" text-anchor=\"middle\">✓ Validate &amp; block save via record.addError()</text>\n  <text x=\"192\" y=\"144\" fill=\"#f07178\" font-size=\"11\" text-anchor=\"middle\">✗ Record Id is NULL on before insert</text>\n\n  <rect x=\"394\" y=\"18\" width=\"348\" height=\"148\" rx=\"12\" fill=\"#1e293b\" stroke=\"#bc8cff\" stroke-width=\"1.8\"/>\n  <text x=\"568\" y=\"44\" fill=\"#bc8cff\" font-size=\"14\" font-weight=\"700\" text-anchor=\"middle\">AFTER TRIGGER (after insert / update / delete)</text>\n  <text x=\"568\" y=\"70\" fill=\"#e2e8f0\" font-size=\"11.5\" text-anchor=\"middle\">Runs AFTER record is saved (Record Id exists!)</text>\n  <text x=\"568\" y=\"96\" fill=\"#86efac\" font-size=\"11.5\" font-weight=\"600\" text-anchor=\"middle\">✓ Create/Update RELATED records (Child Contacts, Tasks)</text>\n  <text x=\"568\" y=\"118\" fill=\"#86efac\" font-size=\"11.5\" font-weight=\"600\" text-anchor=\"middle\">✓ Read system fields (Id, CreatedDate) &amp; fire Async Apex</text>\n  <text x=\"568\" y=\"144\" fill=\"#f07178\" font-size=\"11\" text-anchor=\"middle\">✗ Trigger.new is READ-ONLY (modifying throws exception)</text>\n</svg>"
+        },
+        {
           "kind": "paragraph",
           "text": "Triggers execute Apex code before or after DML events on records. Always use a handler pattern — never put logic directly in the trigger."
         },
