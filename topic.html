@@ -107,7 +107,15 @@
             (config.sections || []).forEach((section, index) => {
                 const node = document.createElement('section');
                 node.className = 'topic-section';
-                if (section.kind === 'html') node.innerHTML = section.html || '';
+                if (section.kind === 'html') {
+                    node.innerHTML = section.html || '';
+                    node.querySelectorAll('a[href]').forEach(link => {
+                        const href = link.getAttribute('href');
+                        if (href && !href.startsWith('http') && !href.startsWith('#') && !href.startsWith('mailto:')) {
+                            link.target = '_self';
+                        }
+                    });
+                }
                 else node.textContent = section.text || '';
                 if (!node.textContent.trim() && !node.innerHTML.trim()) return;
                 mount.appendChild(node);

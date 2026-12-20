@@ -49,3 +49,12 @@ Available topic IDs are: `agentforce`, `apex`, `flow`, `integration`, `lwc`,
 To edit a guide, use the **Edit content** button on the topic reader or open its JSON file
 in GitHub's editor. The JSON currently uses `html` sections for migrated guide content;
 structured block kinds can be added over time without changing the reader shell.
+
+## Content synchronization
+
+`content/topics/*.json` is authoritative for static topic-reader pages. Legacy `.html`
+guide pages may remain for compatibility, but they must not be edited as a second source of
+truth. When content is updated, edit the matching topic JSON and not the legacy HTML page.
+
+Run `python extract_topic_content.py` only for a deliberate re-import from legacy HTML.
+Re-importing overwrites existing topic JSON, so normally edit JSON directly.
