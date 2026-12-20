@@ -3,20 +3,47 @@
   "sourcePage": "visualforce.html",
   "sections": [
     {
-      "title": "Section 1",
+      "title": "Roadmap Overview & Plain-English Glossary",
       "blocks": [
         {
           "kind": "heading",
           "level": 1,
-          "text": "Visualforce"
+          "text": "Visualforce — Legacy UI Guide"
         },
         {
           "kind": "paragraph",
-          "text": "Server-Side Rendered UI Framework"
+          "text": "Visualforce is Salesforce's older, server-rendered UI framework using XML-like markup (<apex:page>, <apex:form>). For all new UI development, Salesforce recommends Lightning Web Components (LWC)—so treat this guide as maintenance and migration knowledge."
         },
         {
-          "kind": "paragraph",
-          "text": "Legacy but still used — PDF generation, email templates, complex overrides, Experience Cloud"
+          "kind": "callout",
+          "text": "Beginner Tip: You do NOT need to learn Visualforce before LWC. Learn LWC Step-by-Step Lessons first, then read Visualforce so you can maintain legacy org pages, render PDFs (renderAs='pdf'), or answer migration questions in interviews."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Plain-English Glossary (Before You Begin)"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "MVC (Model-View-Controller): Model = Salesforce Objects, View = Visualforce page (.vfp), Controller = Apex class handling button clicks and data.",
+            "Standard Controller: Built-in Salesforce controller for any object (e.g., standardController='Account') giving free Save/Edit/Delete actions without writing Apex.",
+            "Custom Controller vs. Controller Extension: A Custom Controller replaces standard logic completely (runs in system mode by default unless 'with sharing' is specified); an Extension adds custom methods on top of a Standard Controller.",
+            "View State: Hidden serialized page data sent between browser and server on every postback (capped at 170KB—use the 'transient' keyword in Apex to keep it small)."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "What You'll Learn (Sections 2–6)"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Sections 2–3: Visualforce page syntax, tags, and core fundamentals.",
+            "Sections 4–5: Standard Controllers, Custom Controllers, and Controller Extensions.",
+            "Section 6: Running Visualforce inside Lightning Experience and migrating to LWC."
+          ]
         }
       ]
     },

@@ -1,22 +1,35 @@
 {
-  "title": "Lightning Web Components",
+  "title": "LWC Reference & Interview Q&A",
   "sourcePage": "lwc.html",
   "sections": [
     {
-      "title": "Section 1",
+      "title": "Roadmap Overview & How to Use",
       "blocks": [
         {
           "kind": "heading",
           "level": 1,
-          "text": "⚡ Lightning Web Components"
+          "text": "LWC Reference & Interview Q&A (80-Section Deep Dive)"
         },
         {
           "kind": "paragraph",
-          "text": "Complete beginner-to-advanced learning path"
+          "text": "This is your comprehensive enterprise Lightning Web Components reference manual and interview Q&A bank—covering architecture, decorators, LMS, Lightning Data Service, Custom DataTables, GraphQL wire adapter, Jest unit testing, security, and performance."
         },
         {
-          "kind": "paragraph",
-          "text": "Click a section badge to jump • Use ← → to navigate • ☰ for table of contents"
+          "kind": "callout",
+          "text": "New to LWC? Start with 'LWC Step-by-Step Lessons' (under Development Guides) first! That guide teaches ES6+, LWC basics, @wire/LDS, Thumb Rules, and 5 hands-on org builds in 11 bite-sized lessons. Come back here when you want deep-dive enterprise patterns or rapid interview Q&A drills."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "How to Navigate These 80 Sections"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Sections 2–15: Core LWC structure, JS/HTML/CSS rules, environment setup, Hello World, and Parent-Child basics.",
+            "Sections 16–45: Decorators, Lifecycle Hooks, Event Propagation, LMS, @wire, Imperative Apex, Navigation, and LDS.",
+            "Sections 46–80: Enterprise patterns (Custom DataTable, GraphQL, Jest testing, Shadow DOM, security) and Interview Q&A drills."
+          ]
         }
       ]
     },

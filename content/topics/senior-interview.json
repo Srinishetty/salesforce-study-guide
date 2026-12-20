@@ -1,5 +1,5 @@
 {
-  "title": "Senior Developer Interview",
+  "title": "Senior Scenarios",
   "sourcePage": "senior-interview.html",
   "sections": [
     {
@@ -9,6 +9,10 @@
           "kind": "heading",
           "level": 2,
           "text": "Round 1: Technical Deep Dive"
+        },
+        {
+          "kind": "callout",
+          "text": "How to use this guide: Designed for 3–6+ year Salesforce Developer interviews. Frame every answer using Situation → Architecture Trade-Offs (Flow vs. Apex, Sync vs. Async, Sharing/Limits) → Measurable Result."
         },
         {
           "kind": "paragraph",

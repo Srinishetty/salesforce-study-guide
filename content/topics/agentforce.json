@@ -3,16 +3,48 @@
   "sourcePage": "agentforce.html",
   "sections": [
     {
-      "title": "Section 1",
+      "title": "Roadmap Overview & Plain-English Glossary",
       "blocks": [
         {
           "kind": "heading",
           "level": 1,
-          "text": "Agentforce"
+          "text": "Agentforce — Autonomous AI Agents on Salesforce"
         },
         {
           "kind": "paragraph",
-          "text": "Designing trusted conversational agents that reason over enterprise context and perform business actions."
+          "text": "Agentforce is Salesforce's platform for building autonomous AI agents that can understand customer or employee requests, reason through multi-step tasks, and take real actions in Salesforce using Flows, Apex, and Prompt Templates."
+        },
+        {
+          "kind": "callout",
+          "text": "Beginner Tip: Learn Salesforce Objects, Flow, and Apex basics before building Agentforce actions—because Agentforce agents execute your existing Flows and Invocable Apex under the hood."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Plain-English Glossary (Before You Begin)"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Agent: An autonomous AI assistant configured with a specific job, guardrails, and tools (unlike a rigid scripted chatbot).",
+            "Topic: A category of jobs an agent can handle (e.g., 'Order Management' or 'Case Escalation'), along with natural-language instructions and scope boundaries.",
+            "Action: The actual tool the agent invokes to get data or make changes—backed by a Salesforce Flow, Invocable Apex class, or Prompt Template.",
+            "Atlas Reasoning Engine: The brain of Agentforce that evaluates a user's request, selects the right Topic, plans which Actions to run, checks results, and responds.",
+            "Grounding (RAG) & Einstein Trust Layer: Grounding feeds real Salesforce/Data Cloud records into the LLM so answers stay accurate; the Trust Layer masks PII, blocks prompt injection, and enforces zero data retention."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "What You'll Learn (22 Sections)"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Sections 2–6: Zero-to-Hero intro, what Agentforce is, how agents are created, and runtime flow.",
+            "Sections 7–12: Building blocks—Topics, Intent Routing, Actions, Grounding/Retrieval, and Trust/Guardrails.",
+            "Sections 13–22: Testing, observability, enterprise architecture, and real-world Agentforce patterns."
+          ]
         }
       ]
     },

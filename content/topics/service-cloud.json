@@ -3,20 +3,49 @@
   "sourcePage": "service-cloud.html",
   "sections": [
     {
-      "title": "Section 1",
+      "title": "Roadmap Overview & Plain-English Glossary",
       "blocks": [
         {
           "kind": "heading",
           "level": 1,
-          "text": "Service Cloud"
+          "text": "Service Cloud — Complete Guide"
         },
         {
           "kind": "paragraph",
-          "text": "Customer support automation for cases, knowledge, and service operations."
+          "text": "Service Cloud is Salesforce's customer support and helpdesk platform. It helps support agents receive customer issues from email, phone, chat, or web forms, route them to the right team, and resolve them within agreed service timelines."
         },
         {
-          "kind": "paragraph",
-          "text": "Focus on case lifecycle, queue routing, knowledge search, and service metrics."
+          "kind": "callout",
+          "text": "Beginner Tip: Think of Sales Cloud as 'winning the customer' and Service Cloud as 'supporting the customer after the sale.' The central object here is the Case."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Plain-English Glossary (Before You Begin)"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Case: A customer support ticket tracking a question, bug, or complaint from creation to resolution.",
+            "SLA & Entitlements: Service Level Agreements—rules that define how fast your team must respond or resolve a Case (e.g., 4-hour response for Platinum customers).",
+            "Service Console: A split-screen, tabbed workspace built so support agents can view multiple Cases, customer history, and Knowledge articles without switching browser tabs.",
+            "Knowledge Base: A searchable library of help articles that agents attach to Cases or customers read on self-service portals.",
+            "Omni-Channel: Salesforce's automatic work-routing engine that pushes incoming Cases, chats, or calls to the right available agent based on skills and capacity."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "What You'll Learn (Sections 2–5)"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Section 2: Case Management Essentials (Assignment, Auto-Response, and Escalation Rules).",
+            "Section 3: Service Console & Agent Productivity tools (Macros, Quick Text).",
+            "Section 4: Knowledge Management lifecycle.",
+            "Section 5: Omni-Channel & Skills/Queue-Based Routing."
+          ]
         }
       ]
     },

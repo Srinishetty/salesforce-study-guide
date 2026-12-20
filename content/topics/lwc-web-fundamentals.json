@@ -1,14 +1,19 @@
 {
-  "title": "Zero Hero Developer Guide",
+  "title": "Web Fundamentals",
   "sourcePage": "lwc-web-fundamentals.html",
   "sections": [
     {
-      "title": "Section 1",
+      "id": "overview",
+      "title": "1. Overview & Zero-to-Hero Roadmap",
       "blocks": [
         {
           "kind": "heading",
           "level": 1,
-          "text": "Zero to Hero in Lightning Web Components"
+          "text": "Web Fundamentals for Salesforce Developers"
+        },
+        {
+          "kind": "callout",
+          "text": "Start here if HTML, CSS, or JavaScript are new to you. Lightning Web Components (LWC) are built on standard web technologies—mastering these 8 short sections makes LWC dramatically easier."
         },
         {
           "kind": "paragraph",
@@ -73,7 +78,13 @@
             "Advanced UI Features — visualize charts, exports, maps, and powerful page interactions.",
             "Enterprise and Utility Features — understand how to make an app production-ready."
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "component-anatomy",
+      "title": "2. Component Anatomy & Project Outline",
+      "blocks": [
         {
           "kind": "heading",
           "level": 2,
@@ -146,7 +157,13 @@
             "Chart Component: Visualize key metrics.",
             "Modal/Form Component: Edit/create records."
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "html-basics",
+      "title": "3. HTML — Most Used Tags & Attributes",
+      "blocks": [
         {
           "kind": "heading",
           "level": 2,
@@ -193,7 +210,13 @@
         {
           "kind": "code",
           "code": "<template>\n  <lightning-input\n    class=\"field\"\n    type=\"text\"\n    value={name}\n    onchange={handleNameChange}\n    data-field=\"Name\"\n  ></lightning-input>\n\n  <template for:each={items} for:item=\"item\">\n    <div key={item.id}>{item.label}</div>\n  </template>\n</template>"
-        },
+        }
+      ]
+    },
+    {
+      "id": "javascript-es6",
+      "title": "4. JavaScript Basics & ES6+ Quick Reference",
+      "blocks": [
         {
           "kind": "heading",
           "level": 2,
@@ -306,7 +329,13 @@
         {
           "kind": "paragraph",
           "text": "Thumb rules: use const by default, let only for reassignment, arrow functions in callbacks, spread to create a new array/object reference for LWC state, and try/catch with async/await for imperative Apex."
-        },
+        }
+      ]
+    },
+    {
+      "id": "lwc-terms",
+      "title": "5. Common LWC Terms (Plain English)",
+      "blocks": [
         {
           "kind": "heading",
           "level": 2,
@@ -374,7 +403,13 @@
         {
           "kind": "paragraph",
           "text": "A shared module that re-exports several helpers; useful for imports but often unnecessary for small projects."
-        },
+        }
+      ]
+    },
+    {
+      "id": "css-patterns",
+      "title": "6. CSS Selectors, Patterns & Editable Screens",
+      "blocks": [
         {
           "kind": "heading",
           "level": 2,
@@ -467,7 +502,13 @@
         {
           "kind": "paragraph",
           "text": "This guide is written so your experience feels like studying a completed app, not just memorizing commands."
-        },
+        }
+      ]
+    },
+    {
+      "id": "syntax-shortcuts",
+      "title": "7. Syntax Shortcuts (HTML, CSS & JS)",
+      "blocks": [
         {
           "kind": "heading",
           "level": 2,
@@ -534,7 +575,13 @@
         {
           "kind": "paragraph",
           "text": "If you learn these three simple patterns, you can read and write most LWC pages faster."
-        },
+        }
+      ]
+    },
+    {
+      "id": "debugging-next-steps",
+      "title": "8. Debugging Guide, Requirements & Next Step",
+      "blocks": [
         {
           "kind": "heading",
           "level": 2,

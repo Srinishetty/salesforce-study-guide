@@ -3,20 +3,49 @@
   "sourcePage": "sales-cloud.html",
   "sections": [
     {
-      "title": "Section 1",
+      "title": "Roadmap Overview & Plain-English Glossary",
       "blocks": [
         {
           "kind": "heading",
           "level": 1,
-          "text": "Sales Cloud"
+          "text": "Sales Cloud — Complete Guide"
         },
         {
           "kind": "paragraph",
-          "text": "Sales automation for lead management, opportunities, and revenue forecasting."
+          "text": "Sales Cloud is Salesforce's core CRM application for sales teams. It tracks every step from a cold prospect (Lead) to a closed deal (Opportunity), including products, pricing quotes, and revenue forecasts."
         },
         {
-          "kind": "paragraph",
-          "text": "Start with the data model, then move to process flow, pricing, and forecasting."
+          "kind": "callout",
+          "text": "Beginner Tip: Read Platform & Security Fundamentals (Sections 2–6) first if you haven't already—understanding Objects and Relationships makes Sales Cloud click immediately."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Plain-English Glossary (Before You Begin)"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Lead: An unqualified prospect (someone who showed interest, e.g., filled a web form) who hasn't been vetted yet.",
+            "Account & Contact: Once a Lead is qualified ('Lead Conversion'), Salesforce splits it into an Account (the company), a Contact (the person), and optionally an Opportunity (the potential deal).",
+            "Opportunity: A tracked sales deal with a dollar amount, Close Date, and Stage (e.g., Prospecting → Proposal → Closed Won).",
+            "Product, Price Book & Quote: Products are items you sell, Price Books hold their prices (e.g., Standard vs. Enterprise), and Quotes are formal price proposals sent to customers.",
+            "Forecasting: Rolling up open Opportunities by stage and close date so sales leaders can predict quarterly revenue."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "What You'll Learn (Sections 2–5)"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Section 2: Sales Cloud Data Model (how Leads, Accounts, Contacts, and Opportunities connect).",
+            "Section 3: Lead Conversion Flow (what happens behind the scenes when you click Convert).",
+            "Section 4: Product, Price Book, and Quote architecture.",
+            "Section 5: Forecasting and day-to-day Sales Operations."
+          ]
         }
       ]
     },

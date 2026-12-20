@@ -11,6 +11,10 @@
           "text": "LWC questions"
         },
         {
+          "kind": "callout",
+          "text": "How to practice: Read each question and say your answer out loud (or write a 3-line sketch) before reading the explanation. Use the left sidebar to drill LWC, Apex, Flow, and Integration rounds separately."
+        },
+        {
           "kind": "heading",
           "level": 3,
           "text": "Q1. What is the difference between @api, @track, and reactive properties in LWC?"

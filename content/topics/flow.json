@@ -3,20 +3,48 @@
   "sourcePage": "flow.html",
   "sections": [
     {
-      "title": "Section 1",
+      "title": "Roadmap Overview & Plain-English Glossary",
       "blocks": [
         {
           "kind": "heading",
           "level": 1,
-          "text": "Salesforce Flow"
+          "text": "Salesforce Flow — Complete Guide"
         },
         {
           "kind": "paragraph",
-          "text": "Declarative Automation — No Code Required"
+          "text": "Salesforce Flow is Salesforce's primary no-code / low-code automation tool. Instead of writing Apex code, you visually connect building blocks on a canvas to guide users through forms or automatically update records in the background."
         },
         {
-          "kind": "paragraph",
-          "text": "The primary automation tool — Salesforce recommends Flow over Process Builder & Workflow Rules"
+          "kind": "callout",
+          "text": "Golden Rule of Salesforce Automation: Always check if a requirement can be built cleanly with Salesforce Flow before writing an Apex Trigger. Flow has replaced legacy Workflow Rules and Process Builder."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Plain-English Glossary (Before You Begin)"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Declarative vs. Programmatic: Declarative means point-and-click configuration (like Flow); Programmatic means writing code (Apex / LWC).",
+            "Screen Flow: An interactive wizard with UI screens where a user clicks buttons and enters data.",
+            "Record-Triggered Flow: Runs automatically in the background whenever a record is created, updated, or deleted (similar to an Apex Trigger).",
+            "Before-Save (Fast Field Updates) vs. After-Save (Actions & Related Records): Before-Save is ultra-fast and only updates fields on the same record; After-Save can update related records, send emails, or call subflows.",
+            "Bulkification: Never put purple Data elements (Get/Create/Update/Delete Records) inside a Loop—collect records in a Collection variable and save once after the loop."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "What You'll Learn (Sections 2–8)"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Sections 2–4: Flow syntax, Flow types, and core canvas elements (Variables, Decisions, Loops, Data elements).",
+            "Sections 5–6: Screen Flows and Record-Triggered Flow patterns.",
+            "Sections 7–8: Bulkification, fault paths, performance best practices, and advanced Flow features."
+          ]
         }
       ]
     },

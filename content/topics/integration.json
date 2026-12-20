@@ -3,20 +3,48 @@
   "sourcePage": "integration.html",
   "sections": [
     {
-      "title": "Section 1",
+      "title": "Roadmap Overview & Plain-English Glossary",
       "blocks": [
         {
           "kind": "heading",
           "level": 1,
-          "text": "Salesforce Integration"
+          "text": "Salesforce Integration — Complete Guide"
         },
         {
           "kind": "paragraph",
-          "text": "Connecting Salesforce to External Systems"
+          "text": "Real companies rarely use Salesforce in isolation—they connect it to ERPs (like SAP), payment gateways (like Stripe), shipping providers, and data warehouses. This guide teaches how Salesforce sends data out, receives data in, and streams real-time events."
         },
         {
-          "kind": "paragraph",
-          "text": "Inbound (external → SF) & Outbound (SF → external) patterns"
+          "kind": "callout",
+          "text": "Prerequisite Tip: Complete Apex & SOQL (especially Collections, Governor Limits, and Async Apex) before diving into HTTP Callouts and custom REST APIs here."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Plain-English Glossary (Before You Begin)"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "API (REST vs. SOAP): A contract that lets two systems talk over HTTP. REST uses lightweight JSON (modern standard); SOAP uses strict XML (common in older enterprise systems).",
+            "HTTP Callout (Outbound): Apex code inside Salesforce making an HTTP request (GET/POST/PUT) to an external server.",
+            "Named Credentials & External Credentials: Salesforce's secure vault for storing external API URLs and OAuth tokens—so you never hardcode passwords or API keys in Apex.",
+            "OAuth 2.0: Industry-standard secure login handshake for system-to-system or user-delegated API access (e.g., Client Credentials or JWT Bearer flow).",
+            "Platform Events & Pub/Sub API: Event-driven messaging where Salesforce publishes an event ('Order_Placed__e') and external systems subscribe in real time without polling."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "What You'll Learn (Sections 2–8)"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Sections 2–3: Integration patterns (Request & Reply, Fire & Forget, Batch Data Sync, Remote Call-In).",
+            "Sections 4–5: Outbound HTTP Callouts and Inbound Custom REST/SOAP APIs.",
+            "Sections 6–8: Platform Events, error handling/retries, and gRPC-based Pub/Sub API."
+          ]
         }
       ]
     },
