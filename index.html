@@ -224,50 +224,7 @@
                 <span class="brand-mark">⚡</span>
                 <span class="brand-text">Salesforce Study Guide</span>
             </a>
-            <nav class="tabs" aria-label="Study guide topics">
-                <a class="tab active" href="index.html" style="display:inline-flex;align-items:center;text-decoration:none">Home</a>
-                <div class="nav-menu">
-                    <button class="tab" type="button" aria-haspopup="true">Platform &amp; Security</button>
-                    <div class="dropdown">
-                        <a href="platform-security.html"><strong>Platform &amp; Security Fundamentals</strong><span>Data model, relationships, sharing, permissions, and execution.</span></a>
-                    </div>
-                </div>
-                <div class="nav-menu">
-                    <button class="tab" type="button" aria-haspopup="true">Sales &amp; Service</button>
-                    <div class="dropdown">
-                        <a href="sales-cloud.html"><strong>Sales Cloud</strong><span>Leads, opportunities, products, forecasting, and sales process.</span></a>
-                        <a href="service-cloud.html"><strong>Service Cloud</strong><span>Cases, knowledge, console, routing, and support operations.</span></a>
-                    </div>
-                </div>
-                <div class="nav-menu">
-                    <button class="tab" type="button" aria-haspopup="true">Development Guides</button>
-                    <div class="dropdown">
-                        <a href="apex.html"><strong>Apex &amp; SOQL</strong><span>Server-side logic, queries, triggers, limits, and testing.</span></a>
-                        <a href="flow.html"><strong>Salesforce Flow</strong><span>Declarative automation and guided experiences.</span></a>
-                        <a href="lwc.html"><strong>Lightning Web Components</strong><span>Modern Salesforce UI development.</span></a>
-                        <a href="lwc-web-fundamentals.html"><strong>Web Fundamentals</strong><span>JavaScript, HTML, CSS, and browser concepts.</span></a>
-                        <a href="agentforce.html"><strong>Agentforce</strong><span>Agents, topics, actions, grounding, and trust controls.</span></a>
-                    </div>
-                </div>
-                <div class="nav-menu">
-                    <button class="tab" type="button" aria-haspopup="true">Integrations &amp; Legacy</button>
-                    <div class="dropdown">
-                        <a href="integration.html"><strong>Integration</strong><span>APIs, events, callouts, credentials, and external systems.</span></a>
-                        <a href="visualforce.html"><strong>Visualforce</strong><span>Legacy page architecture and maintenance.</span></a>
-                    </div>
-                </div>
-                <div class="nav-menu">
-                    <button class="tab" type="button" aria-haspopup="true">Interview Preparation</button>
-                    <div class="dropdown">
-                        <a href="interview-prep.html"><strong>Interview Prep Hub</strong><span>Choose a complete interview practice path.</span></a>
-                        <a href="mock-interview.html"><strong>Mock Interview</strong><span>Salesforce developer questions and explanations.</span></a>
-                        <a href="senior-interview.html"><strong>Senior Scenarios</strong><span>Architecture, security, integration, and leadership.</span></a>
-                        <a href="interview-experience.html#senior-cheat-sheet"><strong>Senior Cheat Sheet</strong><span>Quick review for experienced developers.</span></a>
-                        <a href="interview-experience.html#tcs-experience"><strong>TCS Interview Experience</strong><span>Company-specific questions and notes.</span></a>
-                        <a href="interview-experience.html#capgemini-experience"><strong>Capgemini L1 Experience</strong><span>Fundamentals and scenario interview questions.</span></a>
-                    </div>
-                </div>
-            </nav>
+            <nav class="tabs" id="guideNav" aria-label="Study guide topics"></nav>
             <div class="home-controls" aria-label="Display controls">
                 <button type="button" id="homeFontDown" title="Decrease text size" aria-label="Decrease text size">A-</button>
                 <button type="button" id="homeFontUp" title="Increase text size" aria-label="Increase text size">A+</button>
@@ -277,40 +234,103 @@
     </header>
 
     <main class="shell">
-        <section class="hero">
-            <span class="eyebrow">How to use this study guide</span>
-            <h1>Choose. Learn. Practice.</h1>
-            <p>Use the navigation menus to browse by learning area. Hover or focus a menu name to see the available guides, then select a guide to open it directly.</p>
-            <div class="usage">
-                <article class="usage-step">
-                    <span>01 · Explore</span>
-                    <h2>Hover a menu</h2>
-                    <p>Menu names describe the area clearly, and their dropdowns list the exact guides inside.</p>
-                </article>
-                <article class="usage-step">
-                    <span>02 · Open</span>
-                    <h2>Select a guide</h2>
-                    <p>Choose one dropdown item to go straight to that guide; no intermediate overview page is required.</p>
-                </article>
-                <article class="usage-step">
-                    <span>03 · Customize</span>
-                    <h2>Adjust the view</h2>
-                    <p>Use A- and A+ for text size and the sun/moon control to switch the Home appearance.</p>
-                </article>
-            </div>
-            <section class="resources" aria-labelledby="resources-title">
-                <h2 id="resources-title">Quick resources</h2>
-                <p>Use these for deeper learning or a quick check after reviewing a guide.</p>
-                <div class="resource-links">
-                    <a href="https://trailhead.salesforce.com/" target="_blank" rel="noopener noreferrer">Salesforce Trailhead ↗</a>
-                    <a href="https://developer.salesforce.com/docs/" target="_blank" rel="noopener noreferrer">Salesforce Developer Docs ↗</a>
-                    <a href="https://help.salesforce.com/" target="_blank" rel="noopener noreferrer">Salesforce Help ↗</a>
-                </div>
-            </section>
-        </section>
+        <section class="hero" id="homeContent"></section>
     </main>
 
     <script>
+        async function loadGuideConfig() {
+            const response = await fetch('guide-config.json', { cache: 'no-store' });
+            if (!response.ok) throw new Error('Unable to load guide-config.json');
+            return response.json();
+        }
+
+        function renderElement(tag, className, text) {
+            const element = document.createElement(tag);
+            if (className) element.className = className;
+            if (text !== undefined) element.textContent = text;
+            return element;
+        }
+
+        function renderNavigation(config) {
+            const nav = document.getElementById('guideNav');
+            nav.replaceChildren();
+            config.navigation.forEach(entry => {
+                if (entry.type === 'link') {
+                    const link = renderElement('a', 'tab active', entry.label);
+                    link.href = entry.url;
+                    link.style.display = 'inline-flex';
+                    link.style.alignItems = 'center';
+                    link.style.textDecoration = 'none';
+                    nav.appendChild(link);
+                    return;
+                }
+
+                const menu = renderElement('div', 'nav-menu');
+                const button = renderElement('button', 'tab', entry.label);
+                button.type = 'button';
+                button.setAttribute('aria-haspopup', 'true');
+                const dropdown = renderElement('div', 'dropdown');
+                entry.items.forEach(item => {
+                    const link = document.createElement('a');
+                    link.href = item.url;
+                    link.append(renderElement('strong', '', item.label), renderElement('span', '', item.description));
+                    dropdown.appendChild(link);
+                });
+                menu.append(button, dropdown);
+                nav.appendChild(menu);
+            });
+            bindMenuButtons();
+        }
+
+        function renderHome(config) {
+            const home = document.getElementById('homeContent');
+            home.replaceChildren(
+                renderElement('span', 'eyebrow', config.home.eyebrow),
+                renderElement('h1', '', config.home.title),
+                renderElement('p', '', config.home.description)
+            );
+            const usage = renderElement('div', 'usage');
+            config.home.steps.forEach(step => {
+                const article = renderElement('article', 'usage-step');
+                article.append(
+                    renderElement('span', '', step.label),
+                    renderElement('h2', '', step.title),
+                    renderElement('p', '', step.description)
+                );
+                usage.appendChild(article);
+            });
+            home.appendChild(usage);
+
+            const resources = renderElement('section', 'resources');
+            resources.setAttribute('aria-labelledby', 'resources-title');
+            const title = renderElement('h2', '', config.home.resourcesTitle);
+            title.id = 'resources-title';
+            resources.append(title, renderElement('p', '', config.home.resourcesDescription));
+            const links = renderElement('div', 'resource-links');
+            config.home.resources.forEach(resource => {
+                const link = document.createElement('a');
+                link.href = resource.url;
+                link.target = '_blank';
+                link.rel = 'noopener noreferrer';
+                link.textContent = resource.label + ' ↗';
+                links.appendChild(link);
+            });
+            resources.appendChild(links);
+            home.appendChild(resources);
+        }
+
+        function bindMenuButtons() {
+            document.querySelectorAll('.nav-menu > .tab').forEach(button => {
+                button.addEventListener('click', event => {
+                    const menu = event.currentTarget.closest('.nav-menu');
+                    document.querySelectorAll('.nav-menu.open').forEach(other => {
+                        if (other !== menu) other.classList.remove('open');
+                    });
+                    menu.classList.toggle('open');
+                });
+            });
+        }
+
         let homeFontSize = Number(localStorage.getItem('homeFontSize')) || 16;
         document.body.style.fontSize = homeFontSize + 'px';
         if (localStorage.getItem('homeTheme') === 'light') document.body.classList.add('light');
@@ -331,20 +351,23 @@
             event.currentTarget.textContent = theme === 'light' ? '☾' : '☀';
         });
 
-        document.querySelectorAll('.nav-menu > .tab').forEach(button => {
-            button.addEventListener('click', event => {
-                const menu = event.currentTarget.closest('.nav-menu');
-                document.querySelectorAll('.nav-menu.open').forEach(other => {
-                    if (other !== menu) other.classList.remove('open');
-                });
-                menu.classList.toggle('open');
-            });
-        });
         document.addEventListener('click', event => {
             if (!event.target.closest('.nav-menu')) {
                 document.querySelectorAll('.nav-menu.open').forEach(menu => menu.classList.remove('open'));
             }
         });
+
+        loadGuideConfig()
+            .then(config => {
+                document.querySelector('.brand').href = config.brand.home;
+                document.querySelector('.brand-mark').textContent = config.brand.mark;
+                document.querySelector('.brand-text').textContent = config.brand.name;
+                renderNavigation(config);
+                renderHome(config);
+            })
+            .catch(error => {
+                document.getElementById('homeContent').textContent = 'Configuration could not be loaded: ' + error.message;
+            });
     </script>
 </body>
 </html>
