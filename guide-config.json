@@ -28,52 +28,139 @@
     "resourcesTitle": "Quick resources",
     "resourcesDescription": "Use these for deeper learning or a quick check after reviewing a guide.",
     "resources": [
-      { "label": "Salesforce Trailhead", "url": "https://trailhead.salesforce.com/" },
-      { "label": "Salesforce Developer Docs", "url": "https://developer.salesforce.com/docs/" },
-      { "label": "Salesforce Help", "url": "https://help.salesforce.com/" }
+      {
+        "label": "Salesforce Trailhead",
+        "url": "https://trailhead.salesforce.com/"
+      },
+      {
+        "label": "Salesforce Developer Docs",
+        "url": "https://developer.salesforce.com/docs/"
+      },
+      {
+        "label": "Salesforce Help",
+        "url": "https://help.salesforce.com/"
+      }
     ]
   },
   "navigation": [
-    { "label": "Home", "type": "link", "url": "index.html" },
+    {
+      "label": "Home",
+      "type": "link",
+      "url": "index.html"
+    },
     {
       "label": "Platform & Security",
       "items": [
-        { "label": "Platform & Security Fundamentals", "description": "Data model, relationships, sharing, permissions, and execution.", "url": "topic.html?id=platform-security" }
+        {
+          "label": "Platform & Security Fundamentals",
+          "description": "Data model, relationships, sharing, permissions, and execution.",
+          "url": "topic.html?id=platform-security"
+        }
       ]
     },
     {
       "label": "Sales & Service",
       "items": [
-        { "label": "Sales Cloud", "description": "Leads, opportunities, products, forecasting, and sales process.", "url": "topic.html?id=sales-cloud" },
-        { "label": "Service Cloud", "description": "Cases, knowledge, console, routing, and support operations.", "url": "topic.html?id=service-cloud" }
+        {
+          "label": "Sales Cloud",
+          "description": "Leads, opportunities, products, forecasting, and sales process.",
+          "url": "topic.html?id=sales-cloud"
+        },
+        {
+          "label": "Service Cloud",
+          "description": "Cases, knowledge, console, routing, and support operations.",
+          "url": "topic.html?id=service-cloud"
+        }
       ]
     },
     {
       "label": "Development Guides",
       "items": [
-        { "label": "Apex & SOQL", "description": "Server-side logic, queries, triggers, limits, and testing.", "url": "topic.html?id=apex" },
-        { "label": "Salesforce Flow", "description": "Declarative automation and guided experiences.", "url": "topic.html?id=flow" },
-        { "label": "Lightning Web Components", "description": "Modern Salesforce UI development.", "url": "topic.html?id=lwc" },
-        { "label": "Web Fundamentals", "description": "JavaScript, HTML, CSS, and browser concepts.", "url": "topic.html?id=lwc-web-fundamentals" },
-        { "label": "Agentforce", "description": "Agents, topics, actions, grounding, and trust controls.", "url": "topic.html?id=agentforce" }
+        {
+          "label": "Apex & SOQL",
+          "description": "Server-side logic, queries, triggers, limits, and testing.",
+          "url": "topic.html?id=apex"
+        },
+        {
+          "label": "Salesforce Flow",
+          "description": "Declarative automation and guided experiences.",
+          "url": "topic.html?id=flow"
+        },
+        {
+          "label": "LWC Step-by-Step Lessons",
+          "description": "Start here: ES6+, LWC basics, @wire/LDS, Thumb Rules, and 5 hands-on scenarios.",
+          "url": "topic.html?id=lwc-step-by-step"
+        },
+        {
+          "label": "LWC Reference & Interview Q&A",
+          "description": "Deep-dive enterprise patterns, Custom DataTable, GraphQL, Jest, and 80-section Q&A bank.",
+          "url": "topic.html?id=lwc"
+        },
+        {
+          "label": "Web Fundamentals",
+          "description": "HTML tags, CSS selectors, DOM diffing, and browser concepts.",
+          "url": "topic.html?id=lwc-web-fundamentals"
+        },
+        {
+          "label": "Agentforce",
+          "description": "Agents, topics, actions, grounding, and trust controls.",
+          "url": "topic.html?id=agentforce"
+        }
       ]
     },
     {
       "label": "Integrations & Legacy",
       "items": [
-        { "label": "Integration", "description": "APIs, events, callouts, credentials, and external systems.", "url": "topic.html?id=integration" },
-        { "label": "Visualforce", "description": "Legacy page architecture and maintenance.", "url": "topic.html?id=visualforce" }
+        {
+          "label": "Integration",
+          "description": "APIs, events, callouts, credentials, and external systems.",
+          "url": "topic.html?id=integration"
+        },
+        {
+          "label": "Visualforce",
+          "description": "Legacy page architecture and maintenance.",
+          "url": "topic.html?id=visualforce"
+        }
       ]
     },
     {
       "label": "Interview Preparation",
       "items": [
-        { "label": "Interview Prep Hub", "description": "Choose a complete interview practice path.", "url": "topic.html?id=interview-prep" },
-        { "label": "Mock Interview", "description": "Salesforce developer questions and explanations.", "url": "topic.html?id=mock-interview" },
-        { "label": "Senior Scenarios", "description": "Architecture, security, integration, and leadership.", "url": "topic.html?id=senior-interview" },
-        { "label": "Senior Cheat Sheet", "description": "Quick review for experienced developers.", "url": "topic.html?id=interview-experience#senior-cheat-sheet" },
-        { "label": "TCS Interview Experience", "description": "Company-specific questions and notes.", "url": "topic.html?id=interview-experience#tcs-experience" },
-        { "label": "Capgemini L1 Experience", "description": "Fundamentals and scenario interview questions.", "url": "topic.html?id=interview-experience#capgemini-experience" }
+        {
+          "label": "Interview Prep Hub",
+          "description": "Choose a complete interview practice path.",
+          "url": "topic.html?id=interview-prep"
+        },
+        {
+          "label": "Deloitte Interview Preparation",
+          "description": "5-part Deloitte readiness checklist, Async Apex table, and hands-on org builds.",
+          "url": "topic.html?id=deloitte-interview-prep"
+        },
+        {
+          "label": "Mock Interview",
+          "description": "Salesforce developer questions and explanations.",
+          "url": "topic.html?id=mock-interview"
+        },
+        {
+          "label": "Senior Scenarios",
+          "description": "Architecture, security, integration, and leadership.",
+          "url": "topic.html?id=senior-interview"
+        },
+        {
+          "label": "Senior Cheat Sheet",
+          "description": "Quick review for experienced developers.",
+          "url": "topic.html?id=interview-experience#senior-cheat-sheet"
+        },
+        {
+          "label": "TCS Interview Experience",
+          "description": "Company-specific questions and notes.",
+          "url": "topic.html?id=interview-experience#tcs-experience"
+        },
+        {
+          "label": "Capgemini L1 Experience",
+          "description": "Fundamentals and scenario interview questions.",
+          "url": "topic.html?id=interview-experience#capgemini-experience"
+        }
       ]
     }
   ]

@@ -63,6 +63,15 @@
         {
           "kind": "paragraph",
           "text": "Review a dedicated TCS path with real interview questions, response style, and company-specific preparation notes."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Deloitte Interview Preparation"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Follow a dedicated 5-part Deloitte Salesforce Developer readiness checklist covering Enterprise Trigger Frameworks, Async Apex & LDV comparison, OAuth/Named Credentials & CRUD/FLS, SFDX/Git CI/CD, Flows vs. Triggers, and hands-on org exercises."
         }
       ]
     }

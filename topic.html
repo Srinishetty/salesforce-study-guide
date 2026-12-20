@@ -195,7 +195,7 @@
         const allowedTopics = new Set([
             'agentforce','apex','flow','integration','lwc','platform-security','sales-cloud','service-cloud',
             'visualforce','interview-prep','mock-interview','senior-interview','interview-experience',
-            'lwc-web-fundamentals'
+            'lwc-web-fundamentals','lwc-step-by-step','deloitte-interview-prep'
         ]);
         const params = new URLSearchParams(location.search);
         const topic = params.get('id') || 'apex';
@@ -212,7 +212,8 @@
             { label: 'Development Guides', items: [
                 ['Apex & SOQL', 'topic.html?id=apex'],
                 ['Salesforce Flow', 'topic.html?id=flow'],
-                ['Lightning Web Components', 'topic.html?id=lwc'],
+                ['LWC Step-by-Step Lessons', 'topic.html?id=lwc-step-by-step'],
+                ['LWC Reference & Interview Q&A', 'topic.html?id=lwc'],
                 ['Web Fundamentals', 'topic.html?id=lwc-web-fundamentals'],
                 ['Agentforce', 'topic.html?id=agentforce']
             ] },
@@ -222,6 +223,7 @@
             ] },
             { label: 'Interview Preparation', items: [
                 ['Interview Prep Hub', 'topic.html?id=interview-prep'],
+                ['Deloitte Interview Preparation', 'topic.html?id=deloitte-interview-prep'],
                 ['Mock Interview', 'topic.html?id=mock-interview'],
                 ['Senior Scenarios', 'topic.html?id=senior-interview'],
                 ['Senior Cheat Sheet', 'topic.html?id=interview-experience#senior-cheat-sheet'],

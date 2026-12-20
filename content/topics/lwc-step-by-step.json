@@ -1,0 +1,1016 @@
+{
+  "title": "LWC Step-by-Step Lessons",
+  "sourcePage": "lwc-step-by-step.html",
+  "sections": [
+    {
+      "id": "roadmap-overview",
+      "title": "Roadmap Overview & How to Use",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "LWC Step-by-Step Lessons (Beginner to Practice)"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Structured micro-lessons from your LWC Learning Notes & Study Guide. Every lesson follows the same memorable format: Core Concept, Code Example, Expected Output, How It Works (Step-by-Step), Important Point, and Thumb Rule."
+        },
+        {
+          "kind": "callout",
+          "text": "How this differs from 'LWC Reference & Interview Q&A': Start here to learn ES6+, LWC architecture, communication, @wire, Imperative Apex, LDS, and 5 hands-on scenarios step by step. Use 'LWC Reference & Interview Q&A' when you want deep-dive enterprise patterns (Custom DataTable, GraphQL, Jest) or rapid interview Q&A drills."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "4-Phase Learning Roadmap"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Phase 1: Modern JavaScript (ES6+) & Web Standards — const/let, arrow functions, destructuring, spread operator, array methods (.filter, .map, .find, .reduce), template literals, modules, optional chaining, and async/await.",
+            "Phase 2: LWC Component Architecture — File bundle (.html, .js, .js-meta.xml, .css), reactive properties (@track vs plain), imports & HTML tags cheat sheet, data binding, onchange, getters, lwc:if, for:each, and iterator.",
+            "Phase 3: Component Communication & Lifecycle — Parent-to-Child (@api), Child-to-Parent (CustomEvent), Unrelated Components (LMS), and Lifecycle Hooks.",
+            "Phase 4: Working with Salesforce Data — @wire Service, Imperative Apex, Lightning Data Service (LDS), and real-world decision scenarios.",
+            "Chapter 5: 5 Real-Time Hands-On Practice Scenarios — Build these in VS Code to lock in Phases 1–4.",
+            "Chapter 6: Advanced LWC Roadmap (Phases 5–8) — Next topics to explore in the LWC Reference guide."
+          ]
+        },
+        {
+          "kind": "callout",
+          "text": "Thumb Rule: Master Phase 1 and Phase 2 incrementally—each LWC concept builds directly on the previous one."
+        }
+      ]
+    },
+    {
+      "id": "ch1-const-let-arrow-destructuring",
+      "title": "1.1–1.3 const/let, Arrow Functions, Destructuring & this",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Chapter 1: Modern JavaScript (ES6+) for LWC — Part 1"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "1.1 const and let"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Avoid var in modern JavaScript.",
+            "Use const by default when the variable reference will not be reassigned (e.g., const maxRecords = 10;).",
+            "Use let only when the value needs to change later (e.g., let isLoading = false;)."
+          ]
+        },
+        {
+          "kind": "callout",
+          "text": "Important Point: const prevents reassigning the variable reference itself, not mutating internal properties inside an object or array."
+        },
+        {
+          "kind": "callout",
+          "text": "Thumb Rule: Always start with const (about 90% of the time); switch to let only when you know the variable must be reassigned."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "1.2 Arrow Functions (=>)"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Cleaner syntax with implicit return for single-line expressions:"
+        },
+        {
+          "kind": "code",
+          "code": "const doubleNumber = (num) => num * 2;"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Expected Output / Result: Calling doubleNumber(5) returns 10."
+        },
+        {
+          "kind": "callout",
+          "text": "Important Point: Arrow functions do not create their own 'this' context—they inherit 'this' from the surrounding LWC class, keeping this.accounts safe inside callbacks like .then()."
+        },
+        {
+          "kind": "callout",
+          "text": "Thumb Rule: Use arrow functions (=>) inside callbacks, Promises, and array methods so 'this' never loses track of your LWC component."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "1.3 Object Destructuring ({ })"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Unpacks specific properties from an object in a single line:"
+        },
+        {
+          "kind": "code",
+          "code": "const { firstName, role } = contact;"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Expected Output / Result: firstName holds contact.firstName and role holds contact.role as standalone variables."
+        },
+        {
+          "kind": "callout",
+          "text": "Important Point: Used constantly in LWC @wire function parameters: wiredAccount({ data, error })."
+        },
+        {
+          "kind": "callout",
+          "text": "Thumb Rule: Whenever you find yourself repeating obj.prop1, obj.prop2, destructure them cleanly in one line: const { prop1, prop2 } = obj;."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q&A: What Does 'this' Mean in LWC?"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "In JavaScript classes (unlike Apex), you must prefix class properties and methods with this. (which references the current LWC component instance), e.g., this.userName = 'Rahul'; and this.showToast();.",
+            "Regular function() {} declarations create their own 'this' context inside callbacks, which can stop pointing to the component; arrow functions () => {} preserve the class context."
+          ]
+        },
+        {
+          "kind": "callout",
+          "text": "Thumb Rule: In LWC JavaScript, if it belongs to the class (property or method), always put this. in front of it."
+        }
+      ]
+    },
+    {
+      "id": "ch1-spread-filter-map-async",
+      "title": "1.4–1.6 Spread (...), .filter()/.map() & async/await",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Chapter 1: Modern JavaScript (ES6+) for LWC — Part 2"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "1.4 The Spread Operator (...)"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Unpacks items from an array or properties from an object into a brand-new copy:"
+        },
+        {
+          "kind": "code",
+          "code": "let selectedIds = ['001', '002'];\nselectedIds = [...selectedIds, '003'];"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Expected Output / Result: selectedIds becomes ['001', '002', '003'] (a brand-new array reference, so LWC re-renders the HTML)."
+        },
+        {
+          "kind": "callout",
+          "text": "Q&A — .push() vs Spread: .push('003') mutates the existing array in place (same memory reference), so LWC typically will not re-render unless decorated with @track. [...selectedIds, '003'] creates a new array reference, so LWC reactivity detects the change automatically."
+        },
+        {
+          "kind": "callout",
+          "text": "Thumb Rule: Use .push() only for local temporary variables; use spread ([...this.list, item]) for LWC class properties displayed in HTML."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "1.5 Array .filter() and .map()"
+        },
+        {
+          "kind": "paragraph",
+          "text": ".filter() returns a new array containing only elements that pass a true/false test. .map() transforms every item into a new shape (e.g., adding UI flags or display values)."
+        },
+        {
+          "kind": "code",
+          "code": "const scores = [45, 82, 90, 30];\nconst passed = scores.filter((score) => score >= 70); // [82, 90]"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Expected Output / Result: passed is [82, 90] (scores below 70 are excluded)."
+        },
+        {
+          "kind": "callout",
+          "text": "Important Point: Wrap returned object literals in parentheses ({ ... }) inside .map() so JavaScript treats them as objects rather than function blocks."
+        },
+        {
+          "kind": "callout",
+          "text": "Thumb Rule: Need fewer items? Use .filter(). Need the same number of items in a new shape? Use .map()."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "1.6 async / await vs. .then() / .catch()"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Used for asynchronous imperative Apex operations. async marks a method as asynchronous; await pauses inside that method until the Promise resolves."
+        },
+        {
+          "kind": "callout",
+          "text": "Important Point: await can only be used inside a function marked with async."
+        },
+        {
+          "kind": "paragraph",
+          "text": ".then() / .catch() (Promises):"
+        },
+        {
+          "kind": "code",
+          "code": "handleSave() {\n    createAccount({ name: this.accountName })\n        .then((newId) => { this.recordId = newId; })\n        .catch((error) => { this.errorMessage = error.body.message; });\n}"
+        },
+        {
+          "kind": "paragraph",
+          "text": "async / await (Modern standard for LWC):"
+        },
+        {
+          "kind": "code",
+          "code": "async handleCreateAndFetch() {\n    try {\n        const accountId = await createAccount({ name: this.accountName });\n        const contacts = await getRelatedContacts({ accId: accountId });\n        this.contacts = contacts;\n    } catch (error) {\n        this.errorMessage = error.body.message;\n    }\n}"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Expected Output / Result: .then()/.catch() sets this.recordId or this.errorMessage. async/await first creates the Account, then fetches its related Contacts into this.contacts (or catches any error)."
+        },
+        {
+          "kind": "callout",
+          "text": "Thumb Rule: Write new imperative Apex calls with async/await + try/catch for readability, and stay comfortable reading .then() in older codebases."
+        }
+      ]
+    },
+    {
+      "id": "ch1-literals-modules-find-reduce-chaining",
+      "title": "1.7–1.13 Template Literals, Modules, .find(), .reduce() & Operators",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Chapter 1: Modern JavaScript (ES6+) for LWC — Part 3"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "1.7 Template Literals (` `)"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Use backticks (`) and ${ } to embed variables cleanly inside a string instead of concatenating with +. Supports multi-line strings naturally without \\n."
+        },
+        {
+          "kind": "code",
+          "code": "const firstName = 'Srinivasa';\nconst role = 'Salesforce Developer';\nconst newMsg = `Hi, I am ${firstName}, a ${role}.`;"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Expected Output / Result: Hi, I am Srinivasa, a Salesforce Developer."
+        },
+        {
+          "kind": "callout",
+          "text": "Thumb Rule: Whenever you're combining text with variables (logs, toast messages, getters), reach for backticks `${var}` instead of +."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "1.8 ES6 Modules (import / export)"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Every LWC .js file is a module. Use export to share code and import to bring it in from another file or Salesforce library."
+        },
+        {
+          "kind": "code",
+          "code": "// Utility file — mathHelper.js\nexport const TAX_RATE = 0.18;\nexport function addTax(amount) {\n    return amount + amount * TAX_RATE;\n}\n\n// LWC Component — orderCard.js\nimport { LightningElement } from 'lwc';\nimport { addTax, TAX_RATE } from './mathHelper';"
+        },
+        {
+          "kind": "callout",
+          "text": "Important Point: Use curly braces { } for named exports (like api, wire, addTax), and no braces for a default export."
+        },
+        {
+          "kind": "callout",
+          "text": "Thumb Rule: Importing a default export? No braces (import Name from '...'). Importing a named export? Always wrap it in braces (import { name } from '...')."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "1.9 Array .find()"
+        },
+        {
+          "kind": "paragraph",
+          "text": "While .filter() returns an array of every matching item, .find() stops at the first match and returns that single item (or undefined if nothing matches)."
+        },
+        {
+          "kind": "code",
+          "code": "const accounts = [\n    { id: '001', name: 'Acme Corp' },\n    { id: '002', name: 'Global Tech' },\n    { id: '003', name: 'Cloud Solutions' }\n];\nconst target = accounts.find((acc) => acc.id === '002');"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Expected Output / Result: target is the single object { id: '002', name: 'Global Tech' } (not an array)."
+        },
+        {
+          "kind": "callout",
+          "text": "Thumb Rule: Expecting multiple matches? Use .filter() (returns an array). Looking for one unique record (like by ID)? Use .find() (returns a single item)."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "1.10 Array .reduce()"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Turns an entire array into one single value (like a total sum, average, or summary object)."
+        },
+        {
+          "kind": "code",
+          "code": "const dealAmounts = [1000, 2500, 1500];\nconst grandTotal = dealAmounts.reduce((total, num) => total + num, 0);"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Expected Output / Result: grandTotal is 5000."
+        },
+        {
+          "kind": "callout",
+          "text": "Thumb Rule: Need one single result (like a sum or count) from a list? Use .reduce() and always pass a starting value (like 0)."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "1.11 Optional Chaining (?.) & Nullish Coalescing (??)"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Optional Chaining (?.): Stops and returns undefined instead of crashing if the object before ?. is null or undefined.",
+            "Nullish Coalescing (??): Provides a fallback value only when the left side is null or undefined (preserving valid values like 0 or false)."
+          ]
+        },
+        {
+          "kind": "code",
+          "code": "const account = { name: 'Acme Corp' };\nconst ownerName = account?.owner?.name ?? 'Unassigned';"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Expected Output / Result: ownerName safely becomes 'Unassigned' instead of throwing an error."
+        },
+        {
+          "kind": "callout",
+          "text": "Thumb Rule: Use ?. when reading nested properties from Apex/@wire, and pair it with ?? 'Fallback' for a safe default display value."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "1.12 Default Parameters & Rest Parameters (...args)"
+        },
+        {
+          "kind": "code",
+          "code": "function greet(name = 'Developer') {\n    return `Hello, ${name}!`;\n}\n\nfunction sumAll(...numbers) {\n    return numbers.reduce((total, n) => total + n, 0);\n}"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Expected Output / Result: greet() returns 'Hello, Developer!'. sumAll(10, 20, 30) returns 60."
+        },
+        {
+          "kind": "callout",
+          "text": "Thumb Rule: Spreading an array into pieces? That's spread. Packing multiple function arguments into one array? That's rest."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "1.13 Ternary Operator (? :) & Short-Circuiting (&&, ||)"
+        },
+        {
+          "kind": "code",
+          "code": "const isActive = true;\nconst label = isActive ? 'Active Account' : 'Inactive Account';\n\nconst error = { message: 'Access denied' };\nconst msg = error && error.message;"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Expected Output / Result: label is 'Active Account'; msg is 'Access denied'."
+        },
+        {
+          "kind": "callout",
+          "text": "Thumb Rule: Simple one-line if/else in a getter? Use ternary (? :). For complex logic, stick to a regular if/else block so it stays readable."
+        }
+      ]
+    },
+    {
+      "id": "ch2-bundle-reactivity-imports",
+      "title": "2.0 Bundle Structure, Reactivity (@track) & Imports Cheat Sheet",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Chapter 2: LWC Architecture — Bundle, Reactivity & Imports"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "2.0 LWC Folder & File Bundle Structure"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Every Lightning Web Component lives inside its own folder under force-app/main/default/lwc/. All files in the bundle share the exact same camelCase name."
+        },
+        {
+          "kind": "code",
+          "code": "force-app/main/default/lwc/\n  └── accountCard/              <-- Folder name (camelCase)\n       ├── accountCard.html     <-- UI / Template (Required)\n       ├── accountCard.js       <-- Logic / Controller (Required)\n       ├── accountCard.js-meta.xml <-- Visibility & Config (Required)\n       └── accountCard.css      <-- Styling (Optional, Shadow DOM scoped)"
+        },
+        {
+          "kind": "code",
+          "code": "<!-- accountCard.html -->\n<template>\n    <p class=\"title\">Account Name: {accountName}</p>\n</template>\n\n// accountCard.js\nimport { LightningElement } from 'lwc';\nexport default class AccountCard extends LightningElement {\n    accountName = 'Acme Corp';\n}\n\n<!-- accountCard.js-meta.xml -->\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<LightningComponentBundle xmlns=\"http://soap.sforce.com/2006/04/metadata\">\n    <apiVersion>60.0</apiVersion>\n    <isExposed>true</isExposed>\n    <targets>\n        <target>lightning__RecordPage</target>\n        <target>lightning__AppPage</target>\n        <target>lightning__HomePage</target>\n    </targets>\n</LightningComponentBundle>"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Item",
+            "Naming Style",
+            "Example"
+          ],
+          "rows": [
+            [
+              "Folder & filenames",
+              "camelCase",
+              "accountCard/, accountCard.js"
+            ],
+            [
+              "JS Class Name",
+              "PascalCase",
+              "export default class AccountCard"
+            ],
+            [
+              "HTML tag in a parent",
+              "c- + kebab-case",
+              "<c-account-card></c-account-card>"
+            ]
+          ]
+        },
+        {
+          "kind": "callout",
+          "text": "Important Point: If <isExposed> is false in .js-meta.xml, the component will not appear in Lightning App Builder (it can only be used inside another LWC as a child component)."
+        },
+        {
+          "kind": "callout",
+          "text": "Thumb Rule: Folder name, .html, .js, and .js-meta.xml must share the exact same camelCase name. If your component isn't showing up in App Builder, check <isExposed> and <targets> in .js-meta.xml first."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "2.0a Reactive Properties (@track vs. Plain Properties)"
+        },
+        {
+          "kind": "paragraph",
+          "text": "In modern LWC, primitive fields (String, Number, Boolean) are reactive automatically—no @track needed. Use @track only when mutating a property inside an object or pushing directly into an array in place."
+        },
+        {
+          "kind": "code",
+          "code": "import { LightningElement, track } from 'lwc';\n\nexport default class ReactivityDemo extends LightningElement {\n    city = 'Bengaluru'; // Reactive automatically (primitive)\n    @track user = { name: 'Srinivasa', role: 'Developer' };\n\n    handlePromote() {\n        this.user.role = 'Senior Developer'; // Triggers UI refresh because of @track\n    }\n}"
+        },
+        {
+          "kind": "callout",
+          "text": "Thumb Rule: Plain properties work for strings, numbers, and booleans. For objects or arrays, either replace them with the spread operator (...) or decorate them with @track."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "2.0b LWC Imports & HTML Tags Cheat Sheet"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Where It Comes From",
+            "Module Path Pattern",
+            "Common Examples"
+          ],
+          "rows": [
+            [
+              "Core LWC base & decorators",
+              "'lwc'",
+              "LightningElement, api, track, wire"
+            ],
+            [
+              "Your Salesforce Org metadata",
+              "'@salesforce/...'",
+              "@salesforce/apex/AccCtrl.getAcc, @salesforce/schema/Account.Name, @salesforce/label/c.MyLabel, @salesforce/user/Id, @salesforce/messageChannel/AccountSelected__c"
+            ],
+            [
+              "Standard Salesforce UI actions",
+              "'lightning/...'",
+              "lightning/platformShowToastEvent, lightning/navigation, lightning/uiRecordApi, lightning/messageService"
+            ],
+            [
+              "Local helper / shared LWC",
+              "'./file' or 'c/utils'",
+              "import { addTax } from './mathHelper';"
+            ]
+          ]
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Layer 1 — Structure & Logic: <template> (root wrapper, lwc:if, for:each, iterator), <div> (SLDS padding), <p>, <span>, <ul>, <li>.",
+            "Layer 2 — Interactive Salesforce UI: <lightning-card>, <lightning-input>, <lightning-combobox>, <lightning-button>, <lightning-datatable>, <lightning-spinner>, <lightning-icon>."
+          ]
+        },
+        {
+          "kind": "callout",
+          "text": "Thumb Rule: Org metadata starts with @salesforce/. Salesforce UI features start with lightning/. Logic/layout uses <template> and <div>; anything the user sees, clicks, or types into uses <lightning-...>."
+        }
+      ]
+    },
+    {
+      "id": "ch2-binding-onchange-getters",
+      "title": "2.1–2.3 One-Way Data Binding, onchange & Getters",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Chapter 2: Data Binding, User Input & Getters"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "2.1 One-Way Data Binding ({property})"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Connect JS properties to HTML elements using curly braces: <p>Welcome to {city}</p>."
+        },
+        {
+          "kind": "callout",
+          "text": "Important Point: No calculations, expressions, or spaces (like {count + 1}) are allowed inside { }. HTML tags must be lowercase and properly closed."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "2.2 Updating Data from User Input (onchange)"
+        },
+        {
+          "kind": "paragraph",
+          "text": "LWC enforces one-way data binding (JS -> HTML). Listen for DOM events such as onchange to update JS properties from user input:"
+        },
+        {
+          "kind": "code",
+          "code": "<!-- cityInput.html -->\n<template>\n    <lightning-input label=\"Enter your city\" value={city} onchange={handleCityChange}></lightning-input>\n    <p>Welcome to {city}</p>\n</template>\n\n// cityInput.js\nimport { LightningElement } from 'lwc';\nexport default class CityInput extends LightningElement {\n    city = 'Bengaluru';\n    handleCityChange(event) {\n        this.city = event.target.value;\n    }\n}"
+        },
+        {
+          "kind": "paragraph",
+          "text": "How It Works: JS initializes city = 'Bengaluru' -> User typing fires onchange calling handleCityChange(event) -> JS updates this.city = event.target.value -> LWC reactivity re-renders <p>."
+        },
+        {
+          "kind": "callout",
+          "text": "Thumb Rule: Remember the order: event (what happened) -> .target (which input) -> .value (what's inside; use .checked for checkboxes)."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "2.3 Getters (get)"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Because expressions like {price * 2} aren't allowed in HTML, use a getter in JS and bind it like a normal property (no parentheses): <p>{doublePrice}</p>."
+        },
+        {
+          "kind": "code",
+          "code": "export default class PriceCalculator extends LightningElement {\n    price = 100;\n    get doublePrice() {\n        return this.price * 2;\n    }\n}"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Feature",
+            "Normal Function",
+            "Getter (get)"
+          ],
+          "rows": [
+            [
+              "HTML binding",
+              "Cannot be called directly in { }",
+              "Bound like a property: {fullName} (no ())"
+            ],
+            [
+              "JS call syntax",
+              "With parentheses: this.getFullName()",
+              "Without parentheses: this.fullName"
+            ],
+            [
+              "Parameters",
+              "Can accept inputs",
+              "Cannot accept parameters"
+            ],
+            [
+              "UI reactivity",
+              "Runs only when an event triggers it",
+              "Auto-updates when referenced properties change"
+            ]
+          ]
+        },
+        {
+          "kind": "callout",
+          "text": "Thumb Rule: Need to DISPLAY a calculated value in HTML? Use a get function. Need to DO an action (click, change, Apex call)? Use a normal function."
+        }
+      ]
+    },
+    {
+      "id": "ch2-conditional-and-list-rendering",
+      "title": "2.4–2.6 Conditional Rendering (lwc:if) & Lists (for:each / iterator)",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Chapter 2: Conditional & List Rendering"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "2.4 Conditional Rendering (lwc:if, lwc:elseif, lwc:else)"
+        },
+        {
+          "kind": "code",
+          "code": "<template>\n    <template lwc:if={isLoggedIn}>\n        <p>Welcome back!</p>\n    </template>\n    <template lwc:else>\n        <p>Please sign in.</p>\n    </template>\n</template>"
+        },
+        {
+          "kind": "callout",
+          "text": "Thumb Rule: Always feed lwc:if a simple boolean property or getter—never put comparison operators (>, ===, !) directly in the HTML template."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "2.5 List Rendering (for:each)"
+        },
+        {
+          "kind": "code",
+          "code": "<template>\n    <ul>\n        <template for:each={accounts} for:item=\"acc\">\n            <li key={acc.id}>{acc.name}</li>\n        </template>\n    </ul>\n</template>"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "for:each={accounts} — The array in your JS file.",
+            "for:item=\"acc\" — Temporary name for the current item.",
+            "key={acc.id} — Mandatory unique ID on the very first child tag inside the loop."
+          ]
+        },
+        {
+          "kind": "callout",
+          "text": "Thumb Rule: Whenever you write for:each, immediately put a unique key={item.id} on the very first tag inside it—if you forget key, LWC throws an error."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "2.6 List Rendering with iterator"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Use iterator when you need to style or treat the first or last item differently (exposes it.value, it.first, it.last):"
+        },
+        {
+          "kind": "code",
+          "code": "<template>\n    <ul>\n        <template iterator:it={accounts}>\n            <li key={it.value.id}>\n                <template lwc:if={it.first}><strong>First: </strong></template>\n                {it.value.name}\n                <template lwc:if={it.last}><em> (End of list)</em></template>\n            </li>\n        </template>\n    </ul>\n</template>"
+        },
+        {
+          "kind": "callout",
+          "text": "Thumb Rule: Need a normal loop? Use for:each. Need to know which item is first or last? Use iterator and remember .value."
+        }
+      ]
+    },
+    {
+      "id": "ch3-communication-and-lifecycle",
+      "title": "3.1–3.4 Component Communication (@api, CustomEvent, LMS) & Lifecycle",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Chapter 3: Component Communication & Lifecycle Hooks"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "3.1 Parent-to-Child Communication (@api)"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Expose a public property in the child with @api (camelCase) and pass it from the parent HTML in kebab-case (no quotes around {variable})."
+        },
+        {
+          "kind": "code",
+          "code": "// Child — childCard.js\nimport { LightningElement, api } from 'lwc';\nexport default class ChildCard extends LightningElement {\n    @api recordTitle; // Read-only from child's perspective\n}\n\n<!-- Parent — parentPage.html -->\n<template>\n    <c-child-card record-title=\"Q4 Renewal\"></c-child-card>\n    <c-child-card record-title={dealTitle}></c-child-card>\n</template>"
+        },
+        {
+          "kind": "callout",
+          "text": "Thumb Rule: Parent sends data DOWN to Child -> @api on Child JS, kebab-case attribute in Parent HTML, no quotes around {variable}."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "3.2 Child-to-Parent Communication (CustomEvent)"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Child dispatches a lowercase CustomEvent with detail; Parent listens with on + eventname and reads event.detail."
+        },
+        {
+          "kind": "code",
+          "code": "// Child — childButton.js\nhandleSelect() {\n    this.dispatchEvent(new CustomEvent('accountselect', { detail: 'Acme Corp' }));\n}\n\n<!-- Parent — parentPage.html -->\n<c-child-button onaccountselect={handleAccountSelect}></c-child-button>\n\n// Parent — parentPage.js\nhandleAccountSelect(event) {\n    this.selectedAccount = event.detail;\n}"
+        },
+        {
+          "kind": "callout",
+          "text": "Thumb Rule: Child sends data UP to Parent -> dispatch lowercase CustomEvent with detail, listen with on<eventname>, read event.detail."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "3.3 Unrelated Components (Lightning Message Service / LMS)"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Used when two components live on the same Lightning page with no parent-child relationship (Message Channel + Publisher + Subscriber)."
+        },
+        {
+          "kind": "code",
+          "code": "// Publisher\n@wire(MessageContext) messageContext;\nhandleSelect() {\n    publish(this.messageContext, ACCOUNT_CHANNEL, { accountId: '001ABC' });\n}\n\n// Subscriber\n@wire(MessageContext) messageContext;\nconnectedCallback() {\n    subscribe(this.messageContext, ACCOUNT_CHANNEL, (message) => {\n        this.accountId = message.accountId;\n    });\n}"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Requirement / Scenario",
+            "Pattern to Use"
+          ],
+          "rows": [
+            [
+              "Parent sends data DOWN to Child",
+              "@api property (kebab-case in Parent HTML)"
+            ],
+            [
+              "Child sends data / event UP to Parent",
+              "CustomEvent + event.detail"
+            ],
+            [
+              "Two unrelated / sibling components on a page",
+              "Lightning Message Service (publish / subscribe)"
+            ]
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "3.4 Lifecycle Hooks"
+        },
+        {
+          "kind": "orderedList",
+          "items": [
+            "constructor() — Runs first when created in memory (must call super(); cannot touch HTML yet).",
+            "connectedCallback() — Runs when inserted into the page (DOM). Best for initial setup, LMS subscribe, or initial imperative Apex.",
+            "renderedCallback() — Runs after every HTML render/re-render. Avoid mutating reactive properties here to prevent infinite loops.",
+            "disconnectedCallback() — Runs when removed from the page. Best for cleanup (e.g., unsubscribing from LMS)."
+          ]
+        },
+        {
+          "kind": "callout",
+          "text": "Thumb Rule: Fetch initial data or subscribe to LMS in connectedCallback(). Clean up / unsubscribe in disconnectedCallback()."
+        }
+      ]
+    },
+    {
+      "id": "ch4-salesforce-data",
+      "title": "4.1–4.4 Working with Salesforce Data (@wire, Imperative Apex & LDS)",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Chapter 4: Working with Salesforce Data"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "4.1 @wire Service (Reading Data Automatically)"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Apex method must have @AuraEnabled(cacheable=true).",
+            "@wire is read-only—do not use it for DML (insert, update, delete).",
+            "Pass reactive JS properties with a '$' prefix: @wire(getContacts, { accId: '$recordId' }).",
+            "Results arrive wrapped in { data, error }. Data from @wire is read-only—copy with .map() or spread (...) before modifying."
+          ]
+        },
+        {
+          "kind": "code",
+          "code": "// Wire to a property\n@wire(getAccounts)\naccounts; // Holds { data, error }\n\n// Wire to a function\n@wire(getAccounts)\nwiredAccounts({ data, error }) {\n    if (data) {\n        this.accountRows = data;\n        this.errorMessage = undefined;\n    } else if (error) {\n        this.errorMessage = error.body.message;\n        this.accountRows = [];\n    }\n}"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "4.2 Imperative Apex (Calling Apex on Demand)"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Use Imperative Apex for button clicks, form submits, or DML actions. Use @AuraEnabled (no cacheable=true needed) and async/await with try/catch."
+        },
+        {
+          "kind": "code",
+          "code": "async handleSave() {\n    try {\n        await updateAccountPhone({ accId: this.recordId, newPhone: this.phone });\n        this.dispatchEvent(new ShowToastEvent({\n            title: 'Success', message: 'Phone updated!', variant: 'success'\n        }));\n    } catch (error) {\n        this.dispatchEvent(new ShowToastEvent({\n            title: 'Error', message: error.body?.message ?? 'Update failed', variant: 'error'\n        }));\n    }\n}"
+        },
+        {
+          "kind": "callout",
+          "text": "Important Point: Inside Imperative Apex, pass { accId: this.recordId } (no '$' prefix—'$' is only for @wire)."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "4.3 Lightning Data Service (LDS — No-Apex CRUD)"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Read, create, update, or delete single records with zero Apex while automatically enforcing Sharing Rules, FLS, and client-side caching."
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Base Form Components: <lightning-record-view-form>, <lightning-record-edit-form>, <lightning-record-form>.",
+            "lightning/uiRecordApi: getRecord, getFieldValue, createRecord, updateRecord, deleteRecord, notifyRecordUpdateAvailable."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "4.4 Quick Decision Table — Which Data Method Fits Best?"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Real-World Scenario",
+            "Best Choice",
+            "Why It Fits Best"
+          ],
+          "rows": [
+            [
+              "Show standard Account Name, Phone, Industry card with view/edit",
+              "LDS (<lightning-record-form> or getRecord)",
+              "Single record, zero Apex, auto-enforces FLS and Sharing."
+            ],
+            [
+              "Display top 10 open Opportunities automatically on page load",
+              "@wire Apex (cacheable=true, '$recordId')",
+              "Custom SOQL list on load, read-only, auto-refreshes if recordId changes."
+            ],
+            [
+              "Click 'Close Deal' button to update Opportunity + create Task",
+              "Imperative Apex (async/await, this.recordId)",
+              "Triggered by button click and performs DML (which @wire cannot do)."
+            ],
+            [
+              "User types keyword and clicks 'Search' to query Contacts",
+              "Imperative Apex (async/await, this.searchKey)",
+              "Runs only on click, not automatically on every keystroke."
+            ],
+            [
+              "Live search box filtering Accounts as dropdown changes",
+              "@wire Apex (cacheable=true, '$selectedType')",
+              "Reactive '$selectedType' re-runs automatically with caching."
+            ]
+          ]
+        },
+        {
+          "kind": "callout",
+          "text": "Thumb Rule: Single record standard CRUD? LDS. Automatic read on load? @wire with '$var'. Button click or DML? Imperative Apex with async/await and this.var."
+        }
+      ]
+    },
+    {
+      "id": "ch5-practice-scenarios",
+      "title": "Chapter 5: 5 Real-Time Practice Scenarios (Hands-On)",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Chapter 5: Real-Time Practice Scenarios (Hands-On)"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Build these 5 small components in VS Code to lock in everything from Phases 1 to 4."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Scenario 1: Live Account Search Box"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Requirement: Build an LWC card with an input box. As the user types an Account name, automatically query matching Accounts from Apex and show them in a list (or 'No accounts found.').",
+            "Concepts Used: onchange, @wire with '$searchKey', @AuraEnabled(cacheable=true), lwc:if / lwc:else, for:each with key={acc.Id}."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Scenario 2: Parent-Child Account Selector"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Requirement: Child (accountTile) receives an Account via @api and shows a 'Select' button. Parent (accountSelector) loops through Accounts and displays 'Selected Account: <Name>' when any tile is clicked.",
+            "Concepts Used: @api (Parent -> Child), CustomEvent + event.detail (Child -> Parent), for:each."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Scenario 3: Quick Contact Creator (Zero Apex)"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Requirement: Put a form on an Account Record Page to create a related Contact (First Name, Last Name, Email) with zero Apex, show a green toast on save, and reset the form.",
+            "Concepts Used: LDS (<lightning-record-edit-form> or createRecord), @api recordId, ShowToastEvent."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Scenario 4: Two Separate Panels Talking via LMS"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Requirement: Filter Panel (left sidebar) has a Status dropdown; Summary Panel (right area) displays the selected Status with no parent-child link.",
+            "Concepts Used: LMS (publish, subscribe, unsubscribe, MessageContext), connectedCallback(), disconnectedCallback()."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Scenario 5: Close Opportunity Button with Confirmation Toast"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Requirement: 'Mark Closed Won' button on an Opportunity Record Page shows a spinner, calls Imperative Apex to update StageName, hides the spinner, refreshes record cache, and shows success/error toast.",
+            "Concepts Used: Imperative Apex (async/await + try/catch/finally), <lightning-spinner>, notifyRecordUpdateAvailable, ShowToastEvent."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch6-advanced-roadmap",
+      "title": "Chapter 6: Advanced LWC Roadmap (Phases 5–8)",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Chapter 6: Advanced LWC Roadmap (Next Steps)"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Once you are comfortable with Phases 1–4 and the 5 hands-on scenarios, use the 'LWC Reference & Interview Q&A' guide to dive into Phases 5–8:"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Phase 5: Data Refresh, Caching & UI Actions"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "refreshApex (re-fetching @wire data) & notifyRecordUpdateAvailable (LDS cache)",
+            "GraphQL Wire Adapter (lightning/uiGraphQLApi)",
+            "NavigationMixin, Standard Modals (LightningModal), Custom Labels & Static Resources"
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Phase 6: Advanced Events, Styling & DOM"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Event Bubbling & Composing (bubbles: true, composed: true)",
+            "Shadow DOM vs. Light DOM, CSS Custom Properties & SLDS Styling Hooks",
+            "Slots (Unnamed & Named), Dynamic Components (lwc:component / lwc:is), Error Boundaries (errorCallback)"
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Phase 7: Integration, Security & Platform Features"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "External APIs (Fetch API vs. Apex Callouts & CSP Trusted Sites) & Third-Party Libraries",
+            "Lightning Web Security (LWS) & Custom Data Types in <lightning-datatable>",
+            "Embedding LWC in Flows, Quick Actions, Utility Bars & Experience Cloud"
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Phase 8: Testing, Performance & Best Practices"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Jest Unit Testing (Mocking Apex, @wire, Events & DOM)",
+            "Performance Optimization, Lazy Loading, Accessibility (ARIA) & Reusable Service Components"
+          ]
+        }
+      ]
+    }
+  ]
+}

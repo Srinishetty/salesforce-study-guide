@@ -1,0 +1,382 @@
+{
+  "title": "Deloitte Interview Preparation",
+  "sourcePage": "deloitte-interview-prep.html",
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Overview & How to Prepare",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "Deloitte Interview Readiness Tracker — Salesforce Developer"
+        },
+        {
+          "kind": "paragraph",
+          "text": "A dedicated, hands-on preparation guide targeting Deloitte Salesforce Developer rounds across 5 core areas: Core Apex & Trigger Frameworks, Asynchronous Processing & LDV, Integration & Security, DevOps & CI/CD, and Declarative Automation (Flows vs. Triggers)."
+        },
+        {
+          "kind": "callout",
+          "text": "Study Strategy: Don't just read the checklist—complete the Hands-On Practice Requirement at the bottom of each section in a Developer Org or Sandbox. Building each scenario once makes it effortless to explain architecture, trade-offs, and governor limits in live interviews."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "5 Focus Areas in This Guide"
+        },
+        {
+          "kind": "orderedList",
+          "items": [
+            "Core Apex & Development — Enterprise Trigger Frameworks, Bulkification, and Recursion Handling.",
+            "Asynchronous Processing & Data Management — @future vs. Queueable vs. Batch vs. Scheduled Apex & Large Data Volumes (LDV).",
+            "Integration & Security — OAuth 2.0 Flows, Named/External Credentials, and CRUD/FLS Enforcement.",
+            "DevOps & CI/CD — SFDX CLI, Git branching, GitLab CI/CD (plus Jenkins/Azure DevOps review).",
+            "Declarative Automation — Flows over Apex Triggers, Before-Save vs. After-Save, and Fault Paths."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "core-apex",
+      "title": "1. Core Apex & Development",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "1. Core Apex & Development (The Foundation)"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Priority Topic — Enterprise Trigger Frameworks: One trigger per object, clean handler/service/selector separation, trigger context routing (beforeInsert, afterUpdate, etc.), and Custom Metadata / Custom Settings bypass switches.",
+            "Priority Topic — Bulkification Techniques: Operate on Trigger.new, Lists, Sets, and Maps; never run SOQL or DML inside loops; query-before-loop; use Map-based lookups; use Database.insert/update(..., false) for partial success."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Readiness Checklist"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Enterprise Trigger Frameworks (Handler pattern + metadata bypass mechanism)",
+            "Bulkification Techniques (Collections, SOQL/DML outside loops)",
+            "Recursion Handling (Static Boolean vs. Static Set<Id> per transaction)"
+          ]
+        },
+        {
+          "kind": "callout",
+          "text": "Key Interview Question: \"How do you structure your Trigger Handler classes to avoid hitting governor limits, and how do you handle recursion?\""
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Hands-On Practice Requirement: Enterprise Trigger Framework & Recursion Guard"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Scenario: When an Opportunity's StageName changes to 'Closed Won', automatically create a follow-up Onboarding Task for the Account Owner and update a custom Last_Won_Date__c field on the parent Account. Business also needs a way to temporarily disable this automation during bulk data migrations without deploying code."
+        },
+        {
+          "kind": "orderedList",
+          "items": [
+            "Create one trigger on Opportunity (OpportunityTrigger) delegating all logic to OpportunityTriggerHandler extending a reusable base TriggerHandler (routing beforeUpdate / afterUpdate).",
+            "Add a Custom Metadata Type (or Hierarchy Custom Setting) bypass flag (Trigger_Bypass__mdt) and check it before executing handler logic.",
+            "Bulkify everything: collect Account IDs into a Set<Id>, query Accounts once outside loops, use a Map<Id, Account>, and insert Tasks with Database.insert(tasks, false) while logging failures.",
+            "Prevent recursion using a static Set<Id> of processed Opportunity IDs (be ready to explain why Set<Id> is safer than a static Boolean when >200 records are processed in chunks)."
+          ]
+        },
+        {
+          "kind": "callout",
+          "text": "Done When: Your test class inserts 250 Opportunities, updates all 250 to 'Closed Won', asserts 250 Tasks created and all Accounts updated well within governor limits, and a second test confirms zero Tasks are created when the bypass flag is enabled."
+        }
+      ]
+    },
+    {
+      "id": "async-and-ldv",
+      "title": "2. Asynchronous Processing & LDV",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "2. Asynchronous Processing & Data Management"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Comparison Table: @future vs. Queueable vs. Batch vs. Scheduled Apex"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Feature",
+            "@future",
+            "Queueable",
+            "Batch Apex",
+            "Scheduled Apex"
+          ],
+          "rows": [
+            [
+              "Primary Use Case",
+              "Simple fire-and-forget tasks & callouts from triggers",
+              "Complex async jobs, chaining, sObject processing",
+              "Large Data Volumes (up to 50M records via QueryLocator)",
+              "Running jobs on a recurring schedule (cron)"
+            ],
+            [
+              "Parameters",
+              "Primitives & collections of primitives only (no sObjects)",
+              "Primitives, sObjects, & custom non-primitive types",
+              "Records returned by start() (QueryLocator or Iterable)",
+              "None directly (uses instance variables in Schedulable class)"
+            ],
+            [
+              "Chaining Jobs",
+              "Not supported (cannot call @future from @future)",
+              "Supported (System.enqueueJob; max 1 child in async, 5 in test)",
+              "Supported (chain next Batch in finish() method)",
+              "Typically triggers a Batch or Queueable job"
+            ],
+            [
+              "Job ID / Monitoring",
+              "No Job ID returned; visible in Apex Jobs",
+              "Returns AsyncApexJob ID; visible in Apex Jobs",
+              "Returns AsyncApexJob ID; Apex Jobs & Flex Queue",
+              "Returns CronTrigger ID; visible in Scheduled Jobs"
+            ],
+            [
+              "External Callouts",
+              "Requires @future(callout=true)",
+              "Requires Database.AllowsCallouts",
+              "Requires Database.AllowsCallouts",
+              "No direct callouts; delegate to Queueable/Batch/future"
+            ],
+            [
+              "Governor Limits",
+              "50 calls/tx; higher async SOQL (200) & heap (12 MB)",
+              "50 enqueues/sync tx (1 in async tx); higher async limits",
+              "Up to 5 concurrent active batches + 100 Flex Queue; fresh limits per chunk",
+              "Max 100 scheduled Apex jobs org-wide"
+            ]
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Readiness Checklist"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Review @future vs. Queueable vs. Batch vs. Scheduled Apex trade-offs",
+            "Practice Large Data Volume (LDV) strategies: selective SOQL, custom indexes, skinny tables, PK chunking, Bulk API 2.0, and Batch Apex chunking"
+          ]
+        },
+        {
+          "kind": "callout",
+          "text": "Key Interview Question: \"How do you handle Large Data Volume (LDV) scenarios in a real-world enterprise integration?\""
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Hands-On Practice Requirement: Async Chain & LDV Backfill Pipeline"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Scenario: Your org has 50,000+ closed Cases whose custom Resolution_Category__c needs to be recalculated nightly, and once the batch finishes, you must send a summary payload (total processed + failed count) to an external webhook via HTTP POST callout."
+        },
+        {
+          "kind": "orderedList",
+          "items": [
+            "Build a Batch Apex class (CaseCategoryBatch implements Database.Batchable<sObject>, Database.Stateful, Database.AllowsCallouts) using Database.QueryLocator with a selective WHERE filter on indexed fields (Status, ClosedDate).",
+            "Track processed and failed counts across chunks using Database.Stateful and Database.update(scope, false).",
+            "In finish(), enqueue a Queueable job (CaseSummaryNotifierQueueable implements Queueable, Database.AllowsCallouts) to send the JSON summary (or log it in a Custom Object if no real endpoint is connected).",
+            "Wrap the Batch execution in a Schedulable class (CaseCategoryScheduler) scheduled nightly at 2:00 AM via CRON expression (0 0 2 * * ?)."
+          ]
+        },
+        {
+          "kind": "callout",
+          "text": "Done When: Unit tests use Test.startTest() / Test.stopTest() with an HttpCalloutMock and assert records are updated, failed counts are captured, and the chained Queueable runs cleanly."
+        }
+      ]
+    },
+    {
+      "id": "integration-security",
+      "title": "3. Integration & Security",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "3. Integration & Security"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Authentication: OAuth 2.0 Flows & Named Credentials"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Client Credentials Flow: Server-to-server / machine-to-machine integration without user interaction.",
+            "JWT Bearer Flow: Headless server-to-server authentication using a signed certificate (ideal for CI/CD and backend jobs).",
+            "Web Server (Authorization Code) Flow: User-interactive external web apps requesting delegated access.",
+            "Named Credentials & External Credentials: Store base endpoint URLs, authentication protocol, and principal secrets declaratively in Setup—never hardcode URLs or tokens in Apex. Grant Principal Access via Permission Sets.",
+            "Security Layers: Combine Transport Security (TLS/mTLS), Authentication (OAuth 2.0 + Named Credentials), and Salesforce Data Security (with sharing, WITH USER_MODE, Security.stripInaccessible(), or Schema describe checks)."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Readiness Checklist"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "OAuth 2.0 flows (Client Credentials, JWT Bearer, Web Server)",
+            "External Credentials + Named Credentials configuration & Principal Access",
+            "CRUD/FLS enforcement (WITH USER_MODE, Security.stripInaccessible)"
+          ]
+        },
+        {
+          "kind": "callout",
+          "text": "Key Interview Question: \"Explain the end-to-end security model you would implement for an external integration, covering OAuth, Named Credentials, and CRUD/FLS.\""
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Hands-On Practice Requirement: Secured External REST Callout with CRUD/FLS"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Scenario: Build an Apex service that calls an external Order Status REST API (use a mock or public test JSON API like https://jsonplaceholder.typicode.com/todos/1 for practice) when a support rep clicks a button on a Case, and updates Case.External_Status__c securely."
+        },
+        {
+          "kind": "orderedList",
+          "items": [
+            "Create an External Credential (OAuth 2.0 Client Credentials or Custom Auth for practice) and a Named Credential referencing the base URL. Create a Permission Set granting Principal Access and FLS on Case.External_Status__c.",
+            "Write an Apex service class (with sharing) using callout:My_Named_Credential/path, parsing JSON safely with a wrapper class or JSON.deserializeUntyped(), and handling non-200 HTTP codes + timeouts gracefully.",
+            "Enforce CRUD/FLS on the Case query and DML using WITH USER_MODE (or Security.stripInaccessible())."
+          ]
+        },
+        {
+          "kind": "callout",
+          "text": "Done When: Zero hardcoded URLs, tokens, or passwords appear in Apex. HttpCalloutMock tests cover both 200 OK and 500 error paths, and a System.runAs() test verifies FLS enforcement for a restricted user."
+        }
+      ]
+    },
+    {
+      "id": "devops-cicd",
+      "title": "4. DevOps & CI/CD",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "4. DevOps & CI/CD"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Tools & Experience"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Experienced with (from resume): Salesforce CLI (SFDX), VS Code, Git, GitLab CI/CD (plus Data Loader, Workbench, JIRA).",
+            "Review list (not yet used hands-on): Jenkins, Azure DevOps — understand how their pipeline stages (build -> validate -> deploy) map to GitLab CI/CD."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Core SFDX CLI & Git Branching Commands to Review"
+        },
+        {
+          "kind": "code",
+          "code": "# Authenticate and retrieve metadata\nsf org login web --alias dev-org\nsf project retrieve start --metadata ApexClass:OpportunityTriggerHandler\n\n# Validate deployment with local tests (no changes committed yet)\nsf project deploy validate --source-dir force-app --test-level RunLocalTests --target-org dev-org\n\n# Deploy after validation passes\nsf project deploy start --source-dir force-app --test-level RunLocalTests --target-org dev-org"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Git Branching Flow: feature branch -> Pull/Merge Request -> peer code review -> automated PR validation (check-only deploy) -> develop/QA -> UAT/release -> main/production."
+        },
+        {
+          "kind": "callout",
+          "text": "Key Interview Question: \"Describe your typical deployment process from a local development environment to production.\""
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Hands-On Practice Requirement: End-to-End SFDX & Git Branching Dry Run"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Scenario: Simulate a real enterprise release workflow by promoting one of the Apex classes you built above from a local VS Code SFDX project to a target org using Git branches and Salesforce CLI validation."
+        },
+        {
+          "kind": "orderedList",
+          "items": [
+            "Initialize a Git repo in your SFDX project and create a branch named feature/deloitte-trigger-framework from main.",
+            "Commit your Apex class, trigger, and test class with clean commit messages, push to a remote repo (GitHub/GitLab), and open a Pull/Merge Request into main to review the diff.",
+            "Run sf org login web, sf project retrieve start, and sf project deploy validate --test-level RunLocalTests from your terminal."
+          ]
+        },
+        {
+          "kind": "callout",
+          "text": "Done When: You can run retrieve, validate, and test-level deployment from the CLI without Change Sets and walk through Git branch -> PR -> validation -> production aloud."
+        }
+      ]
+    },
+    {
+      "id": "declarative-automation",
+      "title": "5. Declarative Automation (Flows vs. Triggers)",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "5. Declarative Automation"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Guiding Principle: Prefer Salesforce Flows over Apex Triggers wherever declarative tools meet performance, maintainability, and governor-limit requirements.",
+            "Before-Save (Fast Field Updates): Best for same-record field updates—runs before commit with zero extra DML.",
+            "After-Save (Actions & Related Records): Best for cross-object DML, subflows, emails, and asynchronous callouts.",
+            "When to Escalate to Apex: Complex algorithms/maps, heavy cross-object loops, dynamic SOQL/DML, high-volume performance tuning, or fine-grained custom error/framework control."
+          ]
+        },
+        {
+          "kind": "callout",
+          "text": "Key Interview Question: \"Under what specific conditions would you choose a Flow over a Trigger?\""
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Hands-On Practice Requirement: Flow-First Build & Refactor Challenge"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Scenario: Automate two Case lifecycle rules using Flows instead of Apex Triggers, then document the threshold where you would switch back to Apex:"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Rule A (Same-record update): When a Case is created or updated with Priority = 'High' and SLA_Flag__c is false, set SLA_Flag__c = true and Target_Response_Hours__c = 4.",
+            "Rule B (Cross-object + fault handling): When a Case is closed (Status = 'Closed'), create a follow-up Survey Task for the Account Owner. If Task creation fails, log $Flow.FaultMessage into a custom Error_Log__c record."
+          ]
+        },
+        {
+          "kind": "orderedList",
+          "items": [
+            "Build Rule A as a Before-Save (Fast Field Updates) Record-Triggered Flow with strict Entry Conditions.",
+            "Build Rule B as an After-Save (Actions and Related Records) Record-Triggered Flow with a Fault Path on Create Records writing $Flow.FaultMessage to Error_Log__c.",
+            "Write a short decision note explaining why you would switch to Apex if you had to recalculate 10,000 parent-child records in one transaction."
+          ]
+        },
+        {
+          "kind": "callout",
+          "text": "Done When: Both Flows are active, tested in Debug mode and bulk-tested with 50+ Case records (via Data Loader or anonymous Apex), and verified to log errors instead of failing silently."
+        }
+      ]
+    }
+  ]
+}
