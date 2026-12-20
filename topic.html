@@ -110,19 +110,55 @@
         .topic-section p,.topic-section li {
             line-height:1.65; color:#c9d1d9; overflow-wrap:normal; word-break:normal;
         }
-        .code-wrap { position:relative; margin:14px 0; }
-        .code-wrap pre { margin:0; padding-top:36px; }
+        .code-wrap {
+            position:relative; margin:16px 0; border:1px solid rgba(148,163,184,.24);
+            border-radius:12px; overflow:hidden; background:#141926;
+            box-shadow:0 10px 28px rgba(0,0,0,.28);
+        }
+        .code-header {
+            display:flex; align-items:center; justify-content:space-between; gap:10px;
+            padding:8px 14px; background:#1c2333; border-bottom:1px solid rgba(148,163,184,.16);
+        }
+        .code-header-left { display:flex; align-items:center; gap:8px; }
+        .code-dots { display:inline-flex; gap:5px; }
+        .code-dots i { width:9px; height:9px; border-radius:50%; display:block; }
+        .code-dots i:nth-child(1) { background:#ff5f56; }
+        .code-dots i:nth-child(2) { background:#ffbd2e; }
+        .code-dots i:nth-child(3) { background:#27c93f; }
+        .code-lang {
+            color:#94a3b8; font-size:.72rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase;
+            font-family:"Cascadia Code","JetBrains Mono","Fira Code",Consolas,monospace;
+        }
+        .code-wrap pre {
+            margin:0; border:0; border-radius:0; background:#141926; color:#e2e8f0;
+            padding:16px 18px; line-height:1.65; font-size:.87rem;
+            font-family:"Cascadia Code","JetBrains Mono","Fira Code",Consolas,"Courier New",monospace;
+            tab-size:4;
+        }
         .copy-code-btn {
-            position:absolute; top:8px; right:8px; z-index:2;
-            border:1px solid var(--border); border-radius:7px; padding:4px 9px;
-            background:rgba(17,27,45,.92); color:var(--muted); font:inherit; font-size:.74rem; cursor:pointer;
+            border:1px solid rgba(148,163,184,.28); border-radius:7px; padding:4px 10px;
+            background:rgba(255,255,255,.06); color:#cbd5e1; font:inherit; font-size:.74rem; cursor:pointer;
+            transition:background .15s ease,color .15s ease,border-color .15s ease;
         }
-        .copy-code-btn:hover { color:var(--text); border-color:rgba(104,183,255,.55); }
-        body.light .copy-code-btn { background:#ffffff; color:#334155; }
+        .copy-code-btn:hover { color:#ffffff; border-color:#68b7ff; background:rgba(104,183,255,.16); }
         .topic-section pre {
-            max-width:100%; overflow-x:auto; white-space:pre; background:#0b1220;
-            border:1px solid var(--border); border-radius:10px; padding:14px;
+            max-width:100%; overflow-x:auto; white-space:pre; background:#141926; color:#e2e8f0;
+            border:1px solid var(--border); border-radius:10px; padding:16px; line-height:1.65;
+            font-family:"Cascadia Code","JetBrains Mono","Fira Code",Consolas,"Courier New",monospace;
         }
+        body.light .code-wrap { border-color:rgba(15,23,42,.18); box-shadow:0 8px 24px rgba(15,23,42,.10); }
+        body.light .topic-section pre { background:#141926; color:#e2e8f0; }
+        /* VS Code Dark+ / One Dark Pro syntax colors */
+        .tok-com { color:#7f9f7f; font-style:italic; }
+        .tok-str { color:#a5e887; }
+        .tok-kw  { color:#c792ea; font-weight:500; }
+        .tok-dec { color:#ffcb6b; font-weight:600; }
+        .tok-typ { color:#4ec9b0; }
+        .tok-fn  { color:#82aaff; }
+        .tok-num { color:#f78c6c; }
+        .tok-tag { color:#f07178; }
+        .tok-atr { color:#89ddff; }
+        .tok-exp { color:#ffd580; }
         .topic-section table { display:block; max-width:100%; overflow-x:auto; border-collapse:collapse; }
         .topic-section th,.topic-section td { border:1px solid var(--border); padding:8px; text-align:left; }
         .topic-section img { max-width:100%; height:auto; }
@@ -602,23 +638,84 @@
                 else if (Array.isArray(section.blocks)) section.blocks.forEach(block => node.appendChild(renderBlock(block)));
                 else node.textContent = section.text || '';
                 mount.appendChild(node);
+                function escapeHtml(str) {
+                    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                }
+                function detectLang(code) {
+                    const t = code.trim();
+                    if (/^<(?:template|lightning-|div|p|ul|li|input|button|table|apex:|!--)/im.test(t) || /<\/template>/i.test(t)) return 'HTML / LWC';
+                    if (/\b(?:@AuraEnabled|@isTest|with sharing|without sharing|trigger\s+\w+\s+on|Database\.|System\.debug|insert\s+as\s+user)\b/i.test(t)) return 'APEX';
+                    if (/^\s*SELECT\b[\s\S]*\bFROM\b/im.test(t)) return 'SOQL';
+                    if (/^(?:sf |sfdx |git |npm |node )/im.test(t)) return 'CLI';
+                    if (/\b(?:import\s+.*from|export\s+default|LightningElement|const\s+|let\s+|async\s+|=>)\b/.test(t)) return 'JAVASCRIPT';
+                    if (/^[.#a-z][\w-]*\s*\{[\s\S]*:[\s\S]*;\s*\}/im.test(t)) return 'CSS';
+                    return 'CODE';
+                }
+                function highlightCode(raw, lang) {
+                    if (lang === 'HTML / LWC') {
+                        const htmlRx = /(<!--[\s\S]*?-->)|(<\/?[a-zA-Z][\w:-]*)|(\s+[a-zA-Z_:][\w:.-]*)(?=\s*=)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|(\{[^{}\n]+\})|(\/?>)/g;
+                        let out = '', last = 0, m;
+                        while ((m = htmlRx.exec(raw)) !== null) {
+                            if (m.index > last) out += escapeHtml(raw.slice(last, m.index));
+                            if (m[1]) out += `<span class="tok-com">${escapeHtml(m[1])}</span>`;
+                            else if (m[2]) out += `<span class="tok-tag">${escapeHtml(m[2])}</span>`;
+                            else if (m[3]) out += `<span class="tok-atr">${escapeHtml(m[3])}</span>`;
+                            else if (m[4]) out += `<span class="tok-str">${escapeHtml(m[4])}</span>`;
+                            else if (m[5]) out += `<span class="tok-exp">${escapeHtml(m[5])}</span>`;
+                            else if (m[6]) out += `<span class="tok-tag">${escapeHtml(m[6])}</span>`;
+                            last = htmlRx.lastIndex;
+                        }
+                        if (last < raw.length) out += escapeHtml(raw.slice(last));
+                        return out;
+                    }
+                    const codeRx = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->)|(`(?:[^`\\]|\\.)*`|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|(@[A-Za-z_]\w*)|\b(import|export|default|from|class|extends|const|let|var|function|return|if|else|for|while|switch|case|break|continue|try|catch|finally|throw|new|async|await|this|super|true|false|null|undefined|public|private|protected|global|static|final|void|with|without|inherited|sharing|trigger|on|before|after|insert|update|delete|undelete|upsert|merge|as|user|system|SELECT|FROM|WHERE|AND|OR|NOT|IN|ORDER|BY|ASC|DESC|LIMIT|OFFSET|GROUP|HAVING|COUNT|WITH|USER_MODE|SECURITY_ENFORCED)\b|\b(LightningElement|LightningModal|NavigationMixin|ShowToastEvent|CustomEvent|Promise|Array|Object|String|Integer|Decimal|Double|Long|Boolean|Date|Datetime|Id|List|Set|Map|SObject|Account|Contact|Opportunity|Case|Lead|User|Database|System|Trigger|Test|Http|HttpRequest|HttpResponse|JSON)\b|\b(\d+(?:\.\d+)?)\b|\b([a-zA-Z_]\w*)(?=\s*\()/g;
+                    let out = '', last = 0, m;
+                    while ((m = codeRx.exec(raw)) !== null) {
+                        if (m.index > last) out += escapeHtml(raw.slice(last, m.index));
+                        if (m[1]) out += `<span class="tok-com">${escapeHtml(m[1])}</span>`;
+                        else if (m[2]) out += `<span class="tok-str">${escapeHtml(m[2])}</span>`;
+                        else if (m[3]) out += `<span class="tok-dec">${escapeHtml(m[3])}</span>`;
+                        else if (m[4]) out += `<span class="tok-kw">${escapeHtml(m[4])}</span>`;
+                        else if (m[5]) out += `<span class="tok-typ">${escapeHtml(m[5])}</span>`;
+                        else if (m[6]) out += `<span class="tok-num">${escapeHtml(m[6])}</span>`;
+                        else if (m[7]) out += `<span class="tok-fn">${escapeHtml(m[7])}</span>`;
+                        last = codeRx.lastIndex;
+                    }
+                    if (last < raw.length) out += escapeHtml(raw.slice(last));
+                    return out;
+                }
                 node.querySelectorAll('pre').forEach(pre => {
                     if (pre.parentElement && pre.parentElement.classList.contains('code-wrap')) return;
+                    const rawText = pre.textContent || '';
+                    const lang = detectLang(rawText);
+                    const codeEl = pre.querySelector('code') || pre;
+                    codeEl.innerHTML = highlightCode(rawText, lang);
+
                     const wrap = document.createElement('div');
                     wrap.className = 'code-wrap';
+                    const header = document.createElement('div');
+                    header.className = 'code-header';
+                    const left = document.createElement('div');
+                    left.className = 'code-header-left';
+                    left.innerHTML = '<span class="code-dots"><i></i><i></i><i></i></span>';
+                    const langBadge = document.createElement('span');
+                    langBadge.className = 'code-lang';
+                    langBadge.textContent = lang;
+                    left.appendChild(langBadge);
+
                     const btn = document.createElement('button');
                     btn.type = 'button';
                     btn.className = 'copy-code-btn';
                     btn.textContent = 'Copy';
                     btn.addEventListener('click', () => {
-                        const text = pre.textContent || '';
-                        navigator.clipboard?.writeText(text).then(() => {
+                        navigator.clipboard?.writeText(rawText).then(() => {
                             btn.textContent = 'Copied!';
                             setTimeout(() => { btn.textContent = 'Copy'; }, 1500);
                         }).catch(() => {});
                     });
+                    header.append(left, btn);
                     pre.parentNode.insertBefore(wrap, pre);
-                    wrap.append(btn, pre);
+                    wrap.append(header, pre);
                 });
 
                 document.getElementById('progressText').textContent =
