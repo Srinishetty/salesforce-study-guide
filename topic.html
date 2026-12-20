@@ -124,6 +124,53 @@
         .topic-section .lesson-label,.topic-section [class*="lesson"] { color:var(--cyan); }
         .topic-section[hidden] { display:none; }
         .error { border:1px solid #7f1d1d; background:#2a1114; border-radius:12px; padding:16px; color:#fecaca; }
+        .topic-controls { display:flex; align-items:center; gap:5px; flex:0 0 auto; }
+        .topic-controls button {
+            width:34px; height:34px; border:1px solid var(--border); border-radius:9px;
+            background:rgba(255,255,255,.04); color:var(--text); cursor:pointer; font:inherit; font-size:.82rem;
+        }
+        .topic-controls button:hover { border-color:rgba(104,183,255,.55); background:rgba(104,183,255,.12); }
+        body.light {
+            color-scheme: light;
+            --page:#f4f7fb; --panel:#ffffff; --panel2:#eef3fa; --border:rgba(15,23,42,.15);
+            --text:#172033; --muted:#5c6878; --blue:#1d4ed8; --cyan:#0f766e;
+            background:var(--page);
+        }
+        body.light .topbar { background:rgba(244,247,251,.94); }
+        body.light .header-menu > a:hover,
+        body.light .header-menu-tab:hover,
+        body.light .header-menu-tab:focus-visible,
+        body.light .header-menu-item:hover > .header-menu-tab,
+        body.light .header-menu-item.open > .header-menu-tab {
+            color:#172033; background:rgba(15,23,42,.06);
+        }
+        body.light .header-menu .header-dropdown,
+        body.light .topic-menu {
+            background:#ffffff; box-shadow:0 18px 46px rgba(15,23,42,.16);
+        }
+        body.light .header-dropdown a,
+        body.light .topic-menu a { color:#172033; }
+        body.light .header-dropdown a:hover,
+        body.light .header-dropdown a.active,
+        body.light .topic-menu a:hover,
+        body.light .topic-menu a.active { background:rgba(59,130,246,.12); color:#1d4ed8; }
+        body.light .topic-switcher summary,
+        body.light .mobile-section-picker,
+        body.light .lesson-actions button,
+        body.light .topic-controls button,
+        body.light .edit-btn { background:#ffffff; color:#172033; }
+        body.light .lesson-actions .complete-btn { background:#15803d; border-color:#166534; color:#ffffff; }
+        body.light .section-index,
+        body.light .topic-section { background:#ffffff; box-shadow:0 10px 28px rgba(15,23,42,.06); }
+        body.light .section-index button:hover { background:rgba(59,130,246,.08); color:#172033; }
+        body.light .section-index button.active { background:rgba(59,130,246,.14); color:#1d4ed8; font-weight:600; }
+        body.light .section-index button.complete { color:#15803d; }
+        body.light .topic-section h3 { color:#6d28d9; }
+        body.light .topic-section p,
+        body.light .topic-section li { color:#334155; }
+        body.light .topic-section pre { background:#f1f5f9; color:#0f172a; }
+        body.light .topic-section .note-box { background:rgba(15,118,110,.08); color:#1e293b; }
+        body.light .error { background:#fef2f2; border-color:#fca5a5; color:#991b1b; }
         @media (min-width:641px) and (max-width:980px) {
             main { width:min(760px,calc(100% - 40px)); }
             .topic-layout { grid-template-columns:200px minmax(0,1fr); }
@@ -146,6 +193,7 @@
             .topbar { padding:8px 12px; }
             .topbar-title { display:none; }
             .edit-btn { display:none; }
+            #topicFontDown,#topicFontUp { display:none; }
             .header-menu { display:none; }
             .topic-switcher { display:block; }
             .topic-switcher { margin-left:auto; }
@@ -182,6 +230,11 @@
             <summary id="topicSwitcherLabel">Choose guide</summary>
             <nav class="topic-menu" id="topicMenu" aria-label="Choose a guide"></nav>
         </details>
+        <div class="topic-controls" aria-label="Display controls">
+            <button type="button" id="topicFontDown" title="Decrease text size" aria-label="Decrease text size">A-</button>
+            <button type="button" id="topicFontUp" title="Increase text size" aria-label="Increase text size">A+</button>
+            <button type="button" id="topicTheme" title="Toggle theme" aria-label="Toggle theme">☀</button>
+        </div>
         <a class="edit-btn" id="editTopic" href="#" target="_blank" rel="noopener noreferrer">Edit content</a>
     </header>
     <main>
@@ -201,6 +254,32 @@
         </div>
     </main>
     <script>
+        (function initThemeAndFont() {
+            let fontSize = 16;
+            try {
+                fontSize = Number(localStorage.getItem('homeFontSize')) || 16;
+                if (localStorage.getItem('homeTheme') === 'light') document.body.classList.add('light');
+            } catch (e) {}
+            document.body.style.fontSize = fontSize + 'px';
+            const themeBtn = document.getElementById('topicTheme');
+            if (themeBtn) {
+                themeBtn.textContent = document.body.classList.contains('light') ? '☾' : '☀';
+                themeBtn.addEventListener('click', () => {
+                    document.body.classList.toggle('light');
+                    const theme = document.body.classList.contains('light') ? 'light' : 'dark';
+                    try { localStorage.setItem('homeTheme', theme); } catch (e) {}
+                    themeBtn.textContent = theme === 'light' ? '☾' : '☀';
+                });
+            }
+            function changeFont(delta) {
+                fontSize = Math.max(14, Math.min(20, fontSize + delta));
+                document.body.style.fontSize = fontSize + 'px';
+                try { localStorage.setItem('homeFontSize', fontSize); } catch (e) {}
+            }
+            document.getElementById('topicFontDown')?.addEventListener('click', () => changeFont(-1));
+            document.getElementById('topicFontUp')?.addEventListener('click', () => changeFont(1));
+        })();
+
         const allowedTopics = new Set([
             'agentforce','apex','flow','integration','lwc','platform-security','sales-cloud','service-cloud',
             'visualforce','interview-prep','mock-interview','senior-interview','interview-experience',
