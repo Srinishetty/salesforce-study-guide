@@ -310,6 +310,38 @@
         body.light .search-modal { background:#ffffff; color:#172033; box-shadow:0 24px 70px rgba(15,23,42,.25); }
         body.light .search-item:hover,body.light .search-item.active { background:rgba(59,130,246,.10); }
         body.light .search-item-badge { background:rgba(15,118,110,.10); color:#0f766e; }
+        .hero-search-bar {
+            margin-top: 22px;
+            max-width: 560px;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 16px;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            background: rgba(13,26,45,.88);
+            color: var(--muted);
+            font: inherit;
+            font-size: .94rem;
+            cursor: pointer;
+            text-align: left;
+            transition: border-color .16s ease, background .16s ease, box-shadow .16s ease;
+        }
+        .hero-search-bar:hover {
+            border-color: rgba(104,183,255,.55);
+            background: rgba(17,34,58,.95);
+            color: var(--text);
+            box-shadow: 0 10px 28px rgba(0,0,0,.25);
+        }
+        .hero-search-left { display: inline-flex; align-items: center; gap: 10px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .hero-search-bar kbd {
+            padding: 3px 7px; border: 1px solid var(--border); border-radius: 6px;
+            font-size: .74rem; font-family: inherit; color: var(--muted); flex: 0 0 auto;
+        }
+        body.light .hero-search-bar { background: #ffffff; color: #64748b; box-shadow: 0 6px 20px rgba(15,23,42,.06); }
+        body.light .hero-search-bar:hover { color: #172033; border-color: rgba(59,130,246,.5); }
         .resources {
             margin-top: 32px;
             padding-top: 24px;
@@ -373,7 +405,6 @@
             </a>
             <nav class="tabs" id="guideNav" aria-label="Study guide topics"></nav>
             <div class="home-controls" aria-label="Display controls">
-                <button type="button" id="openSearchBtn" class="search-trigger" title="Search all guides (Ctrl+K)" aria-label="Search all guides">🔍 <kbd>Ctrl+K</kbd></button>
                 <button type="button" id="homeFontDown" title="Decrease text size" aria-label="Decrease text size">A-</button>
                 <button type="button" id="homeFontUp" title="Increase text size" aria-label="Increase text size">A+</button>
                 <button type="button" id="homeTheme" title="Toggle theme" aria-label="Toggle theme"></button>
@@ -445,10 +476,18 @@
 
         function renderHome(config) {
             const home = document.getElementById('homeContent');
+            const heroSearch = document.createElement('button');
+            heroSearch.type = 'button';
+            heroSearch.id = 'openSearchBtn';
+            heroSearch.className = 'hero-search-bar';
+            heroSearch.setAttribute('aria-label', 'Search all 17 study guides');
+            heroSearch.innerHTML = '<span class="hero-search-left"><span aria-hidden="true">🔍</span><span>Search all 17 guides (Apex, LWC, Flow, OWD, Triggers…)</span></span><kbd>Ctrl + K</kbd>';
+            heroSearch.addEventListener('click', () => window.__openGlobalSearch?.());
             home.replaceChildren(
                 renderElement('span', 'eyebrow', config.home.eyebrow),
                 renderElement('h1', '', config.home.title),
-                renderElement('p', '', config.home.description)
+                renderElement('p', '', config.home.description),
+                heroSearch
             );
             const usage = renderElement('div', 'usage');
             config.home.steps.forEach(step => {
@@ -690,6 +729,7 @@
                 items[activeIdx]?.scrollIntoView({ block: 'nearest' });
             }
 
+            window.__openGlobalSearch = openSearch;
             document.getElementById('openSearchBtn')?.addEventListener('click', openSearch);
             document.getElementById('closeSearchBtn')?.addEventListener('click', closeSearch);
             backdrop.addEventListener('click', e => { if (e.target === backdrop) closeSearch(); });

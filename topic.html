@@ -295,6 +295,30 @@
         body.light .search-modal { background:#ffffff; color:#172033; box-shadow:0 24px 70px rgba(15,23,42,.25); }
         body.light .search-item:hover,body.light .search-item.active { background:rgba(59,130,246,.10); }
         body.light .search-item-badge { background:rgba(15,118,110,.10); color:#0f766e; }
+        .mobile-search-btn { display:none; }
+        .sidebar-search-btn {
+            width:100%; display:flex; align-items:center; justify-content:space-between; gap:8px;
+            margin:0 0 10px; padding:8px 10px; border:1px solid var(--border); border-radius:9px;
+            background:rgba(7,17,31,.55); color:var(--muted); font:inherit; font-size:.82rem; cursor:pointer;
+            transition:border-color .15s ease,color .15s ease,background .15s ease;
+        }
+        .sidebar-search-btn:hover { border-color:rgba(104,183,255,.55); color:var(--text); background:rgba(104,183,255,.10); }
+        .sidebar-search-btn kbd { padding:1px 5px; border:1px solid var(--border); border-radius:5px; font-size:.68rem; font-family:inherit; }
+        body.light .sidebar-search-btn { background:#f8fafc; color:#475569; }
+        body.light .sidebar-search-btn:hover { color:#172033; background:#eef3fa; }
+        .diagram-card {
+            margin:18px 0; padding:16px; border:1px solid var(--border); border-radius:14px;
+            background:#0c1526; overflow-x:auto;
+        }
+        .diagram-caption {
+            margin:0 0 10px; font-size:.78rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase;
+            color:var(--cyan);
+        }
+        .diagram-card svg { display:block; width:100%; max-width:780px; height:auto; margin:0 auto; }
+        body.light .diagram-card { background:#f8fafc; }
+        @media(max-width:760px) {
+            .mobile-search-btn { display:inline-grid; place-items:center; }
+        }
         @media (min-width:641px) and (max-width:980px) {
             main { width:min(760px,calc(100% - 40px)); }
             .topic-layout { grid-template-columns:200px minmax(0,1fr); }
@@ -355,7 +379,7 @@
             <nav class="topic-menu" id="topicMenu" aria-label="Choose a guide"></nav>
         </details>
         <div class="topic-controls" aria-label="Display controls">
-            <button type="button" id="openSearchBtn" class="search-trigger" title="Search all guides (Ctrl+K)" aria-label="Search all guides">🔍 <kbd>Ctrl+K</kbd></button>
+            <button type="button" id="mobileSearchBtn" class="mobile-search-btn" title="Search all guides (Ctrl+K)" aria-label="Search all guides">🔍</button>
             <button type="button" id="topicFontDown" title="Decrease text size" aria-label="Decrease text size">A-</button>
             <button type="button" id="topicFontUp" title="Increase text size" aria-label="Increase text size">A+</button>
             <button type="button" id="topicTheme" title="Toggle theme" aria-label="Toggle theme"></button>
@@ -692,6 +716,13 @@
                 const picker = document.getElementById('mobileSectionPicker');
                 index.replaceChildren();
                 picker.replaceChildren();
+                const sBtn = document.createElement('button');
+                sBtn.type = 'button';
+                sBtn.className = 'sidebar-search-btn';
+                sBtn.innerHTML = '<span>🔍 Search guides…</span><kbd>Ctrl+K</kbd>';
+                sBtn.addEventListener('click', () => window.__openGlobalSearch?.());
+                index.appendChild(sBtn);
+
                 const title = document.createElement('div');
                 title.className = 'section-index-title';
                 title.textContent = 'Sections';
@@ -966,6 +997,20 @@
                     table.appendChild(tbody);
                     return table;
                 }
+                if (kind === 'diagram') {
+                    const card = document.createElement('div');
+                    card.className = 'diagram-card';
+                    if (block.caption) {
+                        const cap = document.createElement('div');
+                        cap.className = 'diagram-caption';
+                        cap.textContent = block.caption;
+                        card.appendChild(cap);
+                    }
+                    const svgWrap = document.createElement('div');
+                    svgWrap.innerHTML = block.svg || '';
+                    card.appendChild(svgWrap);
+                    return card;
+                }
                 if (kind === 'callout' || kind === 'note') {
                     const callout = document.createElement('div');
                     callout.className = 'note-box';
@@ -1060,7 +1105,8 @@
                 items[activeIdx]?.scrollIntoView({ block: 'nearest' });
             }
 
-            document.getElementById('openSearchBtn')?.addEventListener('click', openSearch);
+            window.__openGlobalSearch = openSearch;
+            document.getElementById('mobileSearchBtn')?.addEventListener('click', openSearch);
             document.getElementById('closeSearchBtn')?.addEventListener('click', closeSearch);
             backdrop.addEventListener('click', e => { if (e.target === backdrop) closeSearch(); });
             input.addEventListener('input', () => renderMatches(input.value));
