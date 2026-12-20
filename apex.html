@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -7,21 +7,15 @@
     <link rel="stylesheet" href="common.css">
 </head>
 <body data-page="apex">
+    <a href="index.html" class="home-btn" title="Back to Home" aria-label="Back to Home"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 11.5 12 3.5l9.5 8-2.1 2.4L12 7.2l-7.4 6.7z" fill="#fb7185"/><path d="M5 12.2 12 6.3l7 5.9V21H5z" fill="#e0f2fe"/><path d="M5 12.2 12 6.3V21H5z" fill="#38bdf8"/><path d="M12 6.3 19 12.2V21h-7z" fill="#a78bfa"/><rect x="9.2" y="14.7" width="5.6" height="6.3" rx="1" fill="#fbbf24"/><circle cx="13.4" cy="17.8" r=".55" fill="#92400e"/></svg></a>
     <div class="mobile-top-bar"></div>
     <div class="progress" id="progress"></div>
     <div class="slide-num" id="slideNum"></div>
     <div class="keys-hint"><kbd>&larr;</kbd> <kbd>&rarr;</kbd> or swipe on mobile</div>
 
     <!-- Home button -->
-    <a href="index.html" class="home-btn" title="Back to Topics">&#x1F3E0;</a>
 
     <!-- Toolbar -->
-    <div class="toolbar" style="left: 70px;">
-        <button onclick="changeFontSize(-1)" title="Decrease font" aria-label="Decrease font">A-</button>
-        <button onclick="changeFontSize(1)" title="Increase font" aria-label="Increase font">A+</button>
-        <span class="sep"></span>
-        <button onclick="toggleTheme()" id="themeBtn" title="Toggle theme" aria-label="Toggle theme">&#x2600;&#xFE0F;</button>
-    </div>
 
     <div class="deck" id="deck">
         <!-- SECTION 8: APEX PROGRAMMING -->
@@ -443,6 +437,153 @@ trigger AccountTrigger on Account (
                             <tr><td>Prevent save with addError()</td><td>Call external systems</td></tr>
                         </table>
                         <p style="margin-top:8px;"><small><strong>Rule:</strong> Use <code>before</code> to modify the SAME record (it's free — no extra DML). Use <code>after</code> when you need the Id (insert) or need to modify OTHER records.</small></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- APEX TRIGGER SCENARIOS: BEFORE INSERT -->
+        <div class="slide" data-section="apex">
+            <h2>Trigger Scenarios 1 — Before Insert Defaults &amp; Updates</h2>
+            <p style="margin-bottom:12px;color:#8b949e;">Use <code>before insert</code> when values belong on the records being saved. Update the same record; do not insert or update it again.</p>
+            <div class="three-col">
+                <div class="card">
+                    <h3>1. Email Case defaults</h3>
+                    <p>When <code>Origin = 'Email'</code>, set Status to New and Priority to Medium.</p>
+<pre><code>for (Case c : newCases) {
+    if (c.Origin == 'Email') {
+        c.Status = 'New';
+        c.Priority = 'Medium';
+    }
+}</code></pre>
+                </div>
+                <div class="card">
+                    <h3>2. Lead rating</h3>
+                    <p>For Web leads set Rating to Cold; otherwise set Hot.</p>
+<pre><code>l.Rating = l.LeadSource == 'Web'
+    ? 'Cold' : 'Hot';</code></pre>
+                </div>
+                <div class="card">
+                    <h3>6. Media Account rating</h3>
+                    <p>If <code>Industry = 'Media'</code>, set Rating to Hot.</p>
+<pre><code>if (acc.Industry == 'Media') {
+    acc.Rating = 'Hot';
+}</code></pre>
+                </div>
+                <div class="card">
+                    <h3>7. Hot Opportunity</h3>
+                    <p>When Amount is greater than 100000, set Description to “Hot Opportunity”.</p>
+<pre><code>if (opp.Amount != null
+        &amp;&amp; opp.Amount &gt; 100000) {
+    opp.Description = 'Hot Opportunity';
+}</code></pre>
+                </div>
+                <div class="card">
+                    <h3>8. Copy Billing address</h3>
+                    <p>If Copy Billing checkbox is checked, copy Billing fields to Shipping fields.</p>
+                </div>
+                <div class="card">
+                    <h3>9. Position defaults</h3>
+                    <p>Fill blank Open Date, Min Pay, and Max Pay values with Today, 10000, and 15000.</p>
+                </div>
+            </div>
+            <div class="memory-tip"><strong>Thumb rule:</strong> Before insert = field/default or validation logic on <code>Trigger.new</code>; no extra DML to save those same-record changes.</div>
+        </div>
+
+        <!-- APEX TRIGGER SCENARIOS: AFTER INSERT -->
+        <div class="slide" data-section="apex">
+            <h2>Trigger Scenarios 2 — After Insert Related Records</h2>
+            <p style="margin-bottom:12px;color:#8b949e;">Use <code>after insert</code> when child records need parent record Ids or other records must be changed.</p>
+            <div class="three-col">
+                <div class="card">
+                    <h3>3. Contact for every Account</h3>
+                    <p>Create a Contact for each new Account. Build a list and insert once.</p>
+<pre><code>List&lt;Contact&gt; contacts = new List&lt;Contact&gt;();
+for (Account acc : newAccounts) {
+    contacts.add(new Contact(
+        LastName = acc.Name,
+        AccountId = acc.Id
+    ));
+}
+insert contacts;</code></pre>
+                </div>
+                <div class="card">
+                    <h3>4. Banking Account Contact</h3>
+                    <p>Filter Banking Accounts, create matching Contacts, and insert only if the list is not empty.</p>
+                </div>
+                <div class="card">
+                    <h3>5. Contacts by locations</h3>
+                    <p>Create as many Contacts as <code>NumberofLocations__c</code> requests.</p>
+                    <p><strong>Limit warning:</strong> validate the field and consider DML row limits; unbounded values can exceed the transaction limit.</p>
+                </div>
+                <div class="card">
+                    <h3>10. Default related Contact</h3>
+                    <p>Create a Contact using the Account Id, Account Name, and phone.</p>
+                </div>
+                <div class="card">
+                    <h3>11. Default related Opportunity</h3>
+                    <p>Create an Opportunity with Account Id, Account Name, Qualification stage, and Today close date.</p>
+                </div>
+                <div class="card highlight">
+                    <h3>Bulk pattern</h3>
+                    <p>Collect records in a list, keep SOQL/DML out of loops, and perform one DML statement for the collected records.</p>
+                </div>
+            </div>
+            <div class="memory-tip"><strong>Thumb rule:</strong> after insert provides generated Ids; collect child records, then insert once outside the loop.</div>
+        </div>
+
+        <!-- APEX TRIGGER SCENARIOS: ADVANCED / OTHER EVENTS -->
+        <div class="slide" data-section="apex">
+            <h2>Trigger Scenarios 3 — Advanced Updates &amp; Event Coverage</h2>
+            <div class="two-col">
+                <div>
+                    <div class="card">
+                        <h3>12. Latest Case Number on Account</h3>
+                        <p>When a Case is created on an Account, collect Account Ids and query each Account's latest Case in a parent query/subquery. Write the CaseNumber to a custom Account field.</p>
+<pre><code>Set&lt;Id&gt; accountIds = new Set&lt;Id&gt;();
+for (Case c : newCases) {
+    if (c.AccountId != null) {
+        accountIds.add(c.AccountId);
+    }
+}
+// Query latest child and update Accounts.</code></pre>
+                        <p><strong>Why after insert:</strong> the Case may need to exist before querying its latest relationship result.</p>
+                    </div>
+                    <div class="card">
+                        <h3>13. Recent Opportunity Amount</h3>
+                        <p>Keep an Account field synchronized with the most recently created Opportunity Amount.</p>
+                        <table>
+                            <tr><th>Event</th><th>Why handle it</th></tr>
+                            <tr><td>Insert</td><td>New Opportunity may become most recent.</td></tr>
+                            <tr><td>Update</td><td>Amount or Account may change.</td></tr>
+                            <tr><td>Delete</td><td>Removed Opportunity may have been the latest.</td></tr>
+                            <tr><td>Undelete</td><td>Restored Opportunity may become latest.</td></tr>
+                        </table>
+                        <p>Collect old and new Account Ids for update/reparenting, collect deleted Account Ids, query latest Opportunities, and update Accounts once.</p>
+                    </div>
+                </div>
+                <div>
+                    <div class="card highlight">
+                        <h3>13-scenario key takeaways</h3>
+                        <ul>
+                            <li>Use <strong>before</strong> for same-record defaults/validation.</li>
+                            <li>Use <strong>after</strong> when an Id or related-record DML is needed.</li>
+                            <li>Keep triggers thin and delegate logic to a handler.</li>
+                            <li>Use collections and one DML statement for bulk operations.</li>
+                            <li>Check null values and empty collections.</li>
+                            <li>Cover insert/update/delete/undelete/reparenting when the requirement depends on all changes.</li>
+                        </ul>
+                    </div>
+                    <div class="card">
+                        <h3>Before changing the scenario</h3>
+                        <ol>
+                            <li>Which object and event?</li>
+                            <li>Before or after?</li>
+                            <li>Same record or related record?</li>
+                            <li>What fields can be null?</li>
+                            <li>How should bulk/large-volume input behave?</li>
+                            <li>Which DML or SOQL is needed outside loops?</li>
+                        </ol>
                     </div>
                 </div>
             </div>

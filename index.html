@@ -67,6 +67,58 @@
             scrollbar-width: none;
         }
         .tabs::-webkit-scrollbar { display: none; }
+        .home-controls {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex: 0 0 auto;
+        }
+        .home-controls button {
+            width: 36px;
+            height: 36px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: rgba(255,255,255,.04);
+            color: var(--text);
+            cursor: pointer;
+        }
+        .home-controls button:hover { border-color: rgba(104,183,255,.55); background: rgba(104,183,255,.12); }
+        body.light {
+            --page: #f4f7fb;
+            --surface: #ffffff;
+            --surface-2: #edf3fa;
+            --border: rgba(15,23,42,.16);
+            --text: #172033;
+            --muted: #5c6878;
+            background: var(--page);
+        }
+        body.light .topbar {
+            background: rgba(244,247,251,.92);
+            border-bottom-color: rgba(15,23,42,.12);
+        }
+        body.light .tab { color: #68758a; }
+        body.light .tab:hover { color: #172033; background: rgba(15,23,42,.05); }
+        body.light .tab.active { color: #1d4ed8; background: rgba(59,130,246,.12); }
+        body.light .home-controls button {
+            color: #172033;
+            background: #fff;
+            border-color: rgba(15,23,42,.18);
+        }
+        body.light .guide-link, body.light .topic-card {
+            background: #fff;
+            border-color: rgba(15,23,42,.12);
+            box-shadow: 0 10px 28px rgba(15,23,42,.08);
+        }
+        body.light .guide-link:hover, body.light .topic-card:hover {
+            background: #fff;
+            border-color: rgba(59,130,246,.45);
+            box-shadow: 0 16px 34px rgba(15,23,42,.12);
+        }
+        body.light .guide-link strong, body.light .topic-card h2 { color: #172033; }
+        body.light .guide-link span, body.light .topic-card p { color: #5c6878; }
+        body.light .guide-link::after, body.light .topic-card::after { color: #64748b; }
+        body.light .search { background: #fff; color: #172033; }
+        body.light .search::placeholder { color: #7b8798; }
         .tab {
             border: 0;
             border-radius: 9px;
@@ -135,6 +187,8 @@
         @media (max-width: 900px) {
             .topbar-inner { align-items: flex-start; flex-direction: column; gap: 8px; padding: 12px 0; }
             .tabs { width: 100%; }
+            .topbar-inner { padding-right: 118px; }
+            .home-controls { position: absolute; right: 16px; top: 17px; }
             main { padding-top: 38px; }
             .guide-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .section-heading { grid-template-columns: 1fr; gap: 8px; }
@@ -163,6 +217,11 @@
                 <button class="tab" type="button" data-tab="integrations">Integrations</button>
                 <button class="tab" type="button" data-tab="interviews">Interview</button>
             </nav>
+            <div class="home-controls" aria-label="Home page display controls">
+                <button type="button" id="homeFontDown" title="Decrease text size" aria-label="Decrease text size">A-</button>
+                <button type="button" id="homeFontUp" title="Increase text size" aria-label="Increase text size">A+</button>
+                <button type="button" id="homeTheme" title="Toggle theme" aria-label="Toggle theme">☀</button>
+            </div>
         </div>
     </header>
 
@@ -299,6 +358,28 @@
                 if (matches) visible++;
             });
             document.getElementById('guideEmpty').style.display = visible ? 'none' : 'block';
+        });
+
+        let homeFontSize = Number(localStorage.getItem('homeFontSize')) || 16;
+        document.body.style.fontSize = homeFontSize + 'px';
+        if (localStorage.getItem('homeTheme') === 'light') {
+            document.body.classList.add('light');
+        }
+        const homeThemeButton = document.getElementById('homeTheme');
+        homeThemeButton.textContent = document.body.classList.contains('light') ? '☾' : '☀';
+
+        function changeHomeFont(delta) {
+            homeFontSize = Math.max(14, Math.min(20, homeFontSize + delta));
+            document.body.style.fontSize = homeFontSize + 'px';
+            localStorage.setItem('homeFontSize', homeFontSize);
+        }
+        document.getElementById('homeFontDown').addEventListener('click', () => changeHomeFont(-1));
+        document.getElementById('homeFontUp').addEventListener('click', () => changeHomeFont(1));
+        homeThemeButton.addEventListener('click', event => {
+            document.body.classList.toggle('light');
+            const theme = document.body.classList.contains('light') ? 'light' : 'dark';
+            localStorage.setItem('homeTheme', theme);
+            event.currentTarget.textContent = theme === 'light' ? '☾' : '☀';
         });
     </script>
 </body>

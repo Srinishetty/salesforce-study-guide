@@ -16,7 +16,9 @@
         .hero p { color: #8b949e; max-width: 760px; margin: 0 auto; line-height: 1.75; }
         .top-nav { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 18px; }
         .top-nav a { color: #58a6ff; text-decoration: none; border: 1px solid #30363d; padding: 10px 14px; border-radius: 12px; background: #010409; transition: all 0.2s ease; }
+        .top-nav > a[href="index.html"] { width: 44px; height: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; color: #fff; border: 1px solid rgba(255,255,255,.25); background: linear-gradient(135deg, #2f81f7, #6d5dfc 55%, #34d3c5); box-shadow: 0 8px 24px rgba(47,129,247,.35), inset 0 1px rgba(255,255,255,.28); }
         .top-nav a:hover { background: #161b22; transform: translateY(-1px); }
+        .top-nav > a[href="index.html"]:hover { background: linear-gradient(135deg, #2f81f7, #6d5dfc 55%, #34d3c5); filter: brightness(1.08); transform: translateY(-2px); }
         .jump-links { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 24px; }
         .jump-links a { color: #8b949e; font-weight: 600; text-decoration: none; }
         .jump-links a:hover { text-decoration: underline; color: #58a6ff; }
@@ -48,7 +50,7 @@
         </div>
 
         <div class="top-nav">
-            <a href="index.html">Home</a>
+            <a href="index.html" title="Back to Home" aria-label="Back to Home"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 11.5 12 3.5l9.5 8-2.1 2.4L12 7.2l-7.4 6.7z" fill="#fb7185"/><path d="M5 12.2 12 6.3l7 5.9V21H5z" fill="#e0f2fe"/><path d="M5 12.2 12 6.3V21H5z" fill="#38bdf8"/><path d="M12 6.3 19 12.2V21h-7z" fill="#a78bfa"/><rect x="9.2" y="14.7" width="5.6" height="6.3" rx="1" fill="#fbbf24"/><circle cx="13.4" cy="17.8" r=".55" fill="#92400e"/></svg></a>
             <a href="lwc.html">LWC Guide</a>
             <a href="lwc-web-fundamentals.html">Fundamentals</a>
         </div>

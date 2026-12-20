@@ -24,7 +24,8 @@
             border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 50;
         }
         .topbar a { color: var(--text-muted); text-decoration: none; font-size: 1.3em; }
-        .topbar a:hover { color: var(--blue); }
+        .topbar > a[href="index.html"] { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; color: #fff; border: 1px solid rgba(255,255,255,.25); border-radius: 12px; background: linear-gradient(135deg, #2f81f7, #6d5dfc 55%, #34d3c5); box-shadow: 0 8px 24px rgba(47,129,247,.35), inset 0 1px rgba(255,255,255,.28); }
+        .topbar > a[href="index.html"]:hover { color: #fff; filter: brightness(1.08); transform: translateY(-2px); }
         .topbar .title { font-weight: 600; font-size: 0.95em; }
         .topbar .round-info { font-size: 0.8em; color: var(--text-muted); }
 
@@ -196,7 +197,7 @@
 </head>
 <body>
     <div class="topbar">
-        <a href="index.html" title="Home">&#x1F3E0;</a>
+        <a href="index.html" title="Back to Home" aria-label="Back to Home"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 11.5 12 3.5l9.5 8-2.1 2.4L12 7.2l-7.4 6.7z" fill="#fb7185"/><path d="M5 12.2 12 6.3l7 5.9V21H5z" fill="#e0f2fe"/><path d="M5 12.2 12 6.3V21H5z" fill="#38bdf8"/><path d="M12 6.3 19 12.2V21h-7z" fill="#a78bfa"/><rect x="9.2" y="14.7" width="5.6" height="6.3" rx="1" fill="#fbbf24"/><circle cx="13.4" cy="17.8" r=".55" fill="#92400e"/></svg></a>
         <span class="title">Senior Developer Interview (5 YOE)</span>
         <span class="round-info" id="roundInfo">Round 1/4</span>
     </div>

@@ -252,30 +252,40 @@ tr:hover td { background: var(--bg-secondary); }
 
 /* ===== TOOLBAR (font size + theme) ===== */
 .toolbar {
-    position: fixed; top: 15px; left: 15px; z-index: 200;
-    display: flex; gap: 6px; align-items: center;
+    position: fixed; top: 14px; left: 70px; z-index: 200;
+    display: flex; gap: 5px; align-items: center;
+    padding: 5px;
+    border: 1px solid rgba(148,163,184,.22);
+    border-radius: 12px;
+    background: rgba(22,27,34,.78);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 10px 30px rgba(0,0,0,.22);
 }
 .toolbar button {
-    background: #21262d; border: 1px solid var(--border);
+    background: transparent; border: 1px solid transparent;
     color: var(--text-secondary); width: 36px; height: 36px;
-    border-radius: var(--radius-sm); cursor: pointer; font-size: 16px;
+    border-radius: 8px; cursor: pointer; font-size: 16px;
     display: flex; align-items: center; justify-content: center;
     transition: all 0.2s;
 }
-.toolbar button:hover { background: #30363d; border-color: var(--accent-blue); }
+.toolbar button:hover { background: rgba(88,166,255,.13); border-color: rgba(88,166,255,.32); color: #fff; }
 .toolbar button:active { transform: scale(0.92); }
-.toolbar .sep { width: 1px; height: 20px; background: var(--border); margin: 0 4px; }
+.toolbar .sep { width: 1px; height: 22px; background: var(--border); margin: 0 2px; }
 
 /* Home button */
 .home-btn {
-    position: fixed; top: 15px; left: 15px; z-index: 200;
-    background: #21262d; border: 1px solid var(--border);
-    color: var(--text-secondary); width: 42px; height: 42px;
-    border-radius: 8px; cursor: pointer; font-size: 18px;
+    position: fixed; top: 14px; left: 14px; z-index: 200;
+    background: linear-gradient(135deg, #2f81f7 0%, #6d5dfc 55%, #34d3c5 120%);
+    border: 1px solid rgba(255,255,255,.25);
+    color: #fff; width: 44px; height: 44px;
+    border-radius: 12px; cursor: pointer; font-size: 21px;
     display: flex; align-items: center; justify-content: center;
     text-decoration: none; transition: all 0.2s;
+    backdrop-filter: blur(14px);
+    box-shadow: 0 8px 24px rgba(47,129,247,.35), inset 0 1px rgba(255,255,255,.28);
 }
-.home-btn:hover { background: #30363d; border-color: var(--accent-blue); color: var(--accent-blue); }
+.home-btn svg { filter: drop-shadow(0 1px 1px rgba(0,0,0,.18)); }
+.home-btn:hover { filter: brightness(1.08); border-color: rgba(255,255,255,.48); color: #fff; transform: translateY(-2px); box-shadow: 0 12px 28px rgba(47,129,247,.48), inset 0 1px rgba(255,255,255,.32); }
 
 /* Mobile top bar background (visible only on mobile via media query) */
 .mobile-top-bar {
@@ -312,8 +322,16 @@ body.light .menu-item:hover { background: #f6f8fa; }
 body.light .menu-item.active { background: #ddf4ff; color: #0550ae; }
 body.light .menu-section { color: #0550ae; }
 body.light .toolbar button { background: #f6f8fa; border-color: #d1d9e0; color: #1f2328; }
-body.light .home-btn { background: #f6f8fa; border-color: #d1d9e0; color: #1f2328; }
-body.light .home-btn:hover { border-color: #0550ae; color: #0550ae; }
+body.light .toolbar { background: rgba(246,248,250,.82); border-color: #d1d9e0; }
+body.light .toolbar button { background: transparent; border-color: transparent; }
+body.light .toolbar button:hover { background: rgba(5,80,174,.1); border-color: rgba(5,80,174,.25); color: #0550ae; }
+body.light .home-btn {
+    background: linear-gradient(135deg, #2f81f7 0%, #6d5dfc 55%, #34d3c5 120%);
+    border-color: rgba(255,255,255,.55);
+    color: #fff;
+    box-shadow: 0 8px 24px rgba(47,129,247,.32), inset 0 1px rgba(255,255,255,.35);
+}
+body.light .home-btn:hover { border-color: rgba(255,255,255,.75); color: #fff; filter: brightness(1.08); }
 body.light .slide-num { background: #f6f8fa; color: #1f2328; }
 body.light .mobile-top-bar { background: linear-gradient(to bottom, #ffffff 70%, transparent); }
 body.light .anim-btn { background: #f6f8fa; border-color: #d1d9e0; color: #1f2328; }
