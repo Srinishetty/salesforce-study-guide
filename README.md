@@ -53,8 +53,11 @@ structured block kinds can be added over time without changing the reader shell.
 ## Content synchronization
 
 `content/topics/*.json` is authoritative for static topic-reader pages. Legacy `.html`
-guide pages may remain for compatibility, but they must not be edited as a second source of
-truth. When content is updated, edit the matching topic JSON and not the legacy HTML page.
+guide pages are compatibility copies and must not be edited as a second source of truth.
+When content is updated, edit the matching topic JSON and not the legacy HTML page.
 
-Run `python extract_topic_content.py` only for a deliberate re-import from legacy HTML.
+Structured topic JSON should use headings, paragraphs, lists, code, tables, and callouts.
+Legacy HTML is supported only as a temporary fallback.
+
+Run `python build_structured_topics.py` only for a deliberate re-import from legacy HTML.
 Re-importing overwrites existing topic JSON, so normally edit JSON directly.

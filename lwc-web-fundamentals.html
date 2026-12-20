@@ -527,32 +527,10 @@ export default class MyComponent extends LightningElement {
             </div>
         </div>
 
-        <div id="topicMount" class="topic-mount"></div>
-
         <div class="nav-links">
             <a href="index.html">← Back to Home</a>
             <a href="lwc.html">Continue to LWC</a>
         </div>
     </div>
-    <script src="topic-content-controller.js"></script>
-    <script>
-        (async function () {
-            if (!window.TopicContentController) return;
-            const page = document.querySelector('.page');
-            const mount = document.getElementById('topicMount');
-            const hero = page.querySelector(':scope > .hero');
-            if (hero) hero.hidden = true;
-            page.querySelectorAll(':scope > .card').forEach(card => card.hidden = true);
-            const navLinks = page.querySelector(':scope > .nav-links');
-            try {
-                const config = await window.TopicContentController.load('content/lwc-web-fundamentals.json');
-                window.TopicContentController.render(config, mount);
-            } catch (error) {
-                if (hero) hero.hidden = false;
-                page.querySelectorAll(':scope > .card').forEach(card => card.hidden = false);
-                console.error(error);
-            }
-        })();
-    </script>
 </body>
 </html>

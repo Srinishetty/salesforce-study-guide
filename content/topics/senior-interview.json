@@ -3,8 +3,58 @@
   "sourcePage": "senior-interview.html",
   "sections": [
     {
-      "kind": "html",
-      "html": "<div class=\"progress-bar\"><div class=\"progress-fill\" id=\"progressFill\"></div></div>\n        <div id=\"content\"></div>\n        <div class=\"results\" id=\"results\"></div>"
+      "title": "Overview",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "Senior Developer Interview"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Technical Deep Dive"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "System Design & Architecture"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Scenario-Based Problem Solving"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Leadership & Best Practices"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Questions"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Let's start with something fundamental. You have a trigger on Account that needs to update all related Contacts when a field changes. Walk me through how you'd architect this. What patterns would you use?",
+            "You mentioned LWC on your resume. Explain how you'd build a complex parent-child component where the parent has a data table and clicking a row opens a modal for editing. How do you manage state?",
+            "Tell me about a time you had to debug a production issue with governor limits. What was happening, how did you diagnose it, and what was the fix?",
+            "You need to make an HTTP callout to an external system from a trigger. Walk me through the constraints and your solution.",
+            "Explain your understanding of the LWC Security Model. If I have a component that needs to display sensitive data (SSN, salary) only to certain users, how would you implement that?",
+            "Design a system where Salesforce needs to sync Account and Contact data bidirectionally with an external ERP system. Updates can happen on both sides. How would you architect this?",
+            "Your org has 50 million records in a custom object. Users complain that reports and list views are slow. An admin asks you to \"fix performance.\" What do you do?",
+            "You're tasked with building a multi-step approval process where the steps are dynamic (different for each department, configurable by admins without code). How would you design this?",
+            "A business user reports: \"When I create an Opportunity and add Products, sometimes the total amount is wrong. It only happens for some users.\" How do you troubleshoot this?",
+            "Your team is deploying a release this weekend. It includes: 2 new triggers, a Flow, 5 Apex classes, 3 LWC components, and a Custom Metadata change. Walk me through your deployment strategy.",
+            "A new requirement comes in: \"We need to send real-time notifications to 50 external partner systems whenever an Order is confirmed.\" Each partner has a different API endpoint. How do you design this without hitting governor limits?",
+            "A junior developer on your team writes a trigger with SOQL inside a for loop. They argue \"it works fine in my testing.\" How do you handle this?",
+            "You're asked to evaluate whether to build a feature using Flow or Apex. What's your decision framework? Give me a specific example where you chose one over the other and why.",
+            "Tell me about the most complex Salesforce project you've delivered. What was the architecture? What would you do differently if you did it again?"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -1,6 +1,14 @@
 # Topic content files
 
-Each topic uses a separate JSON file in this folder. Page HTML, CSS, and JavaScript stay as the fixed renderer/shell.
+Each topic uses one separate JSON file in `content/topics/`. Page HTML, CSS, and JavaScript stay as the fixed renderer/shell.
+
+Edit these fields rather than HTML:
+
+- `title`
+- `sections[].title`
+- `sections[].blocks[].text`
+- `sections[].blocks[].items`
+- `sections[].blocks[].code`
 
 Supported block kinds:
 
@@ -17,12 +25,10 @@ Supported block kinds:
 - `callout`
 - `note`
 - `links`
-- `html` (temporary migration fallback)
+- `html` (legacy fallback only; new content should use structured kinds)
 
 One file is used per topic, for example:
-`content/lwc-web-fundamentals.json`. This pilot currently demonstrates the controller and
-separate-topic-file pattern. Existing guides remain in place until their content is converted
-to structured blocks or the temporary `html` migration blocks.
+`content/topics/lwc.json`.
 
 Example:
 

@@ -3,32 +3,233 @@
   "sourcePage": "service-cloud.html",
   "sections": [
     {
-      "kind": "html",
-      "html": ""
+      "title": "Section 1",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "Service Cloud"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Customer support automation for cases, knowledge, and service operations."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Focus on case lifecycle, queue routing, knowledge search, and service metrics."
+        }
+      ]
     },
     {
-      "kind": "html",
-      "html": "<div class=\"center\">\n                <h1 class=\"fade-in\">Service Cloud</h1>\n                <p class=\"fade-in delay-1\" style=\"font-size: 1.4em; color: #8b949e; margin: 20px 0;\">Customer support automation for cases, knowledge, and service operations.</p>\n                <div class=\"fade-in delay-2\" style=\"margin-top: 30px;\">\n                    <span class=\"badge purple\" onclick=\"window.SlideEngine.goToSlide(1)\" style=\"cursor:pointer;\">Cases</span>\n                    <span class=\"badge blue\" onclick=\"window.SlideEngine.goToSlide(2)\" style=\"cursor:pointer;\">Service Console</span>\n                    <span class=\"badge orange\" onclick=\"window.SlideEngine.goToSlide(3)\" style=\"cursor:pointer;\">Knowledge</span>\n                    <span class=\"badge red\" onclick=\"window.SlideEngine.goToSlide(4)\" style=\"cursor:pointer;\">Omni-Channel</span>\n                </div>\n                <div class=\"note-box fade-in delay-3\">\n                    <strong>How to use this page:</strong> learn Service Cloud concepts before building support processes or integrations.\n                </div>\n                <a class=\"resource-link fade-in delay-4\" href=\"https://www.apexhours.com/salesforce-service-cloud-training/\" target=\"_blank\" rel=\"noopener noreferrer\">\n                    <span>📚</span>\n                    <span>Deepen your Service Cloud knowledge with Apex Hours training</span>\n                </a>\n                <a class=\"resource-link fade-in delay-4\" href=\"https://www.apexhours.com/salesforce-field-service-lightning-fsl/\" target=\"_blank\" rel=\"noopener noreferrer\">\n                    <span>🛠️</span>\n                    <span>Learn Salesforce Field Service Lightning (FSL) with Apex Hours</span>\n                </a>\n                <div class=\"diagram-card fade-in delay-4\">\n                    <div class=\"diagram-title\">Service Cloud process overview</div>\n                    <svg viewBox=\"0 0 720 280\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\n                        <defs>\n                            <marker id=\"arrow2\" markerWidth=\"10\" markerHeight=\"10\" refX=\"8\" refY=\"5\" orient=\"auto\" markerUnits=\"strokeWidth\">\n                                <path d=\"M0,0 L10,5 L0,10 Z\" fill=\"#38bdf8\" />\n                            </marker>\n                        </defs>\n                        <rect x=\"40\" y=\"34\" width=\"180\" height=\"70\" rx=\"14\" fill=\"#0f172a\" stroke=\"#445569\"/>\n                        <text x=\"130\" y=\"60\" fill=\"#c9d1d9\" font-size=\"14\" font-weight=\"700\" text-anchor=\"middle\">Customer</text>\n                        <rect x=\"280\" y=\"34\" width=\"180\" height=\"70\" rx=\"14\" fill=\"#0f172a\" stroke=\"#445569\"/>\n                        <text x=\"370\" y=\"60\" fill=\"#c9d1d9\" font-size=\"14\" font-weight=\"700\" text-anchor=\"middle\">Case</text>\n                        <rect x=\"520\" y=\"14\" width=\"180\" height=\"70\" rx=\"14\" fill=\"#0f172a\" stroke=\"#445569\"/>\n                        <text x=\"610\" y=\"40\" fill=\"#c9d1d9\" font-size=\"14\" font-weight=\"700\" text-anchor=\"middle\">Agent / Queue</text>\n                        <path d=\"M220,69 L280,69\" stroke=\"#38bdf8\" stroke-width=\"3\" marker-end=\"url(#arrow2)\" />\n                        <path d=\"M460,69 L520,69\" stroke=\"#38bdf8\" stroke-width=\"3\" marker-end=\"url(#arrow2)\" />\n                        <rect x=\"280\" y=\"124\" width=\"180\" height=\"70\" rx=\"14\" fill=\"#0f172a\" stroke=\"#445569\"/>\n                        <text x=\"370\" y=\"150\" fill=\"#c9d1d9\" font-size=\"14\" font-weight=\"700\" text-anchor=\"middle\">Knowledge</text>\n                        <path d=\"M370,104 L370,124\" stroke=\"#38bdf8\" stroke-width=\"3\" marker-end=\"url(#arrow2)\" />\n                        <rect x=\"520\" y=\"124\" width=\"180\" height=\"70\" rx=\"14\" fill=\"#0f172a\" stroke=\"#445569\"/>\n                        <text x=\"610\" y=\"150\" fill=\"#c9d1d9\" font-size=\"14\" font-weight=\"700\" text-anchor=\"middle\">Omni-Channel</text>\n                        <path d=\"M520,104 L520,124\" stroke=\"#38bdf8\" stroke-width=\"3\" marker-end=\"url(#arrow2)\" />\n                        <path d=\"M370,164 L520,164\" stroke=\"#38bdf8\" stroke-width=\"3\" stroke-dasharray=\"8 6\" marker-end=\"url(#arrow2)\" />\n                    </svg>\n                </div>\n                <p class=\"fade-in delay-3\" style=\"margin-top: 20px; color: #484f58;\">Focus on case lifecycle, queue routing, knowledge search, and service metrics.</p>\n            </div>"
+      "title": "Section 2",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Case Management Essentials"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Cases track customer issues across support teams. Understand case statuses, priorities, record types, and queues."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Case Object"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Subject / Description capture the issue. Status tracks stage: New, Working, Escalated, Closed. Priority indicates urgency. Case Owner handles assignment and routing."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Support Processes"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Case assignment rules route cases to queues or users.",
+            "Auto-response rules send immediate email replies.",
+            "Escalation rules create tasks or alerts for overdue cases.",
+            "Case teams give shared access to multiple agents."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Developer Notes"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Use record-triggered flows for simple case automation.",
+            "Use Apex when logic spans multiple objects or external systems.",
+            "Respect case assignment and sharing model in automation."
+          ]
+        }
+      ]
     },
     {
-      "kind": "html",
-      "html": "<h2>Case Management Essentials</h2>\n            <p style=\"margin-bottom:15px; color:#8b949e;\">Cases track customer issues across support teams. Understand case statuses, priorities, record types, and queues.</p>\n            <div class=\"two-col\">\n                <div>\n                    <div class=\"card fade-in\">\n                        <h3>Case Object</h3>\n                        <ul>\n                            <li><strong>Subject / Description</strong> capture the issue.\n                            <li><strong>Status</strong> tracks stage: New, Working, Escalated, Closed.\n                            <li><strong>Priority</strong> indicates urgency.</li>\n                            <li><strong>Case Owner</strong> handles assignment and routing.</li>\n                        </ul>\n                    </div>\n                    <div class=\"card fade-in delay-1\">\n                        <h3>Support Processes</h3>\n                        <ul>\n                            <li>Case assignment rules route cases to queues or users.</li>\n                            <li>Auto-response rules send immediate email replies.</li>\n                            <li>Escalation rules create tasks or alerts for overdue cases.</li>\n                            <li>Case teams give shared access to multiple agents.</li>\n                        </ul>\n                    </div>\n                </div>\n                <div>\n                    <div class=\"card highlight fade-in delay-1\">\n                        <h3>Developer Notes</h3>\n                        <ul>\n                            <li>Use record-triggered flows for simple case automation.</li>\n                            <li>Use Apex when logic spans multiple objects or external systems.</li>\n                            <li>Respect case assignment and sharing model in automation.</li>\n                        </ul>\n                    </div>\n                </div>\n            </div>"
+      "title": "Section 3",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Service Console & Agent Productivity"
+        },
+        {
+          "kind": "paragraph",
+          "text": "The console is the main workspace for support agents. Know the key components and how they speed case work."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Console Features"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Tabbed workspaces let agents switch cases quickly.",
+            "Utility bar provides quick access to common tools.",
+            "Related records and quick actions appear on the same page."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Useful Elements"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Case Feed shows history, emails, and chatter updates.",
+            "Macros automate repetitive tasks.",
+            "Quick Text inserts pre-approved replies."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Implementation Tips"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Use Lightning App Builder to customize the console layout.",
+            "Compact layouts improve data visibility on record headers.",
+            "Use global actions for high-value support tools (e.g., create case)."
+          ]
+        }
+      ]
     },
     {
-      "kind": "html",
-      "html": "<h2>Service Console & Agent Productivity</h2>\n            <p style=\"margin-bottom:15px; color:#8b949e;\">The console is the main workspace for support agents. Know the key components and how they speed case work.</p>\n            <div class=\"two-col\">\n                <div>\n                    <div class=\"card fade-in\">\n                        <h3>Console Features</h3>\n                        <ul>\n                            <li>Tabbed workspaces let agents switch cases quickly.</li>\n                            <li>Utility bar provides quick access to common tools.</li>\n                            <li>Related records and quick actions appear on the same page.</li>\n                        </ul>\n                    </div>\n                    <div class=\"card fade-in delay-1\">\n                        <h3>Useful Elements</h3>\n                        <ul>\n                            <li>Case Feed shows history, emails, and chatter updates.</li>\n                            <li>Macros automate repetitive tasks.</li>\n                            <li>Quick Text inserts pre-approved replies.</li>\n                        </ul>\n                    </div>\n                </div>\n                <div>\n                    <div class=\"card highlight fade-in delay-2\">\n                        <h3>Implementation Tips</h3>\n                        <ul>\n                            <li>Use Lightning App Builder to customize the console layout.</li>\n                            <li>Compact layouts improve data visibility on record headers.</li>\n                            <li>Use global actions for high-value support tools (e.g., create case).</li>\n                        </ul>\n                    </div>\n                </div>\n            </div>"
+      "title": "Section 4",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Knowledge Management"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Knowledge articles reduce case volume by giving agents and customers the right answers."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Article Basics"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Articles are grouped by data category and article type.",
+            "Use record types to define different article structures.",
+            "Publish articles in draft, review, or published status."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Search & Access"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Knowledge search uses keywords and categories.",
+            "Data categories control article visibility by profile.",
+            "Article actions include translate, archive, and publish."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Developer Notes"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Use article types for structured knowledge content.",
+            "Keep article versions clean and archive outdated content.",
+            "Use Experience Cloud for customer-facing knowledge portals."
+          ]
+        }
+      ]
     },
     {
-      "kind": "html",
-      "html": "<h2>Knowledge Management</h2>\n            <p style=\"margin-bottom:15px; color:#8b949e;\">Knowledge articles reduce case volume by giving agents and customers the right answers.</p>\n            <div class=\"two-col\">\n                <div>\n                    <div class=\"card fade-in\">\n                        <h3>Article Basics</h3>\n                        <ul>\n                            <li>Articles are grouped by data category and article type.</li>\n                            <li>Use record types to define different article structures.</li>\n                            <li>Publish articles in draft, review, or published status.</li>\n                        </ul>\n                    </div>\n                    <div class=\"card fade-in delay-1\">\n                        <h3>Search & Access</h3>\n                        <ul>\n                            <li>Knowledge search uses keywords and categories.</li>\n                            <li>Data categories control article visibility by profile.</li>\n                            <li>Article actions include translate, archive, and publish.</li>\n                        </ul>\n                    </div>\n                </div>\n                <div>\n                    <div class=\"card highlight fade-in delay-2\">\n                        <h3>Developer Notes</h3>\n                        <ul>\n                            <li>Use article types for structured knowledge content.</li>\n                            <li>Keep article versions clean and archive outdated content.</li>\n                            <li>Use Experience Cloud for customer-facing knowledge portals.</li>\n                        </ul>\n                    </div>\n                </div>\n            </div>"
-    },
-    {
-      "kind": "html",
-      "html": "<h2>Omni-Channel & Routing</h2>\n            <p style=\"margin-bottom:15px; color:#8b949e;\">Omni-Channel routes work items to available agents. It is the backbone of modern service operations.</p>\n            <div class=\"two-col\">\n                <div>\n                    <div class=\"card fade-in\">\n                        <h3>Omni-Channel Basics</h3>\n                        <ul>\n                            <li>Work items include cases, chats, leads, and custom objects.</li>\n                            <li>Presence statuses indicate agent availability.</li>\n                            <li>Routing configurations determine who receives work.</li>\n                        </ul>\n                    </div>\n                    <div class=\"card fade-in delay-1\">\n                        <h3>Queue & Skill-Based Routing</h3>\n                        <ul>\n                            <li>Queues hold work items until an agent accepts them.</li>\n                            <li>Skills let you route to agents with special expertise.</li>\n                            <li>Capacity models control how many items an agent can handle.</li>\n                        </ul>\n                    </div>\n                </div>\n                <div>\n                    <div class=\"card highlight fade-in delay-2\">\n                        <h3>Service Cloud Best Practices</h3>\n                        <ul>\n                            <li>Start with simple queue-based routing, then refine with skills.</li>\n                            <li>Use service goals for response time and remaining work.\n                            </li>\n                            <li>Test Omni-Channel in a sandbox before production rollout.</li>\n                        </ul>\n                    </div>\n                </div>\n            </div>"
-    },
-    {
-      "kind": "html",
-      "html": "<input type=\"text\" class=\"slide-menu-search\" id=\"menuSearch\" placeholder=\"Search slides...\" oninput=\"filterMenu(this.value)\">\n        <div id=\"menuItems\"></div>"
+      "title": "Section 5",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Omni-Channel & Routing"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Omni-Channel routes work items to available agents. It is the backbone of modern service operations."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Omni-Channel Basics"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Work items include cases, chats, leads, and custom objects.",
+            "Presence statuses indicate agent availability.",
+            "Routing configurations determine who receives work."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Queue & Skill-Based Routing"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Queues hold work items until an agent accepts them.",
+            "Skills let you route to agents with special expertise.",
+            "Capacity models control how many items an agent can handle."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Service Cloud Best Practices"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Start with simple queue-based routing, then refine with skills.",
+            "Use service goals for response time and remaining work.",
+            "Test Omni-Channel in a sandbox before production rollout."
+          ]
+        }
+      ]
     }
   ]
 }

@@ -104,22 +104,83 @@
                 `https://github.com/Srinishetty/salesforce-study-guide/edit/main/content/topics/${topic}.json`;
 
             mount.replaceChildren();
-            (config.sections || []).forEach((section, index) => {
+            (config.sections || []).forEach(section => {
                 const node = document.createElement('section');
                 node.className = 'topic-section';
                 if (section.kind === 'html') {
                     node.innerHTML = section.html || '';
-                    node.querySelectorAll('a[href]').forEach(link => {
-                        const href = link.getAttribute('href');
-                        if (href && !href.startsWith('http') && !href.startsWith('#') && !href.startsWith('mailto:')) {
-                            link.target = '_self';
-                        }
-                    });
+                } else if (Array.isArray(section.blocks)) {
+                    section.blocks.forEach(block => node.appendChild(renderBlock(block)));
+                } else {
+                    node.textContent = section.text || '';
                 }
-                else node.textContent = section.text || '';
                 if (!node.textContent.trim() && !node.innerHTML.trim()) return;
                 mount.appendChild(node);
             });
+
+            function renderBlock(block) {
+                const kind = block.kind;
+                if (kind === 'heading') {
+                    const level = Math.min(3, Math.max(1, Number(block.level) || 2));
+                    const heading = document.createElement('h' + level);
+                    heading.textContent = block.text || '';
+                    return heading;
+                }
+                if (kind === 'paragraph' || kind === 'text') {
+                    const paragraph = document.createElement('p');
+                    paragraph.textContent = block.text || '';
+                    return paragraph;
+                }
+                if (kind === 'list' || kind === 'orderedList') {
+                    const list = document.createElement(kind === 'orderedList' ? 'ol' : 'ul');
+                    (block.items || []).forEach(item => {
+                        const li = document.createElement('li');
+                        li.textContent = typeof item === 'string' ? item : (item.text || '');
+                        list.appendChild(li);
+                    });
+                    return list;
+                }
+                if (kind === 'code') {
+                    const pre = document.createElement('pre');
+                    const code = document.createElement('code');
+                    code.textContent = block.code || block.text || '';
+                    pre.appendChild(code);
+                    return pre;
+                }
+                if (kind === 'table') {
+                    const table = document.createElement('table');
+                    const thead = document.createElement('thead');
+                    const headRow = document.createElement('tr');
+                    (block.headers || []).forEach(header => {
+                        const th = document.createElement('th');
+                        th.textContent = header;
+                        headRow.appendChild(th);
+                    });
+                    thead.appendChild(headRow);
+                    table.appendChild(thead);
+                    const tbody = document.createElement('tbody');
+                    (block.rows || []).forEach(row => {
+                        const tr = document.createElement('tr');
+                        row.forEach(cell => {
+                            const td = document.createElement('td');
+                            td.textContent = cell;
+                            tr.appendChild(td);
+                        });
+                        tbody.appendChild(tr);
+                    });
+                    table.appendChild(tbody);
+                    return table;
+                }
+                if (kind === 'callout' || kind === 'note') {
+                    const callout = document.createElement('div');
+                    callout.className = 'note-box';
+                    callout.textContent = block.text || block.content || '';
+                    return callout;
+                }
+                const fallback = document.createElement('p');
+                fallback.textContent = block.text || '';
+                return fallback;
+            }
             if (location.hash) {
                 requestAnimationFrame(() => document.querySelector(location.hash)?.scrollIntoView());
             }

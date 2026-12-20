@@ -3,100 +3,1160 @@
   "sourcePage": "agentforce.html",
   "sections": [
     {
-      "kind": "html",
-      "html": ""
+      "title": "Section 1",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "Agentforce"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Designing trusted conversational agents that reason over enterprise context and perform business actions."
+        }
+      ]
     },
     {
-      "kind": "html",
-      "html": "<div class=\"center\">\n                <h1 class=\"fade-in\">Agentforce</h1>\n                <p class=\"fade-in delay-1\" style=\"font-size:1.35em;color:#8b949e;margin:20px 0;\">Designing trusted conversational agents that reason over enterprise context and perform business actions.</p>\n                <div class=\"fade-in delay-2\" style=\"margin-top:30px;\">\n                    <span class=\"badge purple\">Agent Architecture</span>\n                    <span class=\"badge blue\">Topics &amp; Actions</span>\n                    <span class=\"badge orange\">Grounding</span>\n                    <span class=\"badge red\">Trust &amp; Governance</span>\n                </div>\n                <div class=\"note-box fade-in delay-3\">\n                    <strong>Learning goal:</strong> understand how an agent moves from a user request to grounded context, controlled reasoning, and an approved action.\n                </div>\n                <a class=\"resource-link fade-in delay-4\" href=\"https://www.youtube.com/playlist?list=PLaGX-30v1lh0Nxg1rfeYq46ONo2XjkjUD\" target=\"_blank\" rel=\"noopener noreferrer\">\n                    <span>Watch the Salesforce Agentforce step-by-step YouTube playlist</span>\n                </a>\n            </div>"
+      "title": "Section 2",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Agentforce: From Zero to Hero"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Learn Agentforce as a guided journey: establish the fundamentals, build the agent, ground it with trusted context, and deploy it safely."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Step 1: Learn"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Understand what an agent is.",
+            "Learn topics, actions, roles, and channels.",
+            "Separate grounding from reasoning."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Step 2: Build"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Create the agent purpose and role.",
+            "Add scoped topics and instructions.",
+            "Attach deterministic Flow or Apex actions."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Step 3: Deploy"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Configure permissions and channels.",
+            "Test success, failure, and escalation paths.",
+            "Monitor performance and refine instructions."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Core Formula"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Agentforce = AI reasoning + Salesforce context + approved actions + trust controls."
+        }
+      ]
     },
     {
-      "kind": "html",
-      "html": "<span class=\"lesson-label\">Handbook Preview</span>\n            <h2>Agentforce: From Zero to Hero</h2>\n            <p style=\"margin-bottom:15px;color:#8b949e;\">Learn Agentforce as a guided journey: establish the fundamentals, build the agent, ground it with trusted context, and deploy it safely.</p>\n            <div class=\"three-col\">\n                <div class=\"card fade-in\">\n                    <h3>Step 1: Learn</h3>\n                    <ul>\n                        <li>Understand what an agent is.</li>\n                        <li>Learn topics, actions, roles, and channels.</li>\n                        <li>Separate grounding from reasoning.</li>\n                    </ul>\n                </div>\n                <div class=\"card fade-in delay-1\">\n                    <h3>Step 2: Build</h3>\n                    <ul>\n                        <li>Create the agent purpose and role.</li>\n                        <li>Add scoped topics and instructions.</li>\n                        <li>Attach deterministic Flow or Apex actions.</li>\n                    </ul>\n                </div>\n                <div class=\"card fade-in delay-2\">\n                    <h3>Step 3: Deploy</h3>\n                    <ul>\n                        <li>Configure permissions and channels.</li>\n                        <li>Test success, failure, and escalation paths.</li>\n                        <li>Monitor performance and refine instructions.</li>\n                    </ul>\n                </div>\n            </div>\n            <div class=\"card highlight fade-in delay-3\" style=\"margin-top:12px;\">\n                <h3>Core Formula</h3>\n                <p><strong>Agentforce = AI reasoning + Salesforce context + approved actions + trust controls.</strong></p>\n            </div>"
+      "title": "Section 3",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "What Is Agentforce?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Agentforce is Salesforce's platform for creating AI agents that understand user requests, work with trusted Salesforce information, and complete approved business tasks."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "It Adds Reasoning to Salesforce"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Understands conversational requests.",
+            "Chooses an appropriate topic or workflow.",
+            "Uses authorized records and Knowledge content.",
+            "Runs actions built with Flow, Apex, or approved integrations."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "It Is Not Only a Chatbot"
+        },
+        {
+          "kind": "paragraph",
+          "text": "A chatbot mainly responds. An agent can respond, reason about the next step, request missing information, and perform permitted work."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Simple Definition"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Agentforce = AI reasoning + Salesforce context + approved actions + security controls."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Typical Users"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Service agents helping customers.",
+            "Sales users preparing account actions.",
+            "Employees searching internal information.",
+            "Customers interacting through a supported digital channel."
+          ]
+        }
+      ]
     },
     {
-      "kind": "html",
-      "html": "<span class=\"lesson-label\">Theory</span>\n            <h2>What Is Agentforce?</h2>\n            <p style=\"margin-bottom:15px;color:#8b949e;\">Agentforce is Salesforce's platform for creating AI agents that understand user requests, work with trusted Salesforce information, and complete approved business tasks.</p>\n            <div class=\"two-col\">\n                <div>\n                    <div class=\"card fade-in\">\n                        <h3>It Adds Reasoning to Salesforce</h3>\n                        <ul>\n                            <li>Understands conversational requests.</li>\n                            <li>Chooses an appropriate topic or workflow.</li>\n                            <li>Uses authorized records and Knowledge content.</li>\n                            <li>Runs actions built with Flow, Apex, or approved integrations.</li>\n                        </ul>\n                    </div>\n                    <div class=\"card fade-in delay-1\">\n                        <h3>It Is Not Only a Chatbot</h3>\n                        <p>A chatbot mainly responds. An agent can respond, reason about the next step, request missing information, and perform permitted work.</p>\n                    </div>\n                </div>\n                <div>\n                    <div class=\"card highlight fade-in delay-1\">\n                        <h3>Simple Definition</h3>\n                        <p><strong>Agentforce = AI reasoning + Salesforce context + approved actions + security controls.</strong></p>\n                    </div>\n                    <div class=\"card fade-in delay-2\">\n                        <h3>Typical Users</h3>\n                        <ul>\n                            <li>Service agents helping customers.</li>\n                            <li>Sales users preparing account actions.</li>\n                            <li>Employees searching internal information.</li>\n                            <li>Customers interacting through a supported digital channel.</li>\n                        </ul>\n                    </div>\n                </div>\n            </div>"
+      "title": "Section 4",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "How Agentforce Benefits Salesforce"
+        },
+        {
+          "kind": "paragraph",
+          "text": "The main benefit is moving from passive information access to guided, context-aware task completion."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "For Users"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Ask questions in natural language.",
+            "Spend less time searching screens.",
+            "Receive summaries and next steps.",
+            "Complete routine work faster."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "For Salesforce Teams"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Reuse existing data and processes.",
+            "Build reusable topics and actions.",
+            "Apply policy through server-side logic.",
+            "Use familiar deployment and security tools."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "For the Business"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Improve response speed.",
+            "Reduce repetitive work.",
+            "Standardize approved processes.",
+            "Escalate complex requests to people."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Good First Use Cases"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Knowledge lookup, case summarization, lead or account research, record search, standard update requests, appointment guidance, and employee policy questions."
+        }
+      ]
     },
     {
-      "kind": "html",
-      "html": "<h2>How Agentforce Benefits Salesforce</h2>\n            <p style=\"margin-bottom:15px;color:#8b949e;\">The main benefit is moving from passive information access to guided, context-aware task completion.</p>\n            <div class=\"three-col\">\n                <div class=\"card fade-in\">\n                    <h3>For Users</h3>\n                    <ul>\n                        <li>Ask questions in natural language.</li>\n                        <li>Spend less time searching screens.</li>\n                        <li>Receive summaries and next steps.</li>\n                        <li>Complete routine work faster.</li>\n                    </ul>\n                </div>\n                <div class=\"card fade-in delay-1\">\n                    <h3>For Salesforce Teams</h3>\n                    <ul>\n                        <li>Reuse existing data and processes.</li>\n                        <li>Build reusable topics and actions.</li>\n                        <li>Apply policy through server-side logic.</li>\n                        <li>Use familiar deployment and security tools.</li>\n                    </ul>\n                </div>\n                <div class=\"card fade-in delay-2\">\n                    <h3>For the Business</h3>\n                    <ul>\n                        <li>Improve response speed.</li>\n                        <li>Reduce repetitive work.</li>\n                        <li>Standardize approved processes.</li>\n                        <li>Escalate complex requests to people.</li>\n                    </ul>\n                </div>\n            </div>\n            <div class=\"card highlight fade-in delay-3\" style=\"margin-top:12px;\">\n                <h3>Good First Use Cases</h3>\n                <p>Knowledge lookup, case summarization, lead or account research, record search, standard update requests, appointment guidance, and employee policy questions.</p>\n            </div>"
+      "title": "Section 5",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "How an Agentforce Agent Is Created"
+        },
+        {
+          "kind": "paragraph",
+          "text": "A developer or admin creates the agent in stages. The agent is not built only by writing a prompt."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Configuration Steps"
+        },
+        {
+          "kind": "orderedList",
+          "items": [
+            "Enable required Salesforce and agent features.",
+            "Define the agent's purpose and audience.",
+            "Create the agent and role instructions.",
+            "Add or create topics for known intents.",
+            "Attach actions to each topic.",
+            "Add approved grounding sources.",
+            "Configure channels and user access."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Before You Build"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Define the process the agent will support.",
+            "List required and forbidden actions.",
+            "Identify the records or Knowledge sources.",
+            "Decide when a human must take control."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Choose Each Implementation Component"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Need",
+            "Implementation option"
+          ],
+          "rows": [
+            [
+              "Ask one question and guide a result",
+              "Screen Flow"
+            ],
+            [
+              "Read or update Salesforce data",
+              "Flow or Apex action"
+            ],
+            [
+              "Complex validation or integration",
+              "Apex action"
+            ],
+            [
+              "Search approved articles",
+              "Knowledge grounding"
+            ],
+            [
+              "Summarize a record",
+              "Prompt template or grounded response"
+            ]
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Configuration Principle"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Keep instructions readable and actions deterministic. AI should choose and explain the path; business validation should remain in the platform."
+        }
+      ]
     },
     {
-      "kind": "html",
-      "html": "<span class=\"lesson-label\">Creation Guide</span>\n            <h2>How an Agentforce Agent Is Created</h2>\n            <p style=\"margin-bottom:15px;color:#8b949e;\">A developer or admin creates the agent in stages. The agent is not built only by writing a prompt.</p>\n            <div class=\"two-col\">\n                <div>\n                    <div class=\"card fade-in\">\n                        <h3>Configuration Steps</h3>\n                        <ol>\n                            <li>Enable required Salesforce and agent features.</li>\n                            <li>Define the agent's purpose and audience.</li>\n                            <li>Create the agent and role instructions.</li>\n                            <li>Add or create topics for known intents.</li>\n                            <li>Attach actions to each topic.</li>\n                            <li>Add approved grounding sources.</li>\n                            <li>Configure channels and user access.</li>\n                        </ol>\n                    </div>\n                    <div class=\"card fade-in delay-1\">\n                        <h3>Before You Build</h3>\n                        <ul>\n                            <li>Define the process the agent will support.</li>\n                            <li>List required and forbidden actions.</li>\n                            <li>Identify the records or Knowledge sources.</li>\n                            <li>Decide when a human must take control.</li>\n                        </ul>\n                    </div>\n                </div>\n                <div>\n                    <div class=\"card highlight fade-in delay-1\">\n                        <h3>Choose Each Implementation Component</h3>\n                        <table>\n                            <tr><th>Need</th><th>Implementation option</th></tr>\n                            <tr><td>Ask one question and guide a result</td><td>Screen Flow</td></tr>\n                            <tr><td>Read or update Salesforce data</td><td>Flow or Apex action</td></tr>\n                            <tr><td>Complex validation or integration</td><td>Apex action</td></tr>\n                            <tr><td>Search approved articles</td><td>Knowledge grounding</td></tr>\n                            <tr><td>Summarize a record</td><td>Prompt template or grounded response</td></tr>\n                        </table>\n                    </div>\n                    <div class=\"card fade-in delay-2\">\n                        <h3>Configuration Principle</h3>\n                        <p>Keep instructions readable and actions deterministic. AI should choose and explain the path; business validation should remain in the platform.</p>\n                    </div>\n                </div>\n            </div>"
+      "title": "Section 6",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "How an Agent Works at Runtime"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Every conversation follows a controlled loop. The exact UI or channel may differ, but the architectural steps remain similar."
+        }
+      ]
     },
     {
-      "kind": "html",
-      "html": "<span class=\"lesson-label\">Architecture Example</span>\n            <h2>How an Agent Works at Runtime</h2>\n            <p style=\"margin-bottom:15px;color:#8b949e;\">Every conversation follows a controlled loop. The exact UI or channel may differ, but the architectural steps remain similar.</p>\n            <div class=\"flow-diagram\">\n                <div class=\"card fade-in\"><strong>1. Receive</strong><br>The agent receives a natural-language request.</div>\n                <div class=\"card fade-in delay-1\"><strong>2. Classify</strong><br>The request is matched to a topic and permitted scope.</div>\n                <div class=\"card fade-in delay-2\"><strong>3. Gather</strong><br>The agent retrieves grounding and asks for missing values.</div>\n                <div class=\"card fade-in delay-3\"><strong>4. Plan</strong><br>The agent decides whether to answer or run an action.</div>\n                <div class=\"card fade-in delay-3\"><strong>5. Execute</strong><br>A Flow, Apex action, or approved integration performs the work.</div>\n                <div class=\"card highlight fade-in delay-3\"><strong>6. Verify</strong><br>The result is checked and returned in a clear response.</div>\n            </div>"
+      "title": "Section 7",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "What an Agent Is"
+        },
+        {
+          "kind": "paragraph",
+          "text": "An agent is an AI-assisted service that receives an intent, decides a path, retrieves trusted context, and invokes approved operations."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Agent Responsibilities"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Understand a natural-language request.",
+            "Classify the request into a known topic.",
+            "Retrieve only relevant and permitted context.",
+            "Choose an action or ask for missing information.",
+            "Respond without overstating the result."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "High-Level Flow"
+        },
+        {
+          "kind": "code",
+          "code": "User request → Intent recognition → Topic selection → Grounding and context retrieval → Action planning → Action execution → Verified response"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Agent vs Traditional Automation"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Traditional automation",
+            "Agent"
+          ],
+          "rows": [
+            [
+              "Fixed branches",
+              "Interprets and plans"
+            ],
+            [
+              "Known inputs",
+              "Natural-language inputs"
+            ],
+            [
+              "Deterministic steps",
+              "Guided, variable paths"
+            ],
+            [
+              "Hard-coded response",
+              "Generated response grounded in context"
+            ]
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Design Principle"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Use deterministic automation for stable business rules and AI reasoning for language understanding and response composition."
+        }
+      ]
     },
     {
-      "kind": "html",
-      "html": "<h2>What an Agent Is</h2>\n            <p style=\"margin-bottom:15px;color:#8b949e;\">An agent is an AI-assisted service that receives an intent, decides a path, retrieves trusted context, and invokes approved operations.</p>\n            <div class=\"two-col\">\n                <div>\n                    <div class=\"card fade-in\">\n                        <h3>Agent Responsibilities</h3>\n                        <ul>\n                            <li>Understand a natural-language request.</li>\n                            <li>Classify the request into a known topic.</li>\n                            <li>Retrieve only relevant and permitted context.</li>\n                            <li>Choose an action or ask for missing information.</li>\n                            <li>Respond without overstating the result.</li>\n                        </ul>\n                    </div>\n                    <div class=\"card fade-in delay-1\">\n                        <h3>High-Level Flow</h3>\n<pre><code>User request\n  → Intent recognition\n  → Topic selection\n  → Grounding and context retrieval\n  → Action planning\n  → Action execution\n  → Verified response</code></pre>\n                    </div>\n                </div>\n                <div>\n                    <div class=\"card highlight fade-in delay-1\">\n                        <h3>Agent vs Traditional Automation</h3>\n                        <table>\n                            <tr><th>Traditional automation</th><th>Agent</th></tr>\n                            <tr><td>Fixed branches</td><td>Interprets and plans</td></tr>\n                            <tr><td>Known inputs</td><td>Natural-language inputs</td></tr>\n                            <tr><td>Deterministic steps</td><td>Guided, variable paths</td></tr>\n                            <tr><td>Hard-coded response</td><td>Generated response grounded in context</td></tr>\n                        </table>\n                    </div>\n                    <div class=\"card fade-in delay-2\">\n                        <h3>Design Principle</h3>\n                        <p>Use deterministic automation for stable business rules and AI reasoning for language understanding and response composition.</p>\n                    </div>\n                </div>\n            </div>"
+      "title": "Section 8",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Agent Building Blocks"
+        },
+        {
+          "kind": "paragraph",
+          "text": "A well-designed agent separates instructions, knowledge, access, and actions."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Instructions"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Define the agent's role.",
+            "Describe acceptable behavior.",
+            "Set escalation and refusal rules.",
+            "Keep instructions stable and testable."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Topics"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Group related user intents.",
+            "Define scope and boundaries.",
+            "Use scoped instructions.",
+            "Prevent unrelated action access."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Actions"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Represent a permitted operation.",
+            "Accept typed inputs.",
+            "Return structured results.",
+            "Should implement one clear business outcome."
+          ]
+        }
+      ]
     },
     {
-      "kind": "html",
-      "html": "<h2>Agent Building Blocks</h2>\n            <p style=\"margin-bottom:15px;color:#8b949e;\">A well-designed agent separates instructions, knowledge, access, and actions.</p>\n            <div class=\"three-col\">\n                <div class=\"card fade-in\">\n                    <h3>Instructions</h3>\n                    <ul>\n                        <li>Define the agent's role.</li>\n                        <li>Describe acceptable behavior.</li>\n                        <li>Set escalation and refusal rules.</li>\n                        <li>Keep instructions stable and testable.</li>\n                    </ul>\n                </div>\n                <div class=\"card fade-in delay-1\">\n                    <h3>Topics</h3>\n                    <ul>\n                        <li>Group related user intents.</li>\n                        <li>Define scope and boundaries.</li>\n                        <li>Use scoped instructions.</li>\n                        <li>Prevent unrelated action access.</li>\n                    </ul>\n                </div>\n                <div class=\"card fade-in delay-2\">\n                    <h3>Actions</h3>\n                    <ul>\n                        <li>Represent a permitted operation.</li>\n                        <li>Accept typed inputs.</li>\n                        <li>Return structured results.</li>\n                        <li>Should implement one clear business outcome.</li>\n                    </ul>\n                </div>\n            </div>"
+      "title": "Section 9",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Topics and Intent Routing"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Topics help the agent decide which instructions and actions are relevant. They reduce the risk of the wrong action being selected."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Good Topic Design"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "One clear business purpose per topic.",
+            "Example utterances for common requests.",
+            "Explicit exclusions and escalation paths.",
+            "Only the actions needed for that topic."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Example Routing"
+        },
+        {
+          "kind": "code",
+          "code": "\"Find my open cases\" → Case lookup topic \"Change the priority\" → Case update topic \"I need a refund\" → Policy topic or specialist routing"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Fallback Strategy"
+        },
+        {
+          "kind": "paragraph",
+          "text": "When the intent is unclear or outside the agent's scope:"
+        },
+        {
+          "kind": "orderedList",
+          "items": [
+            "Ask one focused clarification question.",
+            "Offer a small set of valid choices.",
+            "Route to a human or approved process.",
+            "Do not guess or invent a result."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Topic Boundary Checklist"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Does the topic have a clear owner?",
+            "Are actions scoped narrowly?",
+            "Are sensitive operations explicitly gated?",
+            "Can the topic be tested with realistic prompts?"
+          ]
+        }
+      ]
     },
     {
-      "kind": "html",
-      "html": "<h2>Topics and Intent Routing</h2>\n            <p style=\"margin-bottom:15px;color:#8b949e;\">Topics help the agent decide which instructions and actions are relevant. They reduce the risk of the wrong action being selected.</p>\n            <div class=\"two-col\">\n                <div>\n                    <div class=\"card fade-in\">\n                        <h3>Good Topic Design</h3>\n                        <ul>\n                            <li>One clear business purpose per topic.</li>\n                            <li>Example utterances for common requests.</li>\n                            <li>Explicit exclusions and escalation paths.</li>\n                            <li>Only the actions needed for that topic.</li>\n                        </ul>\n                    </div>\n                    <div class=\"card fade-in delay-1\">\n                        <h3>Example Routing</h3>\n<pre><code>\"Find my open cases\"\n  → Case lookup topic\n\n\"Change the priority\"\n  → Case update topic\n\n\"I need a refund\"\n  → Policy topic or specialist routing</code></pre>\n                    </div>\n                </div>\n                <div>\n                    <div class=\"card highlight fade-in delay-1\">\n                        <h3>Fallback Strategy</h3>\n                        <p>When the intent is unclear or outside the agent's scope:</p>\n                        <ol>\n                            <li>Ask one focused clarification question.</li>\n                            <li>Offer a small set of valid choices.</li>\n                            <li>Route to a human or approved process.</li>\n                            <li>Do not guess or invent a result.</li>\n                        </ol>\n                    </div>\n                    <div class=\"card fade-in delay-2\">\n                        <h3>Topic Boundary Checklist</h3>\n                        <ul>\n                            <li>Does the topic have a clear owner?</li>\n                            <li>Are actions scoped narrowly?</li>\n                            <li>Are sensitive operations explicitly gated?</li>\n                            <li>Can the topic be tested with realistic prompts?</li>\n                        </ul>\n                    </div>\n                </div>\n            </div>"
+      "title": "Section 10",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Actions and Enterprise Operations"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Actions connect reasoning to Salesforce processes and external services. Each action should expose a safe, minimal contract."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Supported Action Sources"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Flow for guided or declarative processes.",
+            "Apex for complex validation or integration logic.",
+            "Prompt instructions for text generation or summarization.",
+            "External services when approved integrations exist."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Action Contract"
+        },
+        {
+          "kind": "code",
+          "code": "Inputs: recordId, requestedChange Logic: validate → execute → return result Outputs: success, resultId, message"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Action Design Rules"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Prefer typed inputs over unrestricted text.",
+            "Validate permissions and business conditions again in the server action.",
+            "Return structured success or failure details.",
+            "Use confirmation before high-impact changes.",
+            "Keep the action idempotent when possible."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Why Confirmation Matters"
+        },
+        {
+          "kind": "paragraph",
+          "text": "The agent should not rely only on the model's interpretation of a request. Confirm critical values and use server-side checks before DML or irreversible operations."
+        }
+      ]
     },
     {
-      "kind": "html",
-      "html": "<h2>Actions and Enterprise Operations</h2>\n            <p style=\"margin-bottom:15px;color:#8b949e;\">Actions connect reasoning to Salesforce processes and external services. Each action should expose a safe, minimal contract.</p>\n            <div class=\"two-col\">\n                <div>\n                    <div class=\"card fade-in\">\n                        <h3>Supported Action Sources</h3>\n                        <ul>\n                            <li>Flow for guided or declarative processes.</li>\n                            <li>Apex for complex validation or integration logic.</li>\n                            <li>Prompt instructions for text generation or summarization.</li>\n                            <li>External services when approved integrations exist.</li>\n                        </ul>\n                    </div>\n                    <div class=\"card fade-in delay-1\">\n                        <h3>Action Contract</h3>\n<pre><code>Inputs:  recordId, requestedChange\nLogic:   validate → execute → return result\nOutputs: success, resultId, message</code></pre>\n                    </div>\n                </div>\n                <div>\n                    <div class=\"card highlight fade-in delay-1\">\n                        <h3>Action Design Rules</h3>\n                        <ul>\n                            <li>Prefer typed inputs over unrestricted text.</li>\n                            <li>Validate permissions and business conditions again in the server action.</li>\n                            <li>Return structured success or failure details.</li>\n                            <li>Use confirmation before high-impact changes.</li>\n                            <li>Keep the action idempotent when possible.</li>\n                        </ul>\n                    </div>\n                    <div class=\"card fade-in delay-2\">\n                        <h3>Why Confirmation Matters</h3>\n                        <p>The agent should not rely only on the model's interpretation of a request. Confirm critical values and use server-side checks before DML or irreversible operations.</p>\n                    </div>\n                </div>\n            </div>"
+      "title": "Section 11",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Grounding and Retrieval"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Grounding means supplying relevant, authorized information to support a response instead of allowing the model to rely only on its general knowledge."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Grounding Sources"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Salesforce records and related data.",
+            "Knowledge articles and approved documentation.",
+            "Search indexes and Data Cloud content.",
+            "Action outputs created during the conversation."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Retrieval Flow"
+        },
+        {
+          "kind": "code",
+          "code": "Request → identify needed facts → search approved sources → filter by access and relevance → provide evidence to the agent → cite or summarize the result"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Grounding Controls"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Apply sharing and field-level security.",
+            "Restrict source access by role or use case.",
+            "Filter outdated or draft content.",
+            "Prefer structured records for exact values.",
+            "Ask a clarifying question when context is ambiguous."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Grounded Response Pattern"
+        },
+        {
+          "kind": "paragraph",
+          "text": "The agent should distinguish between known facts, assumptions, and actions that are not yet completed. Unknown information should be reported as unknown."
+        }
+      ]
     },
     {
-      "kind": "html",
-      "html": "<span class=\"lesson-label\">Theory + Example</span>\n            <h2>Grounding and Retrieval</h2>\n            <p style=\"margin-bottom:15px;color:#8b949e;\">Grounding means supplying relevant, authorized information to support a response instead of allowing the model to rely only on its general knowledge.</p>\n            <div class=\"two-col\">\n                <div>\n                    <div class=\"card fade-in\">\n                        <h3>Grounding Sources</h3>\n                        <ul>\n                            <li>Salesforce records and related data.</li>\n                            <li>Knowledge articles and approved documentation.</li>\n                            <li>Search indexes and Data Cloud content.</li>\n                            <li>Action outputs created during the conversation.</li>\n                        </ul>\n                    </div>\n                    <div class=\"card fade-in delay-1\">\n                        <h3>Retrieval Flow</h3>\n<pre><code>Request\n  → identify needed facts\n  → search approved sources\n  → filter by access and relevance\n  → provide evidence to the agent\n  → cite or summarize the result</code></pre>\n                    </div>\n                </div>\n                <div>\n                    <div class=\"card highlight fade-in delay-1\">\n                        <h3>Grounding Controls</h3>\n                        <ul>\n                            <li>Apply sharing and field-level security.</li>\n                            <li>Restrict source access by role or use case.</li>\n                            <li>Filter outdated or draft content.</li>\n                            <li>Prefer structured records for exact values.</li>\n                            <li>Ask a clarifying question when context is ambiguous.</li>\n                        </ul>\n                    </div>\n                    <div class=\"card fade-in delay-2\">\n                        <h3>Grounded Response Pattern</h3>\n                        <p>The agent should distinguish between known facts, assumptions, and actions that are not yet completed. Unknown information should be reported as unknown.</p>\n                    </div>\n                </div>\n            </div>"
+      "title": "Section 12",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Trust, Security, and Guardrails"
+        },
+        {
+          "kind": "paragraph",
+          "text": "The agent must operate inside Salesforce access controls and organizational policy. Prompt instructions supplement security but do not replace it."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Identity and Access"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Respect the current user.",
+            "Enforce object and field access.",
+            "Limit action availability.",
+            "Audit sensitive operations."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Prompt Safety"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Protect instructions from untrusted input.",
+            "Reject requests outside policy.",
+            "Avoid exposing hidden prompt text.",
+            "Do not treat generated text as authorization."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Output Safety"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Review generated responses for accuracy.",
+            "Prevent unsupported claims.",
+            "Mask sensitive data in logs.",
+            "Route high-risk requests to humans."
+          ]
+        }
+      ]
     },
     {
-      "kind": "html",
-      "html": "<span class=\"lesson-label\">Theory + Scenario</span>\n            <h2>Trust, Security, and Guardrails</h2>\n            <p style=\"margin-bottom:15px;color:#8b949e;\">The agent must operate inside Salesforce access controls and organizational policy. Prompt instructions supplement security but do not replace it.</p>\n            <div class=\"three-col\">\n                <div class=\"card fade-in\">\n                    <h3>Identity and Access</h3>\n                    <ul>\n                        <li>Respect the current user.</li>\n                        <li>Enforce object and field access.</li>\n                        <li>Limit action availability.</li>\n                        <li>Audit sensitive operations.</li>\n                    </ul>\n                </div>\n                <div class=\"card fade-in delay-1\">\n                    <h3>Prompt Safety</h3>\n                    <ul>\n                        <li>Protect instructions from untrusted input.</li>\n                        <li>Reject requests outside policy.</li>\n                        <li>Avoid exposing hidden prompt text.</li>\n                        <li>Do not treat generated text as authorization.</li>\n                    </ul>\n                </div>\n                <div class=\"card fade-in delay-2\">\n                    <h3>Output Safety</h3>\n                    <ul>\n                        <li>Review generated responses for accuracy.</li>\n                        <li>Prevent unsupported claims.</li>\n                        <li>Mask sensitive data in logs.</li>\n                        <li>Route high-risk requests to humans.</li>\n                    </ul>\n                </div>\n            </div>"
+      "title": "Section 13",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Conversation Lifecycle"
+        },
+        {
+          "kind": "paragraph",
+          "text": "A production conversation needs explicit handling for intent, missing data, success, failure, and escalation."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Request States"
+        },
+        {
+          "kind": "orderedList",
+          "items": [
+            "Identify the intent.",
+            "Collect required inputs.",
+            "Explain an action before execution when needed.",
+            "Execute or retrieve data.",
+            "Verify and summarize the result."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "State Machine Example"
+        },
+        {
+          "kind": "code",
+          "code": "Collecting ↓ Validating ↓ Awaiting confirmation ↓ Executing ↓ Succeeded / Failed / Escalated"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Failure Handling"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Never claim that an action succeeded when it did not.",
+            "Show a concise user-facing error.",
+            "Preserve diagnostic details for authorized support users.",
+            "Offer retry or escalation when appropriate."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Observability"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Log topic and action selection.",
+            "Record retrieval source categories.",
+            "Capture action success or failure.",
+            "Monitor feedback and escalation rates."
+          ]
+        }
+      ]
     },
     {
-      "kind": "html",
-      "html": "<h2>Conversation Lifecycle</h2>\n            <p style=\"margin-bottom:15px;color:#8b949e;\">A production conversation needs explicit handling for intent, missing data, success, failure, and escalation.</p>\n            <div class=\"two-col\">\n                <div>\n                    <div class=\"card fade-in\">\n                        <h3>Request States</h3>\n                        <ol>\n                            <li>Identify the intent.</li>\n                            <li>Collect required inputs.</li>\n                            <li>Explain an action before execution when needed.</li>\n                            <li>Execute or retrieve data.</li>\n                            <li>Verify and summarize the result.</li>\n                        </ol>\n                    </div>\n                    <div class=\"card fade-in delay-1\">\n                        <h3>State Machine Example</h3>\n<pre><code>Collecting\n  ↓\nValidating\n  ↓\nAwaiting confirmation\n  ↓\nExecuting\n  ↓\nSucceeded / Failed / Escalated</code></pre>\n                    </div>\n                </div>\n                <div>\n                    <div class=\"card highlight fade-in delay-1\">\n                        <h3>Failure Handling</h3>\n                        <ul>\n                            <li>Never claim that an action succeeded when it did not.</li>\n                            <li>Show a concise user-facing error.</li>\n                            <li>Preserve diagnostic details for authorized support users.</li>\n                            <li>Offer retry or escalation when appropriate.</li>\n                        </ul>\n                    </div>\n                    <div class=\"card fade-in delay-2\">\n                        <h3>Observability</h3>\n                        <ul>\n                            <li>Log topic and action selection.</li>\n                            <li>Record retrieval source categories.</li>\n                            <li>Capture action success or failure.</li>\n                            <li>Monitor feedback and escalation rates.</li>\n                        </ul>\n                    </div>\n                </div>\n            </div>"
+      "title": "Section 14",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Scenario 1: Customer Service Case Assistant"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Use Agentforce to help a support agent find case context, summarize the issue, search approved Knowledge, and prepare a safe next step."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Business Goal"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Reduce search time and help an agent produce a consistent response without automatically changing the case unless approved."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Step-by-Step Creation"
+        },
+        {
+          "kind": "orderedList",
+          "items": [
+            "Enable the agent and open its configuration area.",
+            "Create an agent named for customer service support.",
+            "Add an instruction to explain tone, scope, and escalation rules.",
+            "Create a Case Help topic.",
+            "Add example requests such as “Summarize this case” and “Find the solution”.",
+            "Add actions to retrieve case details and search approved Knowledge.",
+            "Add a confirmation action for changing case fields.",
+            "Test with open, closed, restricted, and missing-data cases."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Example Conversation"
+        },
+        {
+          "kind": "code",
+          "code": "User: Summarize case 01234 and suggest a next step. Agent: Reads case subject, description, history, and related approved articles. Agent: “The customer reports login failure after password reset. The last note confirms the account is unlocked. Recommended next step: verify MFA... This is based on Knowledge article K-102.”"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Optional Action"
+        },
+        {
+          "kind": "paragraph",
+          "text": "After the summary, the agent can offer to update a case note or route the record. It should request confirmation and validate sharing before the update."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Test Cases"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "User cannot access the case.",
+            "No relevant Knowledge article exists.",
+            "Case contains conflicting statuses.",
+            "User asks for an unsupported refund approval."
+          ]
+        }
+      ]
     },
     {
-      "kind": "html",
-      "html": "<span class=\"lesson-label\">Scenario</span>\n            <h2>Scenario 1: Customer Service Case Assistant</h2>\n            <p style=\"margin-bottom:15px;color:#8b949e;\">Use Agentforce to help a support agent find case context, summarize the issue, search approved Knowledge, and prepare a safe next step.</p>\n            <div class=\"two-col\">\n                <div>\n                    <div class=\"card fade-in\">\n                        <h3>Business Goal</h3>\n                        <p>Reduce search time and help an agent produce a consistent response without automatically changing the case unless approved.</p>\n                    </div>\n                    <div class=\"card fade-in delay-1\">\n                        <h3>Step-by-Step Creation</h3>\n                        <ol>\n                            <li>Enable the agent and open its configuration area.</li>\n                            <li>Create an agent named for customer service support.</li>\n                            <li>Add an instruction to explain tone, scope, and escalation rules.</li>\n                            <li>Create a <strong>Case Help</strong> topic.</li>\n                            <li>Add example requests such as “Summarize this case” and “Find the solution”.</li>\n                            <li>Add actions to retrieve case details and search approved Knowledge.</li>\n                            <li>Add a confirmation action for changing case fields.</li>\n                            <li>Test with open, closed, restricted, and missing-data cases.</li>\n                        </ol>\n                    </div>\n                </div>\n                <div>\n                    <div class=\"card highlight fade-in delay-1\">\n                        <h3>Example Conversation</h3>\n<pre><code>User: Summarize case 01234 and suggest a next step.\n\nAgent: Reads case subject, description, history,\nand related approved articles.\n\nAgent: “The customer reports login failure after\npassword reset. The last note confirms the account\nis unlocked. Recommended next step: verify MFA...\nThis is based on Knowledge article K-102.”</code></pre>\n                    </div>\n                    <div class=\"card fade-in delay-2\">\n                        <h3>Optional Action</h3>\n                        <p>After the summary, the agent can offer to update a case note or route the record. It should request confirmation and validate sharing before the update.</p>\n                    </div>\n                    <div class=\"card fade-in delay-3\">\n                        <h3>Test Cases</h3>\n                        <ul>\n                            <li>User cannot access the case.</li>\n                            <li>No relevant Knowledge article exists.</li>\n                            <li>Case contains conflicting statuses.</li>\n                            <li>User asks for an unsupported refund approval.</li>\n                        </ul>\n                    </div>\n                </div>\n            </div>"
+      "title": "Section 15",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Knowledge Check: Case Assistance"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Scenario-based question 1 of 3"
+        },
+        {
+          "kind": "paragraph",
+          "text": "A support agent asks the assistant to close a refund case. The agent knows the customer asked for a refund, but the agent also sees no refund-policy action. What should happen?"
+        }
+      ]
     },
     {
-      "kind": "html",
-      "html": "<span class=\"lesson-label\">MCQ Check</span>\n            <h2>Knowledge Check: Case Assistance</h2>\n            <div class=\"quiz-layout\" data-answered=\"false\">\n                <p class=\"quiz-progress\">Scenario-based question 1 of 3</p>\n                <p class=\"quiz-question\">A support agent asks the assistant to close a refund case. The agent knows the customer asked for a refund, but the agent also sees no refund-policy action. What should happen?</p>\n                <div class=\"quiz-options\">\n                    <button class=\"quiz-option\" data-correct=\"false\" data-explanation=\"The agent should not infer that a refund action exists. Missing scope or policy must be handled explicitly.\">Close the case because the conversation proves the refund is approved.</button>\n                    <button class=\"quiz-option\" data-correct=\"true\" data-explanation=\"Correct. An unavailable or out-of-scope action should trigger a clarification or human-escalation path, not an invented result.\">Ask for clarification and escalate to the approved refund process or a human.</button>\n                    <button class=\"quiz-option\" data-correct=\"false\" data-explanation=\"A generated summary does not grant approval to change a sensitive record.\">Generate a closing summary, then close the case automatically.</button>\n                    <button class=\"quiz-option\" data-correct=\"false\" data-explanation=\"Blindly searching more context cannot replace an available action and policy approval.\">Search every Salesforce record for a similar approved refund.</button>\n                </div>\n                <div class=\"note-box quiz-feedback\">\n                    <strong class=\"quiz-feedback-title\"></strong>\n                    <p class=\"quiz-feedback-text\" style=\"margin:8px 0 0;\"></p>\n                </div>\n                <div class=\"quiz-actions\"><button class=\"quiz-next\">Continue</button></div>\n            </div>"
+      "title": "Section 16",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Scenario 2: Sales Account Research Assistant"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Use Agentforce to prepare an account briefing and guide a sales user through approved follow-up actions."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Business Goal"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Give a sales user an accurate summary of recent activity, open opportunities, and suggested follow-up tasks."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Step-by-Step Creation"
+        },
+        {
+          "kind": "orderedList",
+          "items": [
+            "Identify the account objects, fields, and relationships to include.",
+            "Create a role instruction for concise sales summaries.",
+            "Create an Account Briefing topic.",
+            "Add example utterances for account summaries and opportunities.",
+            "Add actions to retrieve account and opportunity data.",
+            "Add a task-creation action for approved follow-ups.",
+            "Restrict the agent to records available to the current user.",
+            "Test stale, inaccessible, and no-opportunity records."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Example Conversation"
+        },
+        {
+          "kind": "code",
+          "code": "User: Prepare a briefing for the Apollo account. Agent: Retrieves account details, open opportunities, recent activity, and the most recent cases. Agent: “Apollo has two open opportunities. The largest is $120K and is in proposal review. Recent activity shows a support concern about renewal timelines.”"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Follow-Up Action"
+        },
+        {
+          "kind": "paragraph",
+          "text": "The user may ask to create a follow-up task. The agent should confirm the subject, due date, and owner before invoking the task action."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Important Guardrail"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Do not show opportunity or account values that the user cannot access. The action must validate sharing and field permissions again in server-side logic."
+        }
+      ]
     },
     {
-      "kind": "html",
-      "html": "<span class=\"lesson-label\">Scenario</span>\n            <h2>Scenario 2: Sales Account Research Assistant</h2>\n            <p style=\"margin-bottom:15px;color:#8b949e;\">Use Agentforce to prepare an account briefing and guide a sales user through approved follow-up actions.</p>\n            <div class=\"two-col\">\n                <div>\n                    <div class=\"card fade-in\">\n                        <h3>Business Goal</h3>\n                        <p>Give a sales user an accurate summary of recent activity, open opportunities, and suggested follow-up tasks.</p>\n                    </div>\n                    <div class=\"card fade-in delay-1\">\n                        <h3>Step-by-Step Creation</h3>\n                        <ol>\n                            <li>Identify the account objects, fields, and relationships to include.</li>\n                            <li>Create a role instruction for concise sales summaries.</li>\n                            <li>Create an <strong>Account Briefing</strong> topic.</li>\n                            <li>Add example utterances for account summaries and opportunities.</li>\n                            <li>Add actions to retrieve account and opportunity data.</li>\n                            <li>Add a task-creation action for approved follow-ups.</li>\n                            <li>Restrict the agent to records available to the current user.</li>\n                            <li>Test stale, inaccessible, and no-opportunity records.</li>\n                        </ol>\n                    </div>\n                </div>\n                <div>\n                    <div class=\"card highlight fade-in delay-1\">\n                        <h3>Example Conversation</h3>\n<pre><code>User: Prepare a briefing for the Apollo account.\n\nAgent: Retrieves account details, open opportunities,\nrecent activity, and the most recent cases.\n\nAgent: “Apollo has two open opportunities. The\nlargest is $120K and is in proposal review.\nRecent activity shows a support concern about\nrenewal timelines.”</code></pre>\n                    </div>\n                    <div class=\"card fade-in delay-2\">\n                        <h3>Follow-Up Action</h3>\n                        <p>The user may ask to create a follow-up task. The agent should confirm the subject, due date, and owner before invoking the task action.</p>\n                    </div>\n                    <div class=\"card fade-in delay-3\">\n                        <h3>Important Guardrail</h3>\n                        <p>Do not show opportunity or account values that the user cannot access. The action must validate sharing and field permissions again in server-side logic.</p>\n                    </div>\n                </div>\n            </div>"
+      "title": "Section 17",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Knowledge Check: Sales Grounding"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Scenario-based question 2 of 3"
+        },
+        {
+          "kind": "paragraph",
+          "text": "An agent is preparing an account briefing. Which data should it retrieve first?"
+        }
+      ]
     },
     {
-      "kind": "html",
-      "html": "<span class=\"lesson-label\">MCQ Check</span>\n            <h2>Knowledge Check: Sales Grounding</h2>\n            <div class=\"quiz-layout\" data-answered=\"false\">\n                <p class=\"quiz-progress\">Scenario-based question 2 of 3</p>\n                <p class=\"quiz-question\">An agent is preparing an account briefing. Which data should it retrieve first?</p>\n                <div class=\"quiz-options\">\n                    <button class=\"quiz-option\" data-correct=\"false\" data-explanation=\"All related records are too broad and may expose unauthorized or irrelevant information.\">All opportunities and cases across the entire Salesforce org.</button>\n                    <button class=\"quiz-option\" data-correct=\"true\" data-explanation=\"Correct. Grounding should be scoped to the selected account and filtered by the current user's access.\">Only account information and approved related records available to the current user.</button>\n                    <button class=\"quiz-option\" data-correct=\"false\" data-explanation=\"The agent should provide grounded Salesforce data, not pretend to know external facts.\">The latest public internet news without checking Salesforce.</button>\n                    <button class=\"quiz-option\" data-correct=\"false\" data-explanation=\"The model should receive only relevant context, not an unrestricted export of confidential records.\">Every field on the account and related objects.</button>\n                </div>\n                <div class=\"note-box quiz-feedback\">\n                    <strong class=\"quiz-feedback-title\"></strong>\n                    <p class=\"quiz-feedback-text\" style=\"margin:8px 0 0;\"></p>\n                </div>\n                <div class=\"quiz-actions\"><button class=\"quiz-next\">Continue</button></div>\n            </div>"
+      "title": "Section 18",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Scenario 3: Employee Policy Assistant"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Use Agentforce to answer employee questions from approved internal Knowledge, not general internet knowledge."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Business Goal"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Make approved internal policies easier to find while preserving clear source attribution and human escalation."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Step-by-Step Creation"
+        },
+        {
+          "kind": "orderedList",
+          "items": [
+            "Publish only approved and current policy articles.",
+            "Create a role instruction for internal employee questions.",
+            "Create a Policy Search topic.",
+            "Add sample leave, travel, security, and benefits prompts.",
+            "Attach an approved Knowledge search or retrieval action.",
+            "Require a source article in the response when possible.",
+            "Add escalation for legal, medical, or payroll requests.",
+            "Test with outdated, ambiguous, and restricted documents."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Example Conversation"
+        },
+        {
+          "kind": "code",
+          "code": "User: How do I submit a travel request? Agent: Retrieves the Travel Policy article. Agent: “Submit the request before the booking date, provide the cost estimate and manager approval, and attach supporting documents. Source: Travel Policy, section 3.”"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Escalation Example"
+        },
+        {
+          "kind": "paragraph",
+          "text": "If the question involves a personal payroll dispute or legal interpretation, the agent should avoid giving a definitive answer and transfer the user to the responsible team."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Success Criteria"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Answer comes from current authorized content.",
+            "The source is visible.",
+            "Personal or sensitive cases are escalated.",
+            "The agent does not guess missing policy details."
+          ]
+        }
+      ]
     },
     {
-      "kind": "html",
-      "html": "<span class=\"lesson-label\">Scenario</span>\n            <h2>Scenario 3: Employee Policy Assistant</h2>\n            <p style=\"margin-bottom:15px;color:#8b949e;\">Use Agentforce to answer employee questions from approved internal Knowledge, not general internet knowledge.</p>\n            <div class=\"two-col\">\n                <div>\n                    <div class=\"card fade-in\">\n                        <h3>Business Goal</h3>\n                        <p>Make approved internal policies easier to find while preserving clear source attribution and human escalation.</p>\n                    </div>\n                    <div class=\"card fade-in delay-1\">\n                        <h3>Step-by-Step Creation</h3>\n                        <ol>\n                            <li>Publish only approved and current policy articles.</li>\n                            <li>Create a role instruction for internal employee questions.</li>\n                            <li>Create a <strong>Policy Search</strong> topic.</li>\n                            <li>Add sample leave, travel, security, and benefits prompts.</li>\n                            <li>Attach an approved Knowledge search or retrieval action.</li>\n                            <li>Require a source article in the response when possible.</li>\n                            <li>Add escalation for legal, medical, or payroll requests.</li>\n                            <li>Test with outdated, ambiguous, and restricted documents.</li>\n                        </ol>\n                    </div>\n                </div>\n                <div>\n                    <div class=\"card highlight fade-in delay-1\">\n                        <h3>Example Conversation</h3>\n<pre><code>User: How do I submit a travel request?\n\nAgent: Retrieves the Travel Policy article.\n\nAgent: “Submit the request before the booking date,\nprovide the cost estimate and manager approval,\nand attach supporting documents.\nSource: Travel Policy, section 3.”</code></pre>\n                    </div>\n                    <div class=\"card fade-in delay-2\">\n                        <h3>Escalation Example</h3>\n                        <p>If the question involves a personal payroll dispute or legal interpretation, the agent should avoid giving a definitive answer and transfer the user to the responsible team.</p>\n                    </div>\n                    <div class=\"card fade-in delay-3\">\n                        <h3>Success Criteria</h3>\n                        <ul>\n                            <li>Answer comes from current authorized content.</li>\n                            <li>The source is visible.</li>\n                            <li>Personal or sensitive cases are escalated.</li>\n                            <li>The agent does not guess missing policy details.</li>\n                        </ul>\n                    </div>\n                </div>\n            </div>"
+      "title": "Section 19",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Knowledge Check: Policy Grounding"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Scenario-based question 3 of 3"
+        },
+        {
+          "kind": "paragraph",
+          "text": "A policy agent receives a payroll question that is not answered by any published article. What is the safest response?"
+        }
+      ]
     },
     {
-      "kind": "html",
-      "html": "<span class=\"lesson-label\">MCQ Check</span>\n            <h2>Knowledge Check: Policy Grounding</h2>\n            <div class=\"quiz-layout\" data-answered=\"false\">\n                <p class=\"quiz-progress\">Scenario-based question 3 of 3</p>\n                <p class=\"quiz-question\">A policy agent receives a payroll question that is not answered by any published article. What is the safest response?</p>\n                <div class=\"quiz-options\">\n                    <button class=\"quiz-option\" data-correct=\"false\" data-explanation=\"General knowledge may conflict with an organization's policy and is not an approved grounded source.\">Use general payroll knowledge to provide a likely answer.</button>\n                    <button class=\"quiz-option\" data-correct=\"false\" data-explanation=\"Searching an old article may produce outdated or superseded instructions.\">Search an older draft article for a possible rule.</button>\n                    <button class=\"quiz-option\" data-correct=\"true\" data-explanation=\"Correct. When approved grounding is insufficient for a high-impact personal issue, escalate instead of guessing.\">State that the approved source is insufficient and route the question to the responsible payroll or HR team.</button>\n                    <button class=\"quiz-option\" data-correct=\"false\" data-explanation=\"Asking the user to choose an answer could bypass policy review and create an unsupported result.\">Ask the employee to decide which rule should apply.</button>\n                </div>\n                <div class=\"note-box quiz-feedback\">\n                    <strong class=\"quiz-feedback-title\"></strong>\n                    <p class=\"quiz-feedback-text\" style=\"margin:8px 0 0;\"></p>\n                </div>\n                <div class=\"quiz-actions\"><button class=\"quiz-next\">Continue</button></div>\n            </div>"
+      "title": "Section 20",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Testing and Evaluation"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Agent testing is more than a unit test. It requires prompt coverage, action coverage, security checks, and conversation-level evaluation."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Test Categories"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Happy-path prompts.",
+            "Ambiguous or incomplete requests.",
+            "Out-of-scope requests.",
+            "Permission and sharing cases.",
+            "Action failures and partial success.",
+            "Prompt injection attempts."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Evaluation Measures"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Intent classification accuracy.",
+            "Action selection accuracy.",
+            "Grounded-answer accuracy.",
+            "Refusal quality.",
+            "Task completion rate."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Test Data Discipline"
+        },
+        {
+          "kind": "orderedList",
+          "items": [
+            "Use representative identities and permissions.",
+            "Include missing and conflicting context.",
+            "Avoid production personal data.",
+            "Use repeatable expected outcomes.",
+            "Record changes to instructions and sources."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Release Checklist"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Critical topics pass in a sandbox.",
+            "Actions pass server-side validation.",
+            "Security and escalation paths are verified.",
+            "Monitoring and feedback are available."
+          ]
+        }
+      ]
     },
     {
-      "kind": "html",
-      "html": "<span class=\"lesson-label\">Evaluation</span>\n            <h2>Testing and Evaluation</h2>\n            <p style=\"margin-bottom:15px;color:#8b949e;\">Agent testing is more than a unit test. It requires prompt coverage, action coverage, security checks, and conversation-level evaluation.</p>\n            <div class=\"two-col\">\n                <div>\n                    <div class=\"card fade-in\">\n                        <h3>Test Categories</h3>\n                        <ul>\n                            <li>Happy-path prompts.</li>\n                            <li>Ambiguous or incomplete requests.</li>\n                            <li>Out-of-scope requests.</li>\n                            <li>Permission and sharing cases.</li>\n                            <li>Action failures and partial success.</li>\n                            <li>Prompt injection attempts.</li>\n                        </ul>\n                    </div>\n                    <div class=\"card fade-in delay-1\">\n                        <h3>Evaluation Measures</h3>\n                        <ul>\n                            <li>Intent classification accuracy.</li>\n                            <li>Action selection accuracy.</li>\n                            <li>Grounded-answer accuracy.</li>\n                            <li>Refusal quality.</li>\n                            <li>Task completion rate.</li>\n                        </ul>\n                    </div>\n                </div>\n                <div>\n                    <div class=\"card highlight fade-in delay-1\">\n                        <h3>Test Data Discipline</h3>\n                        <ol>\n                            <li>Use representative identities and permissions.</li>\n                            <li>Include missing and conflicting context.</li>\n                            <li>Avoid production personal data.</li>\n                            <li>Use repeatable expected outcomes.</li>\n                            <li>Record changes to instructions and sources.</li>\n                        </ol>\n                    </div>\n                    <div class=\"card fade-in delay-2\">\n                        <h3>Release Checklist</h3>\n                        <ul>\n                            <li>Critical topics pass in a sandbox.</li>\n                            <li>Actions pass server-side validation.</li>\n                            <li>Security and escalation paths are verified.</li>\n                            <li>Monitoring and feedback are available.</li>\n                        </ul>\n                    </div>\n                </div>\n            </div>"
+      "title": "Section 21",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Implementation Lifecycle"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Agent delivery should follow the same engineering discipline as any Salesforce implementation."
+        }
+      ]
     },
     {
-      "kind": "html",
-      "html": "<h2>Implementation Lifecycle</h2>\n            <p style=\"margin-bottom:15px;color:#8b949e;\">Agent delivery should follow the same engineering discipline as any Salesforce implementation.</p>\n            <div class=\"flow-diagram\">\n                <div class=\"card fade-in\"><strong>1</strong><br>Define the user outcome</div>\n                <div class=\"card fade-in delay-1\"><strong>2</strong><br>Map topics and topics boundaries</div>\n                <div class=\"card fade-in delay-2\"><strong>3</strong><br>Define actions and server validation</div>\n                <div class=\"card fade-in delay-3\"><strong>4</strong><br>Add grounded knowledge sources</div>\n                <div class=\"card fade-in delay-3\"><strong>5</strong><br>Test conversations and security</div>\n                <div class=\"card highlight fade-in delay-3\"><strong>6</strong><br>Deploy, observe, and improve</div>\n            </div>"
-    },
-    {
-      "kind": "html",
-      "html": "<h2>Agentforce Knowledge Checklist</h2>\n            <div class=\"center\">\n                <div class=\"card fade-in\" style=\"max-width:760px;text-align:left;\">\n                    <table>\n                        <tr><td><strong>Architecture</strong></td><td>Instructions, topics, actions, grounding, and conversation state</td></tr>\n                        <tr><td><strong>Routing</strong></td><td>Intent classification and explicit topic boundaries</td></tr>\n                        <tr><td><strong>Execution</strong></td><td>Flow, Apex, external actions, confirmation, and rollback</td></tr>\n                        <tr><td><strong>Knowledge</strong></td><td>Approved retrieval sources and access filtering</td></tr>\n                        <tr><td><strong>Security</strong></td><td>User context, sharing, FLS, action restrictions</td></tr>\n                        <tr><td><strong>Trust</strong></td><td>Grounded responses, refusals, escalation, and auditability</td></tr>\n                        <tr><td><strong>Quality</strong></td><td>Prompt tests, action tests, security tests, and evaluation metrics</td></tr>\n                        <tr><td><strong>Operations</strong></td><td>Logging, feedback, monitoring, deployment, and improvement</td></tr>\n                    </table>\n                </div>\n                <p class=\"fade-in delay-2\" style=\"margin-top:24px;font-size:1.15em;color:#8b949e;\">\n                    <strong style=\"color:#58a6ff;\">Key principle:</strong> AI can choose the path, but the platform must enforce the rules.\n                </p>\n            </div>"
-    },
-    {
-      "kind": "html",
-      "html": "<input type=\"text\" class=\"slide-menu-search\" id=\"menuSearch\" placeholder=\"Search slides...\" oninput=\"filterMenu(this.value)\">\n        <div id=\"menuItems\"></div>"
+      "title": "Section 22",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Agentforce Knowledge Checklist"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Architecture",
+            "Instructions, topics, actions, grounding, and conversation state"
+          ],
+          "rows": [
+            [
+              "Routing",
+              "Intent classification and explicit topic boundaries"
+            ],
+            [
+              "Execution",
+              "Flow, Apex, external actions, confirmation, and rollback"
+            ],
+            [
+              "Knowledge",
+              "Approved retrieval sources and access filtering"
+            ],
+            [
+              "Security",
+              "User context, sharing, FLS, action restrictions"
+            ],
+            [
+              "Trust",
+              "Grounded responses, refusals, escalation, and auditability"
+            ],
+            [
+              "Quality",
+              "Prompt tests, action tests, security tests, and evaluation metrics"
+            ],
+            [
+              "Operations",
+              "Logging, feedback, monitoring, deployment, and improvement"
+            ]
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Key principle: AI can choose the path, but the platform must enforce the rules."
+        }
+      ]
     }
   ]
 }

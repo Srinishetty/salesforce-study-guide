@@ -3,44 +3,735 @@
   "sourcePage": "flow.html",
   "sections": [
     {
-      "kind": "html",
-      "html": ""
+      "title": "Section 1",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "Salesforce Flow"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Declarative Automation — No Code Required"
+        },
+        {
+          "kind": "paragraph",
+          "text": "The primary automation tool — Salesforce recommends Flow over Process Builder & Workflow Rules"
+        }
+      ]
     },
     {
-      "kind": "html",
-      "html": "<div class=\"center\">\n                <h1 class=\"fade-in\">Salesforce Flow</h1>\n                <p class=\"fade-in delay-1\" style=\"font-size: 1.4em; color: #8b949e; margin: 20px 0;\">Declarative Automation — No Code Required</p>\n                <div class=\"fade-in delay-2\" style=\"margin-top: 30px;\">\n                    <span class=\"badge\" onclick=\"window.SlideEngine.goToSlide(3)\" style=\"cursor:pointer;\">Screen Flows</span>\n                    <span class=\"badge blue\" onclick=\"window.SlideEngine.goToSlide(4)\" style=\"cursor:pointer;\">Record-Triggered</span>\n                    <span class=\"badge purple\" onclick=\"window.SlideEngine.goToSlide(6)\" style=\"cursor:pointer;\">Subflows</span>\n                    <span class=\"badge orange\" onclick=\"window.SlideEngine.goToSlide(2)\" style=\"cursor:pointer;\">Decision Elements</span>\n                    <span class=\"badge red\" onclick=\"window.SlideEngine.goToSlide(5)\" style=\"cursor:pointer;\">Error Handling</span>\n                </div>\n                <div class=\"note-box fade-in delay-3\">\n                    <strong>Tip:</strong> use this page to learn the flow shape. Each card shows one element or decision pattern so you can remember the structure, not just the text.\n                </div>\n                <a class=\"resource-link fade-in delay-4\" href=\"https://www.apexhours.com/salesforce-flow-builder-training/\" target=\"_blank\" rel=\"noopener noreferrer\">\n                    <span>📚</span>\n                    <span>Deepen your Flow Builder skills with Apex Hours training</span>\n                </a>\n                <p class=\"fade-in delay-3\" style=\"margin-top: 20px; color: #484f58;\">The primary automation tool — Salesforce recommends Flow over Process Builder & Workflow Rules</p>\n            </div>"
+      "title": "Section 2",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Syntax First, Then Example"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Flow is easier to recall when you think in steps: start, decide, act, end. Begin with the structure, then map your logic onto it."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Flow logic pattern"
+        },
+        {
+          "kind": "code",
+          "code": "Start ↓ Decision ↓ Action / Update / Create ↓ End"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Most flows follow a simple sequence: start, evaluate a condition, perform an action, and finish."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Record-triggered flow recall"
+        },
+        {
+          "kind": "code",
+          "code": "When record changes If condition is true Update record / Create child record Else Stop"
+        },
+        {
+          "kind": "paragraph",
+          "text": "When you get stuck, remember the trigger event first, then the condition, then the action."
+        }
+      ]
     },
     {
-      "kind": "html",
-      "html": "<h2>Syntax First, Then Example</h2>\n            <p style=\"margin-bottom:15px; color:#8b949e;\">Flow is easier to recall when you think in steps: start, decide, act, end. Begin with the structure, then map your logic onto it.</p>\n            <div class=\"two-col\">\n                <div>\n                    <div class=\"card fade-in\">\n                        <h3>Flow logic pattern</h3>\n<pre><code>Start\n↓\nDecision\n↓\nAction / Update / Create\n↓\nEnd</code></pre>\n                        <p style=\"margin-top:8px; color:#8b949e;\">Most flows follow a simple sequence: start, evaluate a condition, perform an action, and finish.</p>\n                    </div>\n                </div>\n                <div>\n                    <div class=\"card fade-in delay-1\">\n                        <h3>Record-triggered flow recall</h3>\n<pre><code>When record changes\nIf condition is true\n    Update record / Create child record\nElse\n    Stop</code></pre>\n                        <p style=\"margin-top:8px; color:#8b949e;\">When you get stuck, remember the trigger event first, then the condition, then the action.</p>\n                    </div>\n                </div>\n            </div>"
+      "title": "Section 3",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Types of Flow — When to Use Each"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Salesforce offers different flow types for different automation needs. Choose based on whether you need UI interaction or background processing."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Flow Types"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Type",
+            "Use Case",
+            "Has UI?"
+          ],
+          "rows": [
+            [
+              "Screen Flow",
+              "Guided wizards, forms, user input",
+              "✅ Yes"
+            ],
+            [
+              "Record-Triggered",
+              "Auto-run on create/update/delete",
+              "❌ No"
+            ],
+            [
+              "Schedule-Triggered",
+              "Run at specific times on batches",
+              "❌ No"
+            ],
+            [
+              "Platform Event-Triggered",
+              "React to platform events",
+              "❌ No"
+            ],
+            [
+              "Autolaunched",
+              "Called from other flows/Apex/buttons",
+              "❌ No"
+            ]
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Record-Triggered Flow — Timing Options"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "When",
+            "Description",
+            "Like in Apex..."
+          ],
+          "rows": [
+            [
+              "Before Save",
+              "Modify THIS record (no DML cost)",
+              "before trigger"
+            ],
+            [
+              "After Save",
+              "Update OTHER records, send emails",
+              "after trigger"
+            ],
+            [
+              "Async (After Save)",
+              "Heavy processing, callouts",
+              "@future / Queueable"
+            ]
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Before Save is the most efficient — changes happen on the same record with zero additional DML statements."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "When to Use Flow vs Apex"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Scenario",
+            "Use"
+          ],
+          "rows": [
+            [
+              "Simple field update on same record",
+              "Flow"
+            ],
+            [
+              "Send email on status change",
+              "Flow"
+            ],
+            [
+              "Create child records automatically",
+              "Flow"
+            ],
+            [
+              "Guided user wizard with screens",
+              "Flow"
+            ],
+            [
+              "Complex validation across objects",
+              "Apex"
+            ],
+            [
+              "Integration callouts with retry",
+              "Apex"
+            ],
+            [
+              "Process 50K+ records in batch",
+              "Apex"
+            ],
+            [
+              "Complex data transformations",
+              "Apex"
+            ]
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Rule of thumb: If an admin can maintain it → Flow. If it needs a developer → Apex."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Legacy Automation Migration"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Use record-triggered flows for new record automation instead of Workflow Rules or Process Builder.",
+            "Use Screen Flows for guided, user-facing processes formerly built with Visual Workflow.",
+            "Plan and test migration of existing automation; legacy processes aren’t automatically converted."
+          ]
+        }
+      ]
     },
     {
-      "kind": "html",
-      "html": "<h2>Types of Flow — When to Use Each</h2>\n            <p style=\"margin-bottom:15px; color:#8b949e;\">Salesforce offers different flow types for different automation needs. Choose based on whether you need UI interaction or background processing.</p>\n            <div class=\"two-col\">\n                <div>\n                    <div class=\"card fade-in\">\n                        <h3>Flow Types</h3>\n                        <table>\n                            <tr><th>Type</th><th>Use Case</th><th>Has UI?</th></tr>\n                            <tr><td><strong>Screen Flow</strong></td><td>Guided wizards, forms, user input</td><td>✅ Yes</td></tr>\n                            <tr><td><strong>Record-Triggered</strong></td><td>Auto-run on create/update/delete</td><td>❌ No</td></tr>\n                            <tr><td><strong>Schedule-Triggered</strong></td><td>Run at specific times on batches</td><td>❌ No</td></tr>\n                            <tr><td><strong>Platform Event-Triggered</strong></td><td>React to platform events</td><td>❌ No</td></tr>\n                            <tr><td><strong>Autolaunched</strong></td><td>Called from other flows/Apex/buttons</td><td>❌ No</td></tr>\n                        </table>\n                    </div>\n                    <div class=\"card fade-in delay-1\">\n                        <h3>Record-Triggered Flow — Timing Options</h3>\n                        <table>\n                            <tr><th>When</th><th>Description</th><th>Like in Apex...</th></tr>\n                            <tr><td><strong>Before Save</strong></td><td>Modify THIS record (no DML cost)</td><td>before trigger</td></tr>\n                            <tr><td><strong>After Save</strong></td><td>Update OTHER records, send emails</td><td>after trigger</td></tr>\n                            <tr><td><strong>Async (After Save)</strong></td><td>Heavy processing, callouts</td><td>@future / Queueable</td></tr>\n                        </table>\n                        <p style=\"margin-top:8px;\"><small><strong>Before Save</strong> is the most efficient — changes happen on the same record with zero additional DML statements.</small></p>\n                    </div>\n                </div>\n                <div>\n                    <div class=\"card highlight fade-in delay-1\">\n                        <h3>When to Use Flow vs Apex</h3>\n                        <table>\n                            <tr><th>Scenario</th><th>Use</th></tr>\n                            <tr><td>Simple field update on same record</td><td><span class=\"badge\">Flow</span></td></tr>\n                            <tr><td>Send email on status change</td><td><span class=\"badge\">Flow</span></td></tr>\n                            <tr><td>Create child records automatically</td><td><span class=\"badge\">Flow</span></td></tr>\n                            <tr><td>Guided user wizard with screens</td><td><span class=\"badge\">Flow</span></td></tr>\n                            <tr><td>Complex validation across objects</td><td><span class=\"badge purple\">Apex</span></td></tr>\n                            <tr><td>Integration callouts with retry</td><td><span class=\"badge purple\">Apex</span></td></tr>\n                            <tr><td>Process 50K+ records in batch</td><td><span class=\"badge purple\">Apex</span></td></tr>\n                            <tr><td>Complex data transformations</td><td><span class=\"badge purple\">Apex</span></td></tr>\n                        </table>\n                        <p style=\"margin-top:8px;\"><small><strong>Rule of thumb:</strong> If an admin can maintain it → Flow. If it needs a developer → Apex.</small></p>\n                    </div>\n                    <div class=\"card fade-in delay-2\">\n                        <h3>Legacy Automation Migration</h3>\n                        <ul>\n                            <li>Use record-triggered flows for new record automation instead of Workflow Rules or Process Builder.</li>\n                            <li>Use Screen Flows for guided, user-facing processes formerly built with Visual Workflow.</li>\n                            <li>Plan and test migration of existing automation; legacy processes aren’t automatically converted.</li>\n                        </ul>\n                    </div>\n                </div>\n            </div>"
+      "title": "Section 4",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Flow Elements — Building Blocks"
+        },
+        {
+          "kind": "paragraph",
+          "text": "A Flow is built by dragging elements onto a canvas and connecting them. Each element performs one action."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Logic Elements"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Element",
+            "Purpose"
+          ],
+          "rows": [
+            [
+              "Assignment",
+              "Set variable values"
+            ],
+            [
+              "Decision",
+              "If/else branching"
+            ],
+            [
+              "Loop",
+              "Iterate over a collection"
+            ],
+            [
+              "Collection Sort",
+              "Sort records in a collection"
+            ],
+            [
+              "Collection Filter",
+              "Filter records by criteria"
+            ]
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Data Elements"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Element",
+            "Purpose",
+            "Like in Apex..."
+          ],
+          "rows": [
+            [
+              "Get Records",
+              "Query records (SOQL)",
+              "[SELECT...]"
+            ],
+            [
+              "Create Records",
+              "Insert new records",
+              "insert"
+            ],
+            [
+              "Update Records",
+              "Modify existing records",
+              "update"
+            ],
+            [
+              "Delete Records",
+              "Remove records",
+              "delete"
+            ]
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Screens, Actions & Reusable Flows"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Element",
+            "Purpose",
+            "Availability"
+          ],
+          "rows": [
+            [
+              "Screen",
+              "Show UI to a user (forms, text, choices)",
+              "Screen Flows"
+            ],
+            [
+              "Action",
+              "Invoke an available Apex, email, Chatter, or standard action",
+              "Depends on Flow type and action"
+            ],
+            [
+              "Subflow",
+              "Call a reusable autolaunched flow",
+              "Supported flow types; not Screen-only"
+            ]
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Variables & Resources"
+        },
+        {
+          "kind": "code",
+          "code": "// Flow Variables (comparable to Apex variables) Text Variable → String name = ''; Number Variable → Decimal amount = 0; Boolean Variable → Boolean isActive = false; Date Variable → Date dueDate; Record Variable → Account acc; (single record) Record Collection → List<Account> accounts; // Special Resources (auto-available) $Record → The triggering record (Record-Triggered) $Record__Prior → Previous values (before update) $Flow.CurrentDate → Today's date $Flow.CurrentDateTime → Now $GlobalConstant.True / False / EmptyString $User.Id → Running user's ID $Api.Session_ID → Session ID (for callouts) // Formulas (reusable calculated values) Formula: TODAY() + 30 → Due date formula Formula: {!Amount} * 0.1 → 10% of amount Formula: IF({!Status} = 'Closed', true, false)"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Flow vs Apex Comparison"
+        },
+        {
+          "kind": "code",
+          "code": "// Apex equivalent of a Record-Triggered Flow: // \"When Account is created, set Rating based on Revenue\" // FLOW (declarative): // Trigger: Account | After Create // Decision: Revenue > 1M? // Yes → Assignment: Rating = 'Hot' // No → Assignment: Rating = 'Warm' // APEX (code): trigger AccountTrigger on Account (before insert) { for (Account acc : Trigger.new) { if (acc.AnnualRevenue > 1000000) { acc.Rating = 'Hot'; } else { acc.Rating = 'Warm'; } } }"
+        }
+      ]
     },
     {
-      "kind": "html",
-      "html": "<h2>Flow Elements — Building Blocks</h2>\n            <p style=\"margin-bottom:15px; color:#8b949e;\">A Flow is built by dragging elements onto a canvas and connecting them. Each element performs one action.</p>\n            <div class=\"two-col\">\n                <div>\n                    <div class=\"card fade-in\">\n                        <h3>Logic Elements</h3>\n                        <table>\n                            <tr><th>Element</th><th>Purpose</th></tr>\n                            <tr><td><strong>Assignment</strong></td><td>Set variable values</td></tr>\n                            <tr><td><strong>Decision</strong></td><td>If/else branching</td></tr>\n                            <tr><td><strong>Loop</strong></td><td>Iterate over a collection</td></tr>\n                            <tr><td><strong>Collection Sort</strong></td><td>Sort records in a collection</td></tr>\n                            <tr><td><strong>Collection Filter</strong></td><td>Filter records by criteria</td></tr>\n                        </table>\n                    </div>\n                    <div class=\"card fade-in delay-1\">\n                        <h3>Data Elements</h3>\n                        <table>\n                            <tr><th>Element</th><th>Purpose</th><th>Like in Apex...</th></tr>\n                            <tr><td><strong>Get Records</strong></td><td>Query records (SOQL)</td><td><code>[SELECT...]</code></td></tr>\n                            <tr><td><strong>Create Records</strong></td><td>Insert new records</td><td><code>insert</code></td></tr>\n                            <tr><td><strong>Update Records</strong></td><td>Modify existing records</td><td><code>update</code></td></tr>\n                            <tr><td><strong>Delete Records</strong></td><td>Remove records</td><td><code>delete</code></td></tr>\n                        </table>\n                    </div>\n                    <div class=\"card fade-in delay-2\">\n                        <h3>Screens, Actions &amp; Reusable Flows</h3>\n                        <table>\n                            <tr><th>Element</th><th>Purpose</th><th>Availability</th></tr>\n                            <tr><td><strong>Screen</strong></td><td>Show UI to a user (forms, text, choices)</td><td>Screen Flows</td></tr>\n                            <tr><td><strong>Action</strong></td><td>Invoke an available Apex, email, Chatter, or standard action</td><td>Depends on Flow type and action</td></tr>\n                            <tr><td><strong>Subflow</strong></td><td>Call a reusable autolaunched flow</td><td>Supported flow types; not Screen-only</td></tr>\n                        </table>\n                    </div>\n                </div>\n                <div>\n                    <div class=\"card highlight fade-in delay-1\">\n                        <h3>Variables & Resources</h3>\n<pre><code>// Flow Variables (comparable to Apex variables)\nText Variable     → String name = '';\nNumber Variable   → Decimal amount = 0;\nBoolean Variable  → Boolean isActive = false;\nDate Variable     → Date dueDate;\nRecord Variable   → Account acc; (single record)\nRecord Collection → List&lt;Account&gt; accounts;\n\n// Special Resources (auto-available)\n$Record       → The triggering record (Record-Triggered)\n$Record__Prior → Previous values (before update)\n$Flow.CurrentDate → Today's date\n$Flow.CurrentDateTime → Now\n$GlobalConstant.True / False / EmptyString\n$User.Id       → Running user's ID\n$Api.Session_ID → Session ID (for callouts)\n\n// Formulas (reusable calculated values)\nFormula: TODAY() + 30   → Due date formula\nFormula: {!Amount} * 0.1 → 10% of amount\nFormula: IF({!Status} = 'Closed', true, false)</code></pre>\n                    </div>\n                    <div class=\"card fade-in delay-2\">\n                        <h3>Flow vs Apex Comparison</h3>\n<pre><code>// Apex equivalent of a Record-Triggered Flow:\n// \"When Account is created, set Rating based on Revenue\"\n\n// FLOW (declarative):\n// Trigger: Account | After Create\n// Decision: Revenue > 1M? \n//   Yes → Assignment: Rating = 'Hot'\n//   No → Assignment: Rating = 'Warm'\n\n// APEX (code):\ntrigger AccountTrigger on Account (before insert) {\n    for (Account acc : Trigger.new) {\n        if (acc.AnnualRevenue > 1000000) {\n            acc.Rating = 'Hot';\n        } else {\n            acc.Rating = 'Warm';\n        }\n    }\n}</code></pre>\n                    </div>\n                </div>\n            </div>"
+      "title": "Section 5",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Screen Flows — Building User Interfaces"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Screen Flows let admins build guided wizards, input forms, and multi-step processes without code. They can be placed on record pages, home pages, Experience Cloud, and more."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Screen Components (Input)"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Component",
+            "Use For"
+          ],
+          "rows": [
+            [
+              "Text Input",
+              "Single/multi-line text entry"
+            ],
+            [
+              "Number Input",
+              "Numeric values with validation"
+            ],
+            [
+              "Date/DateTime",
+              "Date picker with calendar"
+            ],
+            [
+              "Picklist / Radio",
+              "Single selection from list"
+            ],
+            [
+              "Multi-Select Checkbox",
+              "Multiple selections"
+            ],
+            [
+              "Lookup",
+              "Search and select a record"
+            ],
+            [
+              "File Upload",
+              "Attach files to records"
+            ],
+            [
+              "Address",
+              "Structured address input"
+            ]
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Screen Components (Display)"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Component",
+            "Use For"
+          ],
+          "rows": [
+            [
+              "Display Text",
+              "Rich text, merge fields, links"
+            ],
+            [
+              "Display Image",
+              "Show images from URLs"
+            ],
+            [
+              "Data Table",
+              "Show records in a table (selectable)"
+            ],
+            [
+              "Section",
+              "Group fields in columns"
+            ],
+            [
+              "Custom LWC",
+              "Embed Lightning Web Components!"
+            ]
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Example: Case Creation Wizard"
+        },
+        {
+          "kind": "code",
+          "code": "// Flow Structure: // Screen 1: \"Select Account\" // → Lookup component (Account) // → Store in {!selectedAccount} // Screen 2: \"Case Details\" // → Subject (Text Input, required) // → Description (Long Text Area) // → Priority (Picklist: Low/Medium/High) // → Due Date (Date, default: TODAY + 7) // Decision: \"Is High Priority?\" // → Yes: Assign to Manager queue // → No: Assign to General queue // Create Records: New Case // → AccountId = {!selectedAccount.Id} // → Subject = {!subject} // → Priority = {!priority} // → OwnerId = {!assignedQueue} // Screen 3: \"Confirmation\" // → Display Text: \"Case {!newCase.CaseNumber} created!\" // → Navigation: Go to new Case record"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Where to Place Screen Flows"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Record Page — Embed in Lightning App Builder",
+            "Home Page — Dashboard widget",
+            "Quick Action — Button on record page",
+            "Utility Bar — Always-available footer",
+            "Experience Cloud — Customer-facing portals",
+            "Custom Tab — Full-page flow",
+            "Flow URL — Direct link: /flow/MyFlowName"
+          ]
+        }
+      ]
     },
     {
-      "kind": "html",
-      "html": "<h2>Screen Flows — Building User Interfaces</h2>\n            <p style=\"margin-bottom:15px; color:#8b949e;\">Screen Flows let admins build guided wizards, input forms, and multi-step processes without code. They can be placed on record pages, home pages, Experience Cloud, and more.</p>\n            <div class=\"two-col\">\n                <div>\n                    <div class=\"card fade-in\">\n                        <h3>Screen Components (Input)</h3>\n                        <table>\n                            <tr><th>Component</th><th>Use For</th></tr>\n                            <tr><td>Text Input</td><td>Single/multi-line text entry</td></tr>\n                            <tr><td>Number Input</td><td>Numeric values with validation</td></tr>\n                            <tr><td>Date/DateTime</td><td>Date picker with calendar</td></tr>\n                            <tr><td>Picklist / Radio</td><td>Single selection from list</td></tr>\n                            <tr><td>Multi-Select Checkbox</td><td>Multiple selections</td></tr>\n                            <tr><td>Lookup</td><td>Search and select a record</td></tr>\n                            <tr><td>File Upload</td><td>Attach files to records</td></tr>\n                            <tr><td>Address</td><td>Structured address input</td></tr>\n                        </table>\n                    </div>\n                    <div class=\"card fade-in delay-1\">\n                        <h3>Screen Components (Display)</h3>\n                        <table>\n                            <tr><th>Component</th><th>Use For</th></tr>\n                            <tr><td>Display Text</td><td>Rich text, merge fields, links</td></tr>\n                            <tr><td>Display Image</td><td>Show images from URLs</td></tr>\n                            <tr><td>Data Table</td><td>Show records in a table (selectable)</td></tr>\n                            <tr><td>Section</td><td>Group fields in columns</td></tr>\n                            <tr><td>Custom LWC</td><td>Embed Lightning Web Components!</td></tr>\n                        </table>\n                    </div>\n                </div>\n                <div>\n                    <div class=\"card highlight fade-in delay-1\">\n                        <h3>Example: Case Creation Wizard</h3>\n<pre><code>// Flow Structure:\n// Screen 1: \"Select Account\"\n//   → Lookup component (Account)\n//   → Store in {!selectedAccount}\n\n// Screen 2: \"Case Details\" \n//   → Subject (Text Input, required)\n//   → Description (Long Text Area)\n//   → Priority (Picklist: Low/Medium/High)\n//   → Due Date (Date, default: TODAY + 7)\n\n// Decision: \"Is High Priority?\"\n//   → Yes: Assign to Manager queue\n//   → No: Assign to General queue\n\n// Create Records: New Case\n//   → AccountId = {!selectedAccount.Id}\n//   → Subject = {!subject}\n//   → Priority = {!priority}\n//   → OwnerId = {!assignedQueue}\n\n// Screen 3: \"Confirmation\"\n//   → Display Text: \"Case {!newCase.CaseNumber} created!\"\n//   → Navigation: Go to new Case record</code></pre>\n                    </div>\n                    <div class=\"card fade-in delay-2\">\n                        <h3>Where to Place Screen Flows</h3>\n                        <ul>\n                            <li><strong>Record Page</strong> — Embed in Lightning App Builder</li>\n                            <li><strong>Home Page</strong> — Dashboard widget</li>\n                            <li><strong>Quick Action</strong> — Button on record page</li>\n                            <li><strong>Utility Bar</strong> — Always-available footer</li>\n                            <li><strong>Experience Cloud</strong> — Customer-facing portals</li>\n                            <li><strong>Custom Tab</strong> — Full-page flow</li>\n                            <li><strong>Flow URL</strong> — Direct link: <code>/flow/MyFlowName</code></li>\n                        </ul>\n                    </div>\n                </div>\n            </div>"
+      "title": "Section 6",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Record-Triggered Flow — Common Patterns"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Record-Triggered Flows replace Process Builder and Workflow Rules. They fire automatically when records are created, updated, or deleted."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Pattern 1: Field Update (Before Save)"
+        },
+        {
+          "kind": "code",
+          "code": "// Scenario: Auto-set Priority based on Amount // Trigger: Opportunity | Before Save | Create & Update // Entry Conditions: Amount is changed // Decision: \"Check Amount Range\" // Outcome 1: Amount > 100000 // → Assignment: $Record.Priority__c = 'High' // Outcome 2: Amount > 50000 // → Assignment: $Record.Priority__c = 'Medium' // Default: // → Assignment: $Record.Priority__c = 'Low' // ✅ No DML needed! Before-save modifies $Record directly // ✅ Most efficient — zero additional queries/DML"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Pattern 2: Create Related Records (After Save)"
+        },
+        {
+          "kind": "code",
+          "code": "// Scenario: Create a Task when Opp Stage = 'Proposal' // Trigger: Opportunity | After Save | Update only // Entry: Stage is changed AND Stage = 'Proposal' // Create Records: // Object: Task // Fields: // WhatId = {!$Record.Id} // Subject = 'Send Proposal to ' + {!$Record.Name} // OwnerId = {!$Record.OwnerId} // ActivityDate = {!$Flow.CurrentDate} + 3 // Priority = 'High' // ✅ Runs after commit — record has ID // ✅ Can create/update OTHER objects"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Pattern 3: Roll-Up Summary (After Save)"
+        },
+        {
+          "kind": "code",
+          "code": "// Scenario: Count open Cases on Account // Trigger: Case | After Save | Create, Update, Delete // Get Records: Query all open Cases for this Account // Object: Case // Conditions: AccountId = {!$Record.AccountId} // AND IsClosed = false // Store: {!openCases} (collection) // Assignment: // {!caseCount} = {!openCases}.size() (formula) // Update Records: // Record: Account where Id = {!$Record.AccountId} // Field: Open_Cases__c = {!caseCount} // ⚠️ Watch for recursion! Enable \"Run once per record\""
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Pattern 4: Send Notification (After Save, Async)"
+        },
+        {
+          "kind": "code",
+          "code": "// Scenario: Email manager when deal > $500K closes // Trigger: Opportunity | After Save (Async) | Update // Entry: StageName is changed to 'Closed Won' // AND Amount > 500000 // Get Records: Get Owner's Manager // Object: User // Conditions: Id = {!$Record.OwnerId} // Store: {!ownerUser} // Action: Send Email // To: {!ownerUser.ManagerId} // Subject: 'Big Deal Closed: ' + {!$Record.Name} // Body: Template with merge fields // ✅ Async = won't slow down the save // ✅ Good for: emails, callouts, heavy processing"
+        }
+      ]
     },
     {
-      "kind": "html",
-      "html": "<h2>Record-Triggered Flow — Common Patterns</h2>\n            <p style=\"margin-bottom:15px; color:#8b949e;\">Record-Triggered Flows replace Process Builder and Workflow Rules. They fire automatically when records are created, updated, or deleted.</p>\n            <div class=\"two-col\">\n                <div>\n                    <div class=\"card fade-in\">\n                        <h3>Pattern 1: Field Update (Before Save)</h3>\n<pre><code>// Scenario: Auto-set Priority based on Amount\n// Trigger: Opportunity | Before Save | Create & Update\n// Entry Conditions: Amount is changed\n\n// Decision: \"Check Amount Range\"\n//   Outcome 1: Amount > 100000\n//     → Assignment: $Record.Priority__c = 'High'\n//   Outcome 2: Amount > 50000\n//     → Assignment: $Record.Priority__c = 'Medium'\n//   Default:\n//     → Assignment: $Record.Priority__c = 'Low'\n\n// ✅ No DML needed! Before-save modifies $Record directly\n// ✅ Most efficient — zero additional queries/DML</code></pre>\n                    </div>\n                    <div class=\"card fade-in delay-1\">\n                        <h3>Pattern 2: Create Related Records (After Save)</h3>\n<pre><code>// Scenario: Create a Task when Opp Stage = 'Proposal'\n// Trigger: Opportunity | After Save | Update only\n// Entry: Stage is changed AND Stage = 'Proposal'\n\n// Create Records:\n//   Object: Task\n//   Fields:\n//     WhatId = {!$Record.Id}\n//     Subject = 'Send Proposal to ' + {!$Record.Name}\n//     OwnerId = {!$Record.OwnerId}\n//     ActivityDate = {!$Flow.CurrentDate} + 3\n//     Priority = 'High'\n\n// ✅ Runs after commit — record has ID\n// ✅ Can create/update OTHER objects</code></pre>\n                    </div>\n                </div>\n                <div>\n                    <div class=\"card fade-in delay-1\">\n                        <h3>Pattern 3: Roll-Up Summary (After Save)</h3>\n<pre><code>// Scenario: Count open Cases on Account\n// Trigger: Case | After Save | Create, Update, Delete\n\n// Get Records: Query all open Cases for this Account\n//   Object: Case\n//   Conditions: AccountId = {!$Record.AccountId}\n//               AND IsClosed = false\n//   Store: {!openCases} (collection)\n\n// Assignment:\n//   {!caseCount} = {!openCases}.size()  (formula)\n\n// Update Records:\n//   Record: Account where Id = {!$Record.AccountId}\n//   Field: Open_Cases__c = {!caseCount}\n\n// ⚠️ Watch for recursion! Enable \"Run once per record\"</code></pre>\n                    </div>\n                    <div class=\"card highlight fade-in delay-2\">\n                        <h3>Pattern 4: Send Notification (After Save, Async)</h3>\n<pre><code>// Scenario: Email manager when deal > $500K closes\n// Trigger: Opportunity | After Save (Async) | Update\n// Entry: StageName is changed to 'Closed Won'\n//        AND Amount > 500000\n\n// Get Records: Get Owner's Manager\n//   Object: User\n//   Conditions: Id = {!$Record.OwnerId}\n//   Store: {!ownerUser}\n\n// Action: Send Email\n//   To: {!ownerUser.ManagerId}\n//   Subject: 'Big Deal Closed: ' + {!$Record.Name}\n//   Body: Template with merge fields\n\n// ✅ Async = won't slow down the save\n// ✅ Good for: emails, callouts, heavy processing</code></pre>\n                    </div>\n                </div>\n            </div>"
+      "title": "Section 7",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Flow Best Practices & Performance"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Flows can hit governor limits just like Apex. Bulkification matters here too."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Performance Rules"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "No DML/SOQL inside loops! — Same rule as Apex. Put Get/Create/Update OUTSIDE the loop element.",
+            "Use Before Save when modifying the same record — costs zero DML.",
+            "One flow per object per timing — don't create 5 separate after-save flows on Account.",
+            "Use Entry Conditions — only run when relevant fields change (isChanged formula).",
+            "Bulkify manually — collect records in a loop into a collection variable, then do ONE Create/Update after the loop."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Bulkification Example"
+        },
+        {
+          "kind": "code",
+          "code": "// ❌ BAD: DML inside loop // Loop over Contacts: // → Create Record (Task) ← INSIDE LOOP! // Result: 200 records = 200 DML = LIMIT HIT // ✅ GOOD: Collect + batch DML // Create variable: {!tasksToCreate} (Record Collection) // Loop over Contacts: // → Assignment: Add new Task to {!tasksToCreate} // AFTER loop: // → Create Records: {!tasksToCreate} ← ONE DML! // Same pattern for Updates: // Loop → Assignment (add to collection) → Update AFTER loop"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Error Handling in Flows"
+        },
+        {
+          "kind": "code",
+          "code": "// Fault Paths — handle errors gracefully // Every DML element can have a \"Fault\" connector // Pattern: Try/Catch equivalent in Flow // 1. Create Records → connects to: // Success path → Continue // Fault path → Screen: \"Error occurred: {!$Flow.FaultMessage}\" // Custom Error Messages (Record-Triggered): // Use \"Custom Error for Display\" element // → Shows inline error on the record page // → Prevents the save (like addError() in Apex) // Flow-Level Fault (catch-all): // Setup → Flow Settings → \"What happens on error?\" // → Send email to admin // → Log to custom object // → Show generic error screen (Screen Flows)"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Debugging Flows"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Debug Mode — Run in Flow Builder with test inputs, see each step's result",
+            "Flow Debug Logs — Setup → Debug Logs → shows FLOW_START_INTERVIEW",
+            "Fault Email — Auto-sent to admin with full error details",
+            "$Flow.FaultMessage — Access error text in fault paths",
+            "Pause Element — Pause and resume (scheduled actions, wait for conditions)"
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Order of Execution (Where Flows Run)"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Step",
+            "What Happens"
+          ],
+          "rows": [
+            [
+              "1",
+              "Load/init record; apply request values and initial system validation"
+            ],
+            [
+              "2",
+              "Before-save record-triggered Flow"
+            ],
+            [
+              "3",
+              "Before Apex triggers"
+            ],
+            [
+              "4",
+              "System validation again, then custom validation rules"
+            ],
+            [
+              "5",
+              "Duplicate rules"
+            ],
+            [
+              "6",
+              "Save to database, not committed yet"
+            ],
+            [
+              "7",
+              "After Apex triggers"
+            ],
+            [
+              "8",
+              "Assignment, auto-response, and workflow rules"
+            ],
+            [
+              "9",
+              "Workflow field updates can cause one more before/after update trigger pass"
+            ],
+            [
+              "10",
+              "Escalation, legacy process/flow automation, then after-save Flow"
+            ],
+            [
+              "11",
+              "Entitlements, roll-ups, criteria-based sharing, then commit"
+            ],
+            [
+              "12",
+              "Post-commit work, including async Apex and Flow paths"
+            ]
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Summary only; paths vary by request and API version. See the Apex Developer Guide for the full sequence."
+        }
+      ]
     },
     {
-      "kind": "html",
-      "html": "<h2>Flow Best Practices & Performance</h2>\n            <p style=\"margin-bottom:15px; color:#8b949e;\">Flows can hit governor limits just like Apex. Bulkification matters here too.</p>\n            <div class=\"two-col\">\n                <div>\n                    <div class=\"card fade-in\">\n                        <h3>Performance Rules</h3>\n                        <ul>\n                            <li><strong>No DML/SOQL inside loops!</strong> — Same rule as Apex. Put Get/Create/Update OUTSIDE the loop element.</li>\n                            <li><strong>Use Before Save</strong> when modifying the same record — costs zero DML.</li>\n                            <li><strong>One flow per object per timing</strong> — don't create 5 separate after-save flows on Account.</li>\n                            <li><strong>Use Entry Conditions</strong> — only run when relevant fields change (isChanged formula).</li>\n                            <li><strong>Bulkify manually</strong> — collect records in a loop into a collection variable, then do ONE Create/Update after the loop.</li>\n                        </ul>\n                    </div>\n                    <div class=\"card fade-in delay-1\">\n                        <h3>Bulkification Example</h3>\n<pre><code>// ❌ BAD: DML inside loop\n// Loop over Contacts:\n//   → Create Record (Task) ← INSIDE LOOP!\n// Result: 200 records = 200 DML = LIMIT HIT\n\n// ✅ GOOD: Collect + batch DML\n// Create variable: {!tasksToCreate} (Record Collection)\n// Loop over Contacts:\n//   → Assignment: Add new Task to {!tasksToCreate}\n// AFTER loop:\n//   → Create Records: {!tasksToCreate}  ← ONE DML!\n\n// Same pattern for Updates:\n// Loop → Assignment (add to collection) → Update AFTER loop</code></pre>\n                    </div>\n                </div>\n                <div>\n                    <div class=\"card highlight fade-in delay-1\">\n                        <h3>Error Handling in Flows</h3>\n<pre><code>// Fault Paths — handle errors gracefully\n// Every DML element can have a \"Fault\" connector\n\n// Pattern: Try/Catch equivalent in Flow\n// 1. Create Records → connects to:\n//    Success path → Continue\n//    Fault path → Screen: \"Error occurred: {!$Flow.FaultMessage}\"\n\n// Custom Error Messages (Record-Triggered):\n// Use \"Custom Error for Display\" element\n// → Shows inline error on the record page\n// → Prevents the save (like addError() in Apex)\n\n// Flow-Level Fault (catch-all):\n// Setup → Flow Settings → \"What happens on error?\"\n//   → Send email to admin\n//   → Log to custom object\n//   → Show generic error screen (Screen Flows)</code></pre>\n                    </div>\n                    <div class=\"card fade-in delay-2\">\n                        <h3>Debugging Flows</h3>\n                        <ul>\n                            <li><strong>Debug Mode</strong> — Run in Flow Builder with test inputs, see each step's result</li>\n                            <li><strong>Flow Debug Logs</strong> — Setup → Debug Logs → shows FLOW_START_INTERVIEW</li>\n                            <li><strong>Fault Email</strong> — Auto-sent to admin with full error details</li>\n                            <li><strong>$Flow.FaultMessage</strong> — Access error text in fault paths</li>\n                            <li><strong>Pause Element</strong> — Pause and resume (scheduled actions, wait for conditions)</li>\n                        </ul>\n                    </div>\n                    <div class=\"card fade-in delay-3\">\n                        <h3>Order of Execution (Where Flows Run)</h3>\n                        <table>\n                            <tr><th>Step</th><th>What Happens</th></tr>\n                            <tr><td>1</td><td>Load/init record; apply request values and initial system validation</td></tr>\n                            <tr><td>2</td><td><strong>Before-save record-triggered Flow</strong></td></tr>\n                            <tr><td>3</td><td>Before Apex triggers</td></tr>\n                            <tr><td>4</td><td>System validation again, then custom validation rules</td></tr>\n                            <tr><td>5</td><td>Duplicate rules</td></tr>\n                            <tr><td>6</td><td>Save to database, not committed yet</td></tr>\n                            <tr><td>7</td><td>After Apex triggers</td></tr>\n                            <tr><td>8</td><td>Assignment, auto-response, and workflow rules</td></tr>\n                            <tr><td>9</td><td>Workflow field updates can cause one more before/after update trigger pass</td></tr>\n                            <tr><td>10</td><td>Escalation, legacy process/flow automation, then <strong>after-save Flow</strong></td></tr>\n                            <tr><td>11</td><td>Entitlements, roll-ups, criteria-based sharing, then commit</td></tr>\n                            <tr><td>12</td><td>Post-commit work, including async Apex and Flow paths</td></tr>\n                        </table>\n                        <p><small>Summary only; paths vary by request and API version. See the Apex Developer Guide for the full sequence.</small></p>\n                    </div>\n                </div>\n            </div>"
-    },
-    {
-      "kind": "html",
-      "html": "<h2>Advanced Flow Features</h2>\n            <p style=\"margin-bottom:15px; color:#8b949e;\">Power features for complex automation: subflows for reusability, custom Apex actions, and orchestration.</p>\n            <div class=\"two-col\">\n                <div>\n                    <div class=\"card fade-in\">\n                        <h3>Subflows — Reusable Flow Components</h3>\n<pre><code>// Create a reusable flow, call it from multiple places\n\n// \"Send Notification\" Subflow:\n//   Input: recipientId (Text), message (Text), type (Text)\n//   Logic: Decide channel (email/Chatter/custom notif)\n//   Send the notification\n\n// Parent Flow calls it:\n// → Subflow element: \"Send Notification\"\n//     recipientId = {!$Record.OwnerId}\n//     message = 'Your case was updated'\n//     type = 'Email'\n\n// Benefits:\n// ✅ DRY — Don't Repeat Yourself\n// ✅ One place to update notification logic\n// ✅ Can pass variables in and get outputs back\n// ✅ Version control — update subflow, all parents benefit</code></pre>\n                    </div>\n                    <div class=\"card fade-in delay-1\">\n                        <h3>Invoke Apex from Flow (Action)</h3>\n<pre><code>// Create an Invocable Apex method:\npublic class FlowActions {\n    \n    @InvocableMethod(\n        label='Calculate Discount'\n        description='Returns discount % based on rules'\n    )\n    public static List&lt;Decimal&gt; calculateDiscount(\n        List&lt;DiscountRequest&gt; requests\n    ) {\n        List&lt;Decimal&gt; results = new List&lt;Decimal&gt;();\n        for (DiscountRequest req : requests) {\n            if (req.customerTier == 'Platinum') {\n                results.add(20.0);\n            } else if (req.totalAmount > 10000) {\n                results.add(10.0);\n            } else {\n                results.add(5.0);\n            }\n        }\n        return results;\n    }\n    \n    public class DiscountRequest {\n        @InvocableVariable(required=true)\n        public String customerTier;\n        @InvocableVariable\n        public Decimal totalAmount;\n    }\n}\n\n// In Flow: Action element → \"Calculate Discount\"\n// Inputs auto-map from flow variables!</code></pre>\n                    </div>\n                </div>\n                <div>\n                    <div class=\"card fade-in delay-1\">\n                        <h3>Flow + LWC Integration</h3>\n<pre><code>// Embed a Flow in LWC:\n&lt;template&gt;\n    &lt;lightning-flow \n        flow-api-name=\"Create_Case_Wizard\"\n        flow-input-variables={inputVars}\n        onstatuschange={handleFlowStatus}&gt;\n    &lt;/lightning-flow&gt;\n&lt;/template&gt;\n\n// JS:\nget inputVars() {\n    return [\n        { name: 'recordId', type: 'String', value: this.recordId },\n        { name: 'accountName', type: 'String', value: this.accName }\n    ];\n}\n\nhandleFlowStatus(event) {\n    if (event.detail.status === 'FINISHED') {\n        // Flow completed — get output variables\n        const outputVars = event.detail.outputVariables;\n        const caseId = outputVars.find(v => v.name === 'newCaseId');\n        this.navigateToRecord(caseId.value);\n    }\n}\n\n// Custom LWC in Screen Flow (reverse):\n// Set target: lightning__FlowScreen in meta.xml\n// Use @api properties for flow input/output\n// Dispatch FlowAttributeChangeEvent for outputs</code></pre>\n                    </div>\n                    <div class=\"card highlight fade-in delay-2\">\n                        <h3>Flow Orchestrator (Advanced)</h3>\n                        <ul>\n                            <li><strong>Multi-step approvals</strong> — sequential & parallel steps</li>\n                            <li><strong>Assigned to users/queues</strong> — each step has an assignee</li>\n                            <li><strong>Background + Interactive steps</strong> — mix of auto and manual</li>\n                            <li><strong>Stage tracking</strong> — visual progress indicator</li>\n                        </ul>\n                        <p style=\"margin-top:10px; color:#8b949e;\"><small><strong>Use when:</strong> Complex business processes spanning multiple users/days (e.g., employee onboarding, loan approval, contract review).</small></p>\n                    </div>\n                    <div class=\"card fade-in delay-3\">\n                        <h3>Flow Interview Answers</h3>\n                        <table>\n                            <tr><th>Question</th><th>Answer</th></tr>\n                            <tr><td>Can Flow call Apex?</td><td>✅ Yes — @InvocableMethod</td></tr>\n                            <tr><td>Can Apex call Flow?</td><td>✅ Yes — Flow.Interview</td></tr>\n                            <tr><td>Can Flow make HTTP callouts?</td><td>✅ Yes — External Service or Apex Action</td></tr>\n                            <tr><td>Can Flow handle bulk?</td><td>✅ Yes — auto-bulkified by platform</td></tr>\n                            <tr><td>Max interviews per transaction?</td><td>2,000 (per flow type)</td></tr>\n                        </table>\n                    </div>\n                </div>\n            </div>"
-    },
-    {
-      "kind": "html",
-      "html": "<input type=\"text\" class=\"slide-menu-search\" id=\"menuSearch\" placeholder=\"Search slides...\" oninput=\"filterMenu(this.value)\">\n        <div id=\"menuItems\"></div>"
+      "title": "Section 8",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Advanced Flow Features"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Power features for complex automation: subflows for reusability, custom Apex actions, and orchestration."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Subflows — Reusable Flow Components"
+        },
+        {
+          "kind": "code",
+          "code": "// Create a reusable flow, call it from multiple places // \"Send Notification\" Subflow: // Input: recipientId (Text), message (Text), type (Text) // Logic: Decide channel (email/Chatter/custom notif) // Send the notification // Parent Flow calls it: // → Subflow element: \"Send Notification\" // recipientId = {!$Record.OwnerId} // message = 'Your case was updated' // type = 'Email' // Benefits: // ✅ DRY — Don't Repeat Yourself // ✅ One place to update notification logic // ✅ Can pass variables in and get outputs back // ✅ Version control — update subflow, all parents benefit"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Invoke Apex from Flow (Action)"
+        },
+        {
+          "kind": "code",
+          "code": "// Create an Invocable Apex method: public class FlowActions { @InvocableMethod( label='Calculate Discount' description='Returns discount % based on rules' ) public static List<Decimal> calculateDiscount( List<DiscountRequest> requests ) { List<Decimal> results = new List<Decimal>(); for (DiscountRequest req : requests) { if (req.customerTier == 'Platinum') { results.add(20.0); } else if (req.totalAmount > 10000) { results.add(10.0); } else { results.add(5.0); } } return results; } public class DiscountRequest { @InvocableVariable(required=true) public String customerTier; @InvocableVariable public Decimal totalAmount; } } // In Flow: Action element → \"Calculate Discount\" // Inputs auto-map from flow variables!"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Flow + LWC Integration"
+        },
+        {
+          "kind": "code",
+          "code": "// Embed a Flow in LWC: <template> <lightning-flow flow-api-name=\"Create_Case_Wizard\" flow-input-variables={inputVars} onstatuschange={handleFlowStatus}> </lightning-flow> </template> // JS: get inputVars() { return [ { name: 'recordId', type: 'String', value: this.recordId }, { name: 'accountName', type: 'String', value: this.accName } ]; } handleFlowStatus(event) { if (event.detail.status === 'FINISHED') { // Flow completed — get output variables const outputVars = event.detail.outputVariables; const caseId = outputVars.find(v => v.name === 'newCaseId'); this.navigateToRecord(caseId.value); } } // Custom LWC in Screen Flow (reverse): // Set target: lightning__FlowScreen in meta.xml // Use @api properties for flow input/output // Dispatch FlowAttributeChangeEvent for outputs"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Flow Orchestrator (Advanced)"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Multi-step approvals — sequential & parallel steps",
+            "Assigned to users/queues — each step has an assignee",
+            "Background + Interactive steps — mix of auto and manual",
+            "Stage tracking — visual progress indicator"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Use when: Complex business processes spanning multiple users/days (e.g., employee onboarding, loan approval, contract review)."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Flow Interview Answers"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Question",
+            "Answer"
+          ],
+          "rows": [
+            [
+              "Can Flow call Apex?",
+              "✅ Yes — @InvocableMethod"
+            ],
+            [
+              "Can Apex call Flow?",
+              "✅ Yes — Flow.Interview"
+            ],
+            [
+              "Can Flow make HTTP callouts?",
+              "✅ Yes — External Service or Apex Action"
+            ],
+            [
+              "Can Flow handle bulk?",
+              "✅ Yes — auto-bulkified by platform"
+            ],
+            [
+              "Max interviews per transaction?",
+              "2,000 (per flow type)"
+            ]
+          ]
+        }
+      ]
     }
   ]
 }
