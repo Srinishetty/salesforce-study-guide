@@ -297,7 +297,7 @@
         const allowedTopics = new Set([
             'agentforce','apex','flow','integration','lwc','platform-security','sales-cloud','service-cloud',
             'visualforce','interview-prep','mock-interview','senior-interview','interview-experience',
-            'lwc-web-fundamentals','lwc-step-by-step','deloitte-interview-prep'
+            'lwc-web-fundamentals','lwc-step-by-step','lwc-scenarios','deloitte-interview-prep'
         ]);
         const params = new URLSearchParams(location.search);
         const topic = params.get('id') || 'apex';
@@ -315,6 +315,7 @@
                 ['Apex & SOQL', 'topic.html?id=apex'],
                 ['Salesforce Flow', 'topic.html?id=flow'],
                 ['LWC Step-by-Step Lessons', 'topic.html?id=lwc-step-by-step'],
+                ['LWC Project Scenarios & Cookbook', 'topic.html?id=lwc-scenarios'],
                 ['LWC Reference & Interview Q&A', 'topic.html?id=lwc'],
                 ['Web Fundamentals', 'topic.html?id=lwc-web-fundamentals'],
                 ['Agentforce', 'topic.html?id=agentforce']

@@ -137,6 +137,11 @@
           "url": "topic.html?id=lwc-step-by-step"
         },
         {
+          "label": "LWC Project Scenarios & Cookbook",
+          "description": "12 modern recipes: Dynamic rows, Datatable inline edit/sort, Dependent picklists, Pagination, Modals & Chart.js.",
+          "url": "topic.html?id=lwc-scenarios"
+        },
+        {
           "label": "LWC Reference & Interview Q&A",
           "description": "Deep-dive enterprise patterns, Custom DataTable, GraphQL, Jest, and 80-section Q&A bank.",
           "url": "topic.html?id=lwc"

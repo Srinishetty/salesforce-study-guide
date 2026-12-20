@@ -1,0 +1,441 @@
+{
+  "title": "LWC Project Scenarios & Cookbook",
+  "sections": [
+    {
+      "id": "overview-and-setup",
+      "title": "1. Overview & VS Code / SFDX Setup",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "LWC Project Scenarios & Cookbook (Modern 2025–2026)"
+        },
+        {
+          "kind": "paragraph",
+          "text": "This cookbook covers the most common real-world LWC project builds and scenario-based interview questions—from dynamic multi-row forms and Datatable inline editing to no-Apex dependent picklists, server-side pagination, LightningModal, and Chart.js."
+        },
+        {
+          "kind": "callout",
+          "text": "Modern LWC Guarantee: Every recipe here fixes outdated blog/course habits—using lwc:if (not deprecated if:true), plain reactive primitives (not @track on strings/booleans), LightningModal (not custom CSS divs), LMS (not legacy PubSub), cloned arrays before .sort(), and WITH USER_MODE in Apex."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Quick Setup: VS Code + Salesforce CLI (SFDX) + Playground"
+        },
+        {
+          "kind": "orderedList",
+          "items": [
+            "Install VS Code, Node.js (LTS), and Salesforce CLI (sf). Inside VS Code, install the 'Salesforce Extension Pack'.",
+            "Press Ctrl+Shift+P → 'SFDX: Create Project' → Standard → name your project (e.g., lwc-cookbook).",
+            "Press Ctrl+Shift+P → 'SFDX: Authorize an Org' → Production/Developer Edition → log in to your free Trailhead Playground.",
+            "Create a component: Ctrl+Shift+P → 'SFDX: Create Lightning Web Component' (camelCase name, e.g., dynamicRowForm).",
+            "Deploy to your org: right-click the component folder → 'SFDX: Deploy This Source to Org', then add it in Lightning App Builder."
+          ]
+        },
+        {
+          "kind": "code",
+          "code": "// Equivalent CLI commands in VS Code Terminal\nsf project generate --name lwc-cookbook\nsf org login web --alias myPlayground --set-default\nsf lightning generate component --name dynamicRowForm --type lwc --output-dir force-app/main/default/lwc\nsf project deploy start --source-dir force-app/main/default/lwc/dynamicRowForm"
+        }
+      ]
+    },
+    {
+      "id": "dom-and-dynamic-css",
+      "title": "2. querySelector, querySelectorAll & Dynamic CSS",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "DOM Selection & Dynamic CSS Styling"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Inside LWC, never use document.querySelector()—Shadow DOM encapsulates your markup. Always use this.template.querySelector() or lwc:ref to read elements and toggle CSS classes dynamically."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "HTML (dynamicStyleDemo.html)"
+        },
+        {
+          "kind": "code",
+          "code": "<template>\n    <lightning-card title=\"DOM Selection & Dynamic CSS\">\n        <div class=\"slds-p-around_medium\">\n            <div class={boxClass} data-id=\"previewBox\">Live Styled Card</div>\n            <div class=\"slds-m-top_small\">\n                <lightning-input label=\"Name\" class=\"form-field\"></lightning-input>\n                <lightning-input label=\"City\" class=\"form-field\"></lightning-input>\n            </div>\n            <div class=\"slds-m-top_medium slds-button-group\">\n                <lightning-button label=\"Toggle Highlight\" onclick={handleToggle}></lightning-button>\n                <lightning-button label=\"Disable All Inputs\" onclick={handleDisableAll}></lightning-button>\n            </div>\n        </div>\n    </lightning-card>\n</template>"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "JavaScript (dynamicStyleDemo.js)"
+        },
+        {
+          "kind": "code",
+          "code": "import { LightningElement } from 'lwc';\n\nexport default class DynamicStyleDemo extends LightningElement {\n    isHighlighted = false;\n    isDisabled = false;\n\n    // Preferred declarative way for dynamic CSS\n    get boxClass() {\n        return this.isHighlighted ? 'box box-active' : 'box';\n    }\n\n    handleToggle() {\n        this.isHighlighted = !this.isHighlighted;\n        // Direct DOM read when needed (e.g., focus or scrollIntoView)\n        const box = this.template.querySelector('[data-id=\"previewBox\"]');\n        box?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });\n    }\n\n    handleDisableAll() {\n        this.isDisabled = !this.isDisabled;\n        // querySelectorAll returns a NodeList of all matching elements\n        const inputs = this.template.querySelectorAll('.form-field');\n        inputs.forEach(input => {\n            input.disabled = this.isDisabled;\n        });\n    }\n}"
+        },
+        {
+          "kind": "callout",
+          "text": "Thumb Rule: Use a reactive getter (get boxClass()) for conditional CSS classes whenever possible. Reserve this.template.querySelectorAll() for imperative actions like calling reportValidity(), resetting fields, or disabling a batch of inputs."
+        }
+      ]
+    },
+    {
+      "id": "dynamic-form-validation",
+      "title": "3. Dynamic Form, Regex Validation & Reset",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "Dynamic Form Fields, Regex Validation & Form Reset"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Combine lwc:if conditional rendering with HTML5 regex patterns, custom validation (setCustomValidity + reportValidity), and a one-click reset handler."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "HTML (validatedForm.html)"
+        },
+        {
+          "kind": "code",
+          "code": "<template>\n    <lightning-card title=\"Dynamic Validated Form\">\n        <div class=\"slds-p-around_medium\">\n            <lightning-combobox\n                label=\"Contact Channel\"\n                value={channel}\n                options={channelOptions}\n                onchange={handleChannelChange}>\n            </lightning-combobox>\n\n            <template lwc:if={isEmailChannel}>\n                <lightning-input class=\"validate\" type=\"email\" label=\"Email\" value={email}\n                    pattern=\"^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$\"\n                    message-when-pattern-mismatch=\"Enter a valid email address\"\n                    required onchange={handleEmailChange}></lightning-input>\n            </template>\n\n            <template lwc:if={isPhoneChannel}>\n                <lightning-input class=\"validate\" type=\"tel\" label=\"10-Digit Mobile\" value={phone}\n                    pattern=\"^[6-9][0-9]{9}$\"\n                    message-when-pattern-mismatch=\"Enter a valid 10-digit Indian mobile number\"\n                    required onchange={handlePhoneChange}></lightning-input>\n            </template>\n\n            <lightning-input class=\"validate\" label=\"6-Digit Pincode\" value={pincode}\n                pattern=\"^[1-9][0-9]{5}$\"\n                message-when-pattern-mismatch=\"Pincode must be 6 digits\"\n                required onchange={handlePincodeChange}></lightning-input>\n\n            <div class=\"slds-m-top_medium\">\n                <lightning-button variant=\"brand\" label=\"Submit\" onclick={handleSubmit}></lightning-button>\n                <lightning-button class=\"slds-m-left_small\" label=\"Reset\" onclick={handleReset}></lightning-button>\n            </div>\n        </div>\n    </lightning-card>\n</template>"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "JavaScript (validatedForm.js)"
+        },
+        {
+          "kind": "code",
+          "code": "import { LightningElement } from 'lwc';\nimport { ShowToastEvent } from 'lightning/platformShowToastEvent';\n\nexport default class ValidatedForm extends LightningElement {\n    channel = 'email';\n    email = '';\n    phone = '';\n    pincode = '';\n\n    channelOptions = [\n        { label: 'Email', value: 'email' },\n        { label: 'Phone', value: 'phone' }\n    ];\n\n    get isEmailChannel() { return this.channel === 'email'; }\n    get isPhoneChannel() { return this.channel === 'phone'; }\n\n    handleChannelChange(e) { this.channel = e.detail.value; }\n    handleEmailChange(e) { this.email = e.target.value; }\n    handlePhoneChange(e) { this.phone = e.target.value; }\n    handlePincodeChange(e) { this.pincode = e.target.value; }\n\n    handleSubmit() {\n        const allValid = [...this.template.querySelectorAll('.validate')]\n            .reduce((validSoFar, input) => {\n                input.reportValidity();\n                return validSoFar && input.checkValidity();\n            }, true);\n\n        if (!allValid) return;\n\n        this.dispatchEvent(new ShowToastEvent({\n            title: 'Success',\n            message: 'All fields passed regex validation!',\n            variant: 'success'\n        }));\n    }\n\n    handleReset() {\n        this.email = '';\n        this.phone = '';\n        this.pincode = '';\n        this.template.querySelectorAll('.validate').forEach(input => {\n            input.value = '';\n            input.setCustomValidity('');\n            input.reportValidity();\n        });\n    }\n}"
+        },
+        {
+          "kind": "callout",
+          "text": "Thumb Rule: Always validate EVERY visible input with [...querySelectorAll('.validate')].reduce(...) instead of stopping on the first error—that way users see all invalid fields at once."
+        }
+      ]
+    },
+    {
+      "id": "dynamic-add-delete-rows",
+      "title": "4. Dynamic Add & Delete Rows (Bulk Insert)",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "Dynamic Add & Delete Rows with Bulk Apex Save"
+        },
+        {
+          "kind": "paragraph",
+          "text": "A top interview and project requirement: let users add/remove multiple Contact rows dynamically under an Account and insert all rows in a single bulkified Apex DML call."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "HTML (dynamicContactRows.html)"
+        },
+        {
+          "kind": "code",
+          "code": "<template>\n    <lightning-card title=\"Add Multiple Contacts\">\n        <div class=\"slds-p-around_medium\">\n            <template for:each={rows} for:item=\"row\" for:index=\"idx\">\n                <div key={row.key} class=\"slds-grid slds-gutters slds-m-bottom_small slds-grid_vertical-align-end\">\n                    <div class=\"slds-col\">\n                        <lightning-input label=\"First Name\" data-index={idx} data-field=\"FirstName\"\n                            value={row.FirstName} onchange={handleChange}></lightning-input>\n                    </div>\n                    <div class=\"slds-col\">\n                        <lightning-input label=\"Last Name\" required data-index={idx} data-field=\"LastName\"\n                            value={row.LastName} onchange={handleChange}></lightning-input>\n                    </div>\n                    <div class=\"slds-col\">\n                        <lightning-input type=\"email\" label=\"Email\" data-index={idx} data-field=\"Email\"\n                            value={row.Email} onchange={handleChange}></lightning-input>\n                    </div>\n                    <div class=\"slds-col slds-grow-none\">\n                        <lightning-button-icon icon-name=\"utility:delete\" alternative-text=\"Delete Row\"\n                            data-index={idx} onclick={handleRemoveRow} disabled={isSingleRow}></lightning-button-icon>\n                    </div>\n                </div>\n            </template>\n            <lightning-button label=\"+ Add Row\" onclick={handleAddRow}></lightning-button>\n            <lightning-button class=\"slds-m-left_small\" variant=\"brand\" label=\"Save All\" onclick={handleSave}></lightning-button>\n        </div>\n    </lightning-card>\n</template>"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "JavaScript (dynamicContactRows.js) & Bulk Apex"
+        },
+        {
+          "kind": "code",
+          "code": "import { LightningElement, api } from 'lwc';\nimport saveContacts from '@salesforce/apex/ContactBulkController.saveContacts';\nimport { ShowToastEvent } from 'lightning/platformShowToastEvent';\n\nexport default class DynamicContactRows extends LightningElement {\n    @api recordId; // Account Id when placed on Account Record Page\n    nextKey = 1;\n    rows = [{ key: 0, FirstName: '', LastName: '', Email: '' }];\n\n    get isSingleRow() { return this.rows.length === 1; }\n\n    handleAddRow() {\n        this.rows = [...this.rows, { key: this.nextKey++, FirstName: '', LastName: '', Email: '' }];\n    }\n\n    handleRemoveRow(event) {\n        const idx = Number(event.currentTarget.dataset.index);\n        this.rows = this.rows.filter((_, i) => i !== idx);\n    }\n\n    handleChange(event) {\n        const idx = Number(event.target.dataset.index);\n        const field = event.target.dataset.field;\n        this.rows = this.rows.map((r, i) => i === idx ? { ...r, [field]: event.target.value } : r);\n    }\n\n    async handleSave() {\n        const payload = this.rows.map(({ FirstName, LastName, Email }) => ({\n            FirstName, LastName, Email, AccountId: this.recordId\n        }));\n        try {\n            await saveContacts({ contacts: payload });\n            this.dispatchEvent(new ShowToastEvent({ title: 'Saved', message: `${payload.length} contacts created`, variant: 'success' }));\n            this.rows = [{ key: this.nextKey++, FirstName: '', LastName: '', Email: '' }];\n        } catch (err) {\n            this.dispatchEvent(new ShowToastEvent({ title: 'Error', message: err.body?.message || 'Save failed', variant: 'error' }));\n        }\n    }\n}\n\n// Apex: ContactBulkController.cls\npublic with sharing class ContactBulkController {\n    @AuraEnabled\n    public static void saveContacts(List<Contact> contacts) {\n        insert as user contacts;\n    }\n}"
+        },
+        {
+          "kind": "callout",
+          "text": "Thumb Rule: Never use array index as key={idx} in dynamic add/delete lists—deleting row 0 shifts indexes and breaks DOM state. Always assign a stable unique row.key!"
+        }
+      ]
+    },
+    {
+      "id": "no-apex-lds-recipes",
+      "title": "5. No-Apex Recipes: User Info, Dependent Picklists & CMDT",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "No-Apex LDS Recipes (User Info & Dependent Picklists)"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Interviewers love asking how to avoid unnecessary Apex calls. You can fetch the logged-in User's details, picklist values (including dependent picklists via controllerValues + validFor), and single records purely with Lightning Data Service."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Recipe A: Logged-In User Details Without Apex"
+        },
+        {
+          "kind": "code",
+          "code": "import { LightningElement, wire } from 'lwc';\nimport USER_ID from '@salesforce/user/Id';\nimport { getRecord, getFieldValue } from 'lightning/uiRecordApi';\nimport NAME_FIELD from '@salesforce/schema/User.Name';\nimport EMAIL_FIELD from '@salesforce/schema/User.Email';\nimport ACTIVE_FIELD from '@salesforce/schema/User.IsActive';\n\nconst FIELDS = [NAME_FIELD, EMAIL_FIELD, ACTIVE_FIELD];\n\nexport default class CurrentUserInfo extends LightningElement {\n    userId = USER_ID;\n    @wire(getRecord, { recordId: '$userId', fields: FIELDS }) user;\n\n    get userName() { return getFieldValue(this.user.data, NAME_FIELD); }\n    get userEmail() { return getFieldValue(this.user.data, EMAIL_FIELD); }\n    get isActive() { return getFieldValue(this.user.data, ACTIVE_FIELD); }\n}"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Recipe B: True Dependent Picklists Without Apex (controllerValues + validFor)"
+        },
+        {
+          "kind": "code",
+          "code": "import { LightningElement, wire } from 'lwc';\nimport { getObjectInfo, getPicklistValues } from 'lightning/uiObjectInfoApi';\nimport CASE_OBJECT from '@salesforce/schema/Case';\nimport TYPE_FIELD from '@salesforce/schema/Case.Type';\nimport REASON_FIELD from '@salesforce/schema/Case.Reason';\n\nexport default class DependentPicklistDemo extends LightningElement {\n    controllingOptions = [];\n    dependentData;\n    dependentOptions = [];\n    selectedControlling = '';\n\n    @wire(getObjectInfo, { objectApiName: CASE_OBJECT }) caseInfo;\n\n    @wire(getPicklistValues, {\n        recordTypeId: '$caseInfo.data.defaultRecordTypeId',\n        fieldApiName: TYPE_FIELD\n    })\n    wiredControlling({ data }) {\n        if (data) this.controllingOptions = data.values;\n    }\n\n    @wire(getPicklistValues, {\n        recordTypeId: '$caseInfo.data.defaultRecordTypeId',\n        fieldApiName: REASON_FIELD\n    })\n    wiredDependent({ data }) {\n        if (data) this.dependentData = data;\n    }\n\n    handleControllingChange(event) {\n        this.selectedControlling = event.detail.value;\n        const key = this.dependentData?.controllerValues[this.selectedControlling];\n        this.dependentOptions = (this.dependentData?.values || []).filter(opt => opt.validFor.includes(key));\n    }\n}"
+        },
+        {
+          "kind": "callout",
+          "text": "Important Point on Custom Metadata (CMDT): While getRecord works if you know a specific CMDT record Id, in real projects you almost always query Custom Metadata via a cacheable Apex method using My_Config__mdt.getAll().values()—which costs ZERO SOQL queries!"
+        }
+      ]
+    },
+    {
+      "id": "datatable-filter-sort-actions",
+      "title": "6. Datatable Part 1: Row Actions, Filter & Column Sort",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "lightning-datatable: Client-Side Filter, Sorting & Row Actions"
+        },
+        {
+          "kind": "paragraph",
+          "text": "A classic LWC interview coding test: display records in lightning-datatable, filter as the user types, sort any column ascending/descending, and handle View/Edit/Delete row actions."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "HTML (contactDatatable.html)"
+        },
+        {
+          "kind": "code",
+          "code": "<template>\n    <lightning-card title=\"Contacts — Filter, Sort & Row Actions\">\n        <div class=\"slds-p-around_medium\">\n            <lightning-input type=\"search\" label=\"Filter by Name or Email\" onchange={handleSearch}></lightning-input>\n            <div class=\"slds-m-top_small\">\n                <lightning-datatable\n                    key-field=\"Id\"\n                    data={filteredData}\n                    columns={columns}\n                    sorted-by={sortedBy}\n                    sorted-direction={sortDirection}\n                    onsort={handleSort}\n                    onrowaction={handleRowAction}>\n                </lightning-datatable>\n            </div>\n        </div>\n    </lightning-card>\n</template>"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "JavaScript (contactDatatable.js)"
+        },
+        {
+          "kind": "code",
+          "code": "import { LightningElement, wire } from 'lwc';\nimport getContacts from '@salesforce/apex/ContactController.getContacts';\n\nconst ACTIONS = [\n    { label: 'View', name: 'view' },\n    { label: 'Delete', name: 'delete' }\n];\n\nconst COLUMNS = [\n    { label: 'Name', fieldName: 'Name', sortable: true },\n    { label: 'Email', fieldName: 'Email', type: 'email', sortable: true },\n    { type: 'action', typeAttributes: { rowActions: ACTIONS } }\n];\n\nexport default class ContactDatatable extends LightningElement {\n    columns = COLUMNS;\n    allContacts = [];\n    searchKey = '';\n    sortedBy = 'Name';\n    sortDirection = 'asc';\n\n    @wire(getContacts)\n    wiredContacts({ data }) {\n        if (data) this.allContacts = [...data]; // Clone read-only @wire Proxy!\n    }\n\n    get filteredData() {\n        const key = this.searchKey.toLowerCase();\n        const list = this.allContacts.filter(c =>\n            (c.Name || '').toLowerCase().includes(key) || (c.Email || '').toLowerCase().includes(key)\n        );\n        const dir = this.sortDirection === 'asc' ? 1 : -1;\n        return [...list].sort((a, b) => {\n            const v1 = (a[this.sortedBy] || '').toLowerCase();\n            const v2 = (b[this.sortedBy] || '').toLowerCase();\n            return v1 > v2 ? dir : v1 < v2 ? -dir : 0;\n        });\n    }\n\n    handleSearch(e) { this.searchKey = e.target.value; }\n    handleSort(e) {\n        this.sortedBy = e.detail.fieldName;\n        this.sortDirection = e.detail.sortDirection;\n    }\n    handleRowAction(e) {\n        const { name } = e.detail.action;\n        const row = e.detail.row;\n        if (name === 'view') console.log('View record:', row.Id);\n        if (name === 'delete') console.log('Delete record:', row.Id);\n    }\n}"
+        },
+        {
+          "kind": "callout",
+          "text": "Interview Trap: Never call this.contacts.data.sort(...) directly on a @wire property—LWC wraps wired data in an immutable Proxy, so mutating it throws a TypeError. Always clone with [...data] first!"
+        }
+      ]
+    },
+    {
+      "id": "datatable-inline-edit-bulk-delete",
+      "title": "7. Datatable Part 2: Inline Edit/Save & Multi-Record Delete",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "Inline Edit/Save, Cache Refresh & Checkbox Bulk Delete"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Enable editable: true on datatable columns, save draftValues via updateRecord (or Apex), clear draftValues, refresh the @wire cache with refreshApex + notifyRecordUpdateAvailable, and delete multiple selected rows in one click."
+        },
+        {
+          "kind": "code",
+          "code": "import { LightningElement, wire } from 'lwc';\nimport getContacts from '@salesforce/apex/ContactController.getContacts';\nimport deleteContacts from '@salesforce/apex/ContactController.deleteContacts';\nimport { updateRecord, notifyRecordUpdateAvailable } from 'lightning/uiRecordApi';\nimport { refreshApex } from '@salesforce/apex';\nimport { ShowToastEvent } from 'lightning/platformShowToastEvent';\n\nconst COLUMNS = [\n    { label: 'First Name', fieldName: 'FirstName', editable: true },\n    { label: 'Last Name', fieldName: 'LastName', editable: true },\n    { label: 'Email', fieldName: 'Email', type: 'email', editable: true }\n];\n\nexport default class InlineEditDatatable extends LightningElement {\n    columns = COLUMNS;\n    draftValues = [];\n    selectedIds = [];\n    wiredResult;\n    contacts = [];\n\n    @wire(getContacts)\n    wiredContacts(result) {\n        this.wiredResult = result;\n        if (result.data) this.contacts = result.data;\n    }\n\n    async handleSave(event) {\n        const recordInputs = event.detail.draftValues.map(draft => ({ fields: { ...draft } }));\n        const recordIds = event.detail.draftValues.map(d => ({ recordId: d.Id }));\n        try {\n            await Promise.all(recordInputs.map(input => updateRecord(input)));\n            await notifyRecordUpdateAvailable(recordIds);\n            this.draftValues = [];\n            await refreshApex(this.wiredResult);\n            this.dispatchEvent(new ShowToastEvent({ title: 'Updated', message: 'Records saved', variant: 'success' }));\n        } catch (err) {\n            this.dispatchEvent(new ShowToastEvent({ title: 'Error', message: err.body?.message || 'Update failed', variant: 'error' }));\n        }\n    }\n\n    handleRowSelection(event) {\n        this.selectedIds = event.detail.selectedRows.map(r => r.Id);\n    }\n\n    async handleDeleteSelected() {\n        if (!this.selectedIds.length) return;\n        await deleteContacts({ contactIds: this.selectedIds });\n        this.selectedIds = [];\n        await refreshApex(this.wiredResult);\n        this.dispatchEvent(new ShowToastEvent({ title: 'Deleted', message: 'Selected records deleted', variant: 'success' }));\n    }\n}"
+        },
+        {
+          "kind": "callout",
+          "text": "Thumb Rule: Always pass the ENTIRE wired result object (this.wiredResult = result) into refreshApex()—passing result.data silently fails to refresh!"
+        }
+      ]
+    },
+    {
+      "id": "pagination-dates-wrapper",
+      "title": "8. Server Pagination, Date Range Search & Wrapper Class",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "Server-Side Pagination, Search Between Dates & Apex Wrapper"
+        },
+        {
+          "kind": "paragraph",
+          "text": "When querying thousands of Opportunities or Cases, return a single Apex Wrapper Class containing the current page's records plus totalCount so your LWC knows the total pages without a second round-trip."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Apex Wrapper & Paginated Search (OppSearchController.cls)"
+        },
+        {
+          "kind": "code",
+          "code": "public with sharing class OppSearchController {\n    public class PageResult {\n        @AuraEnabled public List<Opportunity> records;\n        @AuraEnabled public Integer totalCount;\n    }\n\n    @AuraEnabled(cacheable=true)\n    public static PageResult searchOpps(Date startDate, Date endDate, Integer pageSize, Integer pageNumber) {\n        Integer offsetVal = (pageNumber - 1) * pageSize;\n        PageResult res = new PageResult();\n        res.totalCount = [\n            SELECT COUNT() FROM Opportunity\n            WHERE CloseDate >= :startDate AND CloseDate <= :endDate\n            WITH USER_MODE\n        ];\n        res.records = [\n            SELECT Id, Name, StageName, Amount, CloseDate, Account.Name\n            FROM Opportunity\n            WHERE CloseDate >= :startDate AND CloseDate <= :endDate\n            WITH USER_MODE\n            ORDER BY CloseDate DESC\n            LIMIT :pageSize OFFSET :offsetVal\n        ];\n        return res;\n    }\n}"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "LWC Controller (oppPagination.js)"
+        },
+        {
+          "kind": "code",
+          "code": "import { LightningElement, wire } from 'lwc';\nimport searchOpps from '@salesforce/apex/OppSearchController.searchOpps';\n\nexport default class OppPagination extends LightningElement {\n    startDate = '2026-01-01';\n    endDate = '2026-12-31';\n    pageSize = 10;\n    pageNumber = 1;\n    records = [];\n    totalCount = 0;\n\n    @wire(searchOpps, { startDate: '$startDate', endDate: '$endDate', pageSize: '$pageSize', pageNumber: '$pageNumber' })\n    wiredOpps({ data }) {\n        if (data) {\n            this.records = data.records;\n            this.totalCount = data.totalCount;\n        }\n    }\n\n    get totalPages() { return Math.max(1, Math.ceil(this.totalCount / this.pageSize)); }\n    get isFirst() { return this.pageNumber <= 1; }\n    get isLast() { return this.pageNumber >= this.totalPages; }\n    handlePrev() { if (!this.isFirst) this.pageNumber--; }\n    handleNext() { if (!this.isLast) this.pageNumber++; }\n}"
+        },
+        {
+          "kind": "callout",
+          "text": "LDV Interview Note: SOQL OFFSET has a hard limit of 2,000 rows! For Large Data Volumes (>2,000 records), mention Keyset Pagination (WHERE CreatedDate < :lastSeenDate ORDER BY CreatedDate DESC LIMIT 50) or GraphQL cursor pagination."
+        }
+      ]
+    },
+    {
+      "id": "communication-patterns",
+      "title": "9. Parent-Child, Sibling & LMS Communication",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "Component Communication Patterns (Modern LWC)"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Master all four communication directions: Parent → Child (@api property/method), Child → Parent (CustomEvent), Sibling → Sibling (via shared parent), and Unrelated Components (Lightning Message Service — replacing legacy PubSub)."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "1. Parent → Child (Primitive, Object & Action Button via @api method)"
+        },
+        {
+          "kind": "code",
+          "code": "// childCard.js\nimport { LightningElement, api } from 'lwc';\nexport default class ChildCard extends LightningElement {\n    @api title;      // Primitive from parent\n    @api accountObj; // Object from parent (read-only in child!)\n\n    @api resetHighlight() {\n        // Public method callable by parent via this.template.querySelector('c-child-card').resetHighlight()\n        this.highlighted = false;\n    }\n}"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "2. Sibling A → Parent → Sibling B (CustomEvent + @api)"
+        },
+        {
+          "kind": "code",
+          "code": "// siblingA.js — dispatches event up\nthis.dispatchEvent(new CustomEvent('recordselect', { detail: { id: recordId } }));\n\n// parentMediator.html — passes selectedId down to Sibling B\n// <c-sibling-a onrecordselect={handleSelect}></c-sibling-a>\n// <c-sibling-b selected-id={selectedId}></c-sibling-b>"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "3. Unrelated Components — Lightning Message Service (Replaces Legacy PubSub)"
+        },
+        {
+          "kind": "code",
+          "code": "// Publisher & Subscriber share a LightningMessageChannel: AccountSelected__c\nimport { publish, subscribe, unsubscribe, MessageContext } from 'lightning/messageService';\nimport ACCOUNT_CHANNEL from '@salesforce/messageChannel/AccountSelected__c';\n\n// Always clean up in disconnectedCallback() to prevent memory leaks!\ndisconnectedCallback() {\n    unsubscribe(this.subscription);\n    this.subscription = null;\n}"
+        },
+        {
+          "kind": "callout",
+          "text": "Thumb Rule: Never mutate an @api object passed from a parent inside the child—dispatch a CustomEvent up so the parent owns state changes (one-way data flow)."
+        }
+      ]
+    },
+    {
+      "id": "navigation-toast-modal",
+      "title": "10. NavigationMixin, Toast with Link & LightningModal",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "Navigation, Toast Hyperlinks & Native LightningModal"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Use NavigationMixin to jump to Record Pages, List Views, Tabs, Reports, or external URLs; use ShowToastEvent messageData for clickable links inside toasts; and extend LightningModal for accessible modals."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "NavigationMixin + Toast with Clickable Record Link"
+        },
+        {
+          "kind": "code",
+          "code": "import { LightningElement } from 'lwc';\nimport { NavigationMixin } from 'lightning/navigation';\nimport { ShowToastEvent } from 'lightning/platformShowToastEvent';\n\nexport default class NavAndToastDemo extends NavigationMixin(LightningElement) {\n    navigateToRecord(recordId) {\n        this[NavigationMixin.Navigate]({\n            type: 'standard__recordPage',\n            attributes: { recordId, objectApiName: 'Account', actionName: 'view' }\n        });\n    }\n\n    async showToastWithLink(recordId, accountName) {\n        const url = await this[NavigationMixin.GenerateUrl]({\n            type: 'standard__recordPage',\n            attributes: { recordId, actionName: 'view' }\n        });\n        this.dispatchEvent(new ShowToastEvent({\n            title: 'Account Created',\n            message: 'View {0} now!',\n            messageData: [{ url, label: accountName }],\n            variant: 'success'\n        }));\n    }\n}"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Modern Modal Popup (Extending LightningModal)"
+        },
+        {
+          "kind": "code",
+          "code": "// confirmModal.js\nimport { api } from 'lwc';\nimport LightningModal from 'lightning/modal';\n\nexport default class ConfirmModal extends LightningModal {\n    @api content;\n    handleConfirm() { this.close('confirmed'); }\n    handleCancel() { this.close('cancelled'); }\n}\n\n// Calling from any parent LWC:\nimport ConfirmModal from 'c/confirmModal';\nconst result = await ConfirmModal.open({ size: 'small', content: 'Delete selected records?' });"
+        },
+        {
+          "kind": "callout",
+          "text": "Modern Standard: Prefer LightningModal over hand-coded SLDS modal divs—it automatically handles focus trapping, Escape key closing, screen-reader ARIA attributes, and backdrop layering."
+        }
+      ]
+    },
+    {
+      "id": "files-resources-maps",
+      "title": "11. Multi-File Upload, Static Resources, Labels & Maps",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "Multi-File Upload, Static Resources, Custom Labels & Maps"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Salesforce gives you native base components and scoped imports for file uploads, static images, multi-language Custom Labels, and interactive Google Maps."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Multi-File Upload + Static Resource + Custom Label"
+        },
+        {
+          "kind": "code",
+          "code": "// mediaTools.js\nimport { LightningElement, api } from 'lwc';\nimport COMPANY_LOGO from '@salesforce/resourceUrl/CompanyLogo';\nimport WELCOME_MSG from '@salesforce/label/c.Welcome_Message';\nimport { ShowToastEvent } from 'lightning/platformShowToastEvent';\n\nexport default class MediaTools extends LightningElement {\n    @api recordId;\n    logoUrl = COMPANY_LOGO;\n    welcomeText = WELCOME_MSG;\n    acceptedFormats = ['.pdf', '.png', '.jpg', '.docx'];\n\n    handleUploadFinished(event) {\n        const files = event.detail.files;\n        const names = files.map(f => f.name).join(', ');\n        this.dispatchEvent(new ShowToastEvent({\n            title: `${files.length} file(s) uploaded`,\n            message: names,\n            variant: 'success'\n        }));\n    }\n}"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Interactive Map with lightning-map (or Browser Geolocation)"
+        },
+        {
+          "kind": "code",
+          "code": "// HTML: <lightning-map map-markers={mapMarkers} zoom-level=\"12\"></lightning-map>\nmapMarkers = [\n    {\n        location: { Latitude: '12.9716', Longitude: '77.5946' },\n        title: 'Bengaluru Office',\n        description: 'Salesforce Delivery Center'\n    }\n];"
+        }
+      ]
+    },
+    {
+      "id": "chartjs-and-dates",
+      "title": "12. Third-Party Libraries (Chart.js) & Date Formatting",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "Chart.js via loadScript & Date Formatting (DD/MM/YYYY)"
+        },
+        {
+          "kind": "paragraph",
+          "text": "To use external JS libraries like Chart.js inside LWC, upload the minified file as a Static Resource (never load from an external CDN due to CSP/LWS), load it once in renderedCallback() using loadScript, and add lwc:dom='manual' to the canvas container."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Chart.js Integration (salesBarChart.html & .js)"
+        },
+        {
+          "kind": "code",
+          "code": "<!-- salesBarChart.html -->\n<template>\n    <lightning-card title=\"Monthly Sales (Chart.js)\">\n        <div class=\"slds-p-around_medium\" lwc:dom=\"manual\">\n            <canvas class=\"chart-canvas\"></canvas>\n        </div>\n    </lightning-card>\n</template>\n\n// salesBarChart.js\nimport { LightningElement } from 'lwc';\nimport { loadScript } from 'lightning/platformResourceLoader';\nimport CHARTJS from '@salesforce/resourceUrl/ChartJs';\n\nexport default class SalesBarChart extends LightningElement {\n    chartInitialized = false;\n\n    async renderedCallback() {\n        if (this.chartInitialized) return;\n        this.chartInitialized = true;\n        await loadScript(this, CHARTJS);\n        const ctx = this.template.querySelector('canvas.chart-canvas').getContext('2d');\n        new window.Chart(ctx, {\n            type: 'bar',\n            data: { labels: ['Jan', 'Feb', 'Mar'], datasets: [{ label: 'Revenue', data: [45, 70, 92] }] }\n        });\n    }\n}"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Formatting Today's Date as DD/MM/YYYY"
+        },
+        {
+          "kind": "code",
+          "code": "get formattedToday() {\n    const d = new Date();\n    const dd = String(d.getDate()).padStart(2, '0');\n    const mm = String(d.getMonth() + 1).padStart(2, '0');\n    return `${dd}/${mm}/${d.getFullYear()}`;\n}"
+        },
+        {
+          "kind": "callout",
+          "text": "Thumb Rule: Always guard loadScript() inside renderedCallback() with a boolean flag (this.chartInitialized) so re-renders don't reload the library or create duplicate overlapping charts."
+        }
+      ]
+    }
+  ]
+}
