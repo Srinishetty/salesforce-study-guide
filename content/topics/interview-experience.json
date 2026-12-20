@@ -1,13 +1,292 @@
 {
-  "title": "Redirecting…",
+  "title": "Interview Preparation",
   "sourcePage": "interview-experience.html",
   "sections": [
     {
       "title": "Section 1",
       "blocks": [
         {
+          "kind": "heading",
+          "level": 2,
+          "text": "Interview Preparation"
+        },
+        {
           "kind": "paragraph",
-          "text": "Loading the current guide…"
+          "text": "Use this guide to practice structured answers, understand key Salesforce interview topics, and build confidence with real scenarios."
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Speak clearly with a structure: Situation → Task → Action → Result.",
+            "Cover the why: when to use a solution, its advantages, and its drawbacks.",
+            "Describe edge cases and how you avoid or handle them.",
+            "Use examples from real work and keep answers concise."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Capgemini L1 Experience"
+        },
+        {
+          "kind": "paragraph",
+          "text": "December 2026 Salesforce Developer L1: 31 fundamentals and scenario questions."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Senior Salesforce Cheat Sheet"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Data model, security, automation, Apex, integrations, DevOps, reporting, and recruiter screening."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Mock Interview"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Practice core interview questions with a fast QA-style walkthrough."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Senior Interview"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Review senior-level scenario questions for 5+ years experience."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "TCS Interview Experience"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Explore TCS-specific interview tips, answer frameworks, and real questions."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Capgemini Salesforce Developer L1 - December 2026"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Fundamentals-focused interview with a friendly, practical approach."
+        },
+        {
+          "kind": "paragraph",
+          "text": "What should I take away from this interview?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "How should I prepare the Apex and data questions?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Which LWC concepts were asked?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "How do sharing, profiles, and permission sets fit together?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "What are the practical Flow and API answers?"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "4+ Year Salesforce Developer Cheat Sheet"
+        },
+        {
+          "kind": "paragraph",
+          "text": "A structured review for experienced candidates and the recruiters who screen them."
+        },
+        {
+          "kind": "paragraph",
+          "text": "How do you decide the data model for a complex Salesforce solution?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Explain Salesforce security from the organization down to individual records."
+        },
+        {
+          "kind": "paragraph",
+          "text": "How do you choose between Flow, Apex, validation rules, assignment rules, approval processes, and Process Builder?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "What is the Salesforce save order and how do you debug unexpected automation results?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "How do you keep Apex bulk-safe and production-ready?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "How do you design integrations and handle failures?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "How do you deploy safely and migrate or report on large volumes of data?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "What should a candidate prepare for a 4+ year Salesforce role?"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Round 1: Technical (TR)"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Apex, LWC, Flows, Scenarios, and Platform Knowledge."
+        },
+        {
+          "kind": "paragraph",
+          "text": "1. Tell me about your Salesforce experience."
+        },
+        {
+          "kind": "paragraph",
+          "text": "2. Scenario: We have an \"Advisers\" object. When an Adviser creates a record, it should be editable by them, but NOT visible to other Advisers. However, a Sales Manager should be able to see and edit ALL Adviser records. How do you design this?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "3. When a Lead is converted, automatically create a Task for the owner of the account. How will you achieve this? What are the possibilities?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "4. An Account has multiple Contacts. A user shouldn't be able to delete a Contact if it is the \"last associated\" one. How do you solve this?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "5. What features are available in OmniStudio, how do you use it, and where is it used?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "6. What is an Assignment rule? Can you give an example?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "7. What is an Approval process? How to configure it? Any example?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "8. What is Email-to-Case?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "9. Internal emails are creating unwanted Email-to-Case records. How would you stop them from entering the support queue, or prevent the Case record from being created?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "10. Do you know Flow? What have you built recently? (Schedule path in flow to monitor external systems response)"
+        },
+        {
+          "kind": "paragraph",
+          "text": "11. How do you handle errors in Flow?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "12. Explain JSON structure and how you handle it in Salesforce."
+        },
+        {
+          "kind": "paragraph",
+          "text": "13. Write a trigger on account."
+        },
+        {
+          "kind": "code",
+          "code": "trigger AccountTrigger on Account (before insert, after update) { if(Trigger.isBefore && Trigger.isInsert) { AccountTriggerHandler.onBeforeInsert(Trigger.new); } }"
+        },
+        {
+          "kind": "paragraph",
+          "text": "14. What is a Decorator and what is it used for in LWC?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "15. Tell me about your recent project."
+        },
+        {
+          "kind": "paragraph",
+          "text": "16. What have you built recently?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "17. How do you communicate from a Parent component down to a Grandchild component?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "18. Build an LWC search button for multiple objects via Email."
+        },
+        {
+          "kind": "paragraph",
+          "text": "19. How to use SOSL?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "20. What is a Platform Event? Have you built anything using it?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "21. What is CDC?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "22. SOQL: Write a query to find the number of contacts in each account."
+        },
+        {
+          "kind": "paragraph",
+          "text": "23. JS: How does async work? What are the ways we can configure it?"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Round 2: Managerial (MR)"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Experience, Project Depth, and Career Trajectory."
+        },
+        {
+          "kind": "paragraph",
+          "text": "1. Brief me about yourself."
+        },
+        {
+          "kind": "paragraph",
+          "text": "2. Tell me about your current project."
+        },
+        {
+          "kind": "paragraph",
+          "text": "3. What is your responsibility in the current project?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "4. Why are you switching jobs?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "5. Is Accenture your first company?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "6. How many years of experience do you have specifically in LWC?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "7. Are you compatible with switching your location?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "8. As a Salesforce developer, what do you want to upgrade?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "9. What is your Notice period?"
         }
       ]
     }

@@ -1,13 +1,592 @@
 {
-  "title": "Redirecting…",
+  "title": "Zero Hero Developer Guide",
   "sourcePage": "lwc-web-fundamentals.html",
   "sections": [
     {
       "title": "Section 1",
       "blocks": [
         {
+          "kind": "heading",
+          "level": 1,
+          "text": "Zero to Hero in Lightning Web Components"
+        },
+        {
           "kind": "paragraph",
-          "text": "Loading the current guide…"
+          "text": "Lightning Web Component framework is the modern Salesforce programming model for building Lightning Components. Learn HTML5, CSS3, JavaScript, and LWC from scratch while building real projects."
+        },
+        {
+          "kind": "paragraph",
+          "text": "This study guide is designed to open on laptop, Android, and iOS devices from a single link."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Mobile Friendly Note"
+        },
+        {
+          "kind": "paragraph",
+          "text": "This page is built for easy reading on laptop and mobile devices. Use the same URL on Android or iPhone, and tap the section links to move quickly between topics."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Course Overview"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Think of this guide as a narrated walkthrough of Lightning Web Components. You should be able to read every section and picture how a page is built, styled, and made interactive — even if you are not editing files right now."
+        },
+        {
+          "kind": "paragraph",
+          "text": "In LWC, the page is like a house: HTML is the frame and rooms, CSS is the paint and layout, and JavaScript is the wiring and switches that make it work."
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Picture how HTML creates structure and where data appears.",
+            "Visualize how CSS controls spacing, colors, and component appearance.",
+            "Imagine how JavaScript handles clicks, loads data, and updates the screen."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Zero to Hero Roadmap"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Follow this path like a story: first you learn the building blocks, then you learn how they fit together, and finally you learn how to turn them into real Salesforce work."
+        },
+        {
+          "kind": "orderedList",
+          "items": [
+            "Web Fundamentals — understand the basic building blocks of every web interface.",
+            "Developer Setup — know the tools and project shape that support Salesforce development.",
+            "LWC Basics — picture how a component is built from template, class, and metadata.",
+            "Template Control — learn how LWC chooses what to show and when.",
+            "Component Communication — imagine components passing data and signals between each other.",
+            "Styling and Design — see how CSS and Salesforce design standards create a polished UI.",
+            "Lifecycle and Rendering — understand the component's life from load to update to removal.",
+            "Navigation — learn how users move through pages and records.",
+            "Working with Data — see the flow from page to Salesforce records and back.",
+            "Apex and Server Integration — learn how the UI talks to backend code and business logic.",
+            "Advanced UI Features — visualize charts, exports, maps, and powerful page interactions.",
+            "Enterprise and Utility Features — understand how to make an app production-ready."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Component Anatomy"
+        },
+        {
+          "kind": "paragraph",
+          "text": "A Lightning Web Component has three main parts. Imagine each part as a separate layer of the same feature."
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Template (.html) — the visible structure: buttons, text, lists, and placeholders for data.",
+            "JavaScript (.js) — the behavior: how data loads, how events are handled, and how the page updates.",
+            "Metadata (.js-meta.xml) — the configuration: where the component can be used and what options it exposes."
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "When you read the examples below, think: the template describes what users see, the JS describes what users can do, and the metadata describes where it belongs in Salesforce."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Project Outline"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Use this section to plan a daily project with introduction details, object definitions, fields, and component structure."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Project Introduction"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Project Name: e.g. Dynamic Sales Dashboard",
+            "Goal: Build a real-time LWC app with charts, filters, and record management.",
+            "Audience: Sales reps, managers, or support agents.",
+            "Outcome: Learn component composition, Apex integration, and Salesforce UI patterns."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Objects & Fields"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Primary Object: Account, Opportunity, or Custom Object.",
+            "Key Fields: Name, Status, Amount, CloseDate, Owner.",
+            "Lookup Fields: Related Account, Contact, Product.",
+            "Custom Fields: Stage Progress, Risk Level, Approval Status."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Component Plan"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Shell Component: Main parent page.",
+            "Card Component: Display summary and totals.",
+            "Table/List Component: Show records with inline actions.",
+            "Chart Component: Visualize key metrics.",
+            "Modal/Form Component: Edit/create records."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "HTML — Most Used Tags"
+        },
+        {
+          "kind": "paragraph",
+          "text": "In LWC templates, these are the HTML tags and patterns you will write most often."
+        },
+        {
+          "kind": "list",
+          "items": [
+            "<template> — root wrapper for every LWC markup file.",
+            "<div>, <span> — generic containers for layout and inline text.",
+            "<p>, <h1>-<h3> — headings and paragraphs for readable structure.",
+            "<ul>/<li> — lists for menus, options, or bullet points.",
+            "<template lwc:if={...}> / for:each — modern conditional rendering and loops inside LWC templates.",
+            "<lightning-input>, <lightning-combobox>, <lightning-button> — reusable Salesforce input components."
+          ]
+        },
+        {
+          "kind": "code",
+          "code": "<template> <lightning-card title=\"Customer Details\"> <p>Name: {contactName}</p> <lightning-input label=\"Email\" value={email} onchange={handleEmailChange}></lightning-input> <template lwc:if={hasPhone}> <p>Phone: {phoneNumber}</p> </template> </lightning-card> </template>"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "HTML — Common Attributes"
+        },
+        {
+          "kind": "paragraph",
+          "text": "These attributes are the ones you use most in templates and markup."
+        },
+        {
+          "kind": "list",
+          "items": [
+            "class — attach scoped component styles.",
+            "data-* — store custom values for event handlers.",
+            "onclick / onchange — wire template events to component methods.",
+            "value / checked / disabled — bind input state to JavaScript properties.",
+            "key — set key={...} on the first element inside a for:each block to keep DOM stable."
+          ]
+        },
+        {
+          "kind": "code",
+          "code": "<template> <lightning-input class=\"field\" type=\"text\" value={name} onchange={handleNameChange} data-field=\"Name\" ></lightning-input> <template for:each={items} for:item=\"item\"> <div key={item.id}>{item.label}</div> </template> </template>"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "JavaScript — Most Used Basics"
+        },
+        {
+          "kind": "paragraph",
+          "text": "These JavaScript fundamentals are used most in LWC component classes and page logic."
+        },
+        {
+          "kind": "list",
+          "items": [
+            "let / const — const for values that don't change, let when state updates.",
+            "Data types — string, number, boolean, object, array, undefined / null.",
+            "Functions — event handlers, lifecycle helpers, and utility methods.",
+            "Arrow functions — short syntax and lexical this binding.",
+            "Async / await — handle Apex and promise-based code cleanly.",
+            "Import / export — bring in Apex methods, Lightning modules, and shared utilities."
+          ]
+        },
+        {
+          "kind": "code",
+          "code": "import { LightningElement } from 'lwc'; import getContacts from '@salesforce/apex/ContactController.getContacts'; export default class ContactList extends LightningElement { contacts = []; isLoading = false; connectedCallback() { this.loadContacts(); } async loadContacts() { this.isLoading = true; try { this.contacts = await getContacts(); } finally { this.isLoading = false; } } get hasContacts() { return this.contacts.length > 0; } handleSearchChange(event) { const searchTerm = event.target.value; console.log('Search:', searchTerm); } }"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "JavaScript — Essential Notes"
+        },
+        {
+          "kind": "paragraph",
+          "text": "These are the practical JS concepts that are especially helpful when learning LWC."
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Template literals — use backticks for embedded values and multi-line strings.",
+            "Spread operator — copy arrays/objects without mutating the original.",
+            "Destructuring — pull out values from objects or arrays in one expression.",
+            "Array methods — map, filter, find, reduce are used for list data.",
+            "Event handling — templates wire events to JS methods with onclick, onchange, onsubmit.",
+            "Querying DOM — prefer this.refs for owned elements; use this.template.querySelector() in shadow DOM and this.querySelector() in light DOM. A document-level query cannot cross a shadow boundary."
+          ]
+        },
+        {
+          "kind": "code",
+          "code": "const values = [1, 2, 3]; const doubled = values.map(n => n * 2); const user = { name: 'Maya', role: 'Admin' }; const { name, role } = user; const clone = { ...user, role: 'User' }; const message = `Hello ${name}, you are ${role}`;"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "JavaScript ES6+ — Quick Reference for LWC"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Use these patterns when reading or writing LWC code. The goal is to make intent clearer, not to use every feature in every component."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "this in an LWC class"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Inside a component class, prefix component properties and methods with this. Arrow functions inherit the surrounding this; regular callback functions can create a different binding."
+        },
+        {
+          "kind": "code",
+          "code": "handleLoad() { this.accounts = []; getAccounts().then((result) => { this.accounts = result; }); }"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "find and reduce"
+        },
+        {
+          "kind": "paragraph",
+          "text": "find() returns one matching item. reduce() turns a list into one result."
+        },
+        {
+          "kind": "code",
+          "code": "const selected = accounts.find( account => account.id === selectedId ); const total = amounts.reduce( (sum, amount) => sum + amount, 0 );"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Optional chaining and defaults"
+        },
+        {
+          "kind": "paragraph",
+          "text": "?. safely reads nested values. ?? supplies a fallback only for null or undefined; it preserves 0 and false."
+        },
+        {
+          "kind": "code",
+          "code": "const ownerName = account?.owner?.name ?? 'Unassigned'; function greet(name = 'Developer') { return `Hello, ${name}!`; }"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Rest, ternary, and short-circuiting"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Rest gathers arguments; ternary is suitable for a compact one-line choice. Prefer a normal if block when logic becomes complex."
+        },
+        {
+          "kind": "code",
+          "code": "function sumAll(...numbers) { return numbers.reduce( (total, number) => total + number, 0 ); } const label = isActive ? 'Active' : 'Inactive'; const message = error && error.body?.message;"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Thumb rules: use const by default, let only for reassignment, arrow functions in callbacks, spread to create a new array/object reference for LWC state, and try/catch with async/await for imperative Apex."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Common LWC Terms — Plain English"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Lexical this"
+        },
+        {
+          "kind": "paragraph",
+          "text": "An arrow function keeps the this from the surrounding code instead of creating a new one."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "DOM diffing"
+        },
+        {
+          "kind": "paragraph",
+          "text": "The framework compares the new desired HTML with the current HTML and updates only what changed."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Provisioned value"
+        },
+        {
+          "kind": "paragraph",
+          "text": "The framework-managed value supplied to a wire as data arrives or an error/state is reported."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Microtask queue flush"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Waiting until pending promise/template work is completed, often via await Promise.resolve() in tests."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "LRU cache"
+        },
+        {
+          "kind": "paragraph",
+          "text": "A cache that keeps recently used items and removes the least recently used item when it fills."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Event retargeting"
+        },
+        {
+          "kind": "paragraph",
+          "text": "The browser may present an event's target differently at a Shadow DOM boundary."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Barrel module pattern"
+        },
+        {
+          "kind": "paragraph",
+          "text": "A shared module that re-exports several helpers; useful for imports but often unnecessary for small projects."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "CSS — Most Used Selectors"
+        },
+        {
+          "kind": "paragraph",
+          "text": "These simple selectors cover the majority of styling needs in LWC components."
+        },
+        {
+          "kind": "list",
+          "items": [
+            "element — style tags directly, e.g. p, div.",
+            ".class — attach reusable styles to elements.",
+            "#id — target a unique element when needed.",
+            "[attribute] — style elements by attributes or data values.",
+            "p + p, div > span — common child/sibling selectors."
+          ]
+        },
+        {
+          "kind": "code",
+          "code": "p { color: #c9d1d9; line-height: 1.6; } .card-title { font-size: 1.1rem; font-weight: 700; } [data-state=\"active\"] { border-color: #58a6ff; }"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "CSS — Common Patterns"
+        },
+        {
+          "kind": "paragraph",
+          "text": "These are the most useful CSS rules when building layouts and spacing in LWC."
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Box model — margin, padding, border, width.",
+            "Flexbox — align rows and columns.",
+            "Responsive — use min-width and max-width for mobile.",
+            "Text — color, font-size, font-weight.",
+            "Spacing — use margin/padding consistently."
+          ]
+        },
+        {
+          "kind": "code",
+          "code": ".row { display: flex; gap: 1rem; align-items: center; } .card { padding: 1rem; border-radius: 0.75rem; } @media (max-width: 600px) { .row { flex-direction: column; } }"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Study Pattern: Complex Editable Screens"
+        },
+        {
+          "kind": "paragraph",
+          "text": "This pattern helps you understand how a large LWC can be divided into smaller, reusable parts."
+        },
+        {
+          "kind": "orderedList",
+          "items": [
+            "Start with the page model. Separate page context, configuration, existing records, and temporary user edits.",
+            "Render from configuration. Sections, tabs, fields, defaults, formulas, and display rules should describe the view rather than hard-code every branch.",
+            "Create reusable UI components. Use one component for the page, one for each table or field family, and separate modules for pure helper logic.",
+            "Track row state explicitly. Represent new, changed, deleted, selected, and invalid rows with UI-only state.",
+            "Validate in stages. Give immediate feedback in the browser, then repeat critical business checks before server DML.",
+            "Serialize only changes. Send one structured payload instead of resending every original record.",
+            "Keep server work transactional. Check security, execute DML, update dependent data, and roll back when one step fails.",
+            "Finish with navigation or refresh. Only move away or refresh after the save result is confirmed."
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Learning exercise: Sketch the load, edit, validate, and save flow for a different business screen. Do not copy field names or feature terminology. Focus on the component boundaries and state transitions."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "How to Use This Page"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Read from top to bottom as if you were walking through a real application. Each section explains one part of the app so you can remember it clearly."
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Start with the overview to understand the big picture and why each layer matters.",
+            "Use the roadmap to see the order in which concepts should be learned.",
+            "Use the examples to visualize structure, styling, and behavior without typing them."
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "This guide is written so your experience feels like studying a completed app, not just memorizing commands."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Syntax Shortcuts"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Remembering a few key patterns lets you write code quickly. These shortcuts are the most common syntax forms for LWC development."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "HTML Shortcut"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "<template> always wraps LWC markup.",
+            "{property} inserts JavaScript values into HTML.",
+            "lwc:if={condition} shows content; pair with lwc:elseif and lwc:else when needed.",
+            "for:each={list} for:item=\"item\" repeats a block for each item."
+          ]
+        },
+        {
+          "kind": "code",
+          "code": "<template> <p>Hello, {userName}</p> <template lwc:if={hasItems}> <ul> <template for:each={items} for:item=\"item\"> <li key={item.id}>{item.label}</li> </template> </ul> </template> <template lwc:else> <p>No items found.</p> </template> </template>"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "CSS Shortcut"
+        },
+        {
+          "kind": "list",
+          "items": [
+            ".class styles are scoped to the component.",
+            ":host targets the component root.",
+            "lightning-* components render with SLDS-friendly styles.",
+            "@media makes the component responsive."
+          ]
+        },
+        {
+          "kind": "code",
+          "code": ":host { display: block; padding: 1rem; } .title { font-weight: bold; color: #1f75ff; } @media (max-width: 600px) { .title { font-size: 1rem; } }"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "JavaScript Shortcut"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "import { LightningElement } from 'lwc';",
+            "export default class extends LightningElement",
+            "connectedCallback() runs when component loads.",
+            "handleClick(event) handles user events."
+          ]
+        },
+        {
+          "kind": "code",
+          "code": "import { LightningElement } from 'lwc'; export default class MyComponent extends LightningElement { items = []; connectedCallback() { this.items = [{ id: 1, label: 'First' }]; } handleClick(event) { console.log('Clicked', event.target.label); } }"
+        },
+        {
+          "kind": "paragraph",
+          "text": "If you learn these three simple patterns, you can read and write most LWC pages faster."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Debugging Guide for Zero Knowledge"
+        },
+        {
+          "kind": "paragraph",
+          "text": "This section is for developers who need to fix a broken Salesforce component without having full context. Use the site as a reference to understand which part of the code is likely causing the problem."
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Start with the UI: note what is missing or not working on the page.",
+            "Check the template: missing text or broken layout usually points to HTML/markup issues.",
+            "Check the JavaScript: behavior issues, event handlers, or data not appearing are usually problems in the JS controller.",
+            "Check the metadata: if the component is not visible in Salesforce, the .js-meta.xml configuration may be wrong.",
+            "Use browser DevTools: inspect the DOM, view console errors, and test styles live."
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Remember: this site teaches the patterns, and the page below helps you match real components to those patterns quickly."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Course Requirements"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "A PC with Windows, Linux, or Mac",
+            "Basic knowledge of the Salesforce platform",
+            "A willingness to learn modern web standards and LWC"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "This course is ideal for Salesforce professionals, UI/UX developers, career changers, and Salesforce admins moving into development."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Next Step"
+        },
+        {
+          "kind": "paragraph",
+          "text": "When you are comfortable with HTML, CSS, and JavaScript, continue to the main LWC module for component architecture, decorators, events, and advanced patterns."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Ready to move forward? Start the LWC module now."
         }
       ]
     }

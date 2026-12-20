@@ -1,13 +1,735 @@
 {
-  "title": "Redirecting…",
+  "title": "Salesforce Flow",
   "sourcePage": "flow.html",
   "sections": [
     {
       "title": "Section 1",
       "blocks": [
         {
+          "kind": "heading",
+          "level": 1,
+          "text": "Salesforce Flow"
+        },
+        {
           "kind": "paragraph",
-          "text": "Loading the current guide…"
+          "text": "Declarative Automation — No Code Required"
+        },
+        {
+          "kind": "paragraph",
+          "text": "The primary automation tool — Salesforce recommends Flow over Process Builder & Workflow Rules"
+        }
+      ]
+    },
+    {
+      "title": "Section 2",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Syntax First, Then Example"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Flow is easier to recall when you think in steps: start, decide, act, end. Begin with the structure, then map your logic onto it."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Flow logic pattern"
+        },
+        {
+          "kind": "code",
+          "code": "Start ↓ Decision ↓ Action / Update / Create ↓ End"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Most flows follow a simple sequence: start, evaluate a condition, perform an action, and finish."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Record-triggered flow recall"
+        },
+        {
+          "kind": "code",
+          "code": "When record changes If condition is true Update record / Create child record Else Stop"
+        },
+        {
+          "kind": "paragraph",
+          "text": "When you get stuck, remember the trigger event first, then the condition, then the action."
+        }
+      ]
+    },
+    {
+      "title": "Section 3",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Types of Flow — When to Use Each"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Salesforce offers different flow types for different automation needs. Choose based on whether you need UI interaction or background processing."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Flow Types"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Type",
+            "Use Case",
+            "Has UI?"
+          ],
+          "rows": [
+            [
+              "Screen Flow",
+              "Guided wizards, forms, user input",
+              "✅ Yes"
+            ],
+            [
+              "Record-Triggered",
+              "Auto-run on create/update/delete",
+              "❌ No"
+            ],
+            [
+              "Schedule-Triggered",
+              "Run at specific times on batches",
+              "❌ No"
+            ],
+            [
+              "Platform Event-Triggered",
+              "React to platform events",
+              "❌ No"
+            ],
+            [
+              "Autolaunched",
+              "Called from other flows/Apex/buttons",
+              "❌ No"
+            ]
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Record-Triggered Flow — Timing Options"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "When",
+            "Description",
+            "Like in Apex..."
+          ],
+          "rows": [
+            [
+              "Before Save",
+              "Modify THIS record (no DML cost)",
+              "before trigger"
+            ],
+            [
+              "After Save",
+              "Update OTHER records, send emails",
+              "after trigger"
+            ],
+            [
+              "Async (After Save)",
+              "Heavy processing, callouts",
+              "@future / Queueable"
+            ]
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Before Save is the most efficient — changes happen on the same record with zero additional DML statements."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "When to Use Flow vs Apex"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Scenario",
+            "Use"
+          ],
+          "rows": [
+            [
+              "Simple field update on same record",
+              "Flow"
+            ],
+            [
+              "Send email on status change",
+              "Flow"
+            ],
+            [
+              "Create child records automatically",
+              "Flow"
+            ],
+            [
+              "Guided user wizard with screens",
+              "Flow"
+            ],
+            [
+              "Complex validation across objects",
+              "Apex"
+            ],
+            [
+              "Integration callouts with retry",
+              "Apex"
+            ],
+            [
+              "Process 50K+ records in batch",
+              "Apex"
+            ],
+            [
+              "Complex data transformations",
+              "Apex"
+            ]
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Rule of thumb: If an admin can maintain it → Flow. If it needs a developer → Apex."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Legacy Automation Migration"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Use record-triggered flows for new record automation instead of Workflow Rules or Process Builder.",
+            "Use Screen Flows for guided, user-facing processes formerly built with Visual Workflow.",
+            "Plan and test migration of existing automation; legacy processes aren’t automatically converted."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Section 4",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Flow Elements — Building Blocks"
+        },
+        {
+          "kind": "paragraph",
+          "text": "A Flow is built by dragging elements onto a canvas and connecting them. Each element performs one action."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Logic Elements"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Element",
+            "Purpose"
+          ],
+          "rows": [
+            [
+              "Assignment",
+              "Set variable values"
+            ],
+            [
+              "Decision",
+              "If/else branching"
+            ],
+            [
+              "Loop",
+              "Iterate over a collection"
+            ],
+            [
+              "Collection Sort",
+              "Sort records in a collection"
+            ],
+            [
+              "Collection Filter",
+              "Filter records by criteria"
+            ]
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Data Elements"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Element",
+            "Purpose",
+            "Like in Apex..."
+          ],
+          "rows": [
+            [
+              "Get Records",
+              "Query records (SOQL)",
+              "[SELECT...]"
+            ],
+            [
+              "Create Records",
+              "Insert new records",
+              "insert"
+            ],
+            [
+              "Update Records",
+              "Modify existing records",
+              "update"
+            ],
+            [
+              "Delete Records",
+              "Remove records",
+              "delete"
+            ]
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Screens, Actions & Reusable Flows"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Element",
+            "Purpose",
+            "Availability"
+          ],
+          "rows": [
+            [
+              "Screen",
+              "Show UI to a user (forms, text, choices)",
+              "Screen Flows"
+            ],
+            [
+              "Action",
+              "Invoke an available Apex, email, Chatter, or standard action",
+              "Depends on Flow type and action"
+            ],
+            [
+              "Subflow",
+              "Call a reusable autolaunched flow",
+              "Supported flow types; not Screen-only"
+            ]
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Variables & Resources"
+        },
+        {
+          "kind": "code",
+          "code": "// Flow Variables (comparable to Apex variables) Text Variable → String name = ''; Number Variable → Decimal amount = 0; Boolean Variable → Boolean isActive = false; Date Variable → Date dueDate; Record Variable → Account acc; (single record) Record Collection → List<Account> accounts; // Special Resources (auto-available) $Record → The triggering record (Record-Triggered) $Record__Prior → Previous values (before update) $Flow.CurrentDate → Today's date $Flow.CurrentDateTime → Now $GlobalConstant.True / False / EmptyString $User.Id → Running user's ID $Api.Session_ID → Session ID (for callouts) // Formulas (reusable calculated values) Formula: TODAY() + 30 → Due date formula Formula: {!Amount} * 0.1 → 10% of amount Formula: IF({!Status} = 'Closed', true, false)"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Flow vs Apex Comparison"
+        },
+        {
+          "kind": "code",
+          "code": "// Apex equivalent of a Record-Triggered Flow: // \"When Account is created, set Rating based on Revenue\" // FLOW (declarative): // Trigger: Account | After Create // Decision: Revenue > 1M? // Yes → Assignment: Rating = 'Hot' // No → Assignment: Rating = 'Warm' // APEX (code): trigger AccountTrigger on Account (before insert) { for (Account acc : Trigger.new) { if (acc.AnnualRevenue > 1000000) { acc.Rating = 'Hot'; } else { acc.Rating = 'Warm'; } } }"
+        }
+      ]
+    },
+    {
+      "title": "Section 5",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Screen Flows — Building User Interfaces"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Screen Flows let admins build guided wizards, input forms, and multi-step processes without code. They can be placed on record pages, home pages, Experience Cloud, and more."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Screen Components (Input)"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Component",
+            "Use For"
+          ],
+          "rows": [
+            [
+              "Text Input",
+              "Single/multi-line text entry"
+            ],
+            [
+              "Number Input",
+              "Numeric values with validation"
+            ],
+            [
+              "Date/DateTime",
+              "Date picker with calendar"
+            ],
+            [
+              "Picklist / Radio",
+              "Single selection from list"
+            ],
+            [
+              "Multi-Select Checkbox",
+              "Multiple selections"
+            ],
+            [
+              "Lookup",
+              "Search and select a record"
+            ],
+            [
+              "File Upload",
+              "Attach files to records"
+            ],
+            [
+              "Address",
+              "Structured address input"
+            ]
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Screen Components (Display)"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Component",
+            "Use For"
+          ],
+          "rows": [
+            [
+              "Display Text",
+              "Rich text, merge fields, links"
+            ],
+            [
+              "Display Image",
+              "Show images from URLs"
+            ],
+            [
+              "Data Table",
+              "Show records in a table (selectable)"
+            ],
+            [
+              "Section",
+              "Group fields in columns"
+            ],
+            [
+              "Custom LWC",
+              "Embed Lightning Web Components!"
+            ]
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Example: Case Creation Wizard"
+        },
+        {
+          "kind": "code",
+          "code": "// Flow Structure: // Screen 1: \"Select Account\" // → Lookup component (Account) // → Store in {!selectedAccount} // Screen 2: \"Case Details\" // → Subject (Text Input, required) // → Description (Long Text Area) // → Priority (Picklist: Low/Medium/High) // → Due Date (Date, default: TODAY + 7) // Decision: \"Is High Priority?\" // → Yes: Assign to Manager queue // → No: Assign to General queue // Create Records: New Case // → AccountId = {!selectedAccount.Id} // → Subject = {!subject} // → Priority = {!priority} // → OwnerId = {!assignedQueue} // Screen 3: \"Confirmation\" // → Display Text: \"Case {!newCase.CaseNumber} created!\" // → Navigation: Go to new Case record"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Where to Place Screen Flows"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Record Page — Embed in Lightning App Builder",
+            "Home Page — Dashboard widget",
+            "Quick Action — Button on record page",
+            "Utility Bar — Always-available footer",
+            "Experience Cloud — Customer-facing portals",
+            "Custom Tab — Full-page flow",
+            "Flow URL — Direct link: /flow/MyFlowName"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Section 6",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Record-Triggered Flow — Common Patterns"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Record-Triggered Flows replace Process Builder and Workflow Rules. They fire automatically when records are created, updated, or deleted."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Pattern 1: Field Update (Before Save)"
+        },
+        {
+          "kind": "code",
+          "code": "// Scenario: Auto-set Priority based on Amount // Trigger: Opportunity | Before Save | Create & Update // Entry Conditions: Amount is changed // Decision: \"Check Amount Range\" // Outcome 1: Amount > 100000 // → Assignment: $Record.Priority__c = 'High' // Outcome 2: Amount > 50000 // → Assignment: $Record.Priority__c = 'Medium' // Default: // → Assignment: $Record.Priority__c = 'Low' // ✅ No DML needed! Before-save modifies $Record directly // ✅ Most efficient — zero additional queries/DML"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Pattern 2: Create Related Records (After Save)"
+        },
+        {
+          "kind": "code",
+          "code": "// Scenario: Create a Task when Opp Stage = 'Proposal' // Trigger: Opportunity | After Save | Update only // Entry: Stage is changed AND Stage = 'Proposal' // Create Records: // Object: Task // Fields: // WhatId = {!$Record.Id} // Subject = 'Send Proposal to ' + {!$Record.Name} // OwnerId = {!$Record.OwnerId} // ActivityDate = {!$Flow.CurrentDate} + 3 // Priority = 'High' // ✅ Runs after commit — record has ID // ✅ Can create/update OTHER objects"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Pattern 3: Roll-Up Summary (After Save)"
+        },
+        {
+          "kind": "code",
+          "code": "// Scenario: Count open Cases on Account // Trigger: Case | After Save | Create, Update, Delete // Get Records: Query all open Cases for this Account // Object: Case // Conditions: AccountId = {!$Record.AccountId} // AND IsClosed = false // Store: {!openCases} (collection) // Assignment: // {!caseCount} = {!openCases}.size() (formula) // Update Records: // Record: Account where Id = {!$Record.AccountId} // Field: Open_Cases__c = {!caseCount} // ⚠️ Watch for recursion! Enable \"Run once per record\""
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Pattern 4: Send Notification (After Save, Async)"
+        },
+        {
+          "kind": "code",
+          "code": "// Scenario: Email manager when deal > $500K closes // Trigger: Opportunity | After Save (Async) | Update // Entry: StageName is changed to 'Closed Won' // AND Amount > 500000 // Get Records: Get Owner's Manager // Object: User // Conditions: Id = {!$Record.OwnerId} // Store: {!ownerUser} // Action: Send Email // To: {!ownerUser.ManagerId} // Subject: 'Big Deal Closed: ' + {!$Record.Name} // Body: Template with merge fields // ✅ Async = won't slow down the save // ✅ Good for: emails, callouts, heavy processing"
+        }
+      ]
+    },
+    {
+      "title": "Section 7",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Flow Best Practices & Performance"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Flows can hit governor limits just like Apex. Bulkification matters here too."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Performance Rules"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "No DML/SOQL inside loops! — Same rule as Apex. Put Get/Create/Update OUTSIDE the loop element.",
+            "Use Before Save when modifying the same record — costs zero DML.",
+            "One flow per object per timing — don't create 5 separate after-save flows on Account.",
+            "Use Entry Conditions — only run when relevant fields change (isChanged formula).",
+            "Bulkify manually — collect records in a loop into a collection variable, then do ONE Create/Update after the loop."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Bulkification Example"
+        },
+        {
+          "kind": "code",
+          "code": "// ❌ BAD: DML inside loop // Loop over Contacts: // → Create Record (Task) ← INSIDE LOOP! // Result: 200 records = 200 DML = LIMIT HIT // ✅ GOOD: Collect + batch DML // Create variable: {!tasksToCreate} (Record Collection) // Loop over Contacts: // → Assignment: Add new Task to {!tasksToCreate} // AFTER loop: // → Create Records: {!tasksToCreate} ← ONE DML! // Same pattern for Updates: // Loop → Assignment (add to collection) → Update AFTER loop"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Error Handling in Flows"
+        },
+        {
+          "kind": "code",
+          "code": "// Fault Paths — handle errors gracefully // Every DML element can have a \"Fault\" connector // Pattern: Try/Catch equivalent in Flow // 1. Create Records → connects to: // Success path → Continue // Fault path → Screen: \"Error occurred: {!$Flow.FaultMessage}\" // Custom Error Messages (Record-Triggered): // Use \"Custom Error for Display\" element // → Shows inline error on the record page // → Prevents the save (like addError() in Apex) // Flow-Level Fault (catch-all): // Setup → Flow Settings → \"What happens on error?\" // → Send email to admin // → Log to custom object // → Show generic error screen (Screen Flows)"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Debugging Flows"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Debug Mode — Run in Flow Builder with test inputs, see each step's result",
+            "Flow Debug Logs — Setup → Debug Logs → shows FLOW_START_INTERVIEW",
+            "Fault Email — Auto-sent to admin with full error details",
+            "$Flow.FaultMessage — Access error text in fault paths",
+            "Pause Element — Pause and resume (scheduled actions, wait for conditions)"
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Order of Execution (Where Flows Run)"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Step",
+            "What Happens"
+          ],
+          "rows": [
+            [
+              "1",
+              "Load/init record; apply request values and initial system validation"
+            ],
+            [
+              "2",
+              "Before-save record-triggered Flow"
+            ],
+            [
+              "3",
+              "Before Apex triggers"
+            ],
+            [
+              "4",
+              "System validation again, then custom validation rules"
+            ],
+            [
+              "5",
+              "Duplicate rules"
+            ],
+            [
+              "6",
+              "Save to database, not committed yet"
+            ],
+            [
+              "7",
+              "After Apex triggers"
+            ],
+            [
+              "8",
+              "Assignment, auto-response, and workflow rules"
+            ],
+            [
+              "9",
+              "Workflow field updates can cause one more before/after update trigger pass"
+            ],
+            [
+              "10",
+              "Escalation, legacy process/flow automation, then after-save Flow"
+            ],
+            [
+              "11",
+              "Entitlements, roll-ups, criteria-based sharing, then commit"
+            ],
+            [
+              "12",
+              "Post-commit work, including async Apex and Flow paths"
+            ]
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Summary only; paths vary by request and API version. See the Apex Developer Guide for the full sequence."
+        }
+      ]
+    },
+    {
+      "title": "Section 8",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Advanced Flow Features"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Power features for complex automation: subflows for reusability, custom Apex actions, and orchestration."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Subflows — Reusable Flow Components"
+        },
+        {
+          "kind": "code",
+          "code": "// Create a reusable flow, call it from multiple places // \"Send Notification\" Subflow: // Input: recipientId (Text), message (Text), type (Text) // Logic: Decide channel (email/Chatter/custom notif) // Send the notification // Parent Flow calls it: // → Subflow element: \"Send Notification\" // recipientId = {!$Record.OwnerId} // message = 'Your case was updated' // type = 'Email' // Benefits: // ✅ DRY — Don't Repeat Yourself // ✅ One place to update notification logic // ✅ Can pass variables in and get outputs back // ✅ Version control — update subflow, all parents benefit"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Invoke Apex from Flow (Action)"
+        },
+        {
+          "kind": "code",
+          "code": "// Create an Invocable Apex method: public class FlowActions { @InvocableMethod( label='Calculate Discount' description='Returns discount % based on rules' ) public static List<Decimal> calculateDiscount( List<DiscountRequest> requests ) { List<Decimal> results = new List<Decimal>(); for (DiscountRequest req : requests) { if (req.customerTier == 'Platinum') { results.add(20.0); } else if (req.totalAmount > 10000) { results.add(10.0); } else { results.add(5.0); } } return results; } public class DiscountRequest { @InvocableVariable(required=true) public String customerTier; @InvocableVariable public Decimal totalAmount; } } // In Flow: Action element → \"Calculate Discount\" // Inputs auto-map from flow variables!"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Flow + LWC Integration"
+        },
+        {
+          "kind": "code",
+          "code": "// Embed a Flow in LWC: <template> <lightning-flow flow-api-name=\"Create_Case_Wizard\" flow-input-variables={inputVars} onstatuschange={handleFlowStatus}> </lightning-flow> </template> // JS: get inputVars() { return [ { name: 'recordId', type: 'String', value: this.recordId }, { name: 'accountName', type: 'String', value: this.accName } ]; } handleFlowStatus(event) { if (event.detail.status === 'FINISHED') { // Flow completed — get output variables const outputVars = event.detail.outputVariables; const caseId = outputVars.find(v => v.name === 'newCaseId'); this.navigateToRecord(caseId.value); } } // Custom LWC in Screen Flow (reverse): // Set target: lightning__FlowScreen in meta.xml // Use @api properties for flow input/output // Dispatch FlowAttributeChangeEvent for outputs"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Flow Orchestrator (Advanced)"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Multi-step approvals — sequential & parallel steps",
+            "Assigned to users/queues — each step has an assignee",
+            "Background + Interactive steps — mix of auto and manual",
+            "Stage tracking — visual progress indicator"
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Use when: Complex business processes spanning multiple users/days (e.g., employee onboarding, loan approval, contract review)."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Flow Interview Answers"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Question",
+            "Answer"
+          ],
+          "rows": [
+            [
+              "Can Flow call Apex?",
+              "✅ Yes — @InvocableMethod"
+            ],
+            [
+              "Can Apex call Flow?",
+              "✅ Yes — Flow.Interview"
+            ],
+            [
+              "Can Flow make HTTP callouts?",
+              "✅ Yes — External Service or Apex Action"
+            ],
+            [
+              "Can Flow handle bulk?",
+              "✅ Yes — auto-bulkified by platform"
+            ],
+            [
+              "Max interviews per transaction?",
+              "2,000 (per flow type)"
+            ]
+          ]
         }
       ]
     }
