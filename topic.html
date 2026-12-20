@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salesforce Study Guide</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            --page:#07111f; --panel:#111b2d; --panel2:#17243b; --border:rgba(148,163,184,.22);
+            --text:#eef6ff; --muted:#9fb0c5; --blue:#68b7ff; --cyan:#4dd9cb;
+        }
+        * { box-sizing:border-box; }
+        html { scroll-behavior:smooth; }
+        body {
+            margin:0; background:radial-gradient(circle at 15% 5%,rgba(67,97,238,.16),transparent 32rem),var(--page);
+            color:var(--text); font-family:Inter,"Segoe UI",system-ui,sans-serif;
+        }
+        a { color:var(--blue); }
+        .topbar {
+            position:sticky; top:0; z-index:20; display:flex; align-items:center; gap:12px;
+            min-height:64px; padding:10px 20px; border-bottom:1px solid var(--border);
+            background:rgba(7,17,31,.94); backdrop-filter:blur(16px);
+        }
+        .home-btn {
+            width:44px; height:44px; flex:0 0 44px; display:grid; place-items:center; border-radius:12px;
+            color:#fff; text-decoration:none; background:linear-gradient(135deg,#2f81f7,#6d5dfc 55%,#34d3c5);
+        }
+        .topbar-title { min-width:0; font-weight:750; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .edit-btn {
+            margin-left:auto; border:1px solid var(--border); border-radius:9px; padding:8px 10px;
+            color:var(--muted); text-decoration:none; font-size:.82rem; white-space:nowrap;
+        }
+        main { width:min(980px,calc(100% - 32px)); margin:0 auto; padding:36px 0 72px; }
+        .page-title { margin:0 0 24px; font-size:clamp(2rem,6vw,4rem); line-height:1; letter-spacing:-.04em; }
+        .topic-section {
+            margin:0 0 18px; padding:24px; border:1px solid var(--border); border-radius:16px;
+            background:rgba(17,27,45,.94); overflow-wrap:anywhere;
+        }
+        .topic-section h1,.topic-section h2 { color:var(--blue); margin-top:0; }
+        .topic-section h3 { color:#bc8cff; }
+        .topic-section p,.topic-section li { line-height:1.65; color:#c9d1d9; }
+        .topic-section pre { max-width:100%; overflow-x:auto; background:#0b1220; border:1px solid var(--border); border-radius:10px; padding:14px; }
+        .topic-section table { display:block; max-width:100%; overflow-x:auto; border-collapse:collapse; }
+        .topic-section th,.topic-section td { border:1px solid var(--border); padding:8px; text-align:left; }
+        .topic-section img { max-width:100%; height:auto; }
+        .topic-section .lesson-label,.topic-section [class*="lesson"] { color:var(--cyan); }
+        .topic-section[hidden] { display:none; }
+        .error { border:1px solid #7f1d1d; background:#2a1114; border-radius:12px; padding:16px; color:#fecaca; }
+        @media(max-width:640px) {
+            .topbar { padding:8px 12px; }
+            .topbar-title { max-width:38vw; }
+            .edit-btn { font-size:.75rem; padding:8px; }
+            main { width:min(100% - 24px,980px); padding-top:24px; }
+            .topic-section { padding:18px 16px; border-radius:13px; }
+            .topic-section pre { font-size:.78rem; }
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <a class="home-btn" href="index.html" title="Back to Home" aria-label="Back to Home">
+            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2.5 11.5 12 3.5l9.5 8-2.1 2.4L12 7.2l-7.4 6.7z" fill="#fb7185"/>
+                <path d="M5 12.2 12 6.3l7 5.9V21H5z" fill="#38bdf8"/>
+                <path d="M12 6.3 19 12.2V21h-7z" fill="#a78bfa"/>
+                <rect x="9.2" y="14.7" width="5.6" height="6.3" rx="1" fill="#fbbf24"/>
+            </svg>
+        </a>
+        <div class="topbar-title" id="topbarTitle">Salesforce Study Guide</div>
+        <a class="edit-btn" id="editTopic" href="#" target="_blank" rel="noopener noreferrer">Edit content</a>
+    </header>
+    <main>
+        <h1 class="page-title" id="pageTitle">Loading guide…</h1>
+        <div id="content"></div>
+    </main>
+    <script>
+        const allowedTopics = new Set([
+            'agentforce','apex','flow','integration','lwc','platform-security','sales-cloud','service-cloud',
+            'visualforce','interview-prep','mock-interview','senior-interview','interview-experience',
+            'lwc-web-fundamentals'
+        ]);
+        const params = new URLSearchParams(location.search);
+        const topic = params.get('id') || 'apex';
+        const mount = document.getElementById('content');
+
+        function safeTopic(value) {
+            return allowedTopics.has(value) ? value : null;
+        }
+
+        async function loadTopic() {
+            const id = safeTopic(topic);
+            if (!id) throw new Error('Unknown topic.');
+            const response = await fetch(`content/topics/${id}.json`, { cache: 'no-store' });
+            if (!response.ok) throw new Error(`Could not load ${id} content.`);
+            return response.json();
+        }
+
+        loadTopic().then(config => {
+            document.title = config.title + ' - Salesforce Study Guide';
+            document.getElementById('pageTitle').textContent = config.title;
+            document.getElementById('topbarTitle').textContent = config.title;
+            document.getElementById('editTopic').href =
+                `https://github.com/Srinishetty/salesforce-study-guide/edit/main/content/topics/${topic}.json`;
+
+            mount.replaceChildren();
+            (config.sections || []).forEach((section, index) => {
+                const node = document.createElement('section');
+                node.className = 'topic-section';
+                if (section.kind === 'html') node.innerHTML = section.html || '';
+                else node.textContent = section.text || '';
+                if (!node.textContent.trim() && !node.innerHTML.trim()) return;
+                mount.appendChild(node);
+            });
+            if (location.hash) {
+                requestAnimationFrame(() => document.querySelector(location.hash)?.scrollIntoView());
+            }
+        }).catch(error => {
+            document.getElementById('pageTitle').textContent = 'Unable to load guide';
+            mount.innerHTML = `<div class="error">${error.message}</div>`;
+        });
+    </script>
+</body>
+</html>

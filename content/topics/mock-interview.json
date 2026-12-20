@@ -1,0 +1,10 @@
+{
+  "title": "Mock Interview",
+  "sourcePage": "mock-interview.html",
+  "sections": [
+    {
+      "kind": "html",
+      "html": "<div class=\"progress-bar\"><div class=\"progress-fill\" id=\"progressFill\"></div></div>\n\n        <div class=\"filters\" id=\"filters\">\n            <button class=\"filter-btn active\" data-topic=\"all\" onclick=\"setFilter('all')\">All Topics</button>\n            <button class=\"filter-btn\" data-topic=\"lwc\" onclick=\"setFilter('lwc')\">&#x26A1; LWC</button>\n            <button class=\"filter-btn\" data-topic=\"apex\" onclick=\"setFilter('apex')\">&#x2615; Apex</button>\n            <button class=\"filter-btn\" data-topic=\"flow\" onclick=\"setFilter('flow')\">&#x1F504; Flow</button>\n            <button class=\"filter-btn\" data-topic=\"integration\" onclick=\"setFilter('integration')\">&#x1F517; Integration</button>\n        </div>\n\n        <div id=\"questionArea\"></div>\n        <div class=\"results\" id=\"results\"></div>"
+    }
+  ]
+}

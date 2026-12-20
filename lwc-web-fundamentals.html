@@ -19,6 +19,11 @@
         .top-nav > a[href="index.html"] { width: 44px; height: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; color: #fff; border: 1px solid rgba(255,255,255,.25); background: linear-gradient(135deg, #2f81f7, #6d5dfc 55%, #34d3c5); box-shadow: 0 8px 24px rgba(47,129,247,.35), inset 0 1px rgba(255,255,255,.28); }
         .top-nav a:hover { background: #161b22; transform: translateY(-1px); }
         .top-nav > a[href="index.html"]:hover { background: linear-gradient(135deg, #2f81f7, #6d5dfc 55%, #34d3c5); filter: brightness(1.08); transform: translateY(-2px); }
+        .topic-mount { min-width: 0; }
+        .topic-mount .hero { margin-bottom: 24px; }
+        .topic-mount .card { min-width: 0; overflow-wrap: anywhere; }
+        .topic-mount pre, .topic-mount table { max-width: 100%; overflow-x: auto; }
+        .topic-mount .grid { min-width: 0; }
         .jump-links { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 24px; }
         .jump-links a { color: #8b949e; font-weight: 600; text-decoration: none; }
         .jump-links a:hover { text-decoration: underline; color: #58a6ff; }
@@ -37,7 +42,16 @@
         @media (max-width: 640px) {
             .page { padding: 24px 16px 60px; }
             .top-nav a, .jump-links a { flex: 1 1 100%; text-align: center; }
+            .top-nav > a[href="index.html"] {
+                flex: 0 0 44px;
+                width: 44px;
+                align-self: center;
+                margin: 0 auto;
+            }
             .primary-btn { width: 100%; }
+            .topic-mount .card { padding: 18px 16px; }
+            .topic-mount .hero h1 { font-size: 2rem; }
+            .topic-mount .grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -513,10 +527,32 @@ export default class MyComponent extends LightningElement {
             </div>
         </div>
 
+        <div id="topicMount" class="topic-mount"></div>
+
         <div class="nav-links">
             <a href="index.html">← Back to Home</a>
             <a href="lwc.html">Continue to LWC</a>
         </div>
     </div>
+    <script src="topic-content-controller.js"></script>
+    <script>
+        (async function () {
+            if (!window.TopicContentController) return;
+            const page = document.querySelector('.page');
+            const mount = document.getElementById('topicMount');
+            const hero = page.querySelector(':scope > .hero');
+            if (hero) hero.hidden = true;
+            page.querySelectorAll(':scope > .card').forEach(card => card.hidden = true);
+            const navLinks = page.querySelector(':scope > .nav-links');
+            try {
+                const config = await window.TopicContentController.load('content/lwc-web-fundamentals.json');
+                window.TopicContentController.render(config, mount);
+            } catch (error) {
+                if (hero) hero.hidden = false;
+                page.querySelectorAll(':scope > .card').forEach(card => card.hidden = false);
+                console.error(error);
+            }
+        })();
+    </script>
 </body>
 </html>

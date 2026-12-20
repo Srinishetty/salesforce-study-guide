@@ -1,0 +1,10 @@
+{
+  "title": "Senior Developer Interview",
+  "sourcePage": "senior-interview.html",
+  "sections": [
+    {
+      "kind": "html",
+      "html": "<div class=\"progress-bar\"><div class=\"progress-fill\" id=\"progressFill\"></div></div>\n        <div id=\"content\"></div>\n        <div class=\"results\" id=\"results\"></div>"
+    }
+  ]
+}

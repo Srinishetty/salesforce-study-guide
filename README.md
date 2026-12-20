@@ -34,3 +34,18 @@ For example, to add a guide to "Development Guides", add a new object to that me
 ### Scope
 
 This workflow configures the Home page and navigation. The lesson content in pages such as Apex, Flow, LWC, and interview guides is still maintained in its HTML files. A future full no-code CMS would require migrating those lesson pages to structured content and a generic renderer.
+
+## Static topic reader
+
+Guides can be opened through `topic.html?id=TOPIC`. Topic content is stored separately in
+`content/topics/TOPIC.json`, and the reader is responsive and static (no slide or animation
+engine required).
+
+Available topic IDs are: `agentforce`, `apex`, `flow`, `integration`, `lwc`,
+`platform-security`, `sales-cloud`, `service-cloud`, `visualforce`, `interview-prep`,
+`mock-interview`, `senior-interview`, `interview-experience`, and
+`lwc-web-fundamentals`.
+
+To edit a guide, use the **Edit content** button on the topic reader or open its JSON file
+in GitHub's editor. The JSON currently uses `html` sections for migrated guide content;
+structured block kinds can be added over time without changing the reader shell.
