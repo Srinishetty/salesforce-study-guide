@@ -27,8 +27,23 @@
             color:#fff; text-decoration:none; background:linear-gradient(135deg,#2f81f7,#6d5dfc 55%,#34d3c5);
         }
         .topbar-title { min-width:0; font-weight:750; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .topic-switcher { position:relative; margin-left:auto; }
+        .topic-switcher summary {
+            list-style:none; cursor:pointer; min-height:36px; display:flex; align-items:center; gap:8px;
+            border:1px solid var(--border); border-radius:9px; padding:7px 10px; color:var(--text); background:#17243b;
+        }
+        .topic-switcher summary::-webkit-details-marker { display:none; }
+        .topic-switcher summary::after { content:"⌄"; color:var(--muted); }
+        .topic-menu {
+            position:absolute; right:0; top:44px; width:min(320px,calc(100vw - 24px)); max-height:min(70vh,560px);
+            overflow-y:auto; border:1px solid var(--border); border-radius:12px; background:#101c30;
+            box-shadow:0 18px 50px rgba(0,0,0,.42); padding:8px;
+        }
+        .topic-menu a { display:block; padding:9px 10px; border-radius:8px; color:#dceafa; text-decoration:none; font-size:.88rem; }
+        .topic-menu a:hover,.topic-menu a.active { background:rgba(104,183,255,.14); color:#fff; }
+        .topic-menu strong { display:block; color:var(--muted); font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; padding:8px 10px 5px; }
         .edit-btn {
-            margin-left:auto; border:1px solid var(--border); border-radius:9px; padding:8px 10px;
+            border:1px solid var(--border); border-radius:9px; padding:8px 10px;
             color:var(--muted); text-decoration:none; font-size:.82rem; white-space:nowrap;
         }
         main { width:min(1240px,calc(100% - 32px)); margin:0 auto; padding:36px 0 72px; }
@@ -96,8 +111,10 @@
         }
         @media(max-width:640px) {
             .topbar { padding:8px 12px; }
-            .topbar-title { max-width:34vw; font-size:.9rem; }
-            .edit-btn { font-size:.72rem; padding:7px 8px; }
+            .topbar-title { display:none; }
+            .edit-btn { display:none; }
+            .topic-switcher { margin-left:auto; }
+            .topic-switcher summary { max-width:190px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
             main { width:calc(100% - 20px); max-width:none; padding:22px 0 56px; }
             .page-title { font-size:clamp(1.85rem,10vw,2.8rem); margin:0 0 18px; }
             .topic-section { margin-bottom:12px; padding:16px 14px; border-radius:12px; }
@@ -108,8 +125,7 @@
             .topic-section pre { font-size:.76rem; padding:12px; }
         }
         @media(max-width:380px) {
-            .topbar-title { max-width:28vw; }
-            .edit-btn { max-width:88px; overflow:hidden; text-overflow:ellipsis; }
+            .topic-switcher summary { max-width:150px; }
             main { width:calc(100% - 16px); }
             .topic-section { padding:14px 12px; }
         }
@@ -126,6 +142,10 @@
             </svg>
         </a>
         <div class="topbar-title" id="topbarTitle">Salesforce Study Guide</div>
+        <details class="topic-switcher" id="topicSwitcher">
+            <summary id="topicSwitcherLabel">Choose guide</summary>
+            <nav class="topic-menu" id="topicMenu" aria-label="Choose a guide"></nav>
+        </details>
         <a class="edit-btn" id="editTopic" href="#" target="_blank" rel="noopener noreferrer">Edit content</a>
     </header>
     <main>
@@ -153,6 +173,41 @@
         const params = new URLSearchParams(location.search);
         const topic = params.get('id') || 'apex';
         const mount = document.getElementById('content');
+
+        async function renderTopicMenu() {
+            try {
+                const response = await fetch('guide-config.json', { cache: 'no-store' });
+                if (!response.ok) return;
+                const config = await response.json();
+                const menu = document.getElementById('topicMenu');
+                menu.replaceChildren();
+                (config.navigation || []).forEach(group => {
+                    if (group.type === 'link') return;
+                    const heading = document.createElement('strong');
+                    heading.textContent = group.label;
+                    menu.appendChild(heading);
+                    (group.items || []).forEach(item => {
+                        const link = document.createElement('a');
+                        link.href = item.url;
+                        link.textContent = item.label;
+                        if (item.url.includes(`id=${topic}`)) link.classList.add('active');
+                        menu.appendChild(link);
+                    });
+                });
+
+                for (const group of config.navigation || []) {
+                    for (const item of group.items || []) {
+                        if (item.url.includes(`id=${topic}`)) {
+                            document.getElementById('topicSwitcherLabel').textContent = item.label;
+                            return;
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error(error);
+            }
+        }
+        renderTopicMenu();
 
         function safeTopic(value) {
             return allowedTopics.has(value) ? value : null;
