@@ -2,1202 +2,304 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A modern, tabbed Salesforce developer study guide.">
     <title>Salesforce Developer Study Guide</title>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        
         :root {
-            --bg: #0d1117;
-            --bg-card: #161b22;
-            --border: #30363d;
-            --text: #e6edf3;
-            --text-muted: #8b949e;
-            --blue: #58a6ff;
-            --green: #238636;
-            --purple: #bc8cff;
-            --orange: #f0883e;
-            --red: #da3633;
+            --page: #07111f;
+            --surface: #0d1a2d;
+            --surface-2: #111f35;
+            --border: rgba(148, 163, 184, .18);
+            --text: #eef6ff;
+            --muted: #9fb0c5;
+            --blue: #68b7ff;
+            --cyan: #4dd9cb;
+            --purple: #b79cff;
+            --orange: #ffb86b;
         }
-
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
         body {
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-            background: var(--bg);
-            color: var(--text);
+            margin: 0;
             min-height: 100vh;
-            padding: 0;
-            -webkit-tap-highlight-color: transparent;
-            overscroll-behavior-x: none;
-        }
-
-        /* Header */
-        .header {
-            text-align: center;
-            padding: 60px 20px 40px;
-            background: linear-gradient(180deg, #161b22 0%, #0d1117 100%);
-            border-bottom: 1px solid var(--border);
-        }
-        .header h1 {
-            font-size: clamp(1.8em, 5vw, 3em);
-            background: linear-gradient(90deg, #58a6ff, #bc8cff, #f0883e);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            margin-bottom: 12px;
-            font-weight: 700;
-        }
-        .header p {
-            color: var(--text-muted);
-            font-size: clamp(0.9em, 2.5vw, 1.1em);
-            max-width: 600px;
-            margin: 0 auto;
-            line-height: 1.6;
-        }
-        .header .badge-row {
-            margin-top: 16px;
-            display: flex;
-            gap: 8px;
-            justify-content: center;
-            flex-wrap: wrap;
-        }
-        .header .badge-row span {
-            background: #21262d;
-            border: 1px solid var(--border);
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 0.8em;
-            color: var(--text-muted);
-        }
-
-        .question-banner {
-            margin: 28px auto 0;
-            max-width: 760px;
-            border: 1px solid rgba(88,166,255,0.18);
-            background: rgba(9,13,26,0.9);
-            border-radius: 18px;
-            padding: 18px 22px;
-            text-align: left;
-            color: #c9d1d9;
-            box-shadow: 0 18px 40px rgba(0,0,0,0.18);
-        }
-        .question-banner h2 {
-            font-size: 1rem;
-            margin-bottom: 8px;
-            color: #58a6ff;
-        }
-        .question-banner p {
-            margin-bottom: 14px;
-            color: #8b949e;
-            line-height: 1.6;
-        }
-        .study-note {
-            margin-top: 18px;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px 14px;
-            color: #8b949e;
-            font-size: 0.95em;
-            line-height: 1.5;
-            justify-content: center;
-            max-width: 780px;
-            margin-left: auto;
-            margin-right: auto;
-            text-align: center;
-        }
-        .study-note strong {
-            color: #e6edf3;
-            min-width: 100%;
-            font-weight: 600;
-        }
-        .study-note span {
-            background: rgba(88,166,255,0.12);
-            border: 1px solid rgba(88,166,255,0.18);
-            border-radius: 999px;
-            padding: 6px 12px;
-            display: inline-flex;
-        }
-        .quick-start {
-            max-width: 760px;
-            margin: 20px auto 0;
-            padding: 18px 20px;
-            border-radius: 18px;
-            background: rgba(8,12,19,0.95);
-            border: 1px solid rgba(88,166,255,0.15);
-            color: #c9d1d9;
-            display: grid;
-            gap: 14px;
-            text-align: left;
-        }
-        .quick-start strong {
-            display: block;
-            margin-bottom: 8px;
-            color: #e6edf3;
-        }
-        .quick-start ul {
-            display: grid;
-            gap: 10px;
-            padding-left: 20px;
-            list-style: decimal inside;
-            color: rgba(255,255,255,0.9);
-            font-size: 0.95em;
-        }
-        .quick-start li {
-            line-height: 1.6;
-        }
-        .learn-before {
-            max-width: 780px;
-            margin: 24px auto 0;
-            padding: 22px 24px;
-            border-radius: 18px;
-            border: 1px solid rgba(88,166,255,0.18);
-            background: rgba(9,13,26,0.92);
-            box-shadow: 0 18px 36px rgba(0,0,0,0.18);
-            color: #c9d1d9;
-            text-align: left;
-        }
-        .learn-before h2 {
-            margin-bottom: 10px;
-            color: #58a6ff;
-            font-size: 1.05em;
-        }
-        .learn-before p {
-            margin-bottom: 14px;
-            color: #8b949e;
-            line-height: 1.6;
-        }
-        .learn-before ul {
-            display: grid;
-            gap: 10px;
-            padding-left: 18px;
-            list-style: disc;
-            color: #c9d1d9;
-        }
-        .learn-before li {
-            margin-left: 4px;
-            line-height: 1.5;
-        }
-        .question-text {
-            font-size: 1.05em;
-            font-weight: 600;
-            color: #e6edf3;
-            margin-bottom: 14px;
-        }
-        .question-controls {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            align-items: center;
-        }
-        .question-controls button {
-            background: rgba(88,166,255,0.12);
-            border: 1px solid rgba(88,166,255,0.25);
-            color: #c9d1d9;
-            border-radius: 12px;
-            padding: 10px 14px;
-            font-size: 0.92em;
-        }
-        .answer-text {
-            font-size: 0.95em;
-            color: #8b949e;
-            border-top: 1px solid rgba(88,166,255,0.12);
-            padding-top: 12px;
-            margin-top: 10px;
-        }
-        .question-controls button {
-            cursor: pointer;
-            transition: background 0.2s ease, transform 0.2s ease;
-        }
-        .question-controls button:hover {
-            background: rgba(88,166,255,0.18);
-            transform: translateY(-1px);
-        }
-        .question-controls button.active {
-            background: #2ea043;
-            border-color: #2ea043;
-            color: #fff;
-        }
-
-        .hero {
-            max-width: 1080px;
-            margin: 0 auto;
-            padding: 0 20px 28px;
-            display: grid;
-            gap: 26px;
-        }
-        .hero-copy {
-            text-align: center;
-            max-width: 760px;
-            margin: 0 auto;
-        }
-        .hero-copy h1 {
-            font-size: clamp(2.4rem, 5vw, 3.8rem);
-            line-height: 1.02;
-        }
-        .hero-copy p {
-            margin-top: 14px;
-            color: var(--text-muted);
-            font-size: 1.05em;
-            line-height: 1.8;
-        }
-        .hero-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 18px;
-        }
-        .feature-card {
-            background: rgba(255,255,255,0.04);
-            border: 1px solid rgba(255,255,255,0.08);
-            border-radius: 18px;
-            padding: 22px;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            min-height: 170px;
-        }
-        .feature-card h3 {
-            margin: 0;
             color: var(--text);
-            font-size: 1.05em;
+            background:
+                radial-gradient(circle at 15% 10%, rgba(67, 97, 238, .16), transparent 32rem),
+                radial-gradient(circle at 90% 20%, rgba(77, 217, 203, .09), transparent 28rem),
+                var(--page);
+            font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
         }
-        .feature-card p {
-            margin: 0;
-            color: var(--text-muted);
-            line-height: 1.7;
-            flex: 1;
-        }
-        .feature-card span {
-            color: var(--text-secondary);
-            font-size: 0.9em;
-        }
-
-        .page-sections {
-            max-width: 1080px;
-            margin: 0 auto;
-            padding: 0 20px 60px;
-            display: grid;
-            gap: 42px;
-        }
-        .catalog-tools {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) auto;
-            align-items: center;
-            gap: 12px 18px;
-            padding-bottom: 18px;
-            border-bottom: 1px solid rgba(255,255,255,0.08);
-        }
-        .catalog-search {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            min-width: 0;
-            padding: 0 12px;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            background: rgba(255,255,255,0.04);
-            color: var(--text-muted);
-        }
-        .catalog-search:focus-within { border-color: var(--blue); }
-        .catalog-search input {
-            width: 100%;
-            min-width: 0;
-            padding: 13px 0;
-            border: 0;
-            outline: 0;
-            background: transparent;
-            color: var(--text);
-            font: inherit;
-        }
-        .catalog-search input::placeholder { color: var(--text-muted); }
-        .catalog-search button {
-            width: 30px;
-            height: 30px;
-            border: 0;
-            border-radius: 6px;
-            background: transparent;
-            color: var(--text-muted);
-            cursor: pointer;
-            font-size: 1.25rem;
-        }
-        .catalog-search button:hover { background: rgba(255,255,255,0.08); color: var(--text); }
-        .catalog-status {
-            margin: 0;
-            color: var(--text-muted);
-            font-size: 0.9rem;
-            white-space: nowrap;
-        }
-        .study-plan {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 12px;
-            padding: 16px;
-            border: 1px solid rgba(88,166,255,0.22);
-            border-radius: 14px;
-            background: rgba(88,166,255,0.06);
-        }
-        .study-plan h2 {
-            grid-column: 1 / -1;
-            margin: 0 0 2px;
-            font-size: 1.05rem;
-        }
-        .study-plan a {
-            display: grid;
-            gap: 5px;
-            min-height: 92px;
-            align-content: center;
-            padding: 12px 14px;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            background: var(--bg-card);
-            color: var(--text);
-            text-decoration: none;
-        }
-        .study-plan a:hover { border-color: var(--blue); transform: translateY(-1px); }
-        .study-plan strong { color: var(--blue); font-size: 0.95rem; }
-        .study-plan span { color: var(--text-muted); font-size: 0.82rem; line-height: 1.45; }
-        .roadmap-overview {
-            display: grid;
-            grid-template-columns: repeat(5, minmax(0, 1fr));
-            border-top: 1px solid var(--border);
-            border-bottom: 1px solid var(--border);
-        }
-        .roadmap-overview a {
-            display: grid;
-            grid-template-columns: auto 1fr;
-            align-content: center;
-            gap: 3px 10px;
-            min-width: 0;
-            padding: 15px 12px;
-            border-right: 1px solid var(--border);
-            color: var(--text);
-            text-decoration: none;
-        }
-        .roadmap-overview a:last-child { border-right: 0; }
-        .roadmap-overview a[hidden] { display: none; }
-        .roadmap-overview a:hover { background: rgba(255,255,255,0.04); }
-        .roadmap-overview a:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
-        .roadmap-overview .step-number {
-            grid-row: span 2;
-            align-self: center;
-            color: var(--blue);
-            font-size: 0.9rem;
-            font-weight: 700;
-        }
-        .roadmap-overview strong { font-size: 0.92rem; }
-        .roadmap-overview small { color: var(--text-muted); line-height: 1.35; }
-        .no-topics {
-            margin: 0;
-            padding: 24px;
-            border: 1px dashed var(--border);
-            border-radius: 10px;
-            color: var(--text-muted);
-            text-align: center;
-        }
-        .page-section[hidden], .topic-card[hidden], .no-topics[hidden] { display: none; }
-        body.light .catalog-search { background: rgba(31,35,40,0.03); }
-        body.light .catalog-tools { border-bottom-color: rgba(31,35,40,0.12); }
-        .page-section {
-            display: grid;
-            gap: 18px;
-        }
-        .page-section.phase-section {
-            position: relative;
-            margin-left: 17px;
-            padding-left: 28px;
-            border-left: 1px solid var(--border);
-        }
-        .phase-section::before {
-            content: attr(data-step);
-            position: absolute;
+        button, input { font: inherit; }
+        a { color: inherit; }
+        .shell { width: min(1180px, calc(100% - 32px)); margin: 0 auto; }
+        .topbar {
+            position: sticky;
             top: 0;
-            left: -18px;
+            z-index: 20;
+            border-bottom: 1px solid var(--border);
+            background: rgba(7, 17, 31, .88);
+            backdrop-filter: blur(18px);
+        }
+        .topbar-inner {
+            min-height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+        }
+        .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; font-weight: 750; }
+        .brand-mark {
             width: 36px;
             height: 36px;
             display: grid;
             place-items: center;
-            border: 1px solid var(--blue);
-            border-radius: 50%;
-            background: var(--bg);
-            color: var(--blue);
-            font-size: 0.78rem;
-            font-weight: 700;
+            border-radius: 11px;
+            background: linear-gradient(135deg, #3f8cff, #65dfd1);
+            color: #06111f;
+            font-size: 20px;
         }
-        .phase-kicker {
-            display: block;
-            margin-bottom: 6px;
-            color: var(--blue);
-            font-size: 0.75rem;
-            font-weight: 700;
-        }
-        .section-header {
+        .tabs {
             display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: flex-end;
-            gap: 16px;
-            border-bottom: 1px solid rgba(255,255,255,0.08);
-            padding-bottom: 16px;
-        }
-        .section-header h2 {
-            font-size: 1.6em;
-            margin: 0;
-        }
-        .section-header p {
-            margin: 0;
-            color: var(--text-muted);
-            max-width: 680px;
-            line-height: 1.7;
-        }
-        .section-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 20px;
-        }
-        .topic-card {
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 24px;
-            text-decoration: none;
-            color: var(--text);
-            transition: all 0.3s ease;
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-            position: relative;
-            overflow: hidden;
-        }
-        .topic-card .meta {
-            display: flex;
-            gap: 10px;
-            margin-top: auto;
-            flex-wrap: wrap;
-        }
-        .topic-card .meta span {
-            display: inline-flex;
             align-items: center;
             gap: 4px;
-            background: rgba(255,255,255,0.06);
-            padding: 6px 10px;
-            border-radius: 999px;
-            font-size: 0.82em;
-            color: var(--text-secondary);
+            overflow-x: auto;
+            scrollbar-width: none;
         }
-        .topic-card .actions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-top: 10px;
-        }
-        .topic-card .action-btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            padding: 10px 16px;
-            border-radius: 12px;
-            text-decoration: none;
-            font-weight: 600;
-            transition: transform 0.2s ease, background 0.2s ease;
-        }
-        .topic-card .action-btn:hover {
-            transform: translateY(-1px);
-        }
-        .topic-card .action-btn.primary {
-            background: #2ea043;
-            color: #fff;
-        }
-        .topic-card .action-btn.secondary {
-            background: rgba(88,166,255,0.12);
-            border: 1px solid rgba(88,166,255,0.25);
-            color: #c9d1d9;
-        }
-        .topic-card .action-btn.secondary:hover {
-            background: rgba(88,166,255,0.18);
-        }
-        .topic-card.coming-soon {
-            opacity: 0.84;
-            cursor: default;
-        }
-        .topic-card.coming-soon .meta span {
-            background: rgba(248, 136, 62, 0.12);
-        }
-        .topic-card::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0;
-            height: 3px;
-            background: var(--card-accent);
-            opacity: 0;
-            transition: opacity 0.3s;
-        }
-        .topic-card:hover {
-            border-color: var(--card-accent);
-            transform: translateY(-4px);
-            box-shadow: 0 12px 40px rgba(0,0,0,0.4);
-        }
-        .topic-card:hover::before { opacity: 1; }
-        .topic-card:active { transform: scale(0.97); }
-
-        .topic-card .icon {
-            font-size: 2.2em;
-            width: 56px; height: 56px;
-            display: flex; align-items: center; justify-content: center;
-            background: #21262d;
-            border-radius: 12px;
-        }
-        .topic-card h2 {
-            font-size: 1.25em;
-            font-weight: 600;
-            color: var(--text);
-        }
-        .topic-card p {
-            font-size: 0.9em;
-            color: var(--text-muted);
-            line-height: 1.5;
-        }
-        .topic-card .meta {
-            display: flex;
-            gap: 12px;
-            margin-top: auto;
-            padding-top: 8px;
-            font-size: 0.8em;
-            color: var(--text-muted);
-        }
-        .topic-card .meta span {
-            display: flex; align-items: center; gap: 4px;
-        }
-        .topic-card.interview-group .interview-subcards {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 12px;
-            margin-top: 18px;
-        }
-        .sub-topic-card {
-            display: block;
-            padding: 16px;
-            border: 1px solid rgba(255,255,255,0.08);
-            border-radius: 14px;
-            background: rgba(255,255,255,0.04);
-            text-decoration: none;
-            color: inherit;
-            transition: background 0.2s ease, transform 0.2s ease;
-        }
-        .sub-topic-card:hover {
-            background: rgba(255,255,255,0.08);
-            transform: translateY(-2px);
-        }
-        .sub-topic-card h3 {
-            margin-bottom: 8px;
-            font-size: 1em;
-        }
-        .sub-topic-card p {
-            margin: 0;
-            color: var(--text-muted);
-            font-size: 0.9em;
-            line-height: 1.5;
-        }
-
-        /* Theme toggle */
-        .theme-toggle {
-            position: fixed;
-            top: 16px; right: 16px;
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            color: var(--text);
-            width: 44px; height: 44px;
-            border-radius: 10px;
+        .tabs::-webkit-scrollbar { display: none; }
+        .tab {
+            border: 0;
+            border-radius: 9px;
+            background: transparent;
+            color: var(--muted);
+            padding: 9px 12px;
             cursor: pointer;
-            font-size: 20px;
-            display: flex; align-items: center; justify-content: center;
-            transition: all 0.2s;
-            z-index: 100;
+            white-space: nowrap;
+            transition: .2s ease;
         }
-        .theme-toggle:hover { border-color: var(--blue); }
-
-        /* Light theme */
-        body.light {
-            --bg: #ffffff;
-            --bg-card: #f6f8fa;
-            --border: #d1d9e0;
-            --text: #1f2328;
-            --text-muted: #6e7781;
-            --blue: #0550ae;
-            --green: #1a7f37;
-            --purple: #6639ba;
-            --orange: #953800;
+        .tab:hover { color: var(--text); background: rgba(255,255,255,.05); }
+        .tab.active { color: #fff; background: rgba(104,183,255,.14); box-shadow: inset 0 0 0 1px rgba(104,183,255,.22); }
+        main { padding: 54px 0 72px; }
+        .panel { display: none; animation: appear .28s ease; }
+        .panel.active { display: block; }
+        @keyframes appear { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+        .hero { max-width: 780px; margin-bottom: 34px; }
+        .eyebrow {
+            color: var(--cyan);
+            font-size: .78rem;
+            font-weight: 800;
+            letter-spacing: .16em;
+            text-transform: uppercase;
         }
-        body.light .header { background: linear-gradient(180deg, #f6f8fa 0%, #ffffff 100%); }
-        body.light .topic-card .icon { background: #eaeef2; }
-        body.light .header .badge-row span { background: #eaeef2; border-color: #d1d9e0; }
-        body.light .topic-card:hover { box-shadow: 0 12px 40px rgba(0,0,0,0.1); }
-
-        /* Footer */
-        .footer {
-            text-align: center;
-            padding: 30px 20px;
-            color: var(--text-muted);
-            font-size: 0.85em;
-            border-top: 1px solid var(--border);
+        h1 { margin: 12px 0 14px; font-size: clamp(2.35rem, 6vw, 4.8rem); line-height: .98; letter-spacing: -.045em; }
+        .hero p, .section-heading p { color: var(--muted); line-height: 1.75; font-size: 1.05rem; }
+        .guide-tools { display: flex; gap: 12px; margin: 26px 0 18px; }
+        .search {
+            width: min(560px, 100%);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: rgba(13,26,45,.82);
+            color: var(--text);
+            padding: 13px 15px;
+            outline: none;
         }
-        .footer a { color: var(--blue); text-decoration: none; }
-        .footer a:hover { text-decoration: underline; }
-
-        /* Mobile */
-        @media (max-width: 600px) {
-            .header { padding: 40px 16px 30px; }
-            .catalog-tools { grid-template-columns: 1fr; gap: 8px; }
-            .catalog-status { padding-left: 2px; }
-            .roadmap-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-            .roadmap-overview a:nth-child(2n) { border-right: 0; }
-            .roadmap-overview a:last-child { border-top: 1px solid var(--border); }
-            .study-plan { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-            .page-section.phase-section { margin-left: 10px; padding-left: 22px; }
-            .topics { padding: 24px 16px 40px; gap: 14px; grid-template-columns: 1fr; }
-            .topic-card { padding: 22px 20px; flex-direction: row; align-items: center; gap: 16px; }
-            .topic-card .icon { font-size: 1.6em; width: 48px; height: 48px; min-width: 48px; border-radius: 10px; }
-            .topic-card h2 { font-size: 1.1em; }
-            .topic-card p { display: none; }
-            .topic-card .meta { padding-top: 4px; }
+        .search:focus { border-color: rgba(104,183,255,.65); box-shadow: 0 0 0 3px rgba(104,183,255,.1); }
+        .guide-grid, .topic-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+        .guide-link, .topic-card {
+            position: relative;
+            display: block;
+            text-decoration: none;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: linear-gradient(145deg, rgba(17,31,53,.96), rgba(13,26,45,.96));
+            padding: 22px;
+            min-height: 138px;
+            transition: transform .2s ease, border-color .2s ease, background .2s ease;
+            overflow: hidden;
+        }
+        .guide-link:hover, .topic-card:hover { transform: translateY(-4px); border-color: rgba(104,183,255,.48); background: linear-gradient(145deg, rgba(20,39,68,.98), rgba(13,26,45,.98)); }
+        .guide-link::after, .topic-card::after { content: "↗"; position: absolute; right: 18px; top: 17px; color: var(--muted); }
+        .guide-link strong, .topic-card h2 { display: block; margin: 0 32px 8px 0; font-size: 1.05rem; }
+        .guide-link span, .topic-card p { color: var(--muted); line-height: 1.55; font-size: .91rem; }
+        .guide-link[hidden], .topic-card[hidden] { display: none; }
+        .section-heading { display: grid; grid-template-columns: 1fr minmax(280px, 520px); gap: 32px; align-items: end; margin-bottom: 28px; }
+        .section-heading h2 { margin: 8px 0 0; font-size: clamp(2rem, 5vw, 3.5rem); letter-spacing: -.035em; }
+        .topic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .topic-card { min-height: 170px; }
+        .topic-card h2 { font-size: 1.25rem; }
+        .topic-card p { margin: 0; }
+        .meta { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+        .meta span { color: #bcd3eb; border: 1px solid var(--border); border-radius: 999px; padding: 5px 8px; font-size: .72rem; }
+        .empty { display: none; color: var(--muted); padding: 20px 0; }
+        .footer { border-top: 1px solid var(--border); color: var(--muted); padding: 24px 0; font-size: .88rem; }
+        @media (max-width: 900px) {
+            .topbar-inner { align-items: flex-start; flex-direction: column; gap: 8px; padding: 12px 0; }
+            .tabs { width: 100%; }
+            main { padding-top: 38px; }
+            .guide-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .section-heading { grid-template-columns: 1fr; gap: 8px; }
+        }
+        @media (max-width: 620px) {
+            .shell { width: min(100% - 24px, 1180px); }
+            .brand-text { font-size: .92rem; }
+            .tab { padding: 8px 10px; }
+            .guide-grid, .topic-grid { grid-template-columns: 1fr; }
+            .guide-link, .topic-card { min-height: 120px; }
         }
     </style>
 </head>
 <body>
-    <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()" aria-label="Toggle theme">&#x2600;&#xFE0F;</button>
-
-    <header class="header">
-        <div class="hero">
-            <div class="hero-copy">
-                <h1>&#x26A1; Salesforce Developer Study Guide</h1>
-                <p>Fast, organized learning for Salesforce developers: start with the cloud, build core developer skills, and prepare for interviews.</p>
-            </div>
-        </div>
-
-        <div class="badge-row">
-            <span>5 learning phases</span>
-            <span>Platform to practice</span>
-            <span>Salesforce Trailhead</span>
-            <span>Searchable lessons</span>
+    <header class="topbar">
+        <div class="shell topbar-inner">
+            <a class="brand" href="#home" data-tab="home">
+                <span class="brand-mark">⚡</span>
+                <span class="brand-text">Salesforce Study Guide</span>
+            </a>
+            <nav class="tabs" aria-label="Study topics">
+                <button class="tab active" type="button" data-tab="home">Home</button>
+                <button class="tab" type="button" data-tab="platform">Platform</button>
+                <button class="tab" type="button" data-tab="clouds">Clouds</button>
+                <button class="tab" type="button" data-tab="build">Build</button>
+                <button class="tab" type="button" data-tab="integrations">Integrations</button>
+                <button class="tab" type="button" data-tab="interviews">Interview</button>
+            </nav>
         </div>
     </header>
 
-    <main class="page-sections">
-        <div class="catalog-tools">
-            <label class="catalog-search">
-                <span aria-hidden="true">&#x1F50E;</span>
-                <input id="topicSearch" type="search" placeholder="Search topics, skills, or concepts" autocomplete="off" aria-label="Search study topics">
-                <button id="clearTopicSearch" type="button" aria-label="Clear search" title="Clear search" hidden>&times;</button>
-            </label>
-            <p class="catalog-status" id="topicSearchStatus" aria-live="polite"></p>
-        </div>
-        <p class="no-topics" id="noTopicsMessage" hidden>No topics match that search. Try another skill or concept.</p>
-        <nav class="study-plan" aria-label="Recommended study path">
-            <h2>Recommended order</h2>
-            <a href="platform-security.html"><strong>1. Platform first</strong><span>Understand objects, relationships, security, and save order.</span></a>
-            <a href="apex.html"><strong>2. Build server logic</strong><span>Learn Apex, SOQL, triggers, limits, and testing.</span></a>
-            <a href="lwc.html"><strong>3. Learn the UI</strong><span>Study JavaScript fundamentals, then components and data flow.</span></a>
-            <a href="mock-interview.html"><strong>4. Practice daily</strong><span>Answer questions aloud and explain why a design works.</span></a>
-        </nav>
-        <nav class="roadmap-overview" aria-label="Salesforce learning roadmap">
-            <a href="#phase-platform"><span class="step-number">01</span><strong>Platform</strong><small>Data &amp; security</small></a>
-            <a href="#phase-clouds"><span class="step-number">02</span><strong>Business</strong><small>Sales &amp; service</small></a>
-            <a href="#phase-development"><span class="step-number">03</span><strong>Build</strong><small>Apex, Flow, LWC</small></a>
-            <a href="#phase-integration"><span class="step-number">04</span><strong>Connect</strong><small>APIs &amp; legacy</small></a>
-            <a href="#phase-interviews"><span class="step-number">05</span><strong>Practice</strong><small>Interview prep</small></a>
-        </nav>
-
-        <section class="page-section phase-section" id="phase-platform" data-step="01" aria-labelledby="phase-platform-title">
-            <div class="section-header">
-                <div>
-                    <span class="phase-kicker">PHASE 01 / START HERE</span>
-                    <h2 id="phase-platform-title">Platform Foundations</h2>
-                    <p>Learn how Salesforce models data, controls access, and processes record changes before building on the platform. For guided introductions, use <a href="https://www.apexhours.com/salesforce-admin-training-free/" target="_blank" rel="noopener noreferrer">Salesforce Admin Training (Free)</a>, <a href="https://www.apexhours.com/salesforce-service-cloud-training/" target="_blank" rel="noopener noreferrer">Salesforce Service Cloud Training</a>, or <a href="https://trailhead.salesforce.com/" target="_blank" rel="noopener noreferrer">Salesforce Trailhead</a>.</p>
-                </div>
+    <main class="shell">
+        <section class="panel active" id="home" aria-labelledby="home-title">
+            <div class="hero">
+                <span class="eyebrow">Salesforce developer learning hub</span>
+                <h1 id="home-title">Learn. Build. Interview.</h1>
+                <p>Choose a guide below or use the topic tabs to browse a focused learning path.</p>
             </div>
-            <div class="section-grid">
-                <a href="platform-security.html" class="topic-card" style="--card-accent: #38bdf8;">
-                    <div class="icon">&#x1F6E1;&#xFE0F;</div>
-                    <div>
-                        <h2>Platform &amp; Security Fundamentals</h2>
-                        <p>Cover standard and custom objects, field and Apex data types, lookup, master-detail, many-to-many, self, hierarchical and external relationships, Custom Settings, Schema, record IDs, sharing, permissions, and order of execution.</p>
-                        <div class="meta">
-                            <span>Start here</span>
-                            <span>20 slides</span>
-                        </div>
-                    </div>
-                </a>
+            <div class="guide-tools">
+                <input class="search" id="guideSearch" type="search" placeholder="Search guides" aria-label="Search guides">
+            </div>
+            <div class="guide-grid" id="guideGrid">
+                <a class="guide-link" href="platform-security.html" data-search="platform security fundamentals objects relationships sharing permissions"><strong>Platform &amp; Security</strong><span>Objects, relationships, sharing, permissions, and execution.</span></a>
+                <a class="guide-link" href="sales-cloud.html" data-search="sales cloud revenue opportunities leads forecasting"><strong>Sales Cloud</strong><span>Opportunities, leads, products, forecasting, and sales process.</span></a>
+                <a class="guide-link" href="service-cloud.html" data-search="service cloud cases knowledge omni channel routing"><strong>Service Cloud</strong><span>Cases, console, knowledge, routing, and support operations.</span></a>
+                <a class="guide-link" href="apex.html" data-search="apex soql dml triggers governor limits async testing"><strong>Apex &amp; SOQL</strong><span>Server-side logic, queries, triggers, limits, and testing.</span></a>
+                <a class="guide-link" href="flow.html" data-search="salesforce flow automation screen record triggered subflow"><strong>Salesforce Flow</strong><span>Declarative automation and guided experiences.</span></a>
+                <a class="guide-link" href="lwc.html" data-search="lwc lightning web components javascript html css"><strong>Lightning Web Components</strong><span>Modern Salesforce UI development.</span></a>
+                <a class="guide-link" href="lwc-web-fundamentals.html" data-search="javascript web fundamentals html css"><strong>Web Fundamentals</strong><span>JavaScript, HTML, CSS, and browser concepts.</span></a>
+                <a class="guide-link" href="agentforce.html" data-search="agentforce ai topics actions grounding trust"><strong>Agentforce</strong><span>Agents, topics, actions, grounding, and trust controls.</span></a>
+                <a class="guide-link" href="integration.html" data-search="integration rest soap api platform events pub sub named credentials"><strong>Integration</strong><span>APIs, events, callouts, credentials, and external systems.</span></a>
+                <a class="guide-link" href="visualforce.html" data-search="visualforce legacy controller view state migration"><strong>Visualforce</strong><span>Legacy page architecture and maintenance.</span></a>
+                <a class="guide-link" href="interview-prep.html" data-search="interview prep questions answer frameworks"><strong>Interview Prep</strong><span>Choose a complete interview practice path.</span></a>
+                <a class="guide-link" href="mock-interview.html" data-search="mock interview salesforce developer questions"><strong>Mock Interview</strong><span>Developer questions with guided explanations.</span></a>
+                <a class="guide-link" href="senior-interview.html" data-search="senior interview architecture security integration leadership"><strong>Senior Scenarios</strong><span>Architecture, security, integration, and leadership.</span></a>
+                <a class="guide-link" href="interview-experience.html#senior-cheat-sheet" data-search="senior cheat sheet interview review"><strong>Senior Cheat Sheet</strong><span>Quick review for experienced Salesforce developers.</span></a>
+                <a class="guide-link" href="interview-experience.html#tcs-experience" data-search="tcs interview experience company questions"><strong>TCS Experience</strong><span>Company-specific interview notes and questions.</span></a>
+                <a class="guide-link" href="interview-experience.html#capgemini-experience" data-search="capgemini l1 interview experience questions"><strong>Capgemini L1 Experience</strong><span>Fundamentals and scenario interview questions.</span></a>
+            </div>
+            <p class="empty" id="guideEmpty">No guides match your search.</p>
+        </section>
+
+        <section class="panel" id="platform" aria-labelledby="platform-title">
+            <div class="section-heading">
+                <div><span class="eyebrow">Phase 01 · Start here</span><h2 id="platform-title">Platform Foundations</h2></div>
+                <p>Learn how Salesforce models data, controls access, and processes changes before building on the platform.</p>
+            </div>
+            <div class="topic-grid">
+                <a class="topic-card" href="platform-security.html"><h2>Platform &amp; Security Fundamentals</h2><p>Objects, fields, relationships, sharing, permissions, Schema, and order of execution.</p><div class="meta"><span>Start here</span><span>20 slides</span></div></a>
             </div>
         </section>
 
-        <section class="page-section phase-section" id="phase-clouds" data-step="02" aria-labelledby="phase-clouds-title">
-            <div class="section-header">
-                <div>
-                    <span class="phase-kicker">PHASE 02 / BUSINESS CONTEXT</span>
-                    <h2 id="phase-clouds-title">Understand the Business Clouds</h2>
-                    <p>See how Salesforce records support sales and customer service processes before choosing what to automate or extend.</p>
-                </div>
+        <section class="panel" id="clouds" aria-labelledby="clouds-title">
+            <div class="section-heading">
+                <div><span class="eyebrow">Phase 02 · Business context</span><h2 id="clouds-title">Sales &amp; Service Clouds</h2></div>
+                <p>Understand the business processes Salesforce supports before choosing what to automate or extend.</p>
             </div>
-            <div class="section-grid">
-                <a href="sales-cloud.html" class="topic-card" style="--card-accent: #22c55e;">
-                    <div class="icon">&#x1F4B8;</div>
-                    <div>
-                        <h2>Sales Cloud</h2>
-                        <p>Learn opportunity management, product pricing, lead conversion, and revenue forecasting.</p>
-                        <div class="meta">
-                            <span>Sales process</span>
-                            <span>Revenue</span>
-                        </div>
-                    </div>
-                </a>
-                <a href="service-cloud.html" class="topic-card" style="--card-accent: #38bdf8;">
-                    <div class="icon">&#x1F527;</div>
-                    <div>
-                        <h2>Service Cloud</h2>
-                        <p>Learn case lifecycle, support console, knowledge management, and Omni-Channel routing.</p>
-                        <div class="meta">
-                            <span>Service process</span>
-                            <span>Agent tools</span>
-                        </div>
-                    </div>
-                </a>
+            <div class="topic-grid">
+                <a class="topic-card" href="sales-cloud.html"><h2>Sales Cloud</h2><p>Opportunity management, products, leads, conversion, pricing, and forecasting.</p><div class="meta"><span>Sales process</span><span>Revenue</span></div></a>
+                <a class="topic-card" href="service-cloud.html"><h2>Service Cloud</h2><p>Cases, support console, knowledge, service operations, and Omni-Channel routing.</p><div class="meta"><span>Service process</span><span>Agent tools</span></div></a>
             </div>
         </section>
 
-        <section class="page-section phase-section" id="phase-development" data-step="03" aria-labelledby="phase-development-title">
-            <div class="section-header">
-                <div>
-                    <span class="phase-kicker">PHASE 03 / BUILD</span>
-                    <h2 id="phase-development-title">Build with Apex, Flow, LWC &amp; Agentforce</h2>
-                    <p>Move from server-side logic and automation into browser development and trusted AI agents.</p>
-                </div>
+        <section class="panel" id="build" aria-labelledby="build-title">
+            <div class="section-heading">
+                <div><span class="eyebrow">Phase 03 · Build</span><h2 id="build-title">Apex, Automation &amp; UI</h2></div>
+                <p>Move from server-side logic and declarative automation into modern Salesforce interfaces and trusted AI agents.</p>
             </div>
-            <div class="section-grid">
-                <a href="apex.html" class="topic-card" style="--card-accent: #f0883e;">
-                    <div class="icon">&#x2615;</div>
-                    <div>
-                        <h2>Apex &amp; SOQL</h2>
-                        <p>Learn classes, queries, DML, triggers, governor limits, asynchronous Apex, and testing.</p>
-                        <div class="meta">
-                            <span>Server-side logic</span>
-                            <span>14 slides</span>
-                        </div>
-                    </div>
-                </a>
-                <a href="flow.html" class="topic-card" style="--card-accent: #bc8cff;">
-                    <div class="icon">&#x1F504;</div>
-                    <div>
-                        <h2>Salesforce Flow</h2>
-                        <p>Screen Flows, Record-Triggered Flows, Subflows, Decision Elements, and best practices.</p>
-                        <div class="meta">
-                            <span>Automation</span>
-                            <span>Declarative</span>
-                        </div>
-                    </div>
-                </a>
-                <a href="agentforce.html" class="topic-card" style="--card-accent: #d2a8ff;">
-                    <div class="icon">&#x2726;</div>
-                    <div>
-                        <h2>Agentforce</h2>
-                        <p>Study agent architecture, topics, actions, grounding, trust controls, testing, and implementation lifecycle.</p>
-                        <div class="meta">
-                            <span>AI automation</span>
-                            <span>22 slides</span>
-                        </div>
-                    </div>
-                </a>
-                <a href="lwc.html" class="topic-card" style="--card-accent: #58a6ff;">
-                    <div class="icon">&#x26A1;</div>
-                    <div>
-                        <h2>Lightning Web Components</h2>
-                        <p>Start with integrated JavaScript, HTML, CSS, and LWC foundations, then progress through component architecture, data, communication, security, and advanced patterns.</p>
-                        <div class="meta">
-                            <span>Complete beginner-to-advanced path</span>
-                            <span>Beginner to advanced</span>
-                        </div>
-                    </div>
-                </a>
+            <div class="topic-grid">
+                <a class="topic-card" href="apex.html"><h2>Apex &amp; SOQL</h2><p>Classes, queries, DML, triggers, governor limits, asynchronous Apex, and testing.</p><div class="meta"><span>Server-side logic</span><span>17 slides</span></div></a>
+                <a class="topic-card" href="flow.html"><h2>Salesforce Flow</h2><p>Screen Flows, Record-Triggered Flows, subflows, decisions, and best practices.</p><div class="meta"><span>Automation</span><span>Declarative</span></div></a>
+                <a class="topic-card" href="lwc.html"><h2>Lightning Web Components</h2><p>JavaScript, HTML, CSS, component architecture, data, communication, and security.</p><div class="meta"><span>Modern UI</span><span>Beginner to advanced</span></div></a>
+                <a class="topic-card" href="lwc-web-fundamentals.html"><h2>Web Fundamentals</h2><p>Browser concepts and JavaScript foundations to prepare for LWC development.</p><div class="meta"><span>Foundations</span><span>Prerequisite</span></div></a>
+                <a class="topic-card" href="agentforce.html"><h2>Agentforce</h2><p>Agent architecture, topics, actions, grounding, trust controls, testing, and lifecycle.</p><div class="meta"><span>AI automation</span><span>22 slides</span></div></a>
             </div>
         </section>
 
-        <section class="page-section phase-section" id="phase-integration" data-step="04" aria-labelledby="phase-integration-title">
-            <div class="section-header">
-                <div>
-                    <span class="phase-kicker">PHASE 04 / CONNECT &amp; MAINTAIN</span>
-                    <h2 id="phase-integration-title">Integrations &amp; Legacy Development</h2>
-                    <p>Connect Salesforce to external systems, then learn Visualforce when maintaining existing implementations.</p>
-                </div>
+        <section class="panel" id="integrations" aria-labelledby="integrations-title">
+            <div class="section-heading">
+                <div><span class="eyebrow">Phase 04 · Connect &amp; maintain</span><h2 id="integrations-title">Integrations &amp; Legacy</h2></div>
+                <p>Connect Salesforce to external systems and review patterns used in existing implementations.</p>
             </div>
-            <div class="section-grid">
-                <a href="integration.html" class="topic-card" style="--card-accent: #da3633;">
-                    <div class="icon">&#x1F517;</div>
-                    <div>
-                        <h2>Integration</h2>
-                        <p>Explore REST and SOAP APIs, Platform Events, Pub/Sub API, Named Credentials, and callout patterns.</p>
-                        <div class="meta">
-                            <span>External systems</span>
-                            <span>8 slides</span>
-                        </div>
-                    </div>
-                </a>
-                <a href="visualforce.html" class="topic-card" style="--card-accent: #7ee787;">
-                    <div class="icon">&#x1F4C4;</div>
-                    <div>
-                        <h2>Visualforce</h2>
-                        <p>Study page architecture, controllers, view state, security, and migration strategies for legacy pages.</p>
-                        <div class="meta">
-                            <span>Legacy maintenance</span>
-                            <span>Optional</span>
-                        </div>
-                    </div>
-                </a>
+            <div class="topic-grid">
+                <a class="topic-card" href="integration.html"><h2>Integration</h2><p>REST and SOAP APIs, events, Pub/Sub API, Named Credentials, and callout patterns.</p><div class="meta"><span>External systems</span><span>8 slides</span></div></a>
+                <a class="topic-card" href="visualforce.html"><h2>Visualforce</h2><p>Page architecture, controllers, view state, security, and migration strategies.</p><div class="meta"><span>Legacy maintenance</span><span>Optional</span></div></a>
             </div>
         </section>
 
-        <section class="page-section phase-section" id="phase-interviews" data-step="05" aria-labelledby="phase-interviews-title">
-            <div class="section-header">
-                <div>
-                    <span class="phase-kicker">PHASE 05 / APPLY &amp; PRACTICE</span>
-                    <h2 id="phase-interviews-title">Interview Preparation</h2>
-                    <p>Use the hub to choose a practice path after completing the technical foundations.</p>
-                </div>
+        <section class="panel" id="interviews" aria-labelledby="interviews-title">
+            <div class="section-heading">
+                <div><span class="eyebrow">Phase 05 · Apply &amp; practice</span><h2 id="interviews-title">Interview Preparation</h2></div>
+                <p>Choose a practice path after building the technical foundations.</p>
             </div>
-            <div class="section-grid">
-                <a href="interview-prep.html" class="topic-card" style="--card-accent: #f0883e;">
-                    <div class="icon">&#x1F3A4;</div>
-                    <div>
-                        <h2>Interview Prep Hub</h2>
-                        <p>Choose mock questions, senior scenarios, answer frameworks, or TCS-specific interview experience.</p>
-                        <div class="meta">
-                            <span>Practice paths</span>
-                            <span>Start here</span>
-                        </div>
-                    </div>
-                </a>
-                <a href="mock-interview.html" class="topic-card" style="--card-accent: #22c55e;">
-                    <div class="icon">&#x1F4AC;</div>
-                    <div>
-                        <h2>Mock Interview</h2>
-                        <p>Drill Salesforce developer questions with guided explanations and practical examples.</p>
-                        <div class="meta"><span>Core Q&amp;A</span><span>Self practice</span></div>
-                    </div>
-                </a>
-                <a href="senior-interview.html" class="topic-card" style="--card-accent: #bc8cff;">
-                    <div class="icon">&#x1F9ED;</div>
-                    <div>
-                        <h2>Senior Scenarios</h2>
-                        <p>Practice architecture, security, integration, and leadership scenarios for experienced developers.</p>
-                        <div class="meta"><span>Advanced</span><span>Scenario-based</span></div>
-                    </div>
-                </a>
-                <a href="interview-experience.html#senior-cheat-sheet" class="topic-card" style="--card-accent: #d2a8ff;">
-                    <div class="icon">&#x1F4CB;</div>
-                    <div>
-                        <h2>Senior Salesforce Cheat Sheet</h2>
-                        <p>Review data modeling, security, automation, execution order, Apex, integrations, DevOps, reporting, and recruiter guidance.</p>
-                        <div class="meta"><span>4+ years</span><span>Quick review</span></div>
-                    </div>
-                </a>
-                <a href="interview-experience.html#tcs-experience" class="topic-card" style="--card-accent: #38bdf8;">
-                    <div class="icon">&#x1F4CB;</div>
-                    <div>
-                        <h2>TCS Interview Experience</h2>
-                        <p>Review company-specific questions and experience notes as a final targeted practice step.</p>
-                        <div class="meta"><span>Company-specific</span><span>Optional</span></div>
-                    </div>
-                </a>
-                <a href="interview-experience.html#capgemini-experience" class="topic-card" style="--card-accent: #3b82f6;">
-                    <div class="icon">&#x1F4C4;</div>
-                    <div>
-                        <h2>Capgemini L1 Interview Experience</h2>
-                        <p>Review the December 2026 fundamentals and scenario questions for Salesforce Developer L1.</p>
-                        <div class="meta"><span>Company-specific</span><span>31 questions</span></div>
-                    </div>
-                </a>
-            </div>
-            <div class="question-banner" aria-live="polite">
-                <div class="question-text" id="questionText">Loading your first question...</div>
-                <div class="answer-text" id="answerText">Answer: think through the approach, then explain the implementation path.</div>
-                <div class="question-controls">
-                    <button id="modeToggle" type="button">Switch to Project Questions</button>
-                    <button id="toggleQuestions" type="button">Pause Questions · 60s</button>
-                </div>
+            <div class="topic-grid">
+                <a class="topic-card" href="interview-prep.html"><h2>Interview Prep Hub</h2><p>Choose mock questions, senior scenarios, answer frameworks, or targeted experience notes.</p><div class="meta"><span>Practice paths</span><span>Start here</span></div></a>
+                <a class="topic-card" href="mock-interview.html"><h2>Mock Interview</h2><p>Drill Salesforce developer questions with guided explanations and examples.</p><div class="meta"><span>Core Q&amp;A</span><span>Self practice</span></div></a>
+                <a class="topic-card" href="senior-interview.html"><h2>Senior Scenarios</h2><p>Practice architecture, security, integration, and leadership scenarios.</p><div class="meta"><span>Advanced</span><span>Scenario-based</span></div></a>
+                <a class="topic-card" href="interview-experience.html#senior-cheat-sheet"><h2>Senior Salesforce Cheat Sheet</h2><p>Review data, security, automation, Apex, integrations, DevOps, and reporting.</p><div class="meta"><span>4+ years</span><span>Quick review</span></div></a>
+                <a class="topic-card" href="interview-experience.html#tcs-experience"><h2>TCS Interview Experience</h2><p>Review company-specific questions and experience notes.</p><div class="meta"><span>Company-specific</span><span>Optional</span></div></a>
+                <a class="topic-card" href="interview-experience.html#capgemini-experience"><h2>Capgemini L1 Experience</h2><p>Review fundamentals and scenario questions for Salesforce Developer L1.</p><div class="meta"><span>Company-specific</span><span>31 questions</span></div></a>
             </div>
         </section>
     </main>
+
+    <footer class="footer">
+        <div class="shell">Salesforce Developer Study Guide</div>
+    </footer>
+
     <script>
-        const interviewQuestions = [
-            'When should you use lightning-record-form instead of lightning-record-edit-form?',
-            'How do you debug JavaScript errors in an LWC component?',
-            'What are the common performance issues in LWC and how can you avoid them?',
-            'How do you conditionally render content in an LWC template?',
-            'What is the purpose of the js-meta.xml file in LWC?',
-            'How can you use slots in Lightning Web Components?',
-            'What is the difference between @track and plain properties in LWC?',
-            'How do you use getRecord to retrieve Salesforce data?',
-            'What is Lightning Message Service and when should you use it?',
-            'How do you implement pagination in an LWC list component?',
-            'What are best practices for naming LWC files and components?',
-            'How do you apply responsive design in LWC?',
-            'What is the role of Apex test coverage in Salesforce deployments?',
-            'How can you prevent cross-site scripting in an LWC app?',
-            'How do you handle user input validation in LWC?',
-            'What is the difference between @track and getters in LWC?',
-            'How do you use a third-party JavaScript library in LWC?',
-            'How does navigation work in Lightning Experience?',
-            'What is the purpose of lightning-input-field in forms?',
-            'How do getters improve rendering performance in LWC?',
-            'What is a public property and how is it used in LWC?',
-            'How do you use @api to expose methods to parent components?',
-            'What is the role of connectedCallback vs renderedCallback?',
-            'How do you use template literals inside LWC templates?',
-            'When should you use lightning-record-view-form?',
-            'What is the difference between wire and imperative Apex in handling errors?',
-            'How can you share CSS across multiple components?',
-            'How do you use lightning-combobox for user selections?',
-            'What is a reactive property in LWC?',
-            'How do you memoize values using getters in LWC?',
-            'How do you implement search filtering in an LWC list?',
-            'What is the correct way to call a child method from a parent?',
-            'How do you use the RecordEditForm with custom validation?',
-            'What is the purpose of the `@salesforce/apex` import in LWC?',
-            'How do you handle record sharing when calling Apex from LWC?',
-            'What is an event detail and how is it used?',
-            'How do you use the `lightning-card` component effectively?',
-            'What is the difference between `lightning-input` and `lightning-input-field`?',
-            'How do you test LWC with Jest mocks for Apex?',
-            'How can you create dynamic CSS classes in LWC templates?',
-            'How do you use `querySelector` inside an LWC component?' 
-        ];
+        const tabs = Array.from(document.querySelectorAll('.tab'));
+        const panels = Array.from(document.querySelectorAll('.panel'));
 
-        const projectQuestions = [
-            'You have a story to add a dashboard widget. What questions do you ask before starting?',
-            'A component is slow to render on record pages. What would you check first?',
-            'A form submission fails only for certain users. What could be the cause?',
-            'You need to display related records with filters. What is the best LWC pattern?',
-            'A page needs to be responsive on mobile and desktop. Which CSS strategy would you use?',
-            'A new field was added but not appearing in the component. Where do you check?',
-            'A component should show spinner while loading data. How would you implement that?',
-            'A lookup field selection is not updating the record. What event should you inspect?',
-            'A component is deployed but not visible in App Builder. What metadata setting might be wrong?',
-            'A user reports stale data after saving a record. What refresh strategy would you use?',
-            'A project requires CSV export from a list of records. What LWC pattern supports this?',
-            'A shared component must work in multiple pages. How do you design it for reuse?',
-            'A quick action should open an LWC form. What target should be set in js-meta.xml?',
-            'A field value needs to change based on another field. How do you handle this in LWC?',
-            'A component needs to call Apex and handle errors gracefully. What approach is best?',
-            'A list should support inline edit and save. What Salesforce UI component helps here?',
-            'A page needs to use the lightning-navigation service. What information is required?',
-            'A story asks for dark mode support. How do you handle it in a component style sheet?',
-            'A component should remember its state after refresh. What client-side storage can you use?',
-            'A form uses lightning-record-edit-form but custom validation is needed. How do you add it?',
-            'A component must work with Lightning Message Service. When is LMS a good choice?',
-            'A record page has a broken layout on small screens. What CSS settings help fix it?',
-            'A project asks to load related data in one request. What Apex or wire strategy do you choose?',
-            'A component is not accessible for keyboard users. What should you check?',
-            'A story requires event-based communication between siblings. What is the recommended pattern?',
-            'A page should show loading placeholders while data loads. What UX improvement can you apply?',
-            'A component should support multi-step input. How would you structure the template and JS?',
-            'A developer wants to add tests. What should you verify in Jest for LWC?',
-            'A story requires a chart with Salesforce data. What approach works best in LWC?',
-            'A component must handle record edit and creation in the same page. What design would you use?',
-            'A request asks for permission-based UI sections. How do you determine visibility?',
-            'A screen requires inline help text for fields. Where should it be placed in the template?',
-            'A story involves picking a record from a modal. What LWC pattern supports this?',
-            'A page should show a summary card and details view. How do you structure the components?',
-            'A project must support multiple tabs inside LWC. How do you handle state between tabs?',
-            'A component needs to use a third-party chart library. How do you add it to LWC?',
-            'A story requires record-level security enforcement. Where is this handled in Salesforce?',
-            'A user asks for CSV download of filtered data. How would you implement that in LWC?',
-            'A component should be reusable across multiple record pages. What metadata targets are needed?',
-            'A story requires a lookup search component. How do you avoid expensive SOQL calls?',
-            'A new integration requires OAuth authentication. How do you store credentials securely?',
-            'A project wants to show data freshness timestamp. How would you calculate and display it?',
-            'A page should update when related records change. What event or refresh strategy do you use?',
-            'A component needs to handle file upload. What Lightning component simplifies that?',
-            'A story asks for a responsive grid of cards. How do you achieve that in LWC CSS?',
-            'A user must be prevented from double-submitting a form. What pattern do you use?',
-            'A project requires dynamic picklist values. How do you load them in LWC?',
-            'A component needs to render raw HTML safely. What restrictions should you enforce?',
-            'A form should reset after saving. What method do you call on lightning-record-form?',
-            'A component should show inline validation messages. How do you implement those?',
-            'A record page should use conditional sections. How do you manage this in the template?',
-            'A component requires batch updates. How do you optimize data submission to Apex?',
-            'A story asks for improved accessibility. What aria attributes should you verify?'
-        ];
-
-        let questionQueue = [];
-        let currentQuestionIndex = 0;
-        let currentMode = 'interview';
-        let countdownSeconds = 60;
-        let questionTimer = null;
-        let countdownTimer = null;
-        let paused = false;
-
-        function shuffle(array) {
-            const result = array.slice();
-            for (let i = result.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [result[i], result[j]] = [result[j], result[i]];
-            }
-            return result;
-        }
-
-        function resetQuestionQueue(mode) {
-            const source = mode === 'project' ? projectQuestions : interviewQuestions;
-            questionQueue = shuffle(source);
-            currentQuestionIndex = 0;
-        }
-
-        function getCurrentQuestion() {
-            if (!questionQueue.length) {
-                resetQuestionQueue(currentMode);
-            }
-            return questionQueue[currentQuestionIndex];
-        }
-
-        function showQuestion(index) {
-            if (!questionQueue.length) {
-                resetQuestionQueue(currentMode);
-            }
-            const questionText = document.getElementById('questionText');
-            const answerText = document.getElementById('answerText');
-            questionText.textContent = 'Question: ' + questionQueue[index % questionQueue.length];
-            answerText.textContent = 'Answer: think through the approach, then explain the implementation path.';
-        }
-
-        function updateModeButton() {
-            const button = document.getElementById('modeToggle');
-            button.textContent = currentMode === 'interview'
-                ? 'Switch to Project Questions'
-                : 'Switch to Interview Questions';
-        }
-
-        function updatePauseButton() {
-            const button = document.getElementById('toggleQuestions');
-            button.textContent = paused ? 'Resume Questions · Paused' : `Pause Questions · ${countdownSeconds}s`;
-        }
-
-        function advanceQuestion() {
-            if (paused) return;
-            currentQuestionIndex += 1;
-            if (currentQuestionIndex >= questionQueue.length) {
-                resetQuestionQueue(currentMode);
-            }
-            showQuestion(currentQuestionIndex);
-            countdownSeconds = 60;
-            updateCountdown();
-        }
-
-        function startQuestionRotation() {
-            if (questionTimer) return;
-            questionTimer = setInterval(advanceQuestion, 60000);
-        }
-
-        function startCountdown() {
-            const button = document.getElementById('toggleQuestions');
-            countdownTimer = setInterval(() => {
-                if (!paused) {
-                    countdownSeconds -= 1;
-                    if (countdownSeconds <= 0) {
-                        countdownSeconds = 60;
-                    }
-                    button.textContent = `Pause Questions · ${countdownSeconds}s`;
-                }
-            }, 1000);
-        }
-
-        function updateCountdown() {
-            updatePauseButton();
-        }
-
-        function toggleQuestions() {
-            paused = !paused;
-            const button = document.getElementById('toggleQuestions');
-            button.classList.toggle('active', paused);
-            updatePauseButton();
-        }
-
-        function saveQuestionMode(mode) {
-            localStorage.setItem('study-question-mode', mode);
-        }
-
-        function getSavedQuestionMode() {
-            const saved = localStorage.getItem('study-question-mode');
-            return saved === 'project' ? 'project' : 'interview';
-        }
-
-        function setMode(mode) {
-            if (mode === currentMode) return;
-            currentMode = mode;
-            saveQuestionMode(mode);
-            resetQuestionQueue(mode);
-            countdownSeconds = 60;
-            showQuestion(currentQuestionIndex);
-            updateCountdown();
-            updateModeButton();
-        }
-
-        function toggleMode() {
-            setMode(currentMode === 'interview' ? 'project' : 'interview');
-        }
-
-        function initializeQuestionBanner() {
-            currentMode = getSavedQuestionMode();
-            resetQuestionQueue(currentMode);
-            showQuestion(currentQuestionIndex);
-            updateModeButton();
-            updateCountdown();
-            startQuestionRotation();
-            startCountdown();
-            document.getElementById('toggleQuestions').addEventListener('click', toggleQuestions);
-            document.getElementById('modeToggle').addEventListener('click', toggleMode);
-        }
-
-        function toggleTheme() {
-            const isLight = document.body.classList.toggle('light');
-            document.getElementById('themeBtn').innerHTML = isLight ? '&#x1F319;' : '&#x2600;&#xFE0F;';
-            localStorage.setItem('study-theme', isLight ? 'light' : 'dark');
-        }
-        function filterTopics() {
-            const search = document.getElementById('topicSearch');
-            const query = search.value.trim().toLocaleLowerCase();
-            const cards = Array.from(document.querySelectorAll('.topic-card'));
-            let visibleCount = 0;
-
-            cards.forEach(card => {
-                const matches = card.textContent.toLocaleLowerCase().includes(query);
-                card.hidden = !matches;
-                if (matches) visibleCount += 1;
+        function activateTab(tabName, updateHash = true) {
+            const targetName = panels.some(panel => panel.id === tabName) ? tabName : 'home';
+            tabs.forEach(tab => {
+                const active = tab.dataset.tab === targetName;
+                tab.classList.toggle('active', active);
+                tab.setAttribute('aria-selected', active ? 'true' : 'false');
             });
-
-            document.querySelectorAll('.page-section').forEach(section => {
-                section.hidden = !section.querySelector('.topic-card:not([hidden])');
-            });
-            document.querySelectorAll('.roadmap-overview a').forEach(link => {
-                const section = document.querySelector(link.hash);
-                link.hidden = !section || section.hidden;
-            });
-
-            document.getElementById('topicSearchStatus').textContent = query
-                ? `${visibleCount} ${visibleCount === 1 ? 'topic' : 'topics'} found`
-                : `${visibleCount} topics`;
-            document.getElementById('noTopicsMessage').hidden = visibleCount > 0;
-            document.getElementById('clearTopicSearch').hidden = query.length === 0;
+            panels.forEach(panel => panel.classList.toggle('active', panel.id === targetName));
+            if (updateHash) history.replaceState(null, '', targetName === 'home' ? location.pathname : '#' + targetName);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        document.getElementById('topicSearch').addEventListener('input', filterTopics);
-        document.getElementById('clearTopicSearch').addEventListener('click', () => {
-            const search = document.getElementById('topicSearch');
-            search.value = '';
-            filterTopics();
-            search.focus();
+        tabs.forEach(tab => tab.addEventListener('click', () => activateTab(tab.dataset.tab)));
+        document.querySelector('.brand').addEventListener('click', event => {
+            event.preventDefault();
+            activateTab('home');
         });
-        // Restore theme
-        if (localStorage.getItem('study-theme') === 'light') {
-            document.body.classList.add('light');
-            document.getElementById('themeBtn').innerHTML = '&#x1F319;';
-        }
 
-        initializeQuestionBanner();
-    filterTopics();
+        const initialTab = location.hash.slice(1);
+        if (panels.some(panel => panel.id === initialTab)) activateTab(initialTab, false);
+
+        const guideSearch = document.getElementById('guideSearch');
+        const guideLinks = Array.from(document.querySelectorAll('.guide-link'));
+        guideSearch.addEventListener('input', () => {
+            const query = guideSearch.value.trim().toLowerCase();
+            let visible = 0;
+            guideLinks.forEach(link => {
+                const matches = !query || (link.textContent + ' ' + link.dataset.search).toLowerCase().includes(query);
+                link.hidden = !matches;
+                if (matches) visible++;
+            });
+            document.getElementById('guideEmpty').style.display = visible ? 'none' : 'block';
+        });
     </script>
 </body>
 </html>
