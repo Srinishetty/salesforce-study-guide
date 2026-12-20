@@ -274,7 +274,7 @@ tr:hover td { background: var(--bg-secondary); }
 
 /* Home button */
 .home-btn {
-    position: fixed; top: 14px; left: 14px; z-index: 200;
+    position: fixed; top: 14px; right: 64px; z-index: 200;
     background: linear-gradient(135deg, #2f81f7 0%, #6d5dfc 55%, #34d3c5 120%);
     border: 1px solid rgba(255,255,255,.25);
     color: #fff; width: 44px; height: 44px;
@@ -458,7 +458,7 @@ body.light code { background: #eef1f4; color: #0550ae; }
     .toolbar { top: auto; bottom: 70px; left: 16px; }
     .toolbar button { width: 40px; height: 40px; }
     .menu-btn { top: 12px; right: 12px; width: 44px; height: 44px; }
-    .home-btn { top: 12px; left: 12px; width: 44px; height: 44px; font-size: 16px; }
+    .home-btn { top: 12px; right: 64px; left: auto; width: 44px; height: 44px; font-size: 16px; }
     .mobile-top-bar { display: block; }
 }
 
