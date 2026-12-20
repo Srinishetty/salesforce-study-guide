@@ -27,7 +27,25 @@
             color:#fff; text-decoration:none; background:linear-gradient(135deg,#2f81f7,#6d5dfc 55%,#34d3c5);
         }
         .topbar-title { min-width:0; font-weight:750; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-        .topic-switcher { position:relative; margin-left:auto; }
+        .header-menu { display:flex; align-items:center; gap:2px; flex:1 1 auto; min-width:0; overflow-x:auto; scrollbar-width:none; }
+        .header-menu::-webkit-scrollbar { display:none; }
+        .header-menu > a,.header-menu > details > summary {
+            list-style:none; cursor:pointer; white-space:nowrap; color:var(--muted); text-decoration:none;
+            border-radius:8px; padding:8px 7px; font-size:.86rem;
+        }
+        .header-menu > a:hover,.header-menu > details > summary:hover,.header-menu > details[open] > summary {
+            color:var(--text); background:rgba(104,183,255,.12);
+        }
+        .header-menu > details { position:relative; }
+        .header-menu > details > summary::-webkit-details-marker { display:none; }
+        .header-menu .header-dropdown {
+            position:absolute; top:38px; left:0; width:300px; max-height:70vh; overflow-y:auto;
+            border:1px solid var(--border); border-radius:12px; background:#101c30; padding:8px;
+            box-shadow:0 18px 50px rgba(0,0,0,.42);
+        }
+        .header-dropdown a { display:block; padding:9px 10px; border-radius:8px; color:#dceafa; text-decoration:none; }
+        .header-dropdown a:hover { background:rgba(104,183,255,.14); color:#fff; }
+        .topic-switcher { display:none; position:relative; margin-left:auto; }
         .topic-switcher summary {
             list-style:none; cursor:pointer; min-height:36px; display:flex; align-items:center; gap:8px;
             border:1px solid var(--border); border-radius:9px; padding:7px 10px; color:var(--text); background:#17243b;
@@ -102,6 +120,8 @@
         }
         @media(max-width:760px) {
             main { width:calc(100% - 20px); }
+            .header-menu { display:none; }
+            .topic-switcher { display:block; }
             .topic-layout { display:block; }
             .section-index { display:none; }
             .mobile-section-picker {
@@ -113,6 +133,8 @@
             .topbar { padding:8px 12px; }
             .topbar-title { display:none; }
             .edit-btn { display:none; }
+            .header-menu { display:none; }
+            .topic-switcher { display:block; }
             .topic-switcher { margin-left:auto; }
             .topic-switcher summary { max-width:190px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
             main { width:calc(100% - 20px); max-width:none; padding:22px 0 56px; }
@@ -142,6 +164,7 @@
             </svg>
         </a>
         <div class="topbar-title" id="topbarTitle">Salesforce Study Guide</div>
+        <nav class="header-menu" id="headerMenu" aria-label="Study guide topics"></nav>
         <details class="topic-switcher" id="topicSwitcher">
             <summary id="topicSwitcherLabel">Choose guide</summary>
             <nav class="topic-menu" id="topicMenu" aria-label="Choose a guide"></nav>
@@ -174,11 +197,80 @@
         const topic = params.get('id') || 'apex';
         const mount = document.getElementById('content');
 
+        const fallbackGroups = [
+            { label: 'Platform & Security', items: [
+                ['Platform & Security Fundamentals', 'topic.html?id=platform-security']
+            ] },
+            { label: 'Sales & Service', items: [
+                ['Sales Cloud', 'topic.html?id=sales-cloud'],
+                ['Service Cloud', 'topic.html?id=service-cloud']
+            ] },
+            { label: 'Development Guides', items: [
+                ['Apex & SOQL', 'topic.html?id=apex'],
+                ['Salesforce Flow', 'topic.html?id=flow'],
+                ['Lightning Web Components', 'topic.html?id=lwc'],
+                ['Web Fundamentals', 'topic.html?id=lwc-web-fundamentals'],
+                ['Agentforce', 'topic.html?id=agentforce']
+            ] },
+            { label: 'Integrations & Legacy', items: [
+                ['Integration', 'topic.html?id=integration'],
+                ['Visualforce', 'topic.html?id=visualforce']
+            ] },
+            { label: 'Interview Preparation', items: [
+                ['Interview Prep Hub', 'topic.html?id=interview-prep'],
+                ['Mock Interview', 'topic.html?id=mock-interview'],
+                ['Senior Scenarios', 'topic.html?id=senior-interview'],
+                ['Senior Cheat Sheet', 'topic.html?id=interview-experience#senior-cheat-sheet'],
+                ['TCS Interview Experience', 'topic.html?id=interview-experience#tcs-experience'],
+                ['Capgemini L1 Experience', 'topic.html?id=interview-experience#capgemini-experience']
+            ] }
+        ];
+
+        function renderFallbackHeaderMenu() {
+            const header = document.getElementById('headerMenu');
+            const home = document.createElement('a');
+            home.href = 'index.html';
+            home.textContent = 'Home';
+            header.appendChild(home);
+            fallbackGroups.forEach(group => {
+                const details = document.createElement('details');
+                const summary = document.createElement('summary');
+                summary.textContent = group.label;
+                const dropdown = document.createElement('div');
+                dropdown.className = 'header-dropdown';
+                group.items.forEach(([label, url]) => {
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.textContent = label;
+                    dropdown.appendChild(link);
+                });
+                details.append(summary, dropdown);
+                header.appendChild(details);
+            });
+
+            const switcherMenu = document.getElementById('topicMenu');
+            fallbackGroups.forEach(group => {
+                const heading = document.createElement('strong');
+                heading.textContent = group.label;
+                switcherMenu.appendChild(heading);
+                group.items.forEach(([label, url]) => {
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.textContent = label;
+                    switcherMenu.appendChild(link);
+                });
+            });
+        }
+        renderFallbackHeaderMenu();
+
         async function renderTopicMenu() {
             try {
                 const response = await fetch('guide-config.json', { cache: 'no-store' });
                 if (!response.ok) return;
                 const config = await response.json();
+                document.getElementById('headerMenu').replaceChildren();
+                document.getElementById('topicMenu').replaceChildren();
+                renderHeaderMenu(config);
                 const menu = document.getElementById('topicMenu');
                 menu.replaceChildren();
                 (config.navigation || []).forEach(group => {
@@ -206,6 +298,33 @@
             } catch (error) {
                 console.error(error);
             }
+        }
+
+        function renderHeaderMenu(config) {
+            const header = document.getElementById('headerMenu');
+            header.replaceChildren();
+            (config.navigation || []).forEach(group => {
+                if (group.type === 'link') {
+                    const home = document.createElement('a');
+                    home.href = group.url;
+                    home.textContent = group.label;
+                    header.appendChild(home);
+                    return;
+                }
+                const details = document.createElement('details');
+                const summary = document.createElement('summary');
+                summary.textContent = group.label;
+                const dropdown = document.createElement('div');
+                dropdown.className = 'header-dropdown';
+                (group.items || []).forEach(item => {
+                    const link = document.createElement('a');
+                    link.href = item.url;
+                    link.textContent = item.label;
+                    dropdown.appendChild(link);
+                });
+                details.append(summary, dropdown);
+                header.appendChild(details);
+            });
         }
         renderTopicMenu();
 
