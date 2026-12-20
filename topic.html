@@ -31,7 +31,33 @@
             margin-left:auto; border:1px solid var(--border); border-radius:9px; padding:8px 10px;
             color:var(--muted); text-decoration:none; font-size:.82rem; white-space:nowrap;
         }
-        main { width:min(980px,calc(100% - 32px)); margin:0 auto; padding:36px 0 72px; }
+        main { width:min(1240px,calc(100% - 32px)); margin:0 auto; padding:36px 0 72px; }
+        .topic-layout { display:grid; grid-template-columns:240px minmax(0,1fr); gap:24px; align-items:start; }
+        .section-index {
+            position:sticky; top:88px; max-height:calc(100vh - 112px); overflow-y:auto;
+            border:1px solid var(--border); border-radius:14px; background:rgba(17,27,45,.94); padding:10px;
+        }
+        .section-index-title { padding:8px 8px 10px; color:var(--muted); font-size:.78rem; text-transform:uppercase; letter-spacing:.12em; }
+        .section-index button {
+            width:100%; border:0; border-radius:8px; background:transparent; color:var(--muted);
+            text-align:left; padding:9px 8px; cursor:pointer; line-height:1.25; font-size:.86rem;
+        }
+        .section-index button:hover { background:rgba(104,183,255,.10); color:var(--text); }
+        .section-index button.active { background:rgba(104,183,255,.18); color:#fff; }
+        .section-index button.complete { color:#86efac; }
+        .section-index button.complete::before { content:"✓ "; }
+        .lesson-area { min-width:0; }
+        .mobile-section-picker { display:none; }
+        .lesson-progress { display:flex; align-items:center; gap:10px; margin:-10px 0 18px; color:var(--muted); font-size:.85rem; }
+        .progress-track { flex:1; height:6px; border-radius:999px; background:rgba(148,163,184,.18); overflow:hidden; }
+        .progress-fill { height:100%; background:linear-gradient(90deg,#2f81f7,#4dd9cb); width:0; transition:width .2s ease; }
+        .lesson-actions { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:18px; }
+        .lesson-actions button {
+            min-height:44px; border:1px solid var(--border); border-radius:10px; padding:10px 14px;
+            background:#17243b; color:var(--text); cursor:pointer;
+        }
+        .lesson-actions button:disabled { opacity:.45; cursor:not-allowed; }
+        .lesson-actions .complete-btn { background:#1f6f4a; border-color:#2d9b67; }
         .page-title { margin:0 0 24px; font-size:clamp(2rem,5vw,3.8rem); line-height:1.05; letter-spacing:-.04em; }
         .topic-section {
             margin:0 0 18px; padding:24px; border:1px solid var(--border); border-radius:16px;
@@ -56,7 +82,17 @@
         .error { border:1px solid #7f1d1d; background:#2a1114; border-radius:12px; padding:16px; color:#fecaca; }
         @media (min-width:641px) and (max-width:980px) {
             main { width:min(760px,calc(100% - 40px)); }
+            .topic-layout { grid-template-columns:200px minmax(0,1fr); }
             .topic-section { padding:22px; }
+        }
+        @media(max-width:760px) {
+            main { width:calc(100% - 20px); }
+            .topic-layout { display:block; }
+            .section-index { display:none; }
+            .mobile-section-picker {
+                display:block; width:100%; min-height:44px; margin:-8px 0 14px; border:1px solid var(--border);
+                border-radius:10px; background:#17243b; color:var(--text); padding:8px 10px;
+            }
         }
         @media(max-width:640px) {
             .topbar { padding:8px 12px; }
@@ -94,7 +130,19 @@
     </header>
     <main>
         <h1 class="page-title" id="pageTitle">Loading guide…</h1>
-        <div id="content"></div>
+        <div class="topic-layout">
+            <aside class="section-index" id="sectionIndex" aria-label="Guide sections"></aside>
+            <div class="lesson-area">
+                <select class="mobile-section-picker" id="mobileSectionPicker" aria-label="Choose guide section"></select>
+                <div class="lesson-progress"><span id="progressText">Section 1 of 1</span><div class="progress-track"><div class="progress-fill" id="progressFill"></div></div></div>
+                <div id="content"></div>
+                <div class="lesson-actions">
+                    <button type="button" id="prevSection">← Previous</button>
+                    <button type="button" id="completeSection" class="complete-btn">Mark complete</button>
+                    <button type="button" id="nextSection">Next →</button>
+                </div>
+            </div>
+        </div>
     </main>
     <script>
         const allowedTopics = new Set([
@@ -125,20 +173,87 @@
             document.getElementById('editTopic').href =
                 `https://github.com/Srinishetty/salesforce-study-guide/edit/main/content/topics/${topic}.json`;
 
-            mount.replaceChildren();
-            (config.sections || []).forEach(section => {
+            const sections = (config.sections || []).filter(section =>
+                section.kind === 'html' || Array.isArray(section.blocks) || section.text
+            );
+            const storageKey = `study-guide-complete:${topic}`;
+            const completed = new Set(JSON.parse(localStorage.getItem(storageKey) || '[]'));
+            let current = Math.max(0, Math.min(sections.length - 1, Number(location.hash.replace('#section-', '')) || 0));
+
+            function sectionTitle(section, index) {
+                if (section.title && !/^Section \d+$/.test(section.title)) return section.title;
+                const heading = (section.blocks || []).find(block => block.kind === 'heading');
+                return heading?.text || `Section ${index + 1}`;
+            }
+
+            function saveCompleted() {
+                localStorage.setItem(storageKey, JSON.stringify([...completed]));
+            }
+
+            function renderIndex() {
+                const index = document.getElementById('sectionIndex');
+                const picker = document.getElementById('mobileSectionPicker');
+                index.replaceChildren();
+                picker.replaceChildren();
+                const title = document.createElement('div');
+                title.className = 'section-index-title';
+                title.textContent = 'Sections';
+                index.appendChild(title);
+                sections.forEach((section, i) => {
+                    const label = sectionTitle(section, i);
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.textContent = `${i + 1}. ${label}`;
+                    button.classList.toggle('active', i === current);
+                    button.classList.toggle('complete', completed.has(i));
+                    button.addEventListener('click', () => showSection(i));
+                    index.appendChild(button);
+
+                    const option = document.createElement('option');
+                    option.value = i;
+                    option.textContent = `${completed.has(i) ? '✓ ' : ''}${i + 1}. ${label}`;
+                    option.selected = i === current;
+                    picker.appendChild(option);
+                });
+            }
+
+            function showSection(index) {
+                if (!sections[index]) return;
+                current = index;
+                history.replaceState(null, '', `?id=${encodeURIComponent(topic)}#section-${index}`);
+                mount.replaceChildren();
+                const section = sections[index];
                 const node = document.createElement('section');
                 node.className = 'topic-section';
-                if (section.kind === 'html') {
-                    node.innerHTML = section.html || '';
-                } else if (Array.isArray(section.blocks)) {
-                    section.blocks.forEach(block => node.appendChild(renderBlock(block)));
-                } else {
-                    node.textContent = section.text || '';
-                }
-                if (!node.textContent.trim() && !node.innerHTML.trim()) return;
+                if (section.kind === 'html') node.innerHTML = section.html || '';
+                else if (Array.isArray(section.blocks)) section.blocks.forEach(block => node.appendChild(renderBlock(block)));
+                else node.textContent = section.text || '';
                 mount.appendChild(node);
+
+                document.getElementById('progressText').textContent =
+                    `Section ${index + 1} of ${sections.length} · ${completed.size} complete`;
+                document.getElementById('progressFill').style.width =
+                    `${sections.length ? ((index + 1) / sections.length) * 100 : 0}%`;
+                document.getElementById('prevSection').disabled = index === 0;
+                document.getElementById('nextSection').disabled = index === sections.length - 1;
+                const completeButton = document.getElementById('completeSection');
+                completeButton.textContent = completed.has(index) ? 'Completed ✓' : 'Mark complete';
+                completeButton.disabled = completed.has(index);
+                renderIndex();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            document.getElementById('prevSection').addEventListener('click', () => showSection(current - 1));
+            document.getElementById('nextSection').addEventListener('click', () => showSection(current + 1));
+            document.getElementById('completeSection').addEventListener('click', () => {
+                completed.add(current);
+                saveCompleted();
+                showSection(current);
             });
+            document.getElementById('mobileSectionPicker').addEventListener('change', event =>
+                showSection(Number(event.target.value))
+            );
+            showSection(current);
 
             function renderBlock(block) {
                 const kind = block.kind;
