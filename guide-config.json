@@ -122,6 +122,11 @@
       "label": "Development Guides",
       "items": [
         {
+          "label": "Apex Step-by-Step Micro-Lessons",
+          "description": "Start here: Collections, SOQL, DML, Triggers, Async Apex, Testing & 5 hands-on scenarios.",
+          "url": "topic.html?id=apex-step-by-step"
+        },
+        {
           "label": "Apex & SOQL",
           "description": "Server-side logic, queries, triggers, limits, and testing.",
           "url": "topic.html?id=apex"
@@ -161,6 +166,11 @@
     {
       "label": "Integrations & Legacy",
       "items": [
+        {
+          "label": "Integration Step-by-Step Micro-Lessons",
+          "description": "Start here: REST/JSON, OAuth & Named Credentials, Callouts, @RestResource, Platform Events & Patterns.",
+          "url": "topic.html?id=integration-step-by-step"
+        },
         {
           "label": "Integration",
           "description": "APIs, events, callouts, credentials, and external systems.",

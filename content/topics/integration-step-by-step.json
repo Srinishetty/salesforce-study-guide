@@ -1,0 +1,459 @@
+{
+  "title": "Integration Step-by-Step Micro-Lessons",
+  "sourcePage": "integration-step-by-step",
+  "sections": [
+    {
+      "id": "roadmap-overview",
+      "title": "Roadmap Overview & Integration Mental Model",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "Integration Step-by-Step Micro-Lessons (REST, Auth, Events & Patterns)"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Learn Salesforce Integration in bite-sized micro-lessons—from HTTP/JSON basics and Named Credentials to Outbound Callouts, Custom Apex REST APIs, HttpCalloutMock testing, and Event-Driven Platform Events."
+        },
+        {
+          "kind": "diagram",
+          "caption": "The 3 Directions of Salesforce Integration",
+          "svg": "<svg viewBox=\"0 0 760 220\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Inbound vs Outbound vs Event-Driven Integration\">\n  <defs>\n    <style>\n      .bg { fill: #0f172a; }\n      .sf { fill: #0284c7; stroke: #38bdf8; stroke-width: 2; rx: 12; }\n      .ext { fill: #1e293b; stroke: #94a3b8; stroke-width: 1.5; rx: 12; }\n      .t { fill: #f8fafc; font: 700 14px system-ui, sans-serif; }\n      .s { fill: #e2e8f0; font: 500 11.5px system-ui, sans-serif; }\n      .lbl1 { fill: #38bdf8; font: 700 12px system-ui, sans-serif; }\n      .lbl2 { fill: #34d399; font: 700 12px system-ui, sans-serif; }\n      .lbl3 { fill: #c4b5fd; font: 700 12px system-ui, sans-serif; }\n      .hdr { fill: #94a3b8; font: 700 12px system-ui, sans-serif; letter-spacing: 0.08em; }\n    </style>\n  </defs>\n  <rect class=\"bg\" width=\"760\" height=\"220\" rx=\"12\"/>\n  <text x=\"380\" y=\"26\" text-anchor=\"middle\" class=\"hdr\">THE 3 DIRECTIONS OF SALESFORCE INTEGRATION</text>\n\n  <rect x=\"24\" y=\"54\" width=\"160\" height=\"136\" class=\"sf\"/>\n  <text x=\"104\" y=\"115\" text-anchor=\"middle\" class=\"t\">Salesforce Org</text>\n  <text x=\"104\" y=\"138\" text-anchor=\"middle\" class=\"s\">Apex · Flow · LWC</text>\n\n  <rect x=\"576\" y=\"54\" width=\"160\" height=\"136\" class=\"ext\"/>\n  <text x=\"656\" y=\"115\" text-anchor=\"middle\" class=\"t\">External System</text>\n  <text x=\"656\" y=\"138\" text-anchor=\"middle\" class=\"s\">ERP · Stripe · AWS</text>\n\n  <line x1=\"186\" y1=\"78\" x2=\"570\" y2=\"78\" stroke=\"#38bdf8\" stroke-width=\"2.5\"/>\n  <polygon points=\"574,78 564,73 564,83\" fill=\"#38bdf8\"/>\n  <text x=\"380\" y=\"68\" text-anchor=\"middle\" class=\"lbl1\">1. OUTBOUND CALLOUT (HttpRequest + Named Credential)</text>\n\n  <line x1=\"574\" y1=\"122\" x2=\"190\" y2=\"122\" stroke=\"#34d399\" stroke-width=\"2.5\"/>\n  <polygon points=\"186,122 196,117 196,127\" fill=\"#34d399\"/>\n  <text x=\"380\" y=\"112\" text-anchor=\"middle\" class=\"lbl2\">2. INBOUND API (Standard REST / Bulk 2.0 / @RestResource)</text>\n\n  <line x1=\"190\" y1=\"166\" x2=\"570\" y2=\"166\" stroke=\"#a78bfa\" stroke-width=\"2.5\" stroke-dasharray=\"6 4\"/>\n  <polygon points=\"574,166 564,161 564,171\" fill=\"#a78bfa\"/>\n  <polygon points=\"186,166 196,161 196,171\" fill=\"#a78bfa\"/>\n  <text x=\"380\" y=\"156\" text-anchor=\"middle\" class=\"lbl3\">3. EVENT-DRIVEN (Platform Events / CDC / Pub-Sub API)</text>\n</svg>"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Chapter",
+            "Topics Covered",
+            "Time"
+          ],
+          "rows": [
+            [
+              "Ch 1 · HTTP, REST & JSON",
+              "Verbs, Status Codes, Headers, JSON serialize/deserialize",
+              "15 min"
+            ],
+            [
+              "Ch 2 · Auth & Named Credentials",
+              "OAuth 2.0 Flows, External Credentials + Named Credentials",
+              "20 min"
+            ],
+            [
+              "Ch 3 · Outbound REST Callouts",
+              "HttpRequest/HttpResponse, callout:, Async & Uncommitted Work",
+              "20 min"
+            ],
+            [
+              "Ch 4 · Inbound APIs & @RestResource",
+              "Standard REST/Composite API vs Custom Apex REST Service",
+              "20 min"
+            ],
+            [
+              "Ch 5 · Testing Integrations",
+              "HttpCalloutMock, MultiStaticResourceCalloutMock, RestContext test",
+              "15 min"
+            ],
+            [
+              "Ch 6 · Event-Driven Integration",
+              "Platform Events, CDC, Pub/Sub API & External Services",
+              "20 min"
+            ],
+            [
+              "Ch 7 · API & Pattern Picker",
+              "REST vs Bulk 2.0 vs GraphQL vs SOAP + 5 Enterprise Patterns",
+              "15 min"
+            ],
+            [
+              "Ch 8 · 4 Hands-On Scenarios",
+              "Currency Callout, Webhook, Async Retry & ERP Event Bus",
+              "30 min"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch1-rest-http-json",
+      "title": "1.1–1.4 HTTP Verbs, Status Codes & JSON in Apex",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "1.1–1.4 HTTP Verbs, Status Codes & JSON in Apex"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "1.1–1.2 HTTP Verbs & Status Codes Cheat Sheet"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Verb / Code",
+            "Meaning",
+            "Salesforce Example"
+          ],
+          "rows": [
+            [
+              "GET",
+              "Read data (idempotent, no body)",
+              "Fetch exchange rates or query an Account"
+            ],
+            [
+              "POST",
+              "Create a new resource",
+              "Create an Order in ERP or Salesforce"
+            ],
+            [
+              "PATCH",
+              "Partial update of specific fields",
+              "Update only Account.Phone & Rating"
+            ],
+            [
+              "PUT",
+              "Full replacement / upsert by external ID",
+              "Upsert Customer by External_Id__c"
+            ],
+            [
+              "DELETE",
+              "Remove a resource",
+              "Delete a cancelled webhook subscription"
+            ],
+            [
+              "200 / 201 / 204",
+              "OK / Created / No Content (Success)",
+              "Parse body (200/201) or confirm success (204)"
+            ],
+            [
+              "400 / 401 / 403",
+              "Bad Request / Unauthorized / Forbidden",
+              "Fix payload (400), refresh token (401), check perms (403)"
+            ],
+            [
+              "429 / 500 / 503",
+              "Rate Limited / Server Error / Unavailable",
+              "Retry with exponential backoff (Queueable + Finalizer)"
+            ]
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "1.3–1.4 Typed Wrapper JSON.deserialize vs deserializeUntyped"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Always prefer a typed Apex Wrapper class with JSON.deserialize() for clean, compile-time safe parsing. Use JSON.deserializeUntyped() only when the payload shape is dynamic or contains Apex reserved keywords like 'currency' or 'type'."
+        },
+        {
+          "kind": "code",
+          "code": "public class RateResponse {\n    public String base;\n    public Map<String, Decimal> rates;\n}\n\nString jsonBody = '{\"base\":\"USD\",\"rates\":{\"INR\":84.25,\"EUR\":0.92}}';\nRateResponse parsed = (RateResponse) JSON.deserialize(jsonBody, RateResponse.class);\nSystem.debug('1 USD in INR = ' + parsed.rates.get('INR'));\n\n// Sending JSON outbound:\nString payload = JSON.serialize(new Map<String, Object>{\n    'orderId' => 'ORD-1001',\n    'amount'  => 499.00\n});"
+        },
+        {
+          "kind": "callout",
+          "text": "Expected Output: DEBUG|1 USD in INR = 84.25\nThumb Rule: If external JSON has a reserved Apex keyword (like 'currency' or 'number'), either rename it via .replace('\"currency\":', '\"currencyCode\":') before deserialize(), or use JSON.deserializeUntyped()."
+        }
+      ]
+    },
+    {
+      "id": "ch2-auth-named-credentials",
+      "title": "2.1–2.4 OAuth 2.0 Flows & Modern Named Credentials",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "2.1–2.4 OAuth 2.0 & Modern Named + External Credentials"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "2.1 Which OAuth 2.0 Flow Should You Pick?"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "OAuth 2.0 Flow",
+            "When to Use",
+            "Key Trait"
+          ],
+          "rows": [
+            [
+              "Client Credentials Flow",
+              "Server-to-server integration (no human login)",
+              "Uses Client ID + Client Secret bound to a dedicated Integration User."
+            ],
+            [
+              "JWT Bearer Flow",
+              "Server-to-server with highest security (X.509 cert)",
+              "Signed JWT assertion; zero passwords stored; ideal for CI/CD & MuleSoft."
+            ],
+            [
+              "Authorization Code + PKCE",
+              "User-interactive web/mobile apps",
+              "User logs in via browser; PKCE protects against code interception."
+            ],
+            [
+              "Username-Password Flow",
+              "LEGACY — Disabled by default in new orgs",
+              "Avoid! Replace with Client Credentials or JWT Bearer."
+            ]
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "2.2–2.4 Modern Named Credentials + External Credentials"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Never hardcode API keys, tokens, or base URLs in Apex or Custom Metadata. Salesforce's modern architecture splits the URL (Named Credential) from the authentication protocol & permission set access (External Credential)."
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Step 1 — External Credential: Define auth protocol (OAuth 2.0, AWS SigV4, or Custom Header with API Key) and create a Principal.",
+            "Step 2 — Permission Set: Grant 'External Credential Principal Access' to the users/profiles allowed to make the callout.",
+            "Step 3 — Named Credential: Set the base URL (e.g., https://api.stripe.com) and link it to the External Credential.",
+            "Step 4 — Apex Code: Use req.setEndpoint('callout:Stripe_API/v1/charges'); — Salesforce injects the Authorization header and handles token refresh automatically!"
+          ]
+        },
+        {
+          "kind": "callout",
+          "text": "Interview Gold: Named Credentials also bypass the need for Remote Site Settings and let you swap Sandbox vs Production endpoints without changing a single line of Apex."
+        }
+      ]
+    },
+    {
+      "id": "ch3-outbound-callouts",
+      "title": "3.1–3.4 Outbound REST Callouts & Async Rules",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "3.1–3.4 Outbound REST Callouts in Apex"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "3.1 Clean Outbound Callout Using Named Credential"
+        },
+        {
+          "kind": "code",
+          "code": "public with sharing class ExchangeRateService {\n    public static Decimal getUsdToInr() {\n        HttpRequest req = new HttpRequest();\n        req.setEndpoint('callout:Currency_API/v1/latest?base=USD&symbols=INR');\n        req.setMethod('GET');\n        req.setTimeout(15000); // 15s (max 120,000 ms per callout)\n\n        HttpResponse res = new Http().send(req);\n        if (res.getStatusCode() == 200) {\n            Map<String, Object> body = (Map<String, Object>) JSON.deserializeUntyped(res.getBody());\n            Map<String, Object> rates = (Map<String, Object>) body.get('rates');\n            return (Decimal) rates.get('INR');\n        }\n        throw new CalloutException('Currency API failed (' + res.getStatusCode() + '): ' + res.getBody());\n    }\n}"
+        },
+        {
+          "kind": "callout",
+          "text": "Expected Output: Returns 84.25 (Decimal) on HTTP 200, or throws a clean CalloutException with status code + body on failure."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "3.2–3.4 The Two Classic Callout Traps"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Trap 1 — Callout from a Trigger: Triggers are synchronous and cannot make callouts directly. Always enqueue a Queueable class that implements Database.AllowsCallouts.",
+            "Trap 2 — 'You have uncommitted work pending': Salesforce forbids making a callout AFTER a DML statement in the same transaction (to avoid holding DB locks while waiting on the network). Fix: Do ALL callouts BEFORE DML, or push the callout into a Queueable job."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch4-inbound-apex-rest",
+      "title": "4.1–4.3 Inbound Integration (Standard REST vs @RestResource)",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "4.1–4.3 Inbound Integration: Standard APIs vs Custom Apex REST"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Before writing custom Apex REST code, always check if Salesforce's built-in Standard REST API (/services/data/v62.0/sobjects/Account/) or Composite API (up to 25 dependent requests in 1 call) already solves the need. Write a custom @RestResource only when you need custom orchestration, payload transformation, or idempotency logic."
+        },
+        {
+          "kind": "code",
+          "code": "@RestResource(urlMapping='/v1/orders/*')\nglobal with sharing class OrderWebhookApi {\n    @HttpPost\n    global static OrderAck createOrUpdateOrder() {\n        RestRequest req = RestContext.request;\n        RestResponse res = RestContext.response;\n        try {\n            OrderPayload input = (OrderPayload) JSON.deserialize(\n                req.requestBody.toString(), OrderPayload.class\n            );\n            // Upsert by External ID for safe idempotency (prevents duplicate orders on retry!)\n            Order__c ord = new Order__c(\n                External_Order_Id__c = input.externalId,\n                Amount__c = input.amount,\n                Status__c = 'Received'\n            );\n            upsert as user ord External_Order_Id__c;\n            res.statusCode = 201;\n            return new OrderAck(true, ord.Id, 'Synced');\n        } catch (Exception e) {\n            res.statusCode = 400;\n            return new OrderAck(false, null, e.getMessage());\n        }\n    }\n    global class OrderPayload { public String externalId; public Decimal amount; }\n    global class OrderAck {\n        public Boolean success; public Id sfId; public String message;\n        public OrderAck(Boolean s, Id i, String m) { success = s; sfId = i; message = m; }\n    }\n}"
+        },
+        {
+          "kind": "callout",
+          "text": "Endpoint URL: POST https://<MyDomain>.my.salesforce.com/services/apexrest/v1/orders/\nThumb Rule: Always design inbound webhooks to be IDEMPOTENT using an External ID field + upsert so external retries never create duplicate records."
+        }
+      ]
+    },
+    {
+      "id": "ch5-testing-callouts",
+      "title": "5.1–5.3 Testing Callouts (HttpCalloutMock) & Apex REST",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "5.1–5.3 Testing Outbound Callouts & Inbound Apex REST"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Apex tests can NEVER make real HTTP calls over the internet. You must register a mock using Test.setMock(HttpCalloutMock.class, ...) before calling your service."
+        },
+        {
+          "kind": "code",
+          "code": "@IsTest\nprivate class ExchangeRateServiceTest {\n    private class SuccessMock implements HttpCalloutMock {\n        public HttpResponse respond(HttpRequest req) {\n            Assert.areEqual('GET', req.getMethod());\n            HttpResponse res = new HttpResponse();\n            res.setStatusCode(200);\n            res.setHeader('Content-Type', 'application/json');\n            res.setBody('{\"base\":\"USD\",\"rates\":{\"INR\":84.50}}');\n            return res;\n        }\n    }\n\n    @IsTest\n    static void testGetUsdToInr() {\n        Test.setMock(HttpCalloutMock.class, new SuccessMock());\n        Test.startTest();\n        Decimal rate = ExchangeRateService.getUsdToInr();\n        Test.stopTest();\n        Assert.areEqual(84.50, rate, 'Should parse INR rate from mock JSON');\n    }\n}"
+        },
+        {
+          "kind": "callout",
+          "text": "Pro Tip: Always write a second @IsTest with a mock returning HTTP 500 or 401 to verify your error-handling branch! For testing @RestResource, assign RestContext.request = new RestRequest() and RestContext.response = new RestResponse() directly."
+        }
+      ]
+    },
+    {
+      "id": "ch6-event-driven",
+      "title": "6.1–6.4 Event-Driven Integration (Platform Events, CDC & External Services)",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "6.1–6.4 Event-Driven Integration & Low-Code External Services"
+        },
+        {
+          "kind": "diagram",
+          "caption": "Salesforce Event Bus Pub-Sub Architecture",
+          "svg": "<svg viewBox=\"0 0 760 210\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Salesforce Event Bus Pub-Sub Architecture\">\n  <defs>\n    <style>\n      .bg { fill: #0f172a; }\n      .pub { fill: #1e293b; stroke: #38bdf8; stroke-width: 1.5; rx: 8; }\n      .bus { fill: #312e81; stroke: #a78bfa; stroke-width: 2; rx: 10; }\n      .sub { fill: #1e293b; stroke: #34d399; stroke-width: 1.5; rx: 8; }\n      .t { fill: #f8fafc; font: 700 13px system-ui, sans-serif; }\n      .s { fill: #cbd5e1; font: 400 11.5px system-ui, sans-serif; }\n      .hdr { fill: #94a3b8; font: 700 12px system-ui, sans-serif; letter-spacing: 0.08em; }\n    </style>\n  </defs>\n  <rect class=\"bg\" width=\"760\" height=\"210\" rx=\"12\"/>\n  <text x=\"380\" y=\"26\" text-anchor=\"middle\" class=\"hdr\">DECOUPLED PUBLISH–SUBSCRIBE EVENT BUS (72-HOUR REPLAY)</text>\n\n  <rect x=\"20\" y=\"54\" width=\"185\" height=\"124\" class=\"pub\"/>\n  <text x=\"112\" y=\"84\" text-anchor=\"middle\" class=\"t\">Publishers</text>\n  <text x=\"36\" y=\"108\" class=\"s\">• Apex: EventBus.publish()</text>\n  <text x=\"36\" y=\"128\" class=\"s\">• Record-Triggered Flow</text>\n  <text x=\"36\" y=\"148\" class=\"s\">• External via Pub/Sub API</text>\n\n  <line x1=\"205\" y1=\"116\" x2=\"255\" y2=\"116\" stroke=\"#38bdf8\" stroke-width=\"2.5\"/>\n  <polygon points=\"260,116 250,111 250,121\" fill=\"#38bdf8\"/>\n\n  <rect x=\"262\" y=\"54\" width=\"236\" height=\"124\" class=\"bus\"/>\n  <text x=\"380\" y=\"96\" text-anchor=\"middle\" class=\"t\">Salesforce Event Bus</text>\n  <text x=\"380\" y=\"118\" text-anchor=\"middle\" class=\"s\">Platform Events (__e) &amp; CDC</text>\n  <text x=\"380\" y=\"140\" text-anchor=\"middle\" class=\"s\">Ordered by ReplayId (72h window)</text>\n  <text x=\"380\" y=\"160\" text-anchor=\"middle\" class=\"s\">No tight coupling · High throughput</text>\n\n  <line x1=\"498\" y1=\"116\" x2=\"548\" y2=\"116\" stroke=\"#34d399\" stroke-width=\"2.5\"/>\n  <polygon points=\"553,116 543,111 543,121\" fill=\"#34d399\"/>\n\n  <rect x=\"555\" y=\"54\" width=\"185\" height=\"124\" class=\"sub\"/>\n  <text x=\"647\" y=\"84\" text-anchor=\"middle\" class=\"t\">Subscribers</text>\n  <text x=\"571\" y=\"108\" class=\"s\">• Apex Trigger (after insert)</text>\n  <text x=\"571\" y=\"128\" class=\"s\">• LWC (lightning/empApi)</text>\n  <text x=\"571\" y=\"148\" class=\"s\">• MuleSoft / AWS (gRPC)</text>\n</svg>"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "6.1 Publishing & Subscribing to Platform Events (__e)"
+        },
+        {
+          "kind": "code",
+          "code": "// 1. Publish a Platform Event (Fire & Forget)\nOrder_Synced__e evt = new Order_Synced__e(\n    Order_Number__c = 'ORD-5001',\n    Total_Amount__c = 1250.00\n);\nDatabase.SaveResult sr = EventBus.publish(evt);\n\n// 2. Subscribe via Apex Trigger (runs asynchronously as Automated Process user)\ntrigger OrderSyncedTrigger on Order_Synced__e (after insert) {\n    for (Order_Synced__e e : Trigger.new) {\n        // Process event payload...\n        // Tip: EventBus.TriggerContext.currentContext().setResumeCheckpoint(e.ReplayId);\n    }\n}"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "6.2–6.4 Platform Events vs CDC vs External Services"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Tool",
+            "Direction / Style",
+            "Best Use Case"
+          ],
+          "rows": [
+            [
+              "Platform Events (__e)",
+              "Custom event schema (Pub/Sub)",
+              "Business milestones ('Order Approved') decoupled from ERP/AWS."
+            ],
+            [
+              "Change Data Capture (CDC)",
+              "Automatic record-change stream",
+              "Near-real-time replication of Account/Contact creates, updates, deletes to external DB."
+            ],
+            [
+              "Pub/Sub API (gRPC)",
+              "Modern high-throughput transport",
+              "External systems subscribing/publishing Platform Events & CDC (replaces legacy CometD)."
+            ],
+            [
+              "External Services",
+              "Low-code Outbound (OpenAPI spec)",
+              "Call external REST APIs directly from Salesforce Flow with zero Apex!"
+            ]
+          ]
+        },
+        {
+          "kind": "callout",
+          "text": "Thumb Rule: Set Platform Event publish behavior to 'Publish After Commit' when subscribers need to query the newly committed database record; use 'Publish Immediately' for error logging that must survive a transaction rollback!"
+        }
+      ]
+    },
+    {
+      "id": "ch7-bulk-soap-patterns",
+      "title": "7.1–7.3 API Picker & 5 Salesforce Integration Patterns",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "7.1–7.3 Choosing the Right API & Integration Pattern"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "API",
+            "Protocol / Format",
+            "Choose When..."
+          ],
+          "rows": [
+            [
+              "REST API",
+              "HTTP / JSON",
+              "Mobile/web apps, single or small record sets, modern microservices."
+            ],
+            [
+              "Composite / Composite Graph",
+              "HTTP / JSON",
+              "Creating parent + child records in 1 round trip (up to 500 subrequests in Graph)."
+            ],
+            [
+              "Bulk API 2.0",
+              "HTTP / CSV (Async)",
+              "Loading, updating, or querying 50,000 to millions of records asynchronously."
+            ],
+            [
+              "GraphQL API",
+              "HTTP / JSON",
+              "LWC or external clients needing exact nested fields in 1 query with pagination."
+            ],
+            [
+              "Pub/Sub API",
+              "gRPC / Avro",
+              "Real-time event-driven sync (Platform Events & CDC)."
+            ],
+            [
+              "SOAP API",
+              "HTTP / XML (WSDL)",
+              "Legacy enterprise ERPs (older SAP/Oracle) that mandate strict WSDL contracts."
+            ]
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "7.2 The 5 Classic Salesforce Integration Patterns (Architect Interview)"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "1. Request & Reply: Salesforce calls external API and waits for immediate response (e.g., live shipping rate check in LWC via Continuation or Apex callout).",
+            "2. Fire & Forget: Salesforce publishes a Platform Event and moves on without waiting (e.g., notifying ERP when an Opportunity closes).",
+            "3. Batch Data Synchronization: Nightly or scheduled high-volume sync via Bulk API 2.0 or ETL middleware (MuleSoft/Informatica).",
+            "4. Remote Call-In: External system pushes/pulls data into Salesforce via Standard REST, Bulk 2.0, or custom @RestResource.",
+            "5. Data Virtualization (Salesforce Connect): View external ERP/OData tables live inside Salesforce as External Objects (__x) without copying data."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch8-practice-scenarios",
+      "title": "Chapter 8: 4 Real-Time Integration Practice Scenarios",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "Chapter 8: 4 Real-Time Integration Hands-On Scenarios"
+        },
+        {
+          "kind": "orderedList",
+          "items": [
+            "Live Currency Converter (Outbound + LWC): Configure an External + Named Credential to a free public exchange-rate API, build an Apex service with JSON Wrapper + HttpCalloutMock, and display the live rate in an LWC card.",
+            "Idempotent Order Webhook (Inbound @RestResource): Expose /services/apexrest/v1/orders/* accepting JSON, upsert by External_Order_Id__c, return HTTP 201 on success and HTTP 400 on bad payload, and test with Postman or Workbench.",
+            "Resilient Async ERP Sync (Queueable + Finalizer): On Opportunity 'Closed Won', enqueue a Queueable (Database.AllowsCallouts) to POST the order to an external endpoint; on HTTP 500/503, use System.Finalizer to log and re-enqueue once.",
+            "Decoupled Event Bus (Platform Event): Publish Order_Approved__e with 'Publish After Commit' from a Trigger, and verify both an Apex Trigger subscriber and an LWC using lightning/empApi receive it in real time."
+          ]
+        }
+      ]
+    }
+  ]
+}

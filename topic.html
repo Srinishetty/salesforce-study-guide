@@ -446,7 +446,7 @@
         const allowedTopics = new Set([
             'agentforce','apex','flow','integration','lwc','platform-security','sales-cloud','service-cloud',
             'visualforce','interview-prep','mock-interview','senior-interview','interview-experience',
-            'lwc-web-fundamentals','lwc-step-by-step','lwc-scenarios','deloitte-interview-prep'
+            'lwc-web-fundamentals','lwc-step-by-step','lwc-scenarios','deloitte-interview-prep','apex-step-by-step','integration-step-by-step'
         ]);
         const params = new URLSearchParams(location.search);
         const topic = params.get('id') || 'apex';
@@ -461,6 +461,7 @@
                 ['Service Cloud', 'topic.html?id=service-cloud']
             ] },
             { label: 'Development Guides', items: [
+                ['Apex Step-by-Step Micro-Lessons', 'topic.html?id=apex-step-by-step'],
                 ['Apex & SOQL', 'topic.html?id=apex'],
                 ['Salesforce Flow', 'topic.html?id=flow'],
                 ['LWC Step-by-Step Lessons', 'topic.html?id=lwc-step-by-step'],
@@ -470,6 +471,7 @@
                 ['Agentforce', 'topic.html?id=agentforce']
             ] },
             { label: 'Integrations & Legacy', items: [
+                ['Integration Step-by-Step Micro-Lessons', 'topic.html?id=integration-step-by-step'],
                 ['Integration', 'topic.html?id=integration'],
                 ['Visualforce', 'topic.html?id=visualforce']
             ] },

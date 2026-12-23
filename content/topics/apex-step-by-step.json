@@ -1,0 +1,560 @@
+{
+  "title": "Apex Step-by-Step Micro-Lessons",
+  "sourcePage": "apex-step-by-step",
+  "sections": [
+    {
+      "id": "roadmap-overview",
+      "title": "Roadmap Overview & How to Practice",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "Apex Step-by-Step Micro-Lessons (Beginner to Interview-Ready)"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Bite-sized, modern 2025–2026 Apex lessons designed for fast daily study. Every micro-lesson follows the same memorable flow: Core Concept → Clean Code Example → Expected Output → Thumb Rule / Interview Trap."
+        },
+        {
+          "kind": "callout",
+          "text": "How to practice every lesson in 2 minutes: Open Developer Console (or VS Code → SFDX: Execute Anonymous Apex) in your free Trailhead Playground, paste the snippet, check 'Open Log', and filter by DEBUG."
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Chapter",
+            "Topics Covered",
+            "Time"
+          ],
+          "rows": [
+            [
+              "Ch 1 · Data & Collections",
+              "Primitives, sObjects, List, Set, Map lookup pattern",
+              "15 min"
+            ],
+            [
+              "Ch 2 · Control Flow & OOP",
+              "switch on, loops, Classes, Constructors, Sharing keywords",
+              "15 min"
+            ],
+            [
+              "Ch 3 · SOQL & SOSL",
+              "Queries, Parent/Child traversal, Bind vars, WITH USER_MODE",
+              "20 min"
+            ],
+            [
+              "Ch 4 · DML & Security",
+              "DML vs Database methods, Savepoint, stripInaccessible",
+              "15 min"
+            ],
+            [
+              "Ch 5 · Triggers & Bulkification",
+              "before vs after, Order of Execution, Handler & Recursion guard",
+              "25 min"
+            ],
+            [
+              "Ch 6 · Limits & Exceptions",
+              "Sync vs Async limits, try/catch/finally, Custom Exceptions",
+              "15 min"
+            ],
+            [
+              "Ch 7 · Async Apex",
+              "Queueable + Finalizer, Batch Apex, Schedulable vs @future",
+              "20 min"
+            ],
+            [
+              "Ch 8 · Apex Unit Testing",
+              "@TestSetup, startTest/stopTest, runAs, modern Assert class",
+              "20 min"
+            ],
+            [
+              "Ch 9 · 5 Hands-On Scenarios",
+              "Real interview builds: Roll-up, Bulk Task, Batch, Retry, Schema",
+              "30 min"
+            ]
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Plain-English Glossary (Start Here)"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Apex: Salesforce's strongly-typed, Java-like backend language that runs natively on Salesforce servers.",
+            "sObject: Any Salesforce database object in Apex (standard like Account or custom like Invoice__c).",
+            "Governor Limits: Strict per-transaction resource caps (100 SOQL, 150 DML, 10s CPU) because Salesforce is multi-tenant.",
+            "Bulkification: Writing code that handles 200+ records in a single transaction with zero SOQL/DML inside loops."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch1-variables-collections",
+      "title": "1.1–1.4 Primitives, sObjects & Collections (List, Set, Map)",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "1.1–1.4 Primitives, sObjects & Collections"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "1.1 Primitives & sObjects"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Apex is strongly typed and case-insensitive for keywords and identifiers. Every variable defaults to null until assigned—always guard against NullPointerException."
+        },
+        {
+          "kind": "code",
+          "code": "// Primitives (use Decimal for currency, never Double!)\nString company = 'Acme Corp';\nInteger seats = 25;\nDecimal annualRevenue = 125000.50;\nBoolean isActive = true;\nDate closeDate = Date.today().addDays(30);\n\n// sObject instantiation with field-value constructor\nAccount acc = new Account(Name = company, AnnualRevenue = annualRevenue);\nSystem.debug('Account ready: ' + acc.Name + ' | Close: ' + closeDate);"
+        },
+        {
+          "kind": "callout",
+          "text": "Expected Output: DEBUG|Account ready: Acme Corp | Close: 2027-01-22 00:00:00\nThumb Rule: Always use Decimal (exact precision) for money/percentages—Double has binary floating-point rounding drift."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "1.2–1.4 Choosing List vs Set vs Map"
+        },
+        {
+          "kind": "diagram",
+          "caption": "Apex Collections Decision Mental Model",
+          "svg": "<svg viewBox=\"0 0 760 230\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Apex Collections Decision Diagram\">\n  <defs>\n    <style>\n      .bg { fill: #0f172a; }\n      .card { fill: #1e293b; stroke: #38bdf8; stroke-width: 1.5; rx: 10; }\n      .card2 { fill: #1e293b; stroke: #34d399; stroke-width: 1.5; rx: 10; }\n      .card3 { fill: #1e293b; stroke: #a78bfa; stroke-width: 1.5; rx: 10; }\n      .title { fill: #f8fafc; font: 700 15px system-ui, sans-serif; }\n      .sub { fill: #cbd5e1; font: 400 12.5px system-ui, sans-serif; }\n      .code { fill: #38bdf8; font: 600 12px monospace; }\n      .code2 { fill: #34d399; font: 600 12px monospace; }\n      .code3 { fill: #c4b5fd; font: 600 12px monospace; }\n      .hdr { fill: #94a3b8; font: 700 12px system-ui, sans-serif; letter-spacing: 0.08em; }\n    </style>\n  </defs>\n  <rect class=\"bg\" width=\"760\" height=\"230\" rx=\"12\"/>\n  <text x=\"380\" y=\"28\" text-anchor=\"middle\" class=\"hdr\">WHICH APEX COLLECTION SHOULD YOU PICK?</text>\n\n  <rect x=\"20\" y=\"46\" width=\"228\" height=\"164\" class=\"card\"/>\n  <text x=\"36\" y=\"74\" class=\"title\">1. List&lt;T&gt;</text>\n  <text x=\"36\" y=\"96\" class=\"sub\">Ordered · Allows duplicates</text>\n  <text x=\"36\" y=\"116\" class=\"sub\">Indexed by position (0, 1, 2)</text>\n  <text x=\"36\" y=\"144\" class=\"code\">List&lt;Account&gt; accs</text>\n  <text x=\"36\" y=\"164\" class=\"sub\">Use for: SOQL results,</text>\n  <text x=\"36\" y=\"182\" class=\"sub\">bulk DML insert/update.</text>\n\n  <rect x=\"266\" y=\"46\" width=\"228\" height=\"164\" class=\"card2\"/>\n  <text x=\"282\" y=\"74\" class=\"title\">2. Set&lt;T&gt;</text>\n  <text x=\"282\" y=\"96\" class=\"sub\">Unordered · Unique values only</text>\n  <text x=\"282\" y=\"116\" class=\"sub\">Fast O(1) .contains() check</text>\n  <text x=\"282\" y=\"144\" class=\"code2\">Set&lt;Id&gt; accIds</text>\n  <text x=\"282\" y=\"164\" class=\"sub\">Use for: Collecting IDs for</text>\n  <text x=\"282\" y=\"182\" class=\"sub\">SOQL IN :accIds &amp; deduping.</text>\n\n  <rect x=\"512\" y=\"46\" width=\"228\" height=\"164\" class=\"card3\"/>\n  <text x=\"528\" y=\"74\" class=\"title\">3. Map&lt;K, V&gt;</text>\n  <text x=\"528\" y=\"96\" class=\"sub\">Key → Value pairs (Unique Keys)</text>\n  <text x=\"528\" y=\"116\" class=\"sub\">Instant lookup without loops</text>\n  <text x=\"528\" y=\"144\" class=\"code3\">Map&lt;Id, Account&gt; m</text>\n  <text x=\"528\" y=\"164\" class=\"sub\">Use for: Avoiding nested loops</text>\n  <text x=\"528\" y=\"182\" class=\"sub\">&amp; matching Trigger.oldMap.</text>\n</svg>"
+        },
+        {
+          "kind": "code",
+          "code": "// 1. List: Ordered, allows duplicates, index-based\nList<String> stages = new List<String>{ 'Prospecting', 'Negotiation', 'Closed Won' };\nstages.add('Prospecting'); // allowed (size = 4)\n\n// 2. Set: Unordered, unique only (great for SOQL IN :setIds)\nSet<String> uniqueStages = new Set<String>(stages); // size = 3\n\n// 3. Map: Key -> Value lookup (instant O(1), kills nested loops!)\nMap<Id, Account> accById = new Map<Id, Account>(\n    [SELECT Id, Name, Rating FROM Account LIMIT 5]\n);\n\nfor (Id accId : accById.keySet()) {\n    Account a = accById.get(accId);\n    System.debug(a.Name + ' => ' + a.Rating);\n}"
+        },
+        {
+          "kind": "callout",
+          "text": "Important Point: Passing a SOQL query directly into new Map<Id, sObject>([SELECT ...]) is one of the highest-ROI shortcuts in Apex—Salesforce automatically maps each record's Id as the key."
+        }
+      ]
+    },
+    {
+      "id": "ch2-control-oop",
+      "title": "2.1–2.4 Control Flow, Classes & Sharing Keywords",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "2.1–2.4 Control Flow, Classes & Sharing Keywords"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "2.1 Modern Control Flow (switch on & Safe Navigation ?.)"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Prefer switch on over long if/else-if chains, and use the safe navigation operator (?.) to prevent NullPointerException on nested fields."
+        },
+        {
+          "kind": "code",
+          "code": "public static Decimal getDiscountRate(String tier) {\n    switch on tier?.toUpperCase() {\n        when 'PLATINUM', 'ENTERPRISE' { return 0.20; }\n        when 'GOLD'                   { return 0.10; }\n        when else                     { return 0.00; }\n    }\n}\n\n// Safe navigation avoids null checks:\nContact c = new Contact(); // c.Account is null\nString accName = c.Account?.Name; // returns null instead of crashing!"
+        },
+        {
+          "kind": "callout",
+          "text": "Expected Output: getDiscountRate('Gold') returns 0.10; c.Account?.Name safely returns null without throwing NullPointerException."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "2.2–2.3 Classes, Constructors & Static vs Instance"
+        },
+        {
+          "kind": "code",
+          "code": "public with sharing class PricingService {\n    private final Decimal taxRate; // instance state\n    public static final Decimal DEFAULT_TAX = 0.18; // shared constant\n\n    public PricingService(Decimal taxRate) {\n        this.taxRate = (taxRate == null) ? DEFAULT_TAX : taxRate;\n    }\n\n    public Decimal calculateTotal(Decimal subtotal) {\n        return (subtotal * (1 + this.taxRate)).setScale(2);\n    }\n}\n// Usage:\nPricingService svc = new PricingService(0.18);\nSystem.debug(svc.calculateTotal(1000)); // 1180.00"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "2.4 Sharing Keywords (Interview Favorite!)"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Keyword",
+            "Behavior",
+            "When to Use"
+          ],
+          "rows": [
+            [
+              "with sharing",
+              "Enforces current user's Record Sharing rules (OWD, Sharing Rules, Role Hierarchy).",
+              "Default for 90% of classes (LWC controllers, UI logic)."
+            ],
+            [
+              "without sharing",
+              "Ignores Record Sharing rules (runs in system context for records).",
+              "Controlled system roll-ups, deduplication checks, or admin utilities."
+            ],
+            [
+              "inherited sharing",
+              "Inherits the caller's sharing mode; defaults to with sharing if called directly.",
+              "Best practice for reusable Service / Selector utility classes."
+            ]
+          ]
+        },
+        {
+          "kind": "callout",
+          "text": "Interview Trap: 'with sharing' ONLY enforces Record-Level Sharing—it does NOT enforce Object CRUD or Field-Level Security (FLS)! For CRUD/FLS, always use WITH USER_MODE or AccessLevel.USER_MODE."
+        }
+      ]
+    },
+    {
+      "id": "ch3-soql-sosl",
+      "title": "3.1–3.4 SOQL, Relationships, WITH USER_MODE & SOSL",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "3.1–3.4 SOQL, Relationships, WITH USER_MODE & SOSL"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "3.1–3.2 Bind Variables, Child-to-Parent & Parent-to-Child"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Always use colon bind variables (:varName) to keep queries safe from SOQL injection, and add WITH USER_MODE (modern 2025–2026 standard) to enforce CRUD, FLS, and sharing in one clause."
+        },
+        {
+          "kind": "code",
+          "code": "Set<String> targetIndustries = new Set<String>{ 'Technology', 'Finance' };\n\n// 1. Child-to-Parent (Dot notation: Contact -> Account)\nList<Contact> contacts = [\n    SELECT Id, Name, Email, Account.Name, Account.Industry\n    FROM Contact\n    WHERE Account.Industry IN :targetIndustries\n    WITH USER_MODE\n    LIMIT 50\n];\n\n// 2. Parent-to-Child (Inner Subquery using plural Relationship Name)\nList<Account> accWithOpps = [\n    SELECT Id, Name,\n           (SELECT Id, Name, Amount FROM Opportunities WHERE IsClosed = false)\n    FROM Account\n    WHERE Industry IN :targetIndustries\n    WITH USER_MODE\n    LIMIT 20\n];"
+        },
+        {
+          "kind": "callout",
+          "text": "Thumb Rule: For custom relationships, Child-to-Parent changes __c to __r (e.g., Invoice__r.Name), and Parent-to-Child uses the plural child relationship name + __r (e.g., Invoices__r)."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "3.3 SOQL-for-Loop (Heap Saver for Large Data)"
+        },
+        {
+          "kind": "code",
+          "code": "// Streams records in chunks of 200 to stay well under the 6 MB sync heap limit\nfor (List<Account> chunk : [SELECT Id, Name FROM Account WHERE Type = 'Customer' WITH USER_MODE]) {\n    for (Account a : chunk) {\n        a.Description = 'Verified 2026';\n    }\n    update as user chunk;\n}"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "3.4 SOQL vs SOSL (Quick Decision)"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Feature",
+            "SOQL",
+            "SOSL"
+          ],
+          "rows": [
+            [
+              "Searches",
+              "One object (and its related objects)",
+              "Multiple unrelated objects at once (Account, Contact, Lead)"
+            ],
+            [
+              "Return Type",
+              "List<sObject> / AggregateResult[]",
+              "List<List<sObject>>"
+            ],
+            [
+              "Use When",
+              "You know the exact object and filter fields",
+              "Building a global search bar across text/email/phone fields"
+            ],
+            [
+              "Governor Limit",
+              "100 queries (sync) / 200 (async)",
+              "20 searches per transaction"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch4-dml-security",
+      "title": "4.1–4.4 DML, Database Methods, Savepoint & FLS",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "4.1–4.4 DML Statements vs Database Methods & Security"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "4.1 DML Statement vs Database.insert (allOrNone)"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Standard DML statements (insert accList) are All-or-None: if 1 of 200 records fails, all 200 roll back. Database methods with allOrNone = false allow partial success so valid records still commit."
+        },
+        {
+          "kind": "code",
+          "code": "List<Account> batch = new List<Account>{\n    new Account(Name = 'Valid Corp'),\n    new Account() // Missing required Name -> will fail\n};\n\n// Partial success + modern USER_MODE enforcement\nList<Database.SaveResult> results = Database.insert(batch, false, AccessLevel.USER_MODE);\n\nfor (Integer i = 0; i < results.size(); i++) {\n    if (results[i].isSuccess()) {\n        System.debug('Inserted Id: ' + results[i].getId());\n    } else {\n        for (Database.Error err : results[i].getErrors()) {\n            System.debug('Row ' + i + ' failed: ' + err.getMessage());\n        }\n    }\n}"
+        },
+        {
+          "kind": "callout",
+          "text": "Expected Output: Row 0 succeeds with a new Account Id; Row 1 logs 'Required fields are missing: [Name]' without rolling back Row 0."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "4.2 Savepoint & Rollback (Atomic Multi-Object Saves)"
+        },
+        {
+          "kind": "code",
+          "code": "Savepoint sp = Database.setSavepoint();\ntry {\n    insert as user newAcc;\n    newCon.AccountId = newAcc.Id;\n    insert as user newCon;\n} catch (DmlException e) {\n    Database.rollback(sp); // Undoes newAcc so no orphan Account is left behind\n    throw new AuraHandledException('Failed to create Account & Contact: ' + e.getMessage());\n}"
+        },
+        {
+          "kind": "callout",
+          "text": "Important Point: Database.setSavepoint() counts as 1 DML statement toward your 150 DML limit—never place it inside a loop."
+        }
+      ]
+    },
+    {
+      "id": "ch5-triggers-bulkification",
+      "title": "5.1–5.4 Triggers, Order of Execution, Bulkification & Recursion",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "5.1–5.4 Triggers, Bulkification & Handler Pattern"
+        },
+        {
+          "kind": "diagram",
+          "caption": "Before vs After Trigger Execution Mental Model",
+          "svg": "<svg viewBox=\"0 0 760 220\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Before vs After Trigger Execution Flow\">\n  <defs>\n    <style>\n      .bg { fill: #0f172a; }\n      .box1 { fill: #1e293b; stroke: #38bdf8; stroke-width: 1.5; rx: 8; }\n      .box2 { fill: #1e293b; stroke: #f59e0b; stroke-width: 1.5; rx: 8; }\n      .box3 { fill: #1e293b; stroke: #34d399; stroke-width: 1.5; rx: 8; }\n      .t { fill: #f8fafc; font: 700 13.5px system-ui, sans-serif; }\n      .s { fill: #cbd5e1; font: 400 11.5px system-ui, sans-serif; }\n      .hdr { fill: #94a3b8; font: 700 12px system-ui, sans-serif; letter-spacing: 0.08em; }\n      .arr { stroke: #64748b; stroke-width: 2; fill: none; marker-end: url(#arrow); }\n    </style>\n    <marker id=\"arrow\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#64748b\"/>\n    </marker>\n  </defs>\n  <rect class=\"bg\" width=\"760\" height=\"220\" rx=\"12\"/>\n  <text x=\"380\" y=\"26\" text-anchor=\"middle\" class=\"hdr\">BEFORE vs AFTER TRIGGER MENTAL MODEL</text>\n\n  <rect x=\"20\" y=\"46\" width=\"215\" height=\"148\" class=\"box1\"/>\n  <text x=\"34\" y=\"72\" class=\"t\">1. BEFORE Trigger</text>\n  <text x=\"34\" y=\"94\" class=\"s\">• Runs BEFORE DB save</text>\n  <text x=\"34\" y=\"114\" class=\"s\">• Modify Trigger.new directly</text>\n  <text x=\"34\" y=\"134\" class=\"s\">• NO extra DML needed!</text>\n  <text x=\"34\" y=\"154\" class=\"s\">• Validation: .addError()</text>\n  <text x=\"34\" y=\"174\" class=\"s\">• Record Id = null on Insert</text>\n\n  <line x1=\"235\" y1=\"120\" x2=\"270\" y2=\"120\" class=\"arr\"/>\n\n  <rect x=\"272\" y=\"66\" width=\"216\" height=\"108\" class=\"box2\"/>\n  <text x=\"380\" y=\"96\" text-anchor=\"middle\" class=\"t\">2. Save to Database</text>\n  <text x=\"380\" y=\"118\" text-anchor=\"middle\" class=\"s\">(Not committed yet)</text>\n  <text x=\"380\" y=\"142\" text-anchor=\"middle\" class=\"s\">Record Id &amp; System Fields</text>\n  <text x=\"380\" y=\"160\" text-anchor=\"middle\" class=\"s\">are now generated</text>\n\n  <line x1=\"488\" y1=\"120\" x2=\"523\" y2=\"120\" class=\"arr\"/>\n\n  <rect x=\"525\" y=\"46\" width=\"215\" height=\"148\" class=\"box3\"/>\n  <text x=\"539\" y=\"72\" class=\"t\">3. AFTER Trigger</text>\n  <text x=\"539\" y=\"94\" class=\"s\">• Trigger.new is READ-ONLY</text>\n  <text x=\"539\" y=\"114\" class=\"s\">• Record Id is available</text>\n  <text x=\"539\" y=\"134\" class=\"s\">• Create/update OTHER objects</text>\n  <text x=\"539\" y=\"154\" class=\"s\">• Publish Platform Events</text>\n  <text x=\"539\" y=\"174\" class=\"s\">• Enqueue Queueable Apex</text>\n</svg>"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "5.1 Context Variables Cheat Sheet"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Variable",
+            "Contains",
+            "Available In"
+          ],
+          "rows": [
+            [
+              "Trigger.new",
+              "List of new/updated record versions",
+              "insert, update, undelete"
+            ],
+            [
+              "Trigger.old",
+              "List of previous record versions (read-only)",
+              "update, delete"
+            ],
+            [
+              "Trigger.newMap",
+              "Map<Id, sObject> of new records",
+              "before update, after insert/update/undelete"
+            ],
+            [
+              "Trigger.oldMap",
+              "Map<Id, sObject> of old records (compare field changes!)",
+              "update, delete"
+            ]
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "5.2–5.4 One Trigger Per Object + Bulkified Handler + Recursion Guard"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Never write business logic directly inside a trigger. Keep the trigger as a 5-line router calling a Handler class, collect IDs into a Set, query once outside loops, and guard against recursion using a static Set<Id> (never a plain static Boolean, which breaks batches > 200 records!)."
+        },
+        {
+          "kind": "code",
+          "code": "// 1. Logicless Trigger (AccountTrigger.trigger)\ntrigger AccountTrigger on Account (before insert, after update) {\n    AccountTriggerHandler.run(Trigger.operationType, Trigger.new, Trigger.oldMap);\n}\n\n// 2. Bulkified Handler with Set<Id> Recursion Guard\npublic with sharing class AccountTriggerHandler {\n    private static Set<Id> processedIds = new Set<Id>();\n\n    public static void run(System.TriggerOperation op, List<Account> newList, Map<Id, Account> oldMap) {\n        switch on op {\n            when BEFORE_INSERT { handleBeforeInsert(newList); }\n            when AFTER_UPDATE  { handleAfterUpdate(newList, oldMap); }\n        }\n    }\n\n    private static void handleBeforeInsert(List<Account> newList) {\n        for (Account acc : newList) {\n            if (String.isBlank(acc.Rating)) {\n                acc.Rating = 'Warm'; // No DML needed in before trigger!\n            }\n        }\n    }\n\n    private static void handleAfterUpdate(List<Account> newList, Map<Id, Account> oldMap) {\n        Set<Id> changedAccIds = new Set<Id>();\n        for (Account acc : newList) {\n            Account oldAcc = oldMap.get(acc.Id);\n            if (acc.OwnerId != oldAcc.OwnerId && !processedIds.contains(acc.Id)) {\n                changedAccIds.add(acc.Id);\n                processedIds.add(acc.Id);\n            }\n        }\n        if (changedAccIds.isEmpty()) return;\n\n        List<Contact> consToUpdate = [\n            SELECT Id, OwnerId, AccountId FROM Contact WHERE AccountId IN :changedAccIds\n        ];\n        Map<Id, Account> newMap = new Map<Id, Account>(newList);\n        for (Contact c : consToUpdate) {\n            c.OwnerId = newMap.get(c.AccountId).OwnerId;\n        }\n        if (!consToUpdate.isEmpty()) update consToUpdate;\n    }\n}"
+        },
+        {
+          "kind": "callout",
+          "text": "Deloitte / Senior Interview Trap: Why is 'private static Boolean hasRun = false' a bug? If Data Loader inserts 400 records, Salesforce splits them into two chunks of 200 in the same transaction. A Boolean blocks chunk #2 (records 201–400)! Always track processed record IDs with Set<Id>."
+        }
+      ]
+    },
+    {
+      "id": "ch6-governor-limits-exceptions",
+      "title": "6.1–6.3 Governor Limits & Exception Handling",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "6.1–6.3 Governor Limits & Exception Handling"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "6.1 Must-Know Governor Limits (Sync vs Async)"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Resource",
+            "Synchronous Limit",
+            "Asynchronous Limit"
+          ],
+          "rows": [
+            [
+              "SOQL Queries",
+              "100",
+              "200"
+            ],
+            [
+              "Records Retrieved by SOQL",
+              "50,000",
+              "50,000 (50M in Batch start)"
+            ],
+            [
+              "DML Statements",
+              "150",
+              "150"
+            ],
+            [
+              "DML Rows",
+              "10,000",
+              "10,000"
+            ],
+            [
+              "Apex CPU Time",
+              "10,000 ms (10s)",
+              "60,000 ms (60s)"
+            ],
+            [
+              "Heap Size",
+              "6 MB",
+              "12 MB"
+            ],
+            [
+              "HTTP Callouts",
+              "100 (120s cumulative)",
+              "100 (120s cumulative)"
+            ]
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "6.2–6.3 Custom Exceptions & try/catch/finally"
+        },
+        {
+          "kind": "code",
+          "code": "public class InsufficientCreditException extends Exception {}\n\npublic static void approveOrder(Decimal orderTotal, Decimal creditLimit) {\n    try {\n        if (orderTotal > creditLimit) {\n            throw new InsufficientCreditException('Order exceeds credit limit by ' + (orderTotal - creditLimit));\n        }\n    } catch (InsufficientCreditException ex) {\n        System.debug(LoggingLevel.ERROR, ex.getMessage());\n        throw new AuraHandledException(ex.getMessage()); // Clean message for LWC\n    } finally {\n        System.debug('Audit log: approval check completed.');\n    }\n}"
+        },
+        {
+          "kind": "callout",
+          "text": "Thumb Rule: You can NEVER catch a LimitException (e.g., Too many SOQL queries: 101). Prevention via bulkification and Limits.getQueries() checks is the only defense."
+        }
+      ]
+    },
+    {
+      "id": "ch7-async-apex",
+      "title": "7.1–7.4 Asynchronous Apex (Queueable, Finalizer, Batch, Schedulable)",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "7.1–7.4 Asynchronous Apex Decision Guide"
+        },
+        {
+          "kind": "diagram",
+          "caption": "Modern Async Apex Decision Guide",
+          "svg": "<svg viewBox=\"0 0 760 220\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Async Apex Decision Diagram\">\n  <defs>\n    <style>\n      .bg { fill: #0f172a; }\n      .b1 { fill: #1e293b; stroke: #38bdf8; stroke-width: 1.5; rx: 8; }\n      .b2 { fill: #1e293b; stroke: #34d399; stroke-width: 1.5; rx: 8; }\n      .b3 { fill: #1e293b; stroke: #a78bfa; stroke-width: 1.5; rx: 8; }\n      .b4 { fill: #1e293b; stroke: #64748b; stroke-width: 1.5; stroke-dasharray: 4 3; rx: 8; }\n      .t { fill: #f8fafc; font: 700 13.5px system-ui, sans-serif; }\n      .s { fill: #cbd5e1; font: 400 11.5px system-ui, sans-serif; }\n      .hdr { fill: #94a3b8; font: 700 12px system-ui, sans-serif; letter-spacing: 0.08em; }\n    </style>\n  </defs>\n  <rect class=\"bg\" width=\"760\" height=\"220\" rx=\"12\"/>\n  <text x=\"380\" y=\"26\" text-anchor=\"middle\" class=\"hdr\">MODERN ASYNC APEX DECISION GUIDE (2025–2026)</text>\n\n  <rect x=\"18\" y=\"46\" width=\"174\" height=\"154\" class=\"b1\"/>\n  <text x=\"30\" y=\"72\" class=\"t\">Queueable ★</text>\n  <text x=\"30\" y=\"94\" class=\"s\">Default choice!</text>\n  <text x=\"30\" y=\"114\" class=\"s\">• Pass sObjects/Lists</text>\n  <text x=\"30\" y=\"134\" class=\"s\">• Chain jobs</text>\n  <text x=\"30\" y=\"154\" class=\"s\">• Attach Finalizer</text>\n  <text x=\"30\" y=\"174\" class=\"s\">• Callouts from Trigger</text>\n\n  <rect x=\"202\" y=\"46\" width=\"174\" height=\"154\" class=\"b2\"/>\n  <text x=\"214\" y=\"72\" class=\"t\">Batch Apex</text>\n  <text x=\"214\" y=\"94\" class=\"s\">High-volume data</text>\n  <text x=\"214\" y=\"114\" class=\"s\">• Up to 50M records</text>\n  <text x=\"214\" y=\"134\" class=\"s\">• Chunked (200 default)</text>\n  <text x=\"214\" y=\"154\" class=\"s\">• Fresh limits per chunk</text>\n  <text x=\"214\" y=\"174\" class=\"s\">• start / execute / finish</text>\n\n  <rect x=\"386\" y=\"46\" width=\"174\" height=\"154\" class=\"b3\"/>\n  <text x=\"398\" y=\"72\" class=\"t\">Schedulable</text>\n  <text x=\"398\" y=\"94\" class=\"s\">Time-based jobs</text>\n  <text x=\"398\" y=\"114\" class=\"s\">• Nightly / hourly CRON</text>\n  <text x=\"398\" y=\"134\" class=\"s\">• Triggers Batch or</text>\n  <text x=\"398\" y=\"154\" class=\"s\">  Queueable inside</text>\n  <text x=\"398\" y=\"174\" class=\"s\">• System.schedule()</text>\n\n  <rect x=\"570\" y=\"46\" width=\"172\" height=\"154\" class=\"b4\"/>\n  <text x=\"582\" y=\"72\" class=\"t\">@future (Legacy)</text>\n  <text x=\"582\" y=\"94\" class=\"s\">Avoid for new builds</text>\n  <text x=\"582\" y=\"114\" class=\"s\">• Primitives only</text>\n  <text x=\"582\" y=\"134\" class=\"s\">• Cannot chain jobs</text>\n  <text x=\"582\" y=\"154\" class=\"s\">• No Job Id returned</text>\n  <text x=\"582\" y=\"174\" class=\"s\">• Replaced by Queueable</text>\n</svg>"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "7.1–7.2 Queueable Apex + Transaction Finalizer (2025–2026 Gold Standard)"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Queueable replaces @future: it accepts non-primitive types (sObjects, Lists, Wrappers), returns a Job Id, supports chaining, and can attach a System.Finalizer to recover or retry if the job fails—even on an unhandled exception or governor limit!"
+        },
+        {
+          "kind": "code",
+          "code": "public class SyncAccountsQueueable implements Queueable, Database.AllowsCallouts {\n    private List<Id> accountIds;\n    public SyncAccountsQueueable(List<Id> accountIds) { this.accountIds = accountIds; }\n\n    public void execute(QueueableContext ctx) {\n        System.attachFinalizer(new SyncRetryFinalizer(this.accountIds));\n        // Perform callout or heavy processing here...\n    }\n}\n\npublic class SyncRetryFinalizer implements Finalizer {\n    private List<Id> accountIds;\n    public SyncRetryFinalizer(List<Id> ids) { this.accountIds = ids; }\n\n    public void execute(FinalizerContext ctx) {\n        if (ctx.getResult() == ParentJobResult.UNHANDLED_EXCEPTION) {\n            System.debug('Job failed: ' + ctx.getException().getMessage());\n            // Log error or re-enqueue with retry counter\n        }\n    }\n}\n// Enqueue:\nId jobId = System.enqueueJob(new SyncAccountsQueueable(accIds));"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "7.3–7.4 Batch Apex & Schedulable"
+        },
+        {
+          "kind": "code",
+          "code": "public class ArchiveStaleLeadsBatch implements Database.Batchable<SObject>, Database.Stateful, Schedulable {\n    private Integer archivedCount = 0; // Persists across chunks because of Database.Stateful\n\n    public Database.QueryLocator start(Database.BatchableContext bc) {\n        return Database.getQueryLocator('SELECT Id, Status FROM Lead WHERE LastModifiedDate < LAST_N_DAYS:180');\n    }\n    public void execute(Database.BatchableContext bc, List<Lead> scope) {\n        for (Lead l : scope) { l.Status = 'Archived'; }\n        update scope;\n        archivedCount += scope.size();\n    }\n    public void finish(Database.BatchableContext bc) {\n        System.debug('Total archived leads: ' + archivedCount);\n    }\n    // Schedulable entry point (run nightly via CRON: '0 0 2 * * ?')\n    public void execute(SchedulableContext sc) {\n        Database.executeBatch(new ArchiveStaleLeadsBatch(), 200);\n    }\n}"
+        },
+        {
+          "kind": "callout",
+          "text": "Thumb Rule: Use Database.Stateful ONLY when you genuinely need counters/totals across batches—it serializes instance variables between chunks and slows down large batches."
+        }
+      ]
+    },
+    {
+      "id": "ch8-testing-best-practices",
+      "title": "8.1–8.4 Apex Unit Testing (Modern Assert, @TestSetup, runAs)",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "8.1–8.4 Apex Unit Testing Best Practices"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Salesforce requires >= 75% code coverage for deployment, but good tests verify positive, negative, bulk (200+ records), and security (System.runAs) behavior using the modern Assert class."
+        },
+        {
+          "kind": "code",
+          "code": "@IsTest\nprivate class AccountTriggerHandlerTest {\n    @TestSetup\n    static void makeData() {\n        // Runs once and rolls back after each @IsTest method\n        List<Account> accs = new List<Account>();\n        for (Integer i = 0; i < 200; i++) {\n            accs.add(new Account(Name = 'Bulk Acc ' + i));\n        }\n        insert accs;\n    }\n\n    @IsTest\n    static void testDefaultRatingOnInsert() {\n        Test.startTest(); // Resets governor limits & forces async jobs to finish at stopTest()\n        Account a = new Account(Name = 'Fresh Co');\n        insert a;\n        Test.stopTest();\n\n        Account saved = [SELECT Rating FROM Account WHERE Id = :a.Id];\n        Assert.areEqual('Warm', saved.Rating, 'Blank rating should default to Warm');\n    }\n}"
+        },
+        {
+          "kind": "callout",
+          "text": "Modern Standard: Prefer Assert.areEqual(expected, actual, msg), Assert.isTrue(...), and Assert.isNotNull(...) over legacy System.assertEquals(). Never use SeeAllData=true."
+        }
+      ]
+    },
+    {
+      "id": "ch9-practice-scenarios",
+      "title": "Chapter 9: 5 Real-Time Apex Practice Scenarios",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "Chapter 9: 5 Real-Time Apex Hands-On Scenarios"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Try building these 5 interview-favorite scenarios in your Trailhead Playground before reading the solution pattern."
+        },
+        {
+          "kind": "orderedList",
+          "items": [
+            "Roll-Up Summary via Trigger: Whenever a Contact is inserted, updated, deleted, or undeleted, recalculate Active_Contacts__c on its parent Account using AggregateResult (COUNT(Id)) and Map<Id, Account>.",
+            "Bulkified Opportunity-to-Task Automation: When an Opportunity stage changes to 'Closed Won' (compare Trigger.oldMap vs Trigger.new), create a follow-up Onboarding Task for the Account Owner.",
+            "Batch Cleanup with Error Logging: Write a Batch class that updates 50,000+ stale Leads using Database.update(scope, false) and inserts failed row messages into a custom Error_Log__c object.",
+            "Queueable with Retry Finalizer: Enqueue an async job from an Opportunity Trigger; attach a System.Finalizer that logs unhandled exceptions and retries up to 2 times.",
+            "Dynamic Schema Field Reader: Given any object API name as a String, use Schema.describeSObjects(new String[]{ objName }) to return all updateable field API names for an LWC picklist."
+          ]
+        },
+        {
+          "kind": "callout",
+          "text": "Next Step: Ready to connect Salesforce to external APIs, webhooks, and ERPs? Open 'Integration Step-by-Step Micro-Lessons' under Integrations & Legacy!"
+        }
+      ]
+    }
+  ]
+}
