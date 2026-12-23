@@ -219,8 +219,8 @@
       ]
     },
     {
-      "id": "javascript-es6",
-      "title": "4. JavaScript Basics & ES6+ Quick Reference",
+      "id": "javascript-basics",
+      "title": "JavaScript Basics & Essential Notes",
       "blocks": [
         {
           "kind": "heading",
@@ -269,7 +269,13 @@
         {
           "kind": "code",
           "code": "const values = [1, 2, 3];\nconst doubled = values.map(n => n * 2);\n\nconst user = { name: 'Maya', role: 'Admin' };\nconst { name, role } = user;\n\nconst clone = { ...user, role: 'User' };\n\nconst message = `Hello ${name}, you are ${role}`;"
-        },
+        }
+      ]
+    },
+    {
+      "id": "javascript-es6",
+      "title": "JavaScript ES6+ Quick Reference for LWC",
+      "blocks": [
         {
           "kind": "heading",
           "level": 2,
@@ -413,7 +419,7 @@
     },
     {
       "id": "css-patterns",
-      "title": "6. CSS Selectors, Patterns & Editable Screens",
+      "title": "CSS Selectors & Common Patterns",
       "blocks": [
         {
           "kind": "heading",
@@ -460,7 +466,13 @@
         {
           "kind": "code",
           "code": ".row {\n  display: flex;\n  gap: 1rem;\n  align-items: center;\n}\n\n.card {\n  padding: 1rem;\n  border-radius: 0.75rem;\n}\n\n@media (max-width: 600px) {\n  .row {\n    flex-direction: column;\n  }\n}"
-        },
+        }
+      ]
+    },
+    {
+      "id": "editable-screens-pattern",
+      "title": "Study Pattern: Complex Editable Screens",
+      "blocks": [
         {
           "kind": "heading",
           "level": 2,

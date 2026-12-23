@@ -49,7 +49,7 @@
       ]
     },
     {
-      "title": "Section 2",
+      "title": "Syntax First, Then Example",
       "blocks": [
         {
           "kind": "heading",
@@ -89,7 +89,7 @@
       ]
     },
     {
-      "title": "Section 3",
+      "title": "Integration Patterns — The Big Picture",
       "blocks": [
         {
           "kind": "heading",
@@ -272,7 +272,7 @@
       ]
     },
     {
-      "title": "Section 4",
+      "title": "HTTP Callouts — Calling External APIs from Apex",
       "blocks": [
         {
           "kind": "heading",
@@ -346,7 +346,7 @@
       ]
     },
     {
-      "title": "Section 5",
+      "title": "Custom REST & SOAP APIs — Exposing Salesforce",
       "blocks": [
         {
           "kind": "heading",
@@ -423,7 +423,7 @@
       ]
     },
     {
-      "title": "Section 6",
+      "title": "Platform Events — Event-Driven Architecture",
       "blocks": [
         {
           "kind": "heading",
@@ -495,7 +495,7 @@
       ]
     },
     {
-      "title": "Section 7",
+      "title": "Integration Best Practices & Error Handling",
       "blocks": [
         {
           "kind": "heading",
@@ -542,7 +542,7 @@
       ]
     },
     {
-      "title": "Section 8",
+      "title": "Pub/Sub API — gRPC-Based Event Streaming",
       "blocks": [
         {
           "kind": "heading",

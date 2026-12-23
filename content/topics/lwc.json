@@ -34,7 +34,7 @@
       ]
     },
     {
-      "title": "Section 2",
+      "title": "How a Small LWC Fits Together",
       "blocks": [
         {
           "kind": "heading",
@@ -87,7 +87,7 @@
       ]
     },
     {
-      "title": "Section 3",
+      "title": "Modern JavaScript Needed for LWC",
       "blocks": [
         {
           "kind": "heading",
@@ -145,7 +145,7 @@
       ]
     },
     {
-      "title": "Section 4",
+      "title": "HTML, CSS, and Template Rules",
       "blocks": [
         {
           "kind": "heading",
@@ -179,7 +179,7 @@
       ]
     },
     {
-      "title": "Section 5",
+      "title": "LWC Bundle and Component Naming",
       "blocks": [
         {
           "kind": "heading",
@@ -236,7 +236,7 @@
       ]
     },
     {
-      "title": "Section 6",
+      "title": "One Small Component — The Learning Loop",
       "blocks": [
         {
           "kind": "heading",
@@ -291,7 +291,7 @@
       ]
     },
     {
-      "title": "Section 7",
+      "title": "Syntax First, Then Example",
       "blocks": [
         {
           "kind": "heading",
@@ -331,7 +331,7 @@
       ]
     },
     {
-      "title": "Section 8",
+      "title": "Before You Start — Key Terms",
       "blocks": [
         {
           "kind": "heading",
@@ -421,7 +421,7 @@
       ]
     },
     {
-      "title": "Section 9",
+      "title": "Setting Up Your Environment",
       "blocks": [
         {
           "kind": "heading",
@@ -506,7 +506,7 @@
       ]
     },
     {
-      "title": "Section 10",
+      "title": "Your First Component — Hello World",
       "blocks": [
         {
           "kind": "heading",
@@ -568,7 +568,7 @@
       ]
     },
     {
-      "title": "Section 11",
+      "title": "Parent → Child Communication (Simple)",
       "blocks": [
         {
           "kind": "heading",
@@ -621,7 +621,7 @@
       ]
     },
     {
-      "title": "Section 12",
+      "title": "What is LWC?",
       "blocks": [
         {
           "kind": "heading",
@@ -684,7 +684,7 @@
       ]
     },
     {
-      "title": "Section 13",
+      "title": "Decorators — @api, @wire, @track",
       "blocks": [
         {
           "kind": "heading",
@@ -750,7 +750,7 @@
       ]
     },
     {
-      "title": "Section 14",
+      "title": "Lifecycle Hooks",
       "blocks": [
         {
           "kind": "heading",
@@ -796,7 +796,7 @@
       ]
     },
     {
-      "title": "Section 15",
+      "title": "Apex Calls — Wire vs Imperative",
       "blocks": [
         {
           "kind": "heading",
@@ -894,7 +894,7 @@
       ]
     },
     {
-      "title": "Section 16",
+      "title": "Conditional Rendering",
       "blocks": [
         {
           "kind": "heading",
@@ -926,7 +926,7 @@
       ]
     },
     {
-      "title": "Section 17",
+      "title": "List Rendering with for:each — Example",
       "blocks": [
         {
           "kind": "heading",
@@ -954,7 +954,7 @@
       ]
     },
     {
-      "title": "Section 18",
+      "title": "for:each — Expected Output and Flow",
       "blocks": [
         {
           "kind": "heading",
@@ -1005,7 +1005,7 @@
       ]
     },
     {
-      "title": "Section 19",
+      "title": "List Rendering with iterator",
       "blocks": [
         {
           "kind": "heading",
@@ -1037,7 +1037,7 @@
       ]
     },
     {
-      "title": "Section 20",
+      "title": "Data Flow — @api Properties Down, Events Up",
       "blocks": [
         {
           "kind": "heading",
@@ -1051,7 +1051,7 @@
       ]
     },
     {
-      "title": "Section 21",
+      "title": "Component Communication — 5 Patterns",
       "blocks": [
         {
           "kind": "heading",
@@ -1065,7 +1065,7 @@
       ]
     },
     {
-      "title": "Section 22",
+      "title": "Event Handling — Custom Events",
       "blocks": [
         {
           "kind": "heading",
@@ -1168,7 +1168,7 @@
       ]
     },
     {
-      "title": "Section 23",
+      "title": "Navigation",
       "blocks": [
         {
           "kind": "heading",
@@ -1235,7 +1235,7 @@
       ]
     },
     {
-      "title": "Section 24",
+      "title": "Error Handling Strategy",
       "blocks": [
         {
           "kind": "heading",
@@ -1281,7 +1281,7 @@
       ]
     },
     {
-      "title": "Section 25",
+      "title": "Reactivity Traps — Common Mistakes",
       "blocks": [
         {
           "kind": "heading",
@@ -1330,7 +1330,7 @@
       ]
     },
     {
-      "title": "Section 26",
+      "title": "Error Object Anatomy — All Shapes",
       "blocks": [
         {
           "kind": "heading",
@@ -1389,7 +1389,7 @@
       ]
     },
     {
-      "title": "Section 27",
+      "title": "Debugging LWC — Tools & Techniques",
       "blocks": [
         {
           "kind": "heading",
@@ -1464,7 +1464,7 @@
       ]
     },
     {
-      "title": "Section 28",
+      "title": "Anti-Patterns — What NOT to Do",
       "blocks": [
         {
           "kind": "heading",
@@ -1520,7 +1520,7 @@
       ]
     },
     {
-      "title": "Section 29",
+      "title": "Component Hierarchy — What We Built",
       "blocks": [
         {
           "kind": "heading",
@@ -1534,7 +1534,7 @@
       ]
     },
     {
-      "title": "Section 30",
+      "title": "Full User Journey — Animated Flow",
       "blocks": [
         {
           "kind": "heading",
@@ -1548,7 +1548,7 @@
       ]
     },
     {
-      "title": "Section 31",
+      "title": "Case Study Method — Metadata-Driven Editable Workspace",
       "blocks": [
         {
           "kind": "heading",
@@ -1681,7 +1681,7 @@
       ]
     },
     {
-      "title": "Section 32",
+      "title": "Performance & Best Practices",
       "blocks": [
         {
           "kind": "heading",
@@ -1740,7 +1740,7 @@
       ]
     },
     {
-      "title": "Section 33",
+      "title": "Base Lightning Components Used",
       "blocks": [
         {
           "kind": "heading",
@@ -1831,7 +1831,7 @@
       ]
     },
     {
-      "title": "Section 34",
+      "title": "Building a Custom DataTable — Structure & Template",
       "blocks": [
         {
           "kind": "heading",
@@ -1961,7 +1961,7 @@
       ]
     },
     {
-      "title": "Section 35",
+      "title": "Building a Custom DataTable — State & Save Flow",
       "blocks": [
         {
           "kind": "heading",
@@ -2057,7 +2057,7 @@
       ]
     },
     {
-      "title": "Section 36",
+      "title": "Building a Custom DataTable — Complete Skeleton",
       "blocks": [
         {
           "kind": "heading",
@@ -2148,7 +2148,7 @@
       ]
     },
     {
-      "title": "Section 37",
+      "title": "Shadow DOM & CSS Isolation",
       "blocks": [
         {
           "kind": "heading",
@@ -2251,7 +2251,7 @@
       ]
     },
     {
-      "title": "Section 38",
+      "title": "Security — Lightning Web Security",
       "blocks": [
         {
           "kind": "heading",
@@ -2355,7 +2355,7 @@
       ]
     },
     {
-      "title": "Section 39",
+      "title": "Testing LWC — Jest Framework",
       "blocks": [
         {
           "kind": "heading",
@@ -2422,7 +2422,7 @@
       ]
     },
     {
-      "title": "Section 40",
+      "title": "Wire Service — Deep Dive",
       "blocks": [
         {
           "kind": "heading",
@@ -2538,7 +2538,7 @@
       ]
     },
     {
-      "title": "Section 41",
+      "title": "Performance Profiling — Measuring What Matters",
       "blocks": [
         {
           "kind": "heading",
@@ -2599,7 +2599,7 @@
       ]
     },
     {
-      "title": "Section 42",
+      "title": "State Management at Scale",
       "blocks": [
         {
           "kind": "heading",
@@ -2711,7 +2711,7 @@
       ]
     },
     {
-      "title": "Section 43",
+      "title": "Real-Time Streaming — Platform Events & EMP API",
       "blocks": [
         {
           "kind": "heading",
@@ -2791,7 +2791,7 @@
       ]
     },
     {
-      "title": "Section 44",
+      "title": "Dynamic Components & Lazy Loading",
       "blocks": [
         {
           "kind": "heading",
@@ -2851,7 +2851,7 @@
       ]
     },
     {
-      "title": "Section 45",
+      "title": "Accessibility (a11y) — Enterprise Requirement",
       "blocks": [
         {
           "kind": "heading",
@@ -2938,7 +2938,7 @@
       ]
     },
     {
-      "title": "Section 46",
+      "title": "Lightning Data Service (LDS) — Deep Dive",
       "blocks": [
         {
           "kind": "heading",
@@ -2970,7 +2970,7 @@
       ]
     },
     {
-      "title": "Section 47",
+      "title": "Record Forms — When to Use Which",
       "blocks": [
         {
           "kind": "heading",
@@ -3017,7 +3017,7 @@
       ]
     },
     {
-      "title": "Section 48",
+      "title": "Lightning Message Service (LMS)",
       "blocks": [
         {
           "kind": "heading",
@@ -3075,7 +3075,7 @@
       ]
     },
     {
-      "title": "Section 49",
+      "title": "Slot Composition — Building Compound Components",
       "blocks": [
         {
           "kind": "heading",
@@ -3107,7 +3107,7 @@
       ]
     },
     {
-      "title": "Section 50",
+      "title": "CSS Deep Dive — Styling Hooks & Tokens",
       "blocks": [
         {
           "kind": "heading",
@@ -3139,7 +3139,7 @@
       ]
     },
     {
-      "title": "Section 51",
+      "title": "LWC in Different Contexts",
       "blocks": [
         {
           "kind": "heading",
@@ -3207,7 +3207,7 @@
       ]
     },
     {
-      "title": "Section 52",
+      "title": "Cache Management — refreshApex & Notify",
       "blocks": [
         {
           "kind": "heading",
@@ -3239,7 +3239,7 @@
       ]
     },
     {
-      "title": "Section 53",
+      "title": "Third-Party Libraries in LWC",
       "blocks": [
         {
           "kind": "heading",
@@ -3309,7 +3309,7 @@
       ]
     },
     {
-      "title": "Section 54",
+      "title": "Service (Headless) Components",
       "blocks": [
         {
           "kind": "heading",
@@ -3341,7 +3341,7 @@
       ]
     },
     {
-      "title": "Section 55",
+      "title": "Modal & Toast Patterns",
       "blocks": [
         {
           "kind": "heading",
@@ -3382,7 +3382,7 @@
       ]
     },
     {
-      "title": "Section 56",
+      "title": "Infinite Scrolling & Large Data Sets",
       "blocks": [
         {
           "kind": "heading",
@@ -3425,7 +3425,7 @@
       ]
     },
     {
-      "title": "Section 57",
+      "title": "Custom Wire Adapters & Wire Internals",
       "blocks": [
         {
           "kind": "heading",
@@ -3457,7 +3457,7 @@
       ]
     },
     {
-      "title": "Section 58",
+      "title": "LWC in Flows — Screen Components",
       "blocks": [
         {
           "kind": "heading",
@@ -3489,7 +3489,7 @@
       ]
     },
     {
-      "title": "Section 59",
+      "title": "Advanced Error Handling & Retry Patterns",
       "blocks": [
         {
           "kind": "heading",
@@ -3521,7 +3521,7 @@
       ]
     },
     {
-      "title": "Section 60",
+      "title": "Salesforce LWC Cheat Sheet",
       "blocks": [
         {
           "kind": "heading",
@@ -3623,7 +3623,7 @@
       ]
     },
     {
-      "title": "Section 61",
+      "title": "LWC Master Cheat Sheet",
       "blocks": [
         {
           "kind": "heading",
@@ -3637,7 +3637,7 @@
       ]
     },
     {
-      "title": "Section 62",
+      "title": "GraphQL Wire Adapter & Modern Directives",
       "blocks": [
         {
           "kind": "heading",
@@ -3678,7 +3678,7 @@
       ]
     },
     {
-      "title": "Section 63",
+      "title": "Experience Cloud Runtimes & Platform Migration",
       "blocks": [
         {
           "kind": "heading",
@@ -3770,7 +3770,7 @@
       ]
     },
     {
-      "title": "Section 64",
+      "title": "Common Questions — Quick Answers (Part 1: Fundamentals)",
       "blocks": [
         {
           "kind": "heading",
@@ -3853,7 +3853,7 @@
       ]
     },
     {
-      "title": "Section 65",
+      "title": "Common Questions — Quick Answers (Part 2: Communication & Events)",
       "blocks": [
         {
           "kind": "heading",
@@ -3924,7 +3924,7 @@
       ]
     },
     {
-      "title": "Section 66",
+      "title": "Common Questions — Quick Answers (Part 3: Apex & Wire)",
       "blocks": [
         {
           "kind": "heading",
@@ -3999,7 +3999,7 @@
       ]
     },
     {
-      "title": "Section 67",
+      "title": "Common Questions — Quick Answers (Part 4: Navigation, Security & Platform)",
       "blocks": [
         {
           "kind": "heading",
@@ -4078,7 +4078,7 @@
       ]
     },
     {
-      "title": "Section 68",
+      "title": "Common Questions — Quick Answers (Part 5: Testing & Advanced)",
       "blocks": [
         {
           "kind": "heading",
@@ -4181,7 +4181,7 @@
       ]
     },
     {
-      "title": "Section 69",
+      "title": "Detailed Q&A — Part 1: Lifecycle, Communication & Data Binding",
       "blocks": [
         {
           "kind": "heading",
@@ -4279,7 +4279,7 @@
       ]
     },
     {
-      "title": "Section 70",
+      "title": "Detailed Q&A — Part 2: Decorators & Apex Calls",
       "blocks": [
         {
           "kind": "heading",
@@ -4353,7 +4353,7 @@
       ]
     },
     {
-      "title": "Section 71",
+      "title": "Detailed Q&A — Part 3: LMS, Rendering & Best Practices",
       "blocks": [
         {
           "kind": "heading",
@@ -4464,7 +4464,7 @@
       ]
     },
     {
-      "title": "Section 72",
+      "title": "Detailed Q&A — Part 4: Scenario-Based (Pagination, Validation, Siblings)",
       "blocks": [
         {
           "kind": "heading",
@@ -4522,7 +4522,7 @@
       ]
     },
     {
-      "title": "Section 73",
+      "title": "Detailed Q&A — Part 5: Performance, Dynamic Components & Error Handling",
       "blocks": [
         {
           "kind": "heading",
@@ -4576,7 +4576,7 @@
       ]
     },
     {
-      "title": "Section 74",
+      "title": "Detailed Q&A — Part 6: API Error Handling & Custom Lookup",
       "blocks": [
         {
           "kind": "heading",
@@ -4612,7 +4612,7 @@
       ]
     },
     {
-      "title": "Section 75",
+      "title": "Quick Reference Card",
       "blocks": [
         {
           "kind": "heading",
@@ -4683,7 +4683,7 @@
       ]
     },
     {
-      "title": "Section 76",
+      "title": "Learn LWC in the Right Order",
       "blocks": [
         {
           "kind": "heading",
@@ -4778,7 +4778,7 @@
       ]
     },
     {
-      "title": "Section 77",
+      "title": "Example: Data In, Events Out",
       "blocks": [
         {
           "kind": "heading",
@@ -4819,7 +4819,7 @@
       ]
     },
     {
-      "title": "Section 78",
+      "title": "Example: Imperative Save and Feedback",
       "blocks": [
         {
           "kind": "heading",
@@ -4851,7 +4851,7 @@
       ]
     },
     {
-      "title": "Section 79",
+      "title": "Capstone: Account Order Review",
       "blocks": [
         {
           "kind": "heading",
@@ -4893,7 +4893,7 @@
       ]
     },
     {
-      "title": "Section 80",
+      "title": "LWC Decision Checks",
       "blocks": [
         {
           "kind": "heading",

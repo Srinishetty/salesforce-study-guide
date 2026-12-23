@@ -49,7 +49,7 @@
       ]
     },
     {
-      "title": "Section 2",
+      "title": "Syntax First, Then Example",
       "blocks": [
         {
           "kind": "heading",
@@ -89,7 +89,7 @@
       ]
     },
     {
-      "title": "Section 3",
+      "title": "Types of Flow — When to Use Each",
       "blocks": [
         {
           "kind": "heading",
@@ -245,7 +245,7 @@
       ]
     },
     {
-      "title": "Section 4",
+      "title": "Flow Elements — Building Blocks",
       "blocks": [
         {
           "kind": "heading",
@@ -376,7 +376,7 @@
       ]
     },
     {
-      "title": "Section 5",
+      "title": "Screen Flows — Building User Interfaces",
       "blocks": [
         {
           "kind": "heading",
@@ -496,7 +496,7 @@
       ]
     },
     {
-      "title": "Section 6",
+      "title": "Record-Triggered Flow — Common Patterns",
       "blocks": [
         {
           "kind": "heading",
@@ -546,7 +546,7 @@
       ]
     },
     {
-      "title": "Section 7",
+      "title": "Flow Best Practices & Performance",
       "blocks": [
         {
           "kind": "heading",
@@ -674,7 +674,7 @@
       ]
     },
     {
-      "title": "Section 8",
+      "title": "Advanced Flow Features",
       "blocks": [
         {
           "kind": "heading",

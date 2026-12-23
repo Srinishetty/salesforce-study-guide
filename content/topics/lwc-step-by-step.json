@@ -333,8 +333,8 @@
       ]
     },
     {
-      "id": "ch1-literals-modules-find-reduce-chaining",
-      "title": "1.7–1.13 Template Literals, Modules, .find(), .reduce() & Operators",
+      "id": "ch1-literals-modules-find-reduce",
+      "title": "1.7–1.10 Template Literals, Modules, .find() & .reduce()",
       "blocks": [
         {
           "kind": "heading",
@@ -427,6 +427,39 @@
         },
         {
           "kind": "heading",
+          "level": 2,
+          "text": "Interview Questions (Self-Test)"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. What is the difference between .find() and .filter(), and why do we use optional chaining (?.) in LWC?"
+        },
+        {
+          "kind": "list",
+          "items": [
+            ".find() stops at the FIRST matching item and returns that single object (or undefined). Use it when looking up one record by Id.",
+            ".filter() scans the ENTIRE array and always returns a new Array (even if only 1 item or 0 items match).",
+            "Optional chaining (?.) safely reads nested fields like acc?.Owner?.Name—returning undefined instead of crashing with TypeError when @wire data hasn't loaded yet."
+          ]
+        },
+        {
+          "kind": "callout",
+          "text": "Interview Tip: Pair optional chaining (?.) with nullish coalescing (??): const owner = acc?.Owner?.Name ?? 'Unassigned'; — note that ?? only falls back on null/undefined (keeping 0 and false intact, unlike ||)."
+        }
+      ]
+    },
+    {
+      "id": "ch1-operators-rest-ternary",
+      "title": "1.11–1.13 Optional Chaining (?.), Nullish (??), Rest & Ternary",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Chapter 1: ES6+ Operators & Parameters"
+        },
+        {
+          "kind": "heading",
           "level": 3,
           "text": "1.11 Optional Chaining (?.) & Nullish Coalescing (??)"
         },
@@ -491,24 +524,7 @@
         {
           "kind": "heading",
           "level": 3,
-          "text": "Q1. What is the difference between .find() and .filter(), and why do we use optional chaining (?.) in LWC?"
-        },
-        {
-          "kind": "list",
-          "items": [
-            ".find() stops at the FIRST matching item and returns that single object (or undefined). Use it when looking up one record by Id.",
-            ".filter() scans the ENTIRE array and always returns a new Array (even if only 1 item or 0 items match).",
-            "Optional chaining (?.) safely reads nested fields like acc?.Owner?.Name—returning undefined instead of crashing with TypeError when @wire data hasn't loaded yet."
-          ]
-        },
-        {
-          "kind": "callout",
-          "text": "Interview Tip: Pair optional chaining (?.) with nullish coalescing (??): const owner = acc?.Owner?.Name ?? 'Unassigned'; — note that ?? only falls back on null/undefined (keeping 0 and false intact, unlike ||)."
-        },
-        {
-          "kind": "heading",
-          "level": 3,
-          "text": "Q2. What is the difference between == and === in JavaScript?"
+          "text": "Q1. What is the difference between == and === in JavaScript?"
         },
         {
           "kind": "paragraph",
@@ -888,8 +904,8 @@
       ]
     },
     {
-      "id": "ch3-communication-and-lifecycle",
-      "title": "3.1–3.4 Component Communication (@api, CustomEvent, LMS) & Lifecycle",
+      "id": "ch3-parent-child-comm",
+      "title": "3.1–3.2 Parent–Child Communication (@api & CustomEvent)",
       "blocks": [
         {
           "kind": "heading",
@@ -934,74 +950,6 @@
         {
           "kind": "callout",
           "text": "Thumb Rule: Child sends data UP to Parent -> dispatch lowercase CustomEvent with detail, listen with on<eventname>, read event.detail."
-        },
-        {
-          "kind": "heading",
-          "level": 3,
-          "text": "3.3 Publish & Subscribe Events (Lightning Message Service / LMS)"
-        },
-        {
-          "kind": "paragraph",
-          "text": "Why do we need Publish & Subscribe (LMS)? @api and CustomEvent only work when components are in a direct Parent–Child hierarchy. When two unrelated (sibling) components sit in different regions of a Lightning App Page—or when an LWC needs to talk to an Aura component or Visualforce page—they cannot reference each other directly. Lightning Message Service (LMS) solves this with a shared org-wide Message Channel (replacing the legacy 2019 PubSub JS utility)."
-        },
-        {
-          "kind": "code",
-          "code": "<!-- 1. Message Channel: force-app/main/default/messageChannels/AccountSelected.messageChannel-meta.xml -->\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<LightningMessageChannel xmlns=\"http://soap.sforce.com/2006/04/metadata\">\n    <masterLabel>AccountSelected</masterLabel>\n    <isExposed>true</isExposed>\n    <lightningMessageFields>\n        <fieldName>accountId</fieldName>\n        <description>Selected Account Id</description>\n    </lightningMessageFields>\n</LightningMessageChannel>"
-        },
-        {
-          "kind": "code",
-          "code": "<!-- 2. Publisher HTML: accountPublisher.html -->\n<template>\n    <lightning-card title=\"Publisher Component\">\n        <div class=\"slds-p-around_medium\">\n            <lightning-button label=\"Select Acme Account\" variant=\"brand\" onclick={handleSelect}></lightning-button>\n        </div>\n    </lightning-card>\n</template>\n\n// 2. Publisher JS: accountPublisher.js\nimport { LightningElement, wire } from 'lwc';\nimport { publish, MessageContext } from 'lightning/messageService';\nimport ACCOUNT_CHANNEL from '@salesforce/messageChannel/AccountSelected__c';\n\nexport default class AccountPublisher extends LightningElement {\n    @wire(MessageContext) messageContext;\n\n    handleSelect() {\n        const payload = { accountId: '0015g00000AcmeAAA' };\n        publish(this.messageContext, ACCOUNT_CHANNEL, payload);\n    }\n}"
-        },
-        {
-          "kind": "code",
-          "code": "<!-- 3. Subscriber HTML: accountSubscriber.html -->\n<template>\n    <lightning-card title=\"Subscriber Component\">\n        <div class=\"slds-p-around_medium\">\n            <p>Received Account Id: <strong>{selectedAccountId}</strong></p>\n        </div>\n    </lightning-card>\n</template>\n\n// 3. Subscriber JS: accountSubscriber.js\nimport { LightningElement, wire } from 'lwc';\nimport { subscribe, unsubscribe, APPLICATION_SCOPE, MessageContext } from 'lightning/messageService';\nimport ACCOUNT_CHANNEL from '@salesforce/messageChannel/AccountSelected__c';\n\nexport default class AccountSubscriber extends LightningElement {\n    selectedAccountId = 'None yet';\n    subscription = null;\n    @wire(MessageContext) messageContext;\n\n    connectedCallback() {\n        if (!this.subscription) {\n            this.subscription = subscribe(\n                this.messageContext,\n                ACCOUNT_CHANNEL,\n                (message) => { this.selectedAccountId = message.accountId; },\n                { scope: APPLICATION_SCOPE }\n            );\n        }\n    }\n\n    disconnectedCallback() {\n        unsubscribe(this.subscription);\n        this.subscription = null;\n    }\n}"
-        },
-        {
-          "kind": "paragraph",
-          "text": "How It Works: 1) User clicks 'Select Acme Account' in Publisher -> 2) publish() broadcasts { accountId } onto AccountSelected__c -> 3) Any Subscriber on the page (even in another tab with APPLICATION_SCOPE) immediately receives the message and updates {selectedAccountId} -> 4) When the Subscriber leaves the DOM, disconnectedCallback() calls unsubscribe() to prevent memory leaks (unused listeners staying in browser memory and slowing the page down)."
-        },
-        {
-          "kind": "table",
-          "headers": [
-            "Requirement / Scenario",
-            "Pattern to Use"
-          ],
-          "rows": [
-            [
-              "Parent sends data DOWN to Child",
-              "@api property (kebab-case in Parent HTML)"
-            ],
-            [
-              "Child sends data / event UP to Parent",
-              "CustomEvent + event.detail"
-            ],
-            [
-              "Two unrelated / sibling components on a page",
-              "Lightning Message Service (publish / subscribe)"
-            ]
-          ]
-        },
-        {
-          "kind": "callout",
-          "text": "Important Point & Thumb Rule: Never use the old custom pubsub.js library in new builds—always use LMS, and ALWAYS unsubscribe in disconnectedCallback()."
-        },
-        {
-          "kind": "heading",
-          "level": 3,
-          "text": "3.4 Lifecycle Hooks"
-        },
-        {
-          "kind": "orderedList",
-          "items": [
-            "constructor() — Runs first when created in memory (must call super(); cannot touch HTML yet).",
-            "connectedCallback() — Runs when inserted into the page (DOM). Best for initial setup, LMS subscribe, or initial imperative Apex.",
-            "renderedCallback() — Runs after every HTML render/re-render. Avoid mutating reactive properties here to prevent infinite loops.",
-            "disconnectedCallback() — Runs when removed from the page. Best for cleanup (e.g., unsubscribing from LMS)."
-          ]
-        },
-        {
-          "kind": "callout",
-          "text": "Thumb Rule: Fetch initial data or subscribe to LMS in connectedCallback(). Clean up / unsubscribe in disconnectedCallback()."
         },
         {
           "kind": "heading",
@@ -1050,11 +998,72 @@
         {
           "kind": "callout",
           "text": "Interview Golden Rule: Say this clearly—'In LWC, data flows DOWN via @api, events flow UP via CustomEvent, and unrelated components talk sideways via Lightning Message Service (LMS).'"
+        }
+      ]
+    },
+    {
+      "id": "ch3-lms-pubsub",
+      "title": "3.3 Publish & Subscribe Events (Lightning Message Service / LMS)",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "3.3 Publish & Subscribe Events (LMS)"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Why do we need Publish & Subscribe (LMS)? @api and CustomEvent only work when components are in a direct Parent–Child hierarchy. When two unrelated (sibling) components sit in different regions of a Lightning App Page—or when an LWC needs to talk to an Aura component or Visualforce page—they cannot reference each other directly. Lightning Message Service (LMS) solves this with a shared org-wide Message Channel (replacing the legacy 2019 PubSub JS utility)."
+        },
+        {
+          "kind": "code",
+          "code": "<!-- 1. Message Channel: force-app/main/default/messageChannels/AccountSelected.messageChannel-meta.xml -->\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<LightningMessageChannel xmlns=\"http://soap.sforce.com/2006/04/metadata\">\n    <masterLabel>AccountSelected</masterLabel>\n    <isExposed>true</isExposed>\n    <lightningMessageFields>\n        <fieldName>accountId</fieldName>\n        <description>Selected Account Id</description>\n    </lightningMessageFields>\n</LightningMessageChannel>"
+        },
+        {
+          "kind": "code",
+          "code": "<!-- 2. Publisher HTML: accountPublisher.html -->\n<template>\n    <lightning-card title=\"Publisher Component\">\n        <div class=\"slds-p-around_medium\">\n            <lightning-button label=\"Select Acme Account\" variant=\"brand\" onclick={handleSelect}></lightning-button>\n        </div>\n    </lightning-card>\n</template>\n\n// 2. Publisher JS: accountPublisher.js\nimport { LightningElement, wire } from 'lwc';\nimport { publish, MessageContext } from 'lightning/messageService';\nimport ACCOUNT_CHANNEL from '@salesforce/messageChannel/AccountSelected__c';\n\nexport default class AccountPublisher extends LightningElement {\n    @wire(MessageContext) messageContext;\n\n    handleSelect() {\n        const payload = { accountId: '0015g00000AcmeAAA' };\n        publish(this.messageContext, ACCOUNT_CHANNEL, payload);\n    }\n}"
+        },
+        {
+          "kind": "code",
+          "code": "<!-- 3. Subscriber HTML: accountSubscriber.html -->\n<template>\n    <lightning-card title=\"Subscriber Component\">\n        <div class=\"slds-p-around_medium\">\n            <p>Received Account Id: <strong>{selectedAccountId}</strong></p>\n        </div>\n    </lightning-card>\n</template>\n\n// 3. Subscriber JS: accountSubscriber.js\nimport { LightningElement, wire } from 'lwc';\nimport { subscribe, unsubscribe, APPLICATION_SCOPE, MessageContext } from 'lightning/messageService';\nimport ACCOUNT_CHANNEL from '@salesforce/messageChannel/AccountSelected__c';\n\nexport default class AccountSubscriber extends LightningElement {\n    selectedAccountId = 'None yet';\n    subscription = null;\n    @wire(MessageContext) messageContext;\n\n    connectedCallback() {\n        if (!this.subscription) {\n            this.subscription = subscribe(\n                this.messageContext,\n                ACCOUNT_CHANNEL,\n                (message) => { this.selectedAccountId = message.accountId; },\n                { scope: APPLICATION_SCOPE }\n            );\n        }\n    }\n\n    disconnectedCallback() {\n        unsubscribe(this.subscription);\n        this.subscription = null;\n    }\n}"
+        },
+        {
+          "kind": "paragraph",
+          "text": "How It Works: 1) User clicks 'Select Acme Account' in Publisher -> 2) publish() broadcasts { accountId } onto AccountSelected__c -> 3) Any Subscriber on the page (even in another tab with APPLICATION_SCOPE) immediately receives the message and updates {selectedAccountId} -> 4) When the Subscriber leaves the DOM, disconnectedCallback() calls unsubscribe() to prevent memory leaks (unused listeners staying in browser memory and slowing the page down)."
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Requirement / Scenario",
+            "Pattern to Use"
+          ],
+          "rows": [
+            [
+              "Parent sends data DOWN to Child",
+              "@api property (kebab-case in Parent HTML)"
+            ],
+            [
+              "Child sends data / event UP to Parent",
+              "CustomEvent + event.detail"
+            ],
+            [
+              "Two unrelated / sibling components on a page",
+              "Lightning Message Service (publish / subscribe)"
+            ]
+          ]
+        },
+        {
+          "kind": "callout",
+          "text": "Important Point & Thumb Rule: Never use the old custom pubsub.js library in new builds—always use LMS, and ALWAYS unsubscribe in disconnectedCallback()."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Interview Questions (Self-Test)"
         },
         {
           "kind": "heading",
           "level": 3,
-          "text": "Q2. Explain Lightning Message Service (LMS)."
+          "text": "Q1. Explain Lightning Message Service (LMS)."
         },
         {
           "kind": "paragraph",
@@ -1072,11 +1081,40 @@
         {
           "kind": "callout",
           "text": "Interview Tip: Explain APPLICATION_SCOPE vs default ACTIVE scope—with { scope: APPLICATION_SCOPE }, a subscriber receives messages even if it is currently sitting in an inactive tab or hidden utility bar; without it, only actively visible components receive messages."
+        }
+      ]
+    },
+    {
+      "id": "ch3-lifecycle-hooks",
+      "title": "3.4 LWC Lifecycle Hooks (constructor to disconnectedCallback)",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "3.4 LWC Lifecycle Hooks"
+        },
+        {
+          "kind": "orderedList",
+          "items": [
+            "constructor() — Runs first when created in memory (must call super(); cannot touch HTML yet).",
+            "connectedCallback() — Runs when inserted into the page (DOM). Best for initial setup, LMS subscribe, or initial imperative Apex.",
+            "renderedCallback() — Runs after every HTML render/re-render. Avoid mutating reactive properties here to prevent infinite loops.",
+            "disconnectedCallback() — Runs when removed from the page. Best for cleanup (e.g., unsubscribing from LMS)."
+          ]
+        },
+        {
+          "kind": "callout",
+          "text": "Thumb Rule: Fetch initial data or subscribe to LMS in connectedCallback(). Clean up / unsubscribe in disconnectedCallback()."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Interview Questions (Self-Test)"
         },
         {
           "kind": "heading",
           "level": 3,
-          "text": "Q3. What is the execution order of LWC Lifecycle Hooks (Parent & Child), and what can you NOT do in constructor()?"
+          "text": "Q1. What is the execution order of LWC Lifecycle Hooks (Parent & Child), and what can you NOT do in constructor()?"
         },
         {
           "kind": "orderedList",
@@ -1089,8 +1127,8 @@
       ]
     },
     {
-      "id": "ch4-salesforce-data",
-      "title": "4.1–4.4 Working with Salesforce Data (@wire, Imperative Apex & LDS)",
+      "id": "ch4-wire-and-imperative-apex",
+      "title": "4.1–4.2 @wire Service & Imperative Apex",
       "blocks": [
         {
           "kind": "heading",
@@ -1136,6 +1174,46 @@
         {
           "kind": "callout",
           "text": "Important Point: Inside Imperative Apex, pass { accId: this.recordId } (no '$' prefix—'$' is only for @wire)."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Interview Questions (Self-Test)"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. How do you call an Apex method from LWC?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "First, annotate the public static Apex method with @AuraEnabled (and add (cacheable=true) if using @wire—note that cacheable=true methods CANNOT perform DML like insert/update/delete). Then import the method in JS (@salesforce/apex/ClassName.methodName) and call it in one of two ways:"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "1. @wire Service (Automatic, Reactive Read): Runs automatically when the component loads and re-runs whenever a '$reactiveParam' changes. Uses client-side caching—ideal for loading read-only data.",
+            "2. Imperative Apex (On-Demand Call): Called manually inside an event handler (like a button click) using async/await and try/catch. Required for DML (insert/update/delete) or when you want exact control over when the call executes."
+          ]
+        },
+        {
+          "kind": "code",
+          "code": "// accountViewer.js (Both @wire and Imperative Apex side by side)\nimport { LightningElement, wire } from 'lwc';\nimport getAccounts from '@salesforce/apex/AccountController.getAccounts';   // @AuraEnabled(cacheable=true)\nimport updateRating from '@salesforce/apex/AccountController.updateRating'; // @AuraEnabled (DML)\n\nexport default class AccountViewer extends LightningElement {\n    searchKey = 'Acme';\n    @wire(getAccounts, { keyword: '$searchKey' }) accounts;\n\n    async handlePromote(event) {\n        try {\n            await updateRating({ accId: event.currentTarget.dataset.id, rating: 'Hot' });\n        } catch (error) {\n            console.error(error?.body?.message);\n        }\n    }\n}"
+        },
+        {
+          "kind": "callout",
+          "text": "Interview Tip: To refresh a @wire result after an Imperative Apex DML update, call refreshApex(this.wiredResult) from '@salesforce/apex'—and remember to pass the entire wired response object (not wiredResult.data)!"
+        }
+      ]
+    },
+    {
+      "id": "ch4-lds-base-components",
+      "title": "4.3–4.4 Lightning Data Service (LDS Base Components) & Decision Table",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "4.3–4.4 Lightning Data Service (LDS) & Data Method Picker"
         },
         {
           "kind": "heading",
@@ -1235,31 +1313,7 @@
         {
           "kind": "heading",
           "level": 3,
-          "text": "Q1. How do you call an Apex method from LWC?"
-        },
-        {
-          "kind": "paragraph",
-          "text": "First, annotate the public static Apex method with @AuraEnabled (and add (cacheable=true) if using @wire—note that cacheable=true methods CANNOT perform DML like insert/update/delete). Then import the method in JS (@salesforce/apex/ClassName.methodName) and call it in one of two ways:"
-        },
-        {
-          "kind": "list",
-          "items": [
-            "1. @wire Service (Automatic, Reactive Read): Runs automatically when the component loads and re-runs whenever a '$reactiveParam' changes. Uses client-side caching—ideal for loading read-only data.",
-            "2. Imperative Apex (On-Demand Call): Called manually inside an event handler (like a button click) using async/await and try/catch. Required for DML (insert/update/delete) or when you want exact control over when the call executes."
-          ]
-        },
-        {
-          "kind": "code",
-          "code": "// accountViewer.js (Both @wire and Imperative Apex side by side)\nimport { LightningElement, wire } from 'lwc';\nimport getAccounts from '@salesforce/apex/AccountController.getAccounts';   // @AuraEnabled(cacheable=true)\nimport updateRating from '@salesforce/apex/AccountController.updateRating'; // @AuraEnabled (DML)\n\nexport default class AccountViewer extends LightningElement {\n    searchKey = 'Acme';\n    @wire(getAccounts, { keyword: '$searchKey' }) accounts;\n\n    async handlePromote(event) {\n        try {\n            await updateRating({ accId: event.currentTarget.dataset.id, rating: 'Hot' });\n        } catch (error) {\n            console.error(error?.body?.message);\n        }\n    }\n}"
-        },
-        {
-          "kind": "callout",
-          "text": "Interview Tip: To refresh a @wire result after an Imperative Apex DML update, call refreshApex(this.wiredResult) from '@salesforce/apex'—and remember to pass the entire wired response object (not wiredResult.data)!"
-        },
-        {
-          "kind": "heading",
-          "level": 3,
-          "text": "Q2. When should you choose Lightning Data Service (LDS) over Apex?"
+          "text": "Q1. When should you choose Lightning Data Service (LDS) over Apex?"
         },
         {
           "kind": "paragraph",
@@ -1268,14 +1322,9 @@
       ]
     },
     {
-      "id": "ch4-setters-slots-svg",
-      "title": "4.5–4.7 @api Setters, Composition & Slots, and SVG Icons",
+      "id": "ch4-api-setters",
+      "title": "4.5 @api Getter & Setter (Why We Need Them)",
       "blocks": [
-        {
-          "kind": "heading",
-          "level": 1,
-          "text": "4.5–4.7 @api Getter & Setter, Composition & Slots, and SVG Icons"
-        },
         {
           "kind": "heading",
           "level": 2,
@@ -1312,6 +1361,26 @@
         {
           "kind": "heading",
           "level": 2,
+          "text": "Interview Questions (Self-Test)"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. Why do we use @api getter and setter instead of a plain @api property, and why must you never decorate both?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "A plain @api property is read-only (cannot be mutated/changed directly inside the child) and gives you no hook when the parent updates it later (connectedCallback only runs once on mount). An @api getter/setter pair lets you intercept every parent update, clean/validate the value, store it in a private backing field (this._status), and recalculate dependent UI properties. Salesforce requires @api on ONLY ONE of the pair (best practice: the getter) so the property descriptor is registered once cleanly."
+        }
+      ]
+    },
+    {
+      "id": "ch4-composition-slots",
+      "title": "4.6 Component Composition & Slots (Unnamed & Named)",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
           "text": "4.6 Component Composition & Slots (Unnamed & Named)"
         },
         {
@@ -1334,6 +1403,26 @@
           "kind": "callout",
           "text": "Important Point: Slotted DOM still belongs to the Parent's Shadow DOM (a private, isolated HTML/CSS boundary around each component)—so CSS styles for those <p> tags come from the Parent's CSS file, not the Child's!"
         },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Interview Questions (Self-Test)"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. What is the difference between a named slot and an unnamed slot, and whose CSS styles the slotted content?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "An unnamed <slot></slot> is the default placeholder that catches any parent HTML without a slot attribute. A named <slot name=\"header\"></slot> only catches elements explicitly tagged with slot=\"header\". Critical interview trap: slotted elements remain in the Parent's DOM, so they are styled by the PARENT's CSS—the Child's Shadow DOM CSS cannot style inside them (except via the limited ::slotted() pseudo-element)."
+        }
+      ]
+    },
+    {
+      "id": "ch4-svg-icons",
+      "title": "4.7 SVG Icons in LWC (3 Ways)",
+      "blocks": [
         {
           "kind": "heading",
           "level": 2,
@@ -1384,32 +1473,18 @@
         {
           "kind": "heading",
           "level": 3,
-          "text": "Q1. Why do we use @api getter and setter instead of a plain @api property, and why must you never decorate both?"
+          "text": "Q1. What are the 3 ways to use SVG icons in LWC, and how do you give a custom component its own App Builder icon?"
         },
         {
           "kind": "paragraph",
-          "text": "A plain @api property is read-only (cannot be mutated/changed directly inside the child) and gives you no hook when the parent updates it later (connectedCallback only runs once on mount). An @api getter/setter pair lets you intercept every parent update, clean/validate the value, store it in a private backing field (this._status), and recalculate dependent UI properties. Salesforce requires @api on ONLY ONE of the pair (best practice: the getter) so the property descriptor is registered once cleanly."
-        },
-        {
-          "kind": "heading",
-          "level": 3,
-          "text": "Q2. What is the difference between a named slot and an unnamed slot, and whose CSS styles the slotted content?"
-        },
-        {
-          "kind": "paragraph",
-          "text": "An unnamed <slot></slot> is the default placeholder that catches any parent HTML without a slot attribute. A named <slot name=\"header\"></slot> only catches elements explicitly tagged with slot=\"header\". Critical interview trap: slotted elements remain in the Parent's DOM, so they are styled by the PARENT's CSS—the Child's Shadow DOM CSS cannot style inside them (except via the limited ::slotted() pseudo-element)."
+          "text": "1) Use <lightning-icon> for standard SLDS UI icons (95% of UI needs). 2) Add a 120×120 SVG file named exactly like your component (e.g., myCard.svg) inside the LWC bundle folder—Salesforce automatically uses it as the component's thumbnail icon in Lightning App Builder with zero imports. 3) Upload custom brand logos to Static Resources (@salesforce/resourceUrl/...) or embed a small inline <svg> directly in HTML."
         }
       ]
     },
     {
-      "id": "ch4-events-and-bubbling",
-      "title": "4.8–4.9 Handling Events & Event Propagation (Bubbling / Composed)",
+      "id": "ch4-handling-events",
+      "title": "4.8 Handling Events (data-id, target vs currentTarget)",
       "blocks": [
-        {
-          "kind": "heading",
-          "level": 1,
-          "text": "4.8–4.9 Handling Events & Event Propagation (Bubbling)"
-        },
         {
           "kind": "heading",
           "level": 2,
@@ -1431,6 +1506,26 @@
           "kind": "callout",
           "text": "Expected Output: Clicking either the text OR the icon inside the 'Acme Corp' button displays 'Selected: Acme Corp (001A)'.\nInterview Trap: event.target is the deepest element actually clicked (e.g., <span>), which has NO data-id. event.currentTarget is ALWAYS the element where onclick={...} is attached (<button>)."
         },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Interview Questions (Self-Test)"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. What is the difference between event.target and event.currentTarget in LWC?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "event.target is the exact deepest HTML element the user clicked (for example, an icon or <span> inside a button). event.currentTarget is ALWAYS the element where your onclick={handler} listener is attached (the <button> itself). When reading data-id from a button in a list, ALWAYS use event.currentTarget.dataset.id so clicking the icon inside the button doesn't return undefined!"
+        }
+      ]
+    },
+    {
+      "id": "ch4-event-bubbling",
+      "title": "4.9 Event Propagation & Bubbling (bubbles & composed)",
+      "blocks": [
         {
           "kind": "heading",
           "level": 2,
@@ -1496,16 +1591,7 @@
         {
           "kind": "heading",
           "level": 3,
-          "text": "Q1. What is the difference between event.target and event.currentTarget in LWC?"
-        },
-        {
-          "kind": "paragraph",
-          "text": "event.target is the exact deepest HTML element the user clicked (for example, an icon or <span> inside a button). event.currentTarget is ALWAYS the element where your onclick={handler} listener is attached (the <button> itself). When reading data-id from a button in a list, ALWAYS use event.currentTarget.dataset.id so clicking the icon inside the button doesn't return undefined!"
-        },
-        {
-          "kind": "heading",
-          "level": 3,
-          "text": "Q2. Explain bubbles and composed in CustomEvent. Why is bubbles: false, composed: false the default?"
+          "text": "Q1. Explain bubbles and composed in CustomEvent. Why is bubbles: false, composed: false the default?"
         },
         {
           "kind": "paragraph",
@@ -1514,14 +1600,9 @@
       ]
     },
     {
-      "id": "ch4-nav-toast-imports",
-      "title": "4.10–4.12 NavigationMixin, ShowToastEvent & Importing Shared Methods",
+      "id": "ch4-navigation-mixin",
+      "title": "4.10 Navigation in LWC (NavigationMixin)",
       "blocks": [
-        {
-          "kind": "heading",
-          "level": 1,
-          "text": "4.10–4.12 NavigationMixin, ShowToastEvent & Importing Methods"
-        },
         {
           "kind": "heading",
           "level": 2,
@@ -1543,6 +1624,34 @@
           "kind": "callout",
           "text": "Thumb Rule: Common PageReference types: standard__recordPage, standard__objectPage, standard__namedPage ('home'/'chatter'), standard__webPage (external URL), and standard__navItemPage (Lightning Tab)."
         },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Interview Questions (Self-Test)"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. How do you navigate to a Record Page or List View Page in LWC?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Import NavigationMixin from 'lightning/navigation', wrap your class with NavigationMixin(LightningElement), and call this[NavigationMixin.Navigate](pageReference). Using NavigationMixin avoids hardcoded URLs that break in Experience Cloud, Console apps, or Salesforce Mobile."
+        },
+        {
+          "kind": "code",
+          "code": "<!-- navButtons.html -->\n<template>\n    <lightning-card title=\"Record & List View Navigation\">\n        <div class=\"slds-p-around_medium\">\n            <lightning-button label=\"View Account Record\" onclick={goToRecordPage} class=\"slds-m-right_x-small\"></lightning-button>\n            <lightning-button label=\"Open Recent Accounts List\" variant=\"brand\" onclick={goToListView}></lightning-button>\n        </div>\n    </lightning-card>\n</template>\n\n// navButtons.js\nimport { LightningElement, api } from 'lwc';\nimport { NavigationMixin } from 'lightning/navigation';\n\nexport default class NavButtons extends NavigationMixin(LightningElement) {\n    @api recordId;\n    goToRecordPage() {\n        this[NavigationMixin.Navigate]({\n            type: 'standard__recordPage',\n            attributes: { recordId: this.recordId, objectApiName: 'Account', actionName: 'view' }\n        });\n    }\n    goToListView() {\n        this[NavigationMixin.Navigate]({\n            type: 'standard__objectPage',\n            attributes: { objectApiName: 'Account', actionName: 'list' },\n            state: { filterName: 'Recent' }\n        });\n    }\n}"
+        },
+        {
+          "kind": "callout",
+          "text": "Interview Tip: If asked 'How do you open that Record Page in a NEW browser tab?', answer: Use this[NavigationMixin.GenerateUrl](pageRef).then(url => window.open(url, '_blank')) instead of Navigate."
+        }
+      ]
+    },
+    {
+      "id": "ch4-show-toast-event",
+      "title": "4.11 Platform ShowToastEvent (User Notifications)",
+      "blocks": [
         {
           "kind": "heading",
           "level": 2,
@@ -1585,6 +1694,26 @@
           "kind": "callout",
           "text": "Expected Output: Clicking 'Save & Show Toast' pops a green banner reading 'Record Acme Corp is ready! See Open Account.' with a clickable link.\nImportant Point: ShowToastEvent only renders inside Lightning Experience / Salesforce Mobile—in standalone LWR/Visualforce, use LightningAlert or a custom SLDS toast."
         },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Interview Questions (Self-Test)"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. How do you show a Toast notification with a clickable link in LWC, and what are the 3 toast modes?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Import ShowToastEvent from 'lightning/platformShowToastEvent' and dispatch it with title, message (using {0}, {1} placeholders), and messageData containing { url, label } objects. The 3 modes are: dismissable (default — auto-closes in 3s with an X button), pester (auto-closes in 3s with NO X button), and sticky (stays on screen until the user clicks X—best for critical error messages)."
+        }
+      ]
+    },
+    {
+      "id": "ch4-import-shared-methods",
+      "title": "4.12 Importing Methods from Another Component (Service LWC & @api)",
+      "blocks": [
         {
           "kind": "heading",
           "level": 2,
@@ -1632,24 +1761,7 @@
         {
           "kind": "heading",
           "level": 3,
-          "text": "Q1. How do you navigate to a Record Page or List View Page in LWC?"
-        },
-        {
-          "kind": "paragraph",
-          "text": "Import NavigationMixin from 'lightning/navigation', wrap your class with NavigationMixin(LightningElement), and call this[NavigationMixin.Navigate](pageReference). Using NavigationMixin avoids hardcoded URLs that break in Experience Cloud, Console apps, or Salesforce Mobile."
-        },
-        {
-          "kind": "code",
-          "code": "<!-- navButtons.html -->\n<template>\n    <lightning-card title=\"Record & List View Navigation\">\n        <div class=\"slds-p-around_medium\">\n            <lightning-button label=\"View Account Record\" onclick={goToRecordPage} class=\"slds-m-right_x-small\"></lightning-button>\n            <lightning-button label=\"Open Recent Accounts List\" variant=\"brand\" onclick={goToListView}></lightning-button>\n        </div>\n    </lightning-card>\n</template>\n\n// navButtons.js\nimport { LightningElement, api } from 'lwc';\nimport { NavigationMixin } from 'lightning/navigation';\n\nexport default class NavButtons extends NavigationMixin(LightningElement) {\n    @api recordId;\n    goToRecordPage() {\n        this[NavigationMixin.Navigate]({\n            type: 'standard__recordPage',\n            attributes: { recordId: this.recordId, objectApiName: 'Account', actionName: 'view' }\n        });\n    }\n    goToListView() {\n        this[NavigationMixin.Navigate]({\n            type: 'standard__objectPage',\n            attributes: { objectApiName: 'Account', actionName: 'list' },\n            state: { filterName: 'Recent' }\n        });\n    }\n}"
-        },
-        {
-          "kind": "callout",
-          "text": "Interview Tip: If asked 'How do you open that Record Page in a NEW browser tab?', answer: Use this[NavigationMixin.GenerateUrl](pageRef).then(url => window.open(url, '_blank')) instead of Navigate."
-        },
-        {
-          "kind": "heading",
-          "level": 3,
-          "text": "Q2. How do you share reusable JavaScript functions across multiple LWC components?"
+          "text": "Q1. How do you share reusable JavaScript functions across multiple LWC components?"
         },
         {
           "kind": "paragraph",

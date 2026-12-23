@@ -417,13 +417,13 @@
       ]
     },
     {
-      "id": "ch5-triggers-bulkification",
-      "title": "5.1–5.4 Triggers, Order of Execution, Bulkification & Recursion",
+      "id": "ch5-triggers-basics",
+      "title": "5.1 Triggers: Before vs After & Context Variables",
       "blocks": [
         {
           "kind": "heading",
           "level": 1,
-          "text": "5.1–5.4 Triggers, Bulkification & Handler Pattern"
+          "text": "5.1 Triggers: Before vs After & Context Variables"
         },
         {
           "kind": "diagram",
@@ -468,6 +468,31 @@
         {
           "kind": "heading",
           "level": 2,
+          "text": "Interview Questions (Self-Test)"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. When do you use a before trigger vs an after trigger? Why is no DML needed in a before trigger?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Use a BEFORE trigger to validate records (.addError()) or update fields on the SAME record being saved—because Salesforce hasn't written the record to the database yet, modifying Trigger.new directly saves automatically with ZERO extra DML! Use an AFTER trigger when you need the system-generated Record Id (on insert) or when creating/updating OTHER related objects (e.g., creating a Task when an Opportunity closes), since Trigger.new is read-only in after triggers."
+        }
+      ]
+    },
+    {
+      "id": "ch5-bulkification-recursion",
+      "title": "5.2–5.4 Trigger Handler, Bulkification & Recursion Guard",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "5.2–5.4 Trigger Handler, Bulkification & Recursion Guard"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
           "text": "5.2–5.4 One Trigger Per Object + Bulkified Handler + Recursion Guard"
         },
         {
@@ -490,16 +515,7 @@
         {
           "kind": "heading",
           "level": 3,
-          "text": "Q1. When do you use a before trigger vs an after trigger? Why is no DML needed in a before trigger?"
-        },
-        {
-          "kind": "paragraph",
-          "text": "Use a BEFORE trigger to validate records (.addError()) or update fields on the SAME record being saved—because Salesforce hasn't written the record to the database yet, modifying Trigger.new directly saves automatically with ZERO extra DML! Use an AFTER trigger when you need the system-generated Record Id (on insert) or when creating/updating OTHER related objects (e.g., creating a Task when an Opportunity closes), since Trigger.new is read-only in after triggers."
-        },
-        {
-          "kind": "heading",
-          "level": 3,
-          "text": "Q2. How do you prevent Trigger Recursion, and why is a static Boolean flag a bug?"
+          "text": "Q1. How do you prevent Trigger Recursion, and why is a static Boolean flag a bug?"
         },
         {
           "kind": "paragraph",
@@ -508,7 +524,7 @@
         {
           "kind": "heading",
           "level": 3,
-          "text": "Q3. What is Trigger Bulkification and how do you avoid 'Too many SOQL queries: 101'?"
+          "text": "Q2. What is Trigger Bulkification and how do you avoid 'Too many SOQL queries: 101'?"
         },
         {
           "kind": "paragraph",
@@ -614,13 +630,13 @@
       ]
     },
     {
-      "id": "ch7-async-apex",
-      "title": "7.1–7.4 Asynchronous Apex (Queueable, Finalizer, Batch, Schedulable)",
+      "id": "ch7-queueable-finalizer",
+      "title": "7.1–7.2 Queueable Apex & Transaction Finalizer",
       "blocks": [
         {
           "kind": "heading",
           "level": 1,
-          "text": "7.1–7.4 Asynchronous Apex Decision Guide"
+          "text": "7.1–7.2 Queueable Apex & Transaction Finalizer"
         },
         {
           "kind": "diagram",
@@ -643,6 +659,36 @@
         {
           "kind": "heading",
           "level": 2,
+          "text": "Interview Questions (Self-Test)"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. Compare @future, Queueable, Batch Apex, and Schedulable. Why does Salesforce prefer Queueable over @future?"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Queueable (Modern Default): Accepts non-primitive types (sObjects, Lists, Wrappers), returns a trackable AsyncApexJob Id, supports job chaining (starting the next job when done), and supports System.Finalizer for error recovery—none of which @future can do!",
+            "Batch Apex: Built for high-volume data (up to 50 million records via Database.QueryLocator), splitting work into chunks (default 200) where each execute() chunk gets a brand-new set of governor limits.",
+            "Schedulable: Runs Apex on a time schedule (CRON expression, e.g., nightly at 2 AM)—usually kicks off a Batch or Queueable job inside execute().",
+            "@future (Legacy): Primitives/collections of primitives only, cannot chain, no Job Id returned—avoid for new builds."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch7-batch-schedulable",
+      "title": "7.3–7.4 Batch Apex (Database.Stateful) & Schedulable",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "7.3–7.4 Batch Apex (Database.Stateful) & Schedulable"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
           "text": "7.3–7.4 Batch Apex & Schedulable"
         },
         {
@@ -661,21 +707,7 @@
         {
           "kind": "heading",
           "level": 3,
-          "text": "Q1. Compare @future, Queueable, Batch Apex, and Schedulable. Why does Salesforce prefer Queueable over @future?"
-        },
-        {
-          "kind": "list",
-          "items": [
-            "Queueable (Modern Default): Accepts non-primitive types (sObjects, Lists, Wrappers), returns a trackable AsyncApexJob Id, supports job chaining (starting the next job when done), and supports System.Finalizer for error recovery—none of which @future can do!",
-            "Batch Apex: Built for high-volume data (up to 50 million records via Database.QueryLocator), splitting work into chunks (default 200) where each execute() chunk gets a brand-new set of governor limits.",
-            "Schedulable: Runs Apex on a time schedule (CRON expression, e.g., nightly at 2 AM)—usually kicks off a Batch or Queueable job inside execute().",
-            "@future (Legacy): Primitives/collections of primitives only, cannot chain, no Job Id returned—avoid for new builds."
-          ]
-        },
-        {
-          "kind": "heading",
-          "level": 3,
-          "text": "Q2. What is System.Finalizer in Queueable Apex, and what is Database.Stateful in Batch Apex?"
+          "text": "Q1. What is System.Finalizer in Queueable Apex, and what is Database.Stateful in Batch Apex?"
         },
         {
           "kind": "paragraph",

@@ -36,7 +36,7 @@
       ]
     },
     {
-      "title": "Section 2",
+      "title": "Syntax First, Then Example",
       "blocks": [
         {
           "kind": "heading",
@@ -102,7 +102,7 @@
       ]
     },
     {
-      "title": "Section 3",
+      "title": "Apex Fundamentals — What Makes It Different",
       "blocks": [
         {
           "kind": "heading",
@@ -210,7 +210,7 @@
       ]
     },
     {
-      "title": "Section 4",
+      "title": "SOQL & SOSL — Querying Data",
       "blocks": [
         {
           "kind": "heading",
@@ -290,7 +290,7 @@
       ]
     },
     {
-      "title": "Section 5",
+      "title": "DML Operations — Creating, Updating, Deleting Records",
       "blocks": [
         {
           "kind": "heading",
@@ -370,7 +370,7 @@
       ]
     },
     {
-      "title": "Section 11",
+      "title": "Collections — List, Set, Map",
       "blocks": [
         {
           "kind": "heading",
@@ -420,7 +420,7 @@
       ]
     },
     {
-      "title": "Section 6",
+      "title": "Triggers — Automating on Record Changes",
       "blocks": [
         {
           "kind": "heading",
@@ -537,7 +537,7 @@
       ]
     },
     {
-      "title": "Section 7",
+      "title": "Trigger Scenarios 1 — Before Insert Defaults & Updates",
       "blocks": [
         {
           "kind": "heading",
@@ -621,7 +621,7 @@
       ]
     },
     {
-      "title": "Section 8",
+      "title": "Trigger Scenarios 2 — After Insert Related Records",
       "blocks": [
         {
           "kind": "heading",
@@ -697,7 +697,7 @@
       ]
     },
     {
-      "title": "Section 9",
+      "title": "Trigger Scenarios 3 — Advanced Updates & Event Coverage",
       "blocks": [
         {
           "kind": "heading",
@@ -794,7 +794,7 @@
       ]
     },
     {
-      "title": "Section 10",
+      "title": "Governor Limits — The #1 Interview Topic",
       "blocks": [
         {
           "kind": "heading",
@@ -872,7 +872,7 @@
       ]
     },
     {
-      "title": "Section 12",
+      "title": "Asynchronous Apex — Beyond the Transaction",
       "blocks": [
         {
           "kind": "heading",
@@ -970,7 +970,7 @@
       ]
     },
     {
-      "title": "Section 13",
+      "title": "Exception Handling & Best Practices",
       "blocks": [
         {
           "kind": "heading",
@@ -1027,7 +1027,7 @@
       ]
     },
     {
-      "title": "Section 14",
+      "title": "Apex Design Patterns — Enterprise Architecture",
       "blocks": [
         {
           "kind": "heading",
@@ -1108,7 +1108,7 @@
       ]
     },
     {
-      "title": "Section 15",
+      "title": "Modern Apex Features (2023-2026)",
       "blocks": [
         {
           "kind": "heading",
@@ -1162,7 +1162,7 @@
       ]
     },
     {
-      "title": "Section 16",
+      "title": "Custom Permissions, Labels & Metadata in Apex",
       "blocks": [
         {
           "kind": "heading",
@@ -1244,7 +1244,7 @@
       ]
     },
     {
-      "title": "Section 17",
+      "title": "Apex Practice Problems",
       "blocks": [
         {
           "kind": "heading",

@@ -48,7 +48,7 @@
       ]
     },
     {
-      "title": "Section 2",
+      "title": "Syntax First, Then Example",
       "blocks": [
         {
           "kind": "heading",
@@ -88,7 +88,7 @@
       ]
     },
     {
-      "title": "Section 3",
+      "title": "Visualforce Fundamentals",
       "blocks": [
         {
           "kind": "heading",
@@ -213,7 +213,7 @@
       ]
     },
     {
-      "title": "Section 4",
+      "title": "Visualforce Controllers",
       "blocks": [
         {
           "kind": "heading",
@@ -249,7 +249,7 @@
       ]
     },
     {
-      "title": "Section 5",
+      "title": "Controller Extensions & Advanced Patterns",
       "blocks": [
         {
           "kind": "heading",
@@ -296,7 +296,7 @@
       ]
     },
     {
-      "title": "Section 6",
+      "title": "Visualforce in Lightning Experience",
       "blocks": [
         {
           "kind": "heading",

@@ -50,7 +50,7 @@
       ]
     },
     {
-      "title": "Section 2",
+      "title": "Sales Cloud Data Model",
       "blocks": [
         {
           "kind": "heading",
@@ -132,7 +132,7 @@
       ]
     },
     {
-      "title": "Section 3",
+      "title": "Lead Conversion Flow",
       "blocks": [
         {
           "kind": "heading",
@@ -187,7 +187,7 @@
       ]
     },
     {
-      "title": "Section 4",
+      "title": "Product, Price Book, Quote",
       "blocks": [
         {
           "kind": "heading",
@@ -242,7 +242,7 @@
       ]
     },
     {
-      "title": "Section 5",
+      "title": "Forecasting and Sales Operations",
       "blocks": [
         {
           "kind": "heading",

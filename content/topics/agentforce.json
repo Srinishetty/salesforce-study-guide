@@ -49,7 +49,7 @@
       ]
     },
     {
-      "title": "Section 2",
+      "title": "Agentforce: From Zero to Hero",
       "blocks": [
         {
           "kind": "heading",
@@ -111,7 +111,7 @@
       ]
     },
     {
-      "title": "Section 3",
+      "title": "What Is Agentforce?",
       "blocks": [
         {
           "kind": "heading",
@@ -171,7 +171,7 @@
       ]
     },
     {
-      "title": "Section 4",
+      "title": "How Agentforce Benefits Salesforce",
       "blocks": [
         {
           "kind": "heading",
@@ -236,7 +236,7 @@
       ]
     },
     {
-      "title": "Section 5",
+      "title": "How an Agentforce Agent Is Created",
       "blocks": [
         {
           "kind": "heading",
@@ -324,7 +324,7 @@
       ]
     },
     {
-      "title": "Section 6",
+      "title": "How an Agent Works at Runtime",
       "blocks": [
         {
           "kind": "heading",
@@ -343,7 +343,7 @@
       ]
     },
     {
-      "title": "Section 7",
+      "title": "What an Agent Is",
       "blocks": [
         {
           "kind": "heading",
@@ -420,7 +420,7 @@
       ]
     },
     {
-      "title": "Section 8",
+      "title": "Agent Building Blocks",
       "blocks": [
         {
           "kind": "heading",
@@ -476,7 +476,7 @@
       ]
     },
     {
-      "title": "Section 9",
+      "title": "Topics and Intent Routing",
       "blocks": [
         {
           "kind": "heading",
@@ -545,7 +545,7 @@
       ]
     },
     {
-      "title": "Section 10",
+      "title": "Actions and Enterprise Operations",
       "blocks": [
         {
           "kind": "heading",
@@ -606,7 +606,7 @@
       ]
     },
     {
-      "title": "Section 11",
+      "title": "Grounding and Retrieval",
       "blocks": [
         {
           "kind": "heading",
@@ -667,7 +667,7 @@
       ]
     },
     {
-      "title": "Section 12",
+      "title": "Trust, Security, and Guardrails",
       "blocks": [
         {
           "kind": "heading",
@@ -723,7 +723,7 @@
       ]
     },
     {
-      "title": "Section 13",
+      "title": "Conversation Lifecycle",
       "blocks": [
         {
           "kind": "heading",
@@ -789,7 +789,7 @@
       ]
     },
     {
-      "title": "Section 14",
+      "title": "Scenario 1: Customer Service Case Assistant",
       "blocks": [
         {
           "kind": "heading",
@@ -862,7 +862,7 @@
       ]
     },
     {
-      "title": "Section 15",
+      "title": "Knowledge Check: Case Assistance",
       "blocks": [
         {
           "kind": "heading",
@@ -880,7 +880,7 @@
       ]
     },
     {
-      "title": "Section 16",
+      "title": "Scenario 2: Sales Account Research Assistant",
       "blocks": [
         {
           "kind": "heading",
@@ -948,7 +948,7 @@
       ]
     },
     {
-      "title": "Section 17",
+      "title": "Knowledge Check: Sales Grounding",
       "blocks": [
         {
           "kind": "heading",
@@ -966,7 +966,7 @@
       ]
     },
     {
-      "title": "Section 18",
+      "title": "Scenario 3: Employee Policy Assistant",
       "blocks": [
         {
           "kind": "heading",
@@ -1039,7 +1039,7 @@
       ]
     },
     {
-      "title": "Section 19",
+      "title": "Knowledge Check: Policy Grounding",
       "blocks": [
         {
           "kind": "heading",
@@ -1057,7 +1057,7 @@
       ]
     },
     {
-      "title": "Section 20",
+      "title": "Testing and Evaluation",
       "blocks": [
         {
           "kind": "heading",
@@ -1131,7 +1131,7 @@
       ]
     },
     {
-      "title": "Section 21",
+      "title": "Implementation Lifecycle",
       "blocks": [
         {
           "kind": "heading",
@@ -1145,7 +1145,7 @@
       ]
     },
     {
-      "title": "Section 22",
+      "title": "Agentforce Knowledge Checklist",
       "blocks": [
         {
           "kind": "heading",
