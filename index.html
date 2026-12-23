@@ -431,7 +431,7 @@
 
     <script>
         async function loadGuideConfig() {
-            const response = await fetch('guide-config.json?v=20261223-v14');
+            const response = await fetch('guide-config.json?v=20261223-v15');
             if (!response.ok) throw new Error('Unable to load guide-config.json');
             return response.json();
         }
@@ -630,7 +630,7 @@
 
         async function hydrateHomeProgress() {
             try {
-                const res = await fetch('search-index.json?v=20261223-v14');
+                const res = await fetch('search-index.json?v=20261223-v15');
                 if (!res.ok) return;
                 const data = await res.json();
                 const counts = data.topicCounts || {};
@@ -674,7 +674,7 @@
             async function ensureIndex() {
                 if (indexData) return indexData;
                 try {
-                    const res = await fetch('search-index.json?v=20261223-v14');
+                    const res = await fetch('search-index.json?v=20261223-v15');
                     if (res.ok) indexData = await res.json();
                 } catch (e) {}
                 return indexData;

@@ -564,6 +564,51 @@
         }
         body.light .topic-menu a { color:#1e293b; }
 
+    
+        /* === Clear Heading vs Body Color Hierarchy (v15) === */
+        /* Dark Mode: crisp colored headings vs softer comfortable body text */
+        .topic-section .lesson-page-title {
+            color:#7dd3fc !important;
+            border-bottom:2px solid rgba(56,189,248,.35) !important;
+        }
+        .topic-section h2:not(.lesson-page-title) {
+            color:#60a5fa !important;
+        }
+        .topic-section h3 {
+            color:#c4b5fd !important;
+        }
+        .topic-section p,
+        .topic-section li {
+            color:#cbd5e1 !important;
+        }
+        .topic-section strong {
+            color:#f1f5f9;
+        }
+        .qa-card h3 {
+            color:#fcd34d !important;
+        }
+        /* Light Mode: rich deep headings vs softer dark-slate body text */
+        body.light .topic-section .lesson-page-title {
+            color:#0f172a !important;
+            border-bottom:2px solid rgba(37,99,235,.32) !important;
+        }
+        body.light .topic-section h2:not(.lesson-page-title) {
+            color:#1d4ed8 !important;
+        }
+        body.light .topic-section h3 {
+            color:#6d28d9 !important;
+        }
+        body.light .topic-section p,
+        body.light .topic-section li {
+            color:#334155 !important;
+        }
+        body.light .topic-section strong {
+            color:#0f172a;
+        }
+        body.light .qa-card h3 {
+            color:#0f766e !important;
+        }
+
     </style>
 </head>
 <body>
@@ -773,7 +818,7 @@
 
         async function renderTopicMenu() {
             try {
-                const response = await fetch('guide-config.json?v=20261223-v14');
+                const response = await fetch('guide-config.json?v=20261223-v15');
                 if (!response.ok) return;
                 const config = await response.json();
                 document.getElementById('headerMenu').replaceChildren();
@@ -878,7 +923,7 @@
         async function loadTopic() {
             const id = safeTopic(topic);
             if (!id) throw new Error('Unknown topic.');
-            const response = await fetch(`content/topics/${id}.json?v=20261223-v14`);
+            const response = await fetch(`content/topics/${id}.json?v=20261223-v15`);
             if (!response.ok) throw new Error(`Could not load ${id} content.`);
             return response.json();
         }
@@ -1261,7 +1306,7 @@
             async function ensureIndex() {
                 if (indexData) return indexData;
                 try {
-                    const res = await fetch('search-index.json?v=20261223-v14');
+                    const res = await fetch('search-index.json?v=20261223-v15');
                     if (res.ok) indexData = await res.json();
                 } catch (e) {}
                 return indexData;
