@@ -96,7 +96,7 @@
           "rows": [
             [
               "GET",
-              "Read data (idempotent, no body)",
+              "Read data (idempotent (safe to repeat multiple times without creating duplicate records), no body)",
               "Fetch exchange rates or query an Account"
             ],
             [
@@ -143,7 +143,7 @@
         },
         {
           "kind": "paragraph",
-          "text": "Always prefer a typed Apex Wrapper class with JSON.deserialize() for clean, compile-time safe parsing. Use JSON.deserializeUntyped() only when the payload shape is dynamic or contains Apex reserved keywords like 'currency' or 'type'."
+          "text": "Always prefer a typed Apex Wrapper (a custom helper class matching the JSON structure) class with JSON.deserialize() for clean, compile-time safe parsing. Use JSON.deserializeUntyped() only when the payload shape is dynamic or contains Apex reserved keywords like 'currency' or 'type'."
         },
         {
           "kind": "code",
@@ -253,7 +253,7 @@
         {
           "kind": "list",
           "items": [
-            "Trap 1 — Callout from a Trigger: Triggers are synchronous and cannot make callouts directly. Always enqueue a Queueable class that implements Database.AllowsCallouts.",
+            "Trap 1 — Callout from a Trigger: Triggers are synchronous (runs immediately while the user waits) and cannot make callouts directly. Always enqueue a Queueable class that implements Database.AllowsCallouts.",
             "Trap 2 — 'You have uncommitted work pending': Salesforce forbids making a callout AFTER a DML statement in the same transaction (to avoid holding DB locks while waiting on the network). Fix: Do ALL callouts BEFORE DML, or push the callout into a Queueable job."
           ]
         }
@@ -270,7 +270,7 @@
         },
         {
           "kind": "paragraph",
-          "text": "Before writing custom Apex REST code, always check if Salesforce's built-in Standard REST API (/services/data/v62.0/sobjects/Account/) or Composite API (up to 25 dependent requests in 1 call) already solves the need. Write a custom @RestResource only when you need custom orchestration, payload transformation, or idempotency logic."
+          "text": "Before writing custom Apex REST code, always check if Salesforce's built-in Standard REST API (/services/data/v62.0/sobjects/Account/) or Composite API (up to 25 dependent requests in 1 call) already solves the need. Write a custom @RestResource only when you need custom orchestration, payload transformation, or idempotency (preventing duplicate records if the same request is sent twice) logic."
         },
         {
           "kind": "code",
@@ -278,7 +278,7 @@
         },
         {
           "kind": "callout",
-          "text": "Endpoint URL: POST https://<MyDomain>.my.salesforce.com/services/apexrest/v1/orders/\nThumb Rule: Always design inbound webhooks to be IDEMPOTENT using an External ID field + upsert so external retries never create duplicate records."
+          "text": "Endpoint URL: POST https://<MyDomain>.my.salesforce.com/services/apexrest/v1/orders/\nThumb Rule: Always design inbound webhooks to be IDEMPOTENT (safe to repeat without creating duplicates) using an External ID field + upsert so external retries never create duplicate records."
         }
       ]
     },
@@ -344,7 +344,7 @@
             [
               "Platform Events (__e)",
               "Custom event schema (Pub/Sub)",
-              "Business milestones ('Order Approved') decoupled from ERP/AWS."
+              "Business milestones ('Order Approved') decoupled (systems communicate via events without depending directly on each other) from ERP/AWS."
             ],
             [
               "Change Data Capture (CDC)",
@@ -399,7 +399,7 @@
             [
               "Bulk API 2.0",
               "HTTP / CSV (Async)",
-              "Loading, updating, or querying 50,000 to millions of records asynchronously."
+              "Loading, updating, or querying 50,000 to millions of records asynchronously (in the background without blocking the user)."
             ],
             [
               "GraphQL API",
@@ -447,7 +447,7 @@
         {
           "kind": "orderedList",
           "items": [
-            "Live Currency Converter (Outbound + LWC): Configure an External + Named Credential to a free public exchange-rate API, build an Apex service with JSON Wrapper + HttpCalloutMock, and display the live rate in an LWC card.",
+            "Live Currency Converter (Outbound + LWC): Configure an External + Named Credential to a free public exchange-rate API, build an Apex service with JSON Wrapper (a custom helper class matching the JSON structure) + HttpCalloutMock, and display the live rate in an LWC card.",
             "Idempotent Order Webhook (Inbound @RestResource): Expose /services/apexrest/v1/orders/* accepting JSON, upsert by External_Order_Id__c, return HTTP 201 on success and HTTP 400 on bad payload, and test with Postman or Workbench.",
             "Resilient Async ERP Sync (Queueable + Finalizer): On Opportunity 'Closed Won', enqueue a Queueable (Database.AllowsCallouts) to POST the order to an external endpoint; on HTTP 500/503, use System.Finalizer to log and re-enqueue once.",
             "Decoupled Event Bus (Platform Event): Publish Order_Approved__e with 'Publish After Commit' from a Trigger, and verify both an Apex Trigger subscriber and an LWC using lightning/empApi receive it in real time."

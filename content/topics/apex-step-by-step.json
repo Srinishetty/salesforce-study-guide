@@ -106,7 +106,7 @@
         },
         {
           "kind": "paragraph",
-          "text": "Apex is strongly typed and case-insensitive for keywords and identifiers. Every variable defaults to null until assigned—always guard against NullPointerException."
+          "text": "Apex is strongly typed (every variable must declare its exact data type like String or Integer) and case-insensitive for keywords and identifiers. Every variable defaults to null until assigned—always guard against NullPointerException."
         },
         {
           "kind": "code",
@@ -223,7 +223,7 @@
         },
         {
           "kind": "paragraph",
-          "text": "Always use colon bind variables (:varName) to keep queries safe from SOQL injection, and add WITH USER_MODE (modern 2025–2026 standard) to enforce CRUD, FLS, and sharing in one clause."
+          "text": "Always use colon bind variables (:varName) to keep queries safe from SOQL injection (a security attack where malicious user text alters a query), and add WITH USER_MODE (modern 2025–2026 standard) to enforce CRUD, FLS, and sharing in one clause."
         },
         {
           "kind": "code",
@@ -354,7 +354,7 @@
             ],
             [
               "Trigger.old",
-              "List of previous record versions (read-only)",
+              "List of previous record versions (read-only (cannot be edited directly))",
               "update, delete"
             ],
             [
@@ -376,7 +376,7 @@
         },
         {
           "kind": "paragraph",
-          "text": "Never write business logic directly inside a trigger. Keep the trigger as a 5-line router calling a Handler class, collect IDs into a Set, query once outside loops, and guard against recursion using a static Set<Id> (never a plain static Boolean, which breaks batches > 200 records!)."
+          "text": "Never write business logic directly inside a trigger. Keep the trigger as a 5-line router calling a Handler class, collect IDs into a Set, query once outside loops, and guard against recursion (a trigger or function repeatedly calling itself in a loop) using a static Set<Id> (never a plain static Boolean, which breaks batches > 200 records!)."
         },
         {
           "kind": "code",
@@ -483,7 +483,7 @@
         },
         {
           "kind": "paragraph",
-          "text": "Queueable replaces @future: it accepts non-primitive types (sObjects, Lists, Wrappers), returns a Job Id, supports chaining, and can attach a System.Finalizer to recover or retry if the job fails—even on an unhandled exception or governor limit!"
+          "text": "Queueable replaces @future: it accepts non-primitive types (sObjects, Lists, Wrappers), returns a Job Id, supports chaining (starting one background job automatically when the previous one finishes), and can attach a System.Finalizer to recover or retry if the job fails—even on an unhandled exception or governor limit!"
         },
         {
           "kind": "code",
