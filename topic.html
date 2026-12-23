@@ -851,24 +851,29 @@
                     const headings = Array.from(node.querySelectorAll('h3')).filter(h =>
                         /^(Q\d+\.|Question\s+\d+)/i.test(h.textContent.trim()) || (isInterviewTopic && h.textContent.trim().endsWith('?'))
                     );
-                    if (headings.length < 2) return;
+                    if (!headings.length) return;
 
-                    const toolbar = document.createElement('div');
-                    toolbar.className = 'quiz-toolbar';
-                    toolbar.innerHTML = '<span><strong>Self-Test Mode:</strong> Try answering each question before revealing the solution.</span>';
-                    const btns = document.createElement('div');
-                    btns.className = 'quiz-toolbar-btns';
-                    const showAllBtn = document.createElement('button');
-                    showAllBtn.type = 'button';
-                    showAllBtn.textContent = 'Show All Answers';
-                    const hideAllBtn = document.createElement('button');
-                    hideAllBtn.type = 'button';
-                    hideAllBtn.textContent = 'Hide All Answers';
-                    btns.append(showAllBtn, hideAllBtn);
-                    toolbar.appendChild(btns);
-                    const firstH = node.querySelector('h1,h2');
-                    if (firstH && firstH.nextSibling) node.insertBefore(toolbar, firstH.nextSibling);
-                    else node.prepend(toolbar);
+                    let showAllBtn = null;
+                    let hideAllBtn = null;
+                    if (headings.length >= 2) {
+                        const toolbar = document.createElement('div');
+                        toolbar.className = 'quiz-toolbar';
+                        toolbar.innerHTML = '<span><strong>Self-Test Mode:</strong> Try answering each question before revealing the solution.</span>';
+                        const btns = document.createElement('div');
+                        btns.className = 'quiz-toolbar-btns';
+                        showAllBtn = document.createElement('button');
+                        showAllBtn.type = 'button';
+                        showAllBtn.textContent = 'Show All Answers';
+                        hideAllBtn = document.createElement('button');
+                        hideAllBtn.type = 'button';
+                        hideAllBtn.textContent = 'Hide All Answers';
+                        btns.append(showAllBtn, hideAllBtn);
+                        toolbar.appendChild(btns);
+                        const qaH2 = Array.from(node.querySelectorAll('h2')).find(h => /interview questions/i.test(h.textContent));
+                        const anchorH = qaH2 || node.querySelector('h1,h2');
+                        if (anchorH && anchorH.nextSibling) node.insertBefore(toolbar, anchorH.nextSibling);
+                        else node.prepend(toolbar);
+                    }
 
                     const toggles = [];
                     headings.forEach(h3 => {
@@ -903,13 +908,13 @@
                         toggles.push({ wrap, btn });
                     });
 
-                    showAllBtn.addEventListener('click', () => {
+                    if (showAllBtn) showAllBtn.addEventListener('click', () => {
                         toggles.forEach(({ wrap, btn }) => {
                             wrap.classList.remove('collapsed');
                             btn.textContent = '🙈 Hide Answer';
                         });
                     });
-                    hideAllBtn.addEventListener('click', () => {
+                    if (hideAllBtn) hideAllBtn.addEventListener('click', () => {
                         toggles.forEach(({ wrap, btn }) => {
                             wrap.classList.add('collapsed');
                             btn.textContent = '👁 Show Answer';

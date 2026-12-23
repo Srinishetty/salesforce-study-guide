@@ -603,6 +603,32 @@
         {
           "kind": "callout",
           "text": "Thumb Rule: Need to DISPLAY a calculated value in HTML? Use a get function. Need to DO an action (click, change, Apex call)? Use a normal function."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Interview Questions (Self-Test)"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. How does data binding work in LWC, what is its use, and how do you use it?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "What it is & its use: Data binding connects your JavaScript properties (data) to your HTML template (UI) using curly braces {propertyName}. Its main use is keeping the screen automatically updated whenever your data changes—without manually touching the DOM (Document Object Model — the browser's live HTML tree) via document.getElementById()."
+        },
+        {
+          "kind": "paragraph",
+          "text": "How it works (One-Way Data Binding): LWC uses one-way data binding (data flows automatically in one direction: JS → HTML, never automatically HTML → JS). When a user types into an input box, JavaScript does NOT update by itself. Instead, you listen to an event like onchange, read event.target.value, and assign it to a JS property—then LWC's reactivity (automatic UI re-rendering when tracked data changes) refreshes the HTML."
+        },
+        {
+          "kind": "code",
+          "code": "<!-- userGreeting.html -->\n<template>\n    <lightning-card title=\"One-Way Data Binding Demo\">\n        <div class=\"slds-p-around_medium\">\n            <!-- HTML -> JS via onchange event -->\n            <lightning-input label=\"Enter Your Name\" value={userName} onchange={handleChange}></lightning-input>\n            <!-- JS -> HTML via curly-brace binding & getter -->\n            <p class=\"slds-m-top_small\">Hello, <strong>{formattedName}</strong>!</p>\n        </div>\n    </lightning-card>\n</template>\n\n// userGreeting.js\nimport { LightningElement } from 'lwc';\nexport default class UserGreeting extends LightningElement {\n    userName = 'Srini';\n\n    handleChange(event) {\n        this.userName = event.target.value; // Triggers automatic UI refresh\n    }\n\n    // Use a getter when you need computed text (expressions aren't allowed inside { })\n    get formattedName() {\n        return this.userName ? this.userName.trim().toUpperCase() : 'GUEST';\n    }\n}"
+        },
+        {
+          "kind": "callout",
+          "text": "Interview Tip: If asked WHY Salesforce moved from Aura's two-way binding ({!v.name}) to LWC's one-way binding, answer: 'One-way binding makes debugging predictable (only JS can change state) and gives much faster rendering performance.'"
         }
       ]
     },
@@ -665,6 +691,28 @@
         {
           "kind": "callout",
           "text": "Thumb Rule: Need a normal loop? Use for:each. Need to know which item is first or last? Use iterator and remember .value."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Interview Questions (Self-Test)"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. How do you handle conditional rendering in LWC?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Use the modern lwc:if, lwc:elseif, and lwc:else directives (special HTML instructions) on <template> tags (these replaced legacy if:true and if:false). Only the branch whose condition evaluates to truthy is inserted into the DOM (Document Object Model — the browser's live HTML tree); false branches are completely removed from the page, saving memory."
+        },
+        {
+          "kind": "code",
+          "code": "<!-- statusBanner.html -->\n<template>\n    <lightning-card title=\"Order Status\">\n        <div class=\"slds-p-around_medium\">\n            <template lwc:if={isApproved}>\n                <p class=\"slds-text-color_success\">Order is Approved and ready to ship.</p>\n            </template>\n            <template lwc:elseif={isPending}>\n                <p class=\"slds-text-color_weak\">Order is Pending Manager Review.</p>\n            </template>\n            <template lwc:else>\n                <p class=\"slds-text-color_error\">Order was Rejected.</p>\n            </template>\n        </div>\n    </lightning-card>\n</template>\n\n// statusBanner.js\nimport { LightningElement, api } from 'lwc';\nexport default class StatusBanner extends LightningElement {\n    @api status = 'Pending';\n    // Use getters because LWC HTML does not allow expressions like {status === 'Approved'}\n    get isApproved() { return this.status === 'Approved'; }\n    get isPending()  { return this.status === 'Pending'; }\n}"
+        },
+        {
+          "kind": "callout",
+          "text": "Interview Tip: Know when to use lwc:if vs CSS slds-hide! Use lwc:if when you want to completely remove heavy child components or restricted content from the DOM. Use CSS slds-hide when toggling a form frequently and you want to preserve what the user already typed."
         }
       ]
     },
@@ -783,6 +831,76 @@
         {
           "kind": "callout",
           "text": "Thumb Rule: Fetch initial data or subscribe to LMS in connectedCallback(). Clean up / unsubscribe in disconnectedCallback()."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Interview Questions (Self-Test)"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. How can two LWC components communicate with each other?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "The right communication pattern depends on the relationship between the two components on the page:"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Relationship",
+            "How They Communicate",
+            "Key Syntax"
+          ],
+          "rows": [
+            [
+              "Parent → Child",
+              "Public property or public method on Child",
+              "@api propName (pass in kebab-case in Parent HTML) OR this.template.querySelector('c-child').myApiMethod()"
+            ],
+            [
+              "Child → Parent",
+              "CustomEvent dispatched by Child",
+              "this.dispatchEvent(new CustomEvent('select', { detail: data })) → Parent listens with onselect={handler}"
+            ],
+            [
+              "Grandchild → Grandparent",
+              "Bubbling CustomEvent across Shadow DOM",
+              "new CustomEvent('notify', { detail: data, bubbles: true, composed: true })"
+            ],
+            [
+              "Unrelated / Sibling Components (or LWC ↔ Aura/VF)",
+              "Lightning Message Service (LMS)",
+              "Shared .messageChannel-meta.xml + publish() and subscribe()"
+            ]
+          ]
+        },
+        {
+          "kind": "callout",
+          "text": "Interview Golden Rule: Say this clearly—'In LWC, data flows DOWN via @api, events flow UP via CustomEvent, and unrelated components talk sideways via Lightning Message Service (LMS).'"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q2. Explain Lightning Message Service (LMS)."
+        },
+        {
+          "kind": "paragraph",
+          "text": "What it is & why we need it: Lightning Message Service (LMS) is Salesforce's standard publish–subscribe (a messaging pattern where a sender broadcasts a message without knowing who is listening) framework. It lets completely unrelated components sitting anywhere on the same Lightning page—including LWC, Aura, and Visualforce—communicate without needing a common Parent component. It replaced the old custom pubsub.js file."
+        },
+        {
+          "kind": "list",
+          "items": [
+            "1. Lightning Message Channel (*.messageChannel-meta.xml): Metadata file defining the channel name and payload fields (with <isExposed>true</isExposed>).",
+            "2. @wire(MessageContext): Provides Salesforce context about the component's lifecycle on the Lightning page.",
+            "3. Publisher: Calls publish(this.messageContext, MY_CHANNEL, { recordId: '001...' }) to broadcast data.",
+            "4. Subscriber: Calls subscribe(this.messageContext, MY_CHANNEL, handler, { scope: APPLICATION_SCOPE }) in connectedCallback(), and MUST call unsubscribe(this.subscription) in disconnectedCallback() to prevent memory leaks (unused listeners staying in browser memory)."
+          ]
+        },
+        {
+          "kind": "callout",
+          "text": "Interview Tip: Explain APPLICATION_SCOPE vs default ACTIVE scope—with { scope: APPLICATION_SCOPE }, a subscriber receives messages even if it is currently sitting in an inactive tab or hidden utility bar; without it, only actively visible components receive messages."
         }
       ]
     },
@@ -924,6 +1042,35 @@
         {
           "kind": "callout",
           "text": "Thumb Rule: Single record standard CRUD? LDS. Automatic read on load? @wire with '$var'. Button click or DML? Imperative Apex with async/await and this.var."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Interview Questions (Self-Test)"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. How do you call an Apex method from LWC?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "First, annotate the public static Apex method with @AuraEnabled (and add (cacheable=true) if using @wire—note that cacheable=true methods CANNOT perform DML like insert/update/delete). Then import the method in JS (@salesforce/apex/ClassName.methodName) and call it in one of two ways:"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "1. @wire Service (Automatic, Reactive Read): Runs automatically when the component loads and re-runs whenever a '$reactiveParam' changes. Uses client-side caching—ideal for loading read-only data.",
+            "2. Imperative Apex (On-Demand Call): Called manually inside an event handler (like a button click) using async/await and try/catch. Required for DML (insert/update/delete) or when you want exact control over when the call executes."
+          ]
+        },
+        {
+          "kind": "code",
+          "code": "// accountController.js (Both @wire and Imperative Apex side by side)\nimport { LightningElement, wire } from 'lwc';\nimport getAccounts from '@salesforce/apex/AccountController.getAccounts';   // @AuraEnabled(cacheable=true)\nimport updateRating from '@salesforce/apex/AccountController.updateRating'; // @AuraEnabled (DML)\n\nexport default class AccountViewer extends LightningElement {\n    searchKey = 'Acme';\n\n    // Way 1: @wire (note '$searchKey' with $ prefix for reactivity)\n    @wire(getAccounts, { keyword: '$searchKey' })\n    accounts;\n\n    // Way 2: Imperative Apex (pass this.var directly — NO '$' prefix!)\n    async handlePromote(event) {\n        try {\n            await updateRating({ accId: event.currentTarget.dataset.id, rating: 'Hot' });\n        } catch (error) {\n            console.error(error?.body?.message);\n        }\n    }\n}"
+        },
+        {
+          "kind": "callout",
+          "text": "Interview Tip: To refresh a @wire result after an Imperative Apex DML update, call refreshApex(this.wiredResult) from '@salesforce/apex'—and remember to pass the entire wired response object (not wiredResult.data)!"
         }
       ]
     },
@@ -1237,6 +1384,28 @@
         {
           "kind": "callout",
           "text": "Thumb Rule: Pure reusable helper logic (formatting, error parsing, math)? Use Way 1 (headless (JavaScript-only, with no HTML UI) Service LWC imported via 'c/lwcUtils'). Need to trigger an action on a rendered child UI (reset, focus, refresh)? Use Way 2 (@api method + querySelector)."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Interview Questions (Self-Test)"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. How do you navigate to a Record Page or List View Page in LWC?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Import NavigationMixin from 'lightning/navigation', wrap your class with NavigationMixin(LightningElement), and call this[NavigationMixin.Navigate](pageReference). Using NavigationMixin avoids hardcoded URLs that break in Experience Cloud, Console apps, or Salesforce Mobile."
+        },
+        {
+          "kind": "code",
+          "code": "<!-- navButtons.html -->\n<template>\n    <lightning-card title=\"Record & List View Navigation\">\n        <div class=\"slds-p-around_medium\">\n            <lightning-button label=\"View Account Record\" onclick={goToRecordPage} class=\"slds-m-right_x-small\"></lightning-button>\n            <lightning-button label=\"Open Recent Accounts List\" variant=\"brand\" onclick={goToListView}></lightning-button>\n        </div>\n    </lightning-card>\n</template>\n\n// navButtons.js\nimport { LightningElement, api } from 'lwc';\nimport { NavigationMixin } from 'lightning/navigation';\n\nexport default class NavButtons extends NavigationMixin(LightningElement) {\n    @api recordId;\n\n    // 1. Navigate to a specific Record Page (view / edit / clone)\n    goToRecordPage() {\n        this[NavigationMixin.Navigate]({\n            type: 'standard__recordPage',\n            attributes: {\n                recordId: this.recordId,\n                objectApiName: 'Account',\n                actionName: 'view'\n            }\n        });\n    }\n\n    // 2. Navigate to an Object List View Page\n    goToListView() {\n        this[NavigationMixin.Navigate]({\n            type: 'standard__objectPage',\n            attributes: {\n                objectApiName: 'Account',\n                actionName: 'list'\n            },\n            state: {\n                filterName: 'Recent' // Or any custom List View API Name\n            }\n        });\n    }\n}"
+        },
+        {
+          "kind": "callout",
+          "text": "Interview Tip: If asked 'How do you open that Record Page in a NEW browser tab?', answer: Use this[NavigationMixin.GenerateUrl](pageRef).then(url => window.open(url, '_blank')) instead of Navigate."
         }
       ]
     },
