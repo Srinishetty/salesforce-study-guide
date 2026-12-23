@@ -73,8 +73,8 @@
             border:1px solid var(--border); border-radius:9px; padding:8px 10px;
             color:var(--muted); text-decoration:none; font-size:.82rem; white-space:nowrap;
         }
-        main { width:min(1240px,calc(100% - 32px)); margin:0 auto; padding:36px 0 72px; }
-        .topic-layout { display:grid; grid-template-columns:240px minmax(0,1fr); gap:24px; align-items:start; }
+        main { width:min(1480px,calc(100% - 40px)); margin:0 auto; padding:32px 0 72px; }
+        .topic-layout { display:grid; grid-template-columns:275px minmax(0,1fr); gap:26px; align-items:start; }
         .section-index {
             position:sticky; top:88px; max-height:calc(100vh - 112px); overflow-y:auto;
             border:1px solid var(--border); border-radius:14px; background:rgba(17,27,45,.94); padding:10px;
@@ -704,7 +704,7 @@
 
         async function renderTopicMenu() {
             try {
-                const response = await fetch('guide-config.json?v=20261223-v10');
+                const response = await fetch('guide-config.json?v=20261223-v11');
                 if (!response.ok) return;
                 const config = await response.json();
                 document.getElementById('headerMenu').replaceChildren();
@@ -809,7 +809,7 @@
         async function loadTopic() {
             const id = safeTopic(topic);
             if (!id) throw new Error('Unknown topic.');
-            const response = await fetch(`content/topics/${id}.json?v=20261223-v10`);
+            const response = await fetch(`content/topics/${id}.json?v=20261223-v11`);
             if (!response.ok) throw new Error(`Could not load ${id} content.`);
             return response.json();
         }
@@ -1192,7 +1192,7 @@
             async function ensureIndex() {
                 if (indexData) return indexData;
                 try {
-                    const res = await fetch('search-index.json?v=20261223-v10');
+                    const res = await fetch('search-index.json?v=20261223-v11');
                     if (res.ok) indexData = await res.json();
                 } catch (e) {}
                 return indexData;
