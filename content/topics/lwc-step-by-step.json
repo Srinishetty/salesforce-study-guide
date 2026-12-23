@@ -882,6 +882,278 @@
       ]
     },
     {
+      "id": "ch4-setters-slots-svg",
+      "title": "4.5–4.7 @api Setters, Composition & Slots, and SVG Icons",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "4.5–4.7 @api Setters, Composition & Slots, and SVG Icons"
+        },
+        {
+          "kind": "paragraph",
+          "text": "These three core LWC features let you transform incoming parent data safely, build reusable wrapper components with customizable markup, and brand your components with crisp SVG icons."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "4.5 @api Getter & Setter (Intercepting Parent Data)"
+        },
+        {
+          "kind": "paragraph",
+          "text": "When a parent passes a value into a child via @api, you cannot mutate that property directly—and sometimes you need to format, validate, or run logic whenever the parent updates it. Use a getter/setter pair with @api on the getter (or setter, never both)."
+        },
+        {
+          "kind": "code",
+          "code": "// childBadge.js\nimport { LightningElement, api } from 'lwc';\n\nexport default class ChildBadge extends LightningElement {\n    _status = 'NEW'; // private backing field\n\n    @api\n    get status() {\n        return this._status;\n    }\n    set status(value) {\n        // Transform or react every time the parent updates status\n        this._status = value ? value.trim().toUpperCase() : 'NEW';\n        this.badgeClass = this._status === 'CLOSED' ? 'pill-green' : 'pill-blue';\n    }\n\n    badgeClass = 'pill-blue';\n}\n\n// Expected Output:\n// Parent passes: <c-child-badge status=\"  closed  \"></c-child-badge>\n// Child stores & displays: \"CLOSED\" with green pill styling."
+        },
+        {
+          "kind": "callout",
+          "text": "Thumb Rule for Setters: Always decorate ONLY ONE of the pair (best practice: put @api on the getter) and store the value in a private backing variable (like this._status) to avoid infinite recursion."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "4.6 Component Composition & Slots (Unnamed & Named)"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Composition means nesting smaller child components inside a parent. Slots (<slot>) take composition further by letting the parent inject custom HTML directly into placeholders inside the child—just like lightning-card does."
+        },
+        {
+          "kind": "code",
+          "code": "<!-- customModalCard.html (Child Wrapper) -->\n<template>\n    <div class=\"card\">\n        <header class=\"card-header\">\n            <slot name=\"header\">Default Title</slot>\n        </header>\n        <div class=\"card-body\">\n            <!-- Unnamed default slot -->\n            <slot onslotchange={handleSlotChange}></slot>\n        </div>\n        <footer class=\"card-footer\">\n            <slot name=\"footer\"></slot>\n        </footer>\n    </div>\n</template>\n\n<!-- parentPage.html (Parent passing markup into slots) -->\n<template>\n    <c-custom-modal-card>\n        <span slot=\"header\">Account Summary</span>\n        <p>This paragraph goes into the default unnamed slot!</p>\n        <lightning-button slot=\"footer\" label=\"Save\" variant=\"brand\"></lightning-button>\n    </c-custom-modal-card>\n</template>"
+        },
+        {
+          "kind": "callout",
+          "text": "Important Point: Slotted DOM elements are styled by the PARENT's CSS (light DOM), not the child's Shadow DOM CSS. Use the onslotchange event in the child if you need to detect when slotted content changes."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "4.7 SVG Icons in LWC (3 Ways)"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "1. Standard SLDS Icons (95% of cases): Use <lightning-icon icon-name=\"standard:account\" size=\"small\" alternative-text=\"Account\"></lightning-icon>.",
+            "2. Custom App Builder Bundle Icon: Add a file named myComponent.svg inside your component folder (same name as the component, ≤ 200KB, <svg> root). Salesforce automatically displays it in Lightning App Builder's component palette.",
+            "3. Custom Inline or Static Resource SVG: Upload an .svg file as a Static Resource and reference it via import CUSTOM_ICON from '@salesforce/resourceUrl/myIcon'; or write inline <svg> markup inside your HTML template."
+          ]
+        },
+        {
+          "kind": "code",
+          "code": "<!-- 1. Standard SLDS icon -->\n<lightning-icon icon-name=\"utility:success\" variant=\"success\" size=\"small\"></lightning-icon>\n\n<!-- 2. Inline custom SVG inside component HTML -->\n<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\">\n    <circle cx=\"12\" cy=\"12\" r=\"10\" fill=\"#2f81f7\" />\n    <path d=\"M8 12l3 3 5-6\" stroke=\"#fff\" stroke-width=\"2\" fill=\"none\" />\n</svg>\n\n<!-- 3. Custom SVG from Static Resource -->\n<img src={customSvgUrl} alt=\"Brand Logo\" width=\"32\" height=\"32\" />"
+        }
+      ]
+    },
+    {
+      "id": "ch4-events-propagation-lms",
+      "title": "4.8–4.10 Event Handling, Bubbling/Propagation & Publish-Subscribe (LMS)",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "4.8–4.10 Event Handling, Propagation (Bubbling) & Publish-Subscribe"
+        },
+        {
+          "kind": "diagram",
+          "caption": "Visual Guide: LWC Event Propagation Across Shadow DOM (bubbles vs. composed)",
+          "svg": "<svg viewBox=\"0 0 760 190\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"Inter,Segoe UI,sans-serif\">\n  <defs><marker id=\"aep\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\"><path d=\"M0 1 L10 5 L0 9 z\" fill=\"#4dd9cb\"/></marker></defs>\n  <rect x=\"16\" y=\"16\" width=\"728\" height=\"158\" rx=\"12\" fill=\"#0f172a\" stroke=\"#68b7ff\" stroke-width=\"1.6\"/>\n  <text x=\"34\" y=\"38\" fill=\"#68b7ff\" font-size=\"12\" font-weight=\"700\">GRANDPARENT COMPONENT (Outer Shadow DOM)</text>\n\n  <rect x=\"44\" y=\"50\" width=\"672\" height=\"110\" rx=\"10\" fill=\"#1e293b\" stroke=\"#bc8cff\" stroke-width=\"1.6\"/>\n  <text x=\"62\" y=\"72\" fill=\"#bc8cff\" font-size=\"12\" font-weight=\"700\">PARENT COMPONENT (Shadow Boundary)</text>\n\n  <rect x=\"74\" y=\"86\" width=\"230\" height=\"58\" rx=\"9\" fill=\"#14532d\" stroke=\"#4ade80\" stroke-width=\"1.8\"/>\n  <text x=\"189\" y=\"110\" fill=\"#86efac\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\">CHILD dispatches CustomEvent</text>\n  <text x=\"189\" y=\"128\" fill=\"#dcfce7\" font-size=\"10.5\" text-anchor=\"middle\">new CustomEvent('select', ...)</text>\n\n  <line x1=\"304\" y1=\"115\" x2=\"365\" y2=\"115\" stroke=\"#4dd9cb\" stroke-width=\"2\" marker-end=\"url(#aep)\"/>\n  <rect x=\"370\" y=\"84\" width=\"324\" height=\"62\" rx=\"9\" fill=\"#0f172a\" stroke=\"#ffcb6b\" stroke-width=\"1.5\"/>\n  <text x=\"532\" y=\"104\" fill=\"#ffcb6b\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\">Default (bubbles:false, composed:false) → Stops at Parent tag</text>\n  <text x=\"532\" y=\"121\" fill=\"#4dd9cb\" font-size=\"11\" font-weight=\"600\" text-anchor=\"middle\">bubbles:true, composed:false → Bubbles inside same Shadow DOM</text>\n  <text x=\"532\" y=\"138\" fill=\"#f07178\" font-size=\"11\" font-weight=\"600\" text-anchor=\"middle\">bubbles:true, composed:true → Crosses Shadow DOM to Grandparent</text>\n</svg>"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "4.8 Handling Events (Standard DOM + CustomEvent)"
+        },
+        {
+          "kind": "paragraph",
+          "text": "LWC uses declarative event listeners in HTML (onclick={handleClick}, onrecordselect={handleSelect}) and imperative listeners in JS (this.template.addEventListener). Always name CustomEvents in lowercase with no 'on' prefix (e.g., 'recordselect', listened to as onrecordselect)."
+        },
+        {
+          "kind": "code",
+          "code": "// Child dispatches event with payload in detail\nhandleSelect(event) {\n    // event.target = exact inner element clicked; event.currentTarget = element with onclick\n    const recordId = event.currentTarget.dataset.id;\n    this.dispatchEvent(new CustomEvent('recordselect', {\n        detail: { id: recordId, source: 'list' }\n    }));\n}\n\n// Parent HTML: <c-account-list onrecordselect={handleRecordSelect}></c-account-list>\n// Parent JS:\nhandleRecordSelect(event) {\n    console.log('Selected Id:', event.detail.id);\n}"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "4.9 Event Propagation & Bubbling (The 4 Combinations)"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Configuration",
+            "Bubbles Up Same Template?",
+            "Crosses Shadow Boundary?",
+            "When to Use"
+          ],
+          "rows": [
+            [
+              "bubbles: false, composed: false (Default)",
+              "No",
+              "No",
+              "90% of LWC events — direct Child → Parent communication."
+            ],
+            [
+              "bubbles: true, composed: false",
+              "Yes (inside same component)",
+              "No (stops at Shadow root)",
+              "Recommended when bubbling from nested internal elements inside one component."
+            ],
+            [
+              "bubbles: true, composed: true",
+              "Yes",
+              "Yes (reaches Grandparent & Document)",
+              "Use sparingly — leaks internal event names up the entire DOM tree (use LMS instead for distant components)."
+            ],
+            [
+              "bubbles: false, composed: true",
+              "No",
+              "No",
+              "Not useful in practice (never used)."
+            ]
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "4.10 Publish & Subscribe Events (Lightning Message Service — LMS)"
+        },
+        {
+          "kind": "paragraph",
+          "text": "To communicate between two unrelated components on the same page (or even between LWC, Aura, and Visualforce), use Lightning Message Service (LMS). LMS is Salesforce's official replacement for the old community PubSub JS module."
+        },
+        {
+          "kind": "code",
+          "code": "<!-- 1. Create force-app/main/default/messageChannels/AccountSelected.messageChannel-meta.xml -->\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<LightningMessageChannel xmlns=\"http://soap.sforce.com/2006/04/metadata\">\n    <masterLabel>AccountSelected</masterLabel>\n    <isExposed>true</isExposed>\n    <lightningMessageFields>\n        <fieldName>recordId</fieldName>\n    </lightningMessageFields>\n</LightningMessageChannel>\n\n// 2. Publisher LWC\nimport { LightningElement, wire } from 'lwc';\nimport { publish, MessageContext } from 'lightning/messageService';\nimport ACCOUNT_CHANNEL from '@salesforce/messageChannel/AccountSelected__c';\n\nexport default class AccountPublisher extends LightningElement {\n    @wire(MessageContext) messageContext;\n    handleClick() {\n        publish(this.messageContext, ACCOUNT_CHANNEL, { recordId: '001xx000003NGSF' });\n    }\n}\n\n// 3. Subscriber LWC\nimport { LightningElement, wire } from 'lwc';\nimport { subscribe, unsubscribe, MessageContext, APPLICATION_SCOPE } from 'lightning/messageService';\nimport ACCOUNT_CHANNEL from '@salesforce/messageChannel/AccountSelected__c';\n\nexport default class AccountSubscriber extends LightningElement {\n    @wire(MessageContext) messageContext;\n    subscription = null;\n    selectedAccountId;\n\n    connectedCallback() {\n        if (!this.subscription) {\n            this.subscription = subscribe(\n                this.messageContext,\n                ACCOUNT_CHANNEL,\n                (msg) => { this.selectedAccountId = msg.recordId; },\n                { scope: APPLICATION_SCOPE }\n            );\n        }\n    }\n    disconnectedCallback() {\n        unsubscribe(this.subscription);\n        this.subscription = null;\n    }\n}"
+        },
+        {
+          "kind": "callout",
+          "text": "Thumb Rule: Always call unsubscribe(this.subscription) in disconnectedCallback() to prevent memory leaks!"
+        }
+      ]
+    },
+    {
+      "id": "ch4-lds-nav-toast",
+      "title": "4.11–4.13 LDS Base Components, NavigationMixin & ShowToastEvent",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "4.11–4.13 LDS Base Components, Navigation & ShowToastEvent"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "4.11 Lightning Data Service (LDS) Base Components"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Before writing Apex or custom HTML inputs, check if one of the three LDS Base Form components can build your create/view/edit screen in 5 lines of HTML—with automatic CRUD/FLS enforcement, validation rules, and shared client caching."
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Base Component",
+            "Customization Level",
+            "Best Use Case"
+          ],
+          "rows": [
+            [
+              "lightning-record-form",
+              "Low (auto-generates layout & buttons)",
+              "Fastest way to create, view, or edit a record with standard layout or field list—zero JS needed."
+            ],
+            [
+              "lightning-record-view-form",
+              "High (custom HTML + lightning-output-field)",
+              "Read-only custom card/grid layouts where you control styling and field placement."
+            ],
+            [
+              "lightning-record-edit-form",
+              "High (custom HTML + lightning-input-field)",
+              "Custom create/edit forms with onsubmit/onsuccess hooks, pre-filled values, or custom layout."
+            ]
+          ]
+        },
+        {
+          "kind": "code",
+          "code": "<!-- 1. Fastest: lightning-record-form -->\n<lightning-record-form object-api-name=\"Account\" record-id={recordId}\n    layout-type=\"Compact\" columns=\"2\" mode=\"view\"></lightning-record-form>\n\n<!-- 2. Custom Edit Form: lightning-record-edit-form -->\n<lightning-record-edit-form object-api-name=\"Contact\" onsuccess={handleSuccess}>\n    <lightning-messages></lightning-messages>\n    <lightning-input-field field-name=\"FirstName\"></lightning-input-field>\n    <lightning-input-field field-name=\"LastName\"></lightning-input-field>\n    <lightning-input-field field-name=\"Email\"></lightning-input-field>\n    <lightning-button type=\"submit\" variant=\"brand\" label=\"Create Contact\"></lightning-button>\n</lightning-record-edit-form>"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "4.12 Navigation in LWC (NavigationMixin)"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Never hardcode Salesforce URLs like '/lightning/r/Account/...'. Extend NavigationMixin(LightningElement) and pass a PageReference object so navigation works across Lightning Experience, Mobile, and Experience Cloud."
+        },
+        {
+          "kind": "code",
+          "code": "import { LightningElement } from 'lwc';\nimport { NavigationMixin } from 'lightning/navigation';\n\nexport default class NavExamples extends NavigationMixin(LightningElement) {\n    // 1. Open a Record Page (view / edit / clone)\n    goToRecord(recordId) {\n        this[NavigationMixin.Navigate]({\n            type: 'standard__recordPage',\n            attributes: { recordId, objectApiName: 'Account', actionName: 'view' }\n        });\n    }\n\n    // 2. Open 'New Account' modal\n    goToNewAccount() {\n        this[NavigationMixin.Navigate]({\n            type: 'standard__objectPage',\n            attributes: { objectApiName: 'Account', actionName: 'new' }\n        });\n    }\n\n    // 3. Open External Web Page\n    goToTrailhead() {\n        this[NavigationMixin.Navigate]({\n            type: 'standard__webPage',\n            attributes: { url: 'https://trailhead.salesforce.com' }\n        });\n    }\n}"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "4.13 Platform ShowToastEvent (User Notifications)"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Use ShowToastEvent from 'lightning/platformShowToastEvent' to display banner notifications after saves, deletes, or errors."
+        },
+        {
+          "kind": "code",
+          "code": "import { ShowToastEvent } from 'lightning/platformShowToastEvent';\n\nshowNotification(title, message, variant = 'success', mode = 'dismissable') {\n    // variants: 'info' | 'success' | 'warning' | 'error'\n    // modes: 'dismissable' (auto-closes + X) | 'pester' (auto-closes, no X) | 'sticky' (stays until X)\n    this.dispatchEvent(new ShowToastEvent({\n        title,\n        message,\n        variant,\n        mode\n    }));\n}\n\n// Bonus: Toast with clickable hyperlink using messageData\nthis.dispatchEvent(new ShowToastEvent({\n    title: 'Record Created',\n    message: 'Click {0} to open the record.',\n    messageData: [{ url: '/lightning/r/Account/001.../view', label: 'Acme Corp' }],\n    variant: 'success'\n}));"
+        },
+        {
+          "kind": "callout",
+          "text": "Important Point: ShowToastEvent only renders inside Lightning Experience / Salesforce Mobile (it won't display in standalone Lightning Out or Visualforce pages)."
+        }
+      ]
+    },
+    {
+      "id": "ch4-import-methods",
+      "title": "4.14 Importing Methods from Another Component (Utility / Service LWC)",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "4.14 Importing Methods from Another Component"
+        },
+        {
+          "kind": "paragraph",
+          "text": "There are two ways to reuse or call a method from another LWC component: (1) creating a headless JavaScript Utility/Service component and importing its exported functions, or (2) calling a child component's @api method from a parent."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Way 1: Shared Utility / Service Component (Best for Reusable Helper Logic)"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Create an LWC folder with ONLY a .js file and .js-meta.xml (no .html needed!) that exports pure JS functions. Any other LWC in your org can import those methods using 'c/componentName'."
+        },
+        {
+          "kind": "code",
+          "code": "// 1. force-app/main/default/lwc/lwcUtils/lwcUtils.js (Shared Service Component)\nimport { ShowToastEvent } from 'lightning/platformShowToastEvent';\n\nexport function formatINR(amount) {\n    return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(amount || 0);\n}\n\nexport function showToast(cmp, title, message, variant = 'info') {\n    cmp.dispatchEvent(new ShowToastEvent({ title, message, variant }));\n}\n\nexport function reduceError(error) {\n    return error?.body?.message || error?.message || 'Unknown error';\n}\n\n// 2. Any other LWC (e.g., oppSummary.js) importing those methods!\nimport { LightningElement } from 'lwc';\nimport { formatINR, showToast, reduceError } from 'c/lwcUtils';\n\nexport default class OppSummary extends LightningElement {\n    get displayPrice() {\n        return formatINR(125000); // '₹1,25,000.00'\n    }\n    handleSaveError(err) {\n        showToast(this, 'Save Failed', reduceError(err), 'error');\n    }\n}"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Way 2: Calling a Child Component's @api Method from a Parent"
+        },
+        {
+          "kind": "code",
+          "code": "// Child (searchFilter.js)\nimport { LightningElement, api } from 'lwc';\nexport default class SearchFilter extends LightningElement {\n    searchKey = '';\n    @api clearFilter() {\n        this.searchKey = '';\n    }\n}\n\n// Parent (accountDashboard.js)\nhandleResetAll() {\n    this.template.querySelector('c-search-filter')?.clearFilter();\n}"
+        },
+        {
+          "kind": "callout",
+          "text": "Thumb Rule: Use a shared Utility LWC ('c/lwcUtils') for stateless helper functions (toast helpers, error parsers, formatters, validators) used across many components. Use @api methods only when a parent needs to trigger an imperative action on a specific child UI instance (like resetForm() or focusInput())."
+        }
+      ]
+    },
+    {
       "id": "ch5-practice-scenarios",
       "title": "Chapter 5: 5 Real-Time Practice Scenarios (Hands-On)",
       "blocks": [
