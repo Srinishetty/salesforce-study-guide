@@ -522,6 +522,18 @@
             }
         }
 
+    
+        /* === Dynamic Fluid Mobile Typography (v13) === */
+        @media(max-width:640px) {
+            .page-title { font-size:clamp(1.45rem, 6.2vw, 2rem) !important; margin:0 0 12px !important; }
+            .topic-section .lesson-page-title { font-size:clamp(1.18rem, 4.8vw, 1.45rem) !important; }
+            .topic-section h2:not(.lesson-page-title) { font-size:clamp(1.04rem, 4.2vw, 1.2rem) !important; }
+            .topic-section h3, .qa-card h3 { font-size:clamp(.95rem, 3.8vw, 1.06rem) !important; }
+            .topic-section p, .topic-section li { font-size:clamp(.9rem, 3.6vw, 1rem) !important; }
+            .topic-section pre, .code-line { font-size:clamp(.74rem, 2.9vw, .84rem) !important; }
+            .topic-menu a { font-size:clamp(.88rem, 3.5vw, .96rem); padding:10px; }
+        }
+
     </style>
 </head>
 <body>
@@ -583,7 +595,19 @@
                 fontSize = Number(localStorage.getItem('homeFontSize')) || 16;
                 if (localStorage.getItem('homeTheme') === 'light') document.body.classList.add('light');
             } catch (e) {}
-            document.body.style.fontSize = fontSize + 'px';
+            function applyResponsiveFont() {
+                const w = window.innerWidth;
+                let effective = fontSize;
+                if (w <= 640) {
+                    // Dynamically scale root font smoothly between 13.5px (320px phone) and 15.5px (640px phone)
+                    const mobileBase = Math.max(13.5, Math.min(15.5, 12.2 + (w / 180)));
+                    effective = Math.round(mobileBase * (fontSize / 16) * 10) / 10;
+                }
+                document.documentElement.style.fontSize = effective + 'px';
+                document.body.style.fontSize = effective + 'px';
+            }
+            applyResponsiveFont();
+            window.addEventListener('resize', applyResponsiveFont);
             const SUN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
             const MOON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
             const themeBtn = document.getElementById('topicTheme');
@@ -598,7 +622,7 @@
             }
             function changeFont(delta) {
                 fontSize = Math.max(14, Math.min(20, fontSize + delta));
-                document.body.style.fontSize = fontSize + 'px';
+                applyResponsiveFont();
                 try { localStorage.setItem('homeFontSize', fontSize); } catch (e) {}
             }
             document.getElementById('topicFontDown')?.addEventListener('click', () => changeFont(-1));
@@ -719,7 +743,7 @@
 
         async function renderTopicMenu() {
             try {
-                const response = await fetch('guide-config.json?v=20261223-v12');
+                const response = await fetch('guide-config.json?v=20261223-v13');
                 if (!response.ok) return;
                 const config = await response.json();
                 document.getElementById('headerMenu').replaceChildren();
@@ -824,7 +848,7 @@
         async function loadTopic() {
             const id = safeTopic(topic);
             if (!id) throw new Error('Unknown topic.');
-            const response = await fetch(`content/topics/${id}.json?v=20261223-v12`);
+            const response = await fetch(`content/topics/${id}.json?v=20261223-v13`);
             if (!response.ok) throw new Error(`Could not load ${id} content.`);
             return response.json();
         }
@@ -1207,7 +1231,7 @@
             async function ensureIndex() {
                 if (indexData) return indexData;
                 try {
-                    const res = await fetch('search-index.json?v=20261223-v12');
+                    const res = await fetch('search-index.json?v=20261223-v13');
                     if (res.ok) indexData = await res.json();
                 } catch (e) {}
                 return indexData;
