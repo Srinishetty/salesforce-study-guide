@@ -818,7 +818,7 @@
 
         async function renderTopicMenu() {
             try {
-                const response = await fetch('guide-config.json?v=20261223-v15');
+                const response = await fetch('guide-config.json?v=20261223-v16');
                 if (!response.ok) return;
                 const config = await response.json();
                 document.getElementById('headerMenu').replaceChildren();
@@ -923,7 +923,7 @@
         async function loadTopic() {
             const id = safeTopic(topic);
             if (!id) throw new Error('Unknown topic.');
-            const response = await fetch(`content/topics/${id}.json?v=20261223-v15`);
+            const response = await fetch(`content/topics/${id}.json?v=20261223-v16`);
             if (!response.ok) throw new Error(`Could not load ${id} content.`);
             return response.json();
         }
@@ -1026,11 +1026,22 @@
                     const mins = Math.max(1, Math.round(words / 180));
                     const bar = document.createElement('div');
                     bar.className = 'lesson-meta-bar';
-                    const guideTitle = document.getElementById('pageTitle')?.textContent?.trim() || 'Study Guide';
-                    bar.innerHTML = `<div class="lesson-meta-left"><span class="lesson-pill">Lesson ${index + 1} of ${sections.length}</span><span>${guideTitle}</span></div><span class="lesson-read-pill">~${mins} min read</span>`;
+                    const guideTitle = (document.getElementById('pageTitle')?.textContent || '').trim();
+                    bar.innerHTML = `<div class="lesson-meta-left"><span class="lesson-pill">Lesson ${index + 1} of ${sections.length}</span></div><span class="lesson-read-pill">~${mins} min read</span>`;
                     node.prepend(bar);
                     const firstHeading = node.querySelector('h1, h2');
-                    if (firstHeading) firstHeading.classList.add('lesson-page-title');
+                    if (firstHeading) {
+                        firstHeading.classList.add('lesson-page-title');
+                        // Prevent repeating the big top page title inside Section 1 across all guides
+                        const fh = (firstHeading.textContent || '').trim().toLowerCase();
+                        const gt = guideTitle.toLowerCase();
+                        if (index === 0 && gt && (fh === gt || fh.startsWith(gt + ' ') || fh.startsWith(gt + '—') || fh.startsWith(gt + '('))) {
+                            const cleanLabel = sectionTitle(section, index);
+                            if (cleanLabel && cleanLabel.toLowerCase() !== gt) {
+                                firstHeading.textContent = cleanLabel;
+                            }
+                        }
+                    }
                     node.querySelectorAll('h2').forEach(h => {
                         if (/^(interview\s+)?questions\b/i.test((h.textContent || '').trim())) h.classList.add('qa-section-heading');
                     });
@@ -1306,7 +1317,7 @@
             async function ensureIndex() {
                 if (indexData) return indexData;
                 try {
-                    const res = await fetch('search-index.json?v=20261223-v15');
+                    const res = await fetch('search-index.json?v=20261223-v16');
                     if (res.ok) indexData = await res.json();
                 } catch (e) {}
                 return indexData;
