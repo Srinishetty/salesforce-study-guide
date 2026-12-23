@@ -474,6 +474,39 @@
             .lesson-meta-bar { font-size:.74rem; gap:6px; }
         }
 
+    
+        /* === Proper Horizontal-Scroll Tables on Mobile (v10) === */
+        .table-swipe-hint {
+            display:none; font-size:.74rem; font-weight:600; color:var(--cyan);
+            margin:12px 0 4px; letter-spacing:.02em;
+        }
+        body.light .table-swipe-hint { color:#0f766e; }
+        .table-scroll {
+            display:block; width:100%; max-width:100%;
+            overflow-x:auto !important; overflow-y:hidden;
+            -webkit-overflow-scrolling:touch; scrollbar-width:thin;
+            margin:0 0 16px; border:1px solid var(--border); border-radius:10px;
+        }
+        .table-scroll table {
+            display:table !important; width:100% !important; min-width:560px !important;
+            max-width:none !important; margin:0 !important; border:0 !important;
+            border-radius:0 !important; border-collapse:separate !important; border-spacing:0 !important;
+            overflow:visible !important;
+        }
+        .table-scroll th, .table-scroll td {
+            white-space:normal; word-break:normal; overflow-wrap:break-word;
+            min-width:120px;
+        }
+        .table-scroll th:first-child, .table-scroll td:first-child {
+            min-width:130px; font-weight:600;
+        }
+        .qa-card { overflow:visible !important; }
+        .qa-card .qa-answer { overflow-x:visible !important; }
+        @media(max-width:640px) {
+            .table-swipe-hint { display:block; }
+            .table-scroll { margin-top:2px; }
+        }
+
     </style>
 </head>
 <body>
@@ -671,7 +704,7 @@
 
         async function renderTopicMenu() {
             try {
-                const response = await fetch('guide-config.json?v=20261223-v9');
+                const response = await fetch('guide-config.json?v=20261223-v10');
                 if (!response.ok) return;
                 const config = await response.json();
                 document.getElementById('headerMenu').replaceChildren();
@@ -776,7 +809,7 @@
         async function loadTopic() {
             const id = safeTopic(topic);
             if (!id) throw new Error('Unknown topic.');
-            const response = await fetch(`content/topics/${id}.json?v=20261223-v9`);
+            const response = await fetch(`content/topics/${id}.json?v=20261223-v10`);
             if (!response.ok) throw new Error(`Could not load ${id} content.`);
             return response.json();
         }
@@ -889,8 +922,12 @@
                     });
                     node.querySelectorAll('table').forEach(tbl => {
                         if (tbl.parentElement && tbl.parentElement.classList.contains('table-scroll')) return;
+                        const hint = document.createElement('div');
+                        hint.className = 'table-swipe-hint';
+                        hint.textContent = '← Swipe left / right to view full table →';
                         const scroller = document.createElement('div');
                         scroller.className = 'table-scroll';
+                        tbl.parentNode.insertBefore(hint, tbl);
                         tbl.parentNode.insertBefore(scroller, tbl);
                         scroller.appendChild(tbl);
                     });
@@ -1155,7 +1192,7 @@
             async function ensureIndex() {
                 if (indexData) return indexData;
                 try {
-                    const res = await fetch('search-index.json?v=20261223-v9');
+                    const res = await fetch('search-index.json?v=20261223-v10');
                     if (res.ok) indexData = await res.json();
                 } catch (e) {}
                 return indexData;
