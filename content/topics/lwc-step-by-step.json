@@ -136,6 +136,66 @@
         {
           "kind": "callout",
           "text": "Thumb Rule: In LWC JavaScript, if it belongs to the class (property or method), always put this. in front of it."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Interview Questions (Self-Test)"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. What is the difference between var, let, and const in JavaScript?"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Keyword",
+            "Scope",
+            "Can Reassign?",
+            "Modern LWC Rule"
+          ],
+          "rows": [
+            [
+              "var",
+              "Function-scoped (leaks out of if/for blocks)",
+              "Yes",
+              "Avoid — causes hoisting (moving declarations to the top) bugs."
+            ],
+            [
+              "let",
+              "Block-scoped ({ ... })",
+              "Yes",
+              "Use when a value must change (loop counters, toggles)."
+            ],
+            [
+              "const",
+              "Block-scoped ({ ... })",
+              "No (reference is locked)",
+              "Default choice for 90% of variables, arrays, and objects."
+            ]
+          ]
+        },
+        {
+          "kind": "callout",
+          "text": "Interview Trap: Can you modify a property inside a const object (const user = { name: 'A' }; user.name = 'B')? YES! const prevents reassigning the variable itself, not mutating (changing) properties inside the object."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q2. Why do we use arrow functions (=>) in LWC, and how does 'this' behave inside them?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "In a regular function(), the keyword 'this' changes depending on who called it—so inside a callback (like setTimeout or .then()), 'this' becomes undefined and breaks this.accountName. An arrow function (=>) does NOT create its own 'this'; it inherits lexical 'this' (automatically keeps the outer LWC class's 'this')."
+        },
+        {
+          "kind": "code",
+          "code": "// Arrow function keeps 'this' pointing to the LWC component:\nsetTimeout(() => {\n    this.showBanner = true; // Works cleanly!\n}, 1000);"
+        },
+        {
+          "kind": "callout",
+          "text": "Interview Tip: Say this clearly—'Arrow functions are shorter AND they lexically bind \"this\" to the LWC class, preventing \"Cannot read properties of undefined\" bugs inside callbacks.'"
         }
       ]
     },
@@ -234,6 +294,41 @@
         {
           "kind": "callout",
           "text": "Thumb Rule: Write new imperative Apex calls with async/await + try/catch for readability, and stay comfortable reading .then() in older codebases."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Interview Questions (Self-Test)"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. What is the difference between .map() and .filter(), and why is the spread operator (...) critical in LWC?"
+        },
+        {
+          "kind": "list",
+          "items": [
+            ".filter() keeps ONLY elements matching a true/false test (output array can be shorter; elements stay unchanged).",
+            ".map() transforms EVERY element into a new shape (output array is always the exact same length).",
+            "Spread operator (...) creates a shallow copy (a brand-new array/object reference). In LWC, mutating (directly changing) a wired array throws an error because @wire data is read-only—cloning with [...data] or { ...record } lets you safely edit and trigger LWC reactivity (automatic UI re-rendering)."
+          ]
+        },
+        {
+          "kind": "callout",
+          "text": "Interview Tip: Always mention that @wire data is wrapped in a read-only Proxy—so before adding a custom field like row.url for a datatable, you MUST clone each item with data.map(row => ({ ...row, url: '/' + row.Id }))."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q2. What is the difference between async/await and .then()/.catch() when calling Imperative Apex?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Both handle JavaScript Promises (an object representing a future success or failure value from the server). async/await is cleaner syntactic sugar (easier-to-read syntax) that lets you write asynchronous (background) Apex calls top-to-bottom like synchronous code and handle all errors in one try/catch/finally block (ideal for stopping a loading spinner in finally)."
+        },
+        {
+          "kind": "callout",
+          "text": "Interview Trap: If you forget the 'await' keyword before an Apex call, your variable receives a pending Promise object instead of the actual Apex return data!"
         }
       ]
     },
@@ -387,6 +482,37 @@
         {
           "kind": "callout",
           "text": "Thumb Rule: Simple one-line if/else in a getter? Use ternary (? :). For complex logic, stick to a regular if/else block so it stays readable."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Interview Questions (Self-Test)"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. What is the difference between .find() and .filter(), and why do we use optional chaining (?.) in LWC?"
+        },
+        {
+          "kind": "list",
+          "items": [
+            ".find() stops at the FIRST matching item and returns that single object (or undefined). Use it when looking up one record by Id.",
+            ".filter() scans the ENTIRE array and always returns a new Array (even if only 1 item or 0 items match).",
+            "Optional chaining (?.) safely reads nested fields like acc?.Owner?.Name—returning undefined instead of crashing with TypeError when @wire data hasn't loaded yet."
+          ]
+        },
+        {
+          "kind": "callout",
+          "text": "Interview Tip: Pair optional chaining (?.) with nullish coalescing (??): const owner = acc?.Owner?.Name ?? 'Unassigned'; — note that ?? only falls back on null/undefined (keeping 0 and false intact, unlike ||)."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q2. What is the difference between == and === in JavaScript?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "== (loose equality) performs type coercion (automatically converts types before comparing, so '5' == 5 is true and 0 == false is true), which causes subtle bugs. === (strict equality) checks BOTH value AND data type ('5' === 5 is false). Always use === and !== in LWC."
         }
       ]
     },
@@ -511,6 +637,33 @@
         {
           "kind": "callout",
           "text": "Thumb Rule: Org metadata starts with @salesforce/. Salesforce UI features start with lightning/. Logic/layout uses <template> and <div>; anything the user sees, clicks, or types into uses <lightning-...>."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Interview Questions (Self-Test)"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. When do you actually need @track in modern LWC, and why don't primitive fields need it?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Since Spring '20, ALL fields in an LWC class are automatically reactive (re-render the UI when reassigned). For primitives (String, Number, Boolean), reassigning this.count = 5 always updates the UI without @track. You ONLY need @track if you mutate (directly change) a nested property inside an object (this.address.city = 'Pune') or push into an array (this.items.push(x)) WITHOUT reassigning the whole object/array."
+        },
+        {
+          "kind": "callout",
+          "text": "Interview Tip: Even better—if you reassign cleanly using spread (this.address = { ...this.address, city: 'Pune' }), you don't even need @track! Mentioning both shows strong modern LWC mastery."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q2. What is the purpose of the .js-meta.xml file in an LWC bundle?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "The configuration file (.js-meta.xml) tells Salesforce metadata where the component is allowed to appear. Key tags: <apiVersion>, <isExposed>true</isExposed> (required to make it visible in Lightning App Builder / Experience Builder), <targets> (such as lightning__RecordPage, lightning__AppPage, lightning__FlowScreen), and <targetConfigs> (to expose @api properties as admin-configurable inputs in App Builder or Flow)."
         }
       ]
     },
@@ -624,11 +777,20 @@
         },
         {
           "kind": "code",
-          "code": "<!-- userGreeting.html -->\n<template>\n    <lightning-card title=\"One-Way Data Binding Demo\">\n        <div class=\"slds-p-around_medium\">\n            <!-- HTML -> JS via onchange event -->\n            <lightning-input label=\"Enter Your Name\" value={userName} onchange={handleChange}></lightning-input>\n            <!-- JS -> HTML via curly-brace binding & getter -->\n            <p class=\"slds-m-top_small\">Hello, <strong>{formattedName}</strong>!</p>\n        </div>\n    </lightning-card>\n</template>\n\n// userGreeting.js\nimport { LightningElement } from 'lwc';\nexport default class UserGreeting extends LightningElement {\n    userName = 'Srini';\n\n    handleChange(event) {\n        this.userName = event.target.value; // Triggers automatic UI refresh\n    }\n\n    // Use a getter when you need computed text (expressions aren't allowed inside { })\n    get formattedName() {\n        return this.userName ? this.userName.trim().toUpperCase() : 'GUEST';\n    }\n}"
+          "code": "<!-- userGreeting.html -->\n<template>\n    <lightning-card title=\"One-Way Data Binding Demo\">\n        <div class=\"slds-p-around_medium\">\n            <lightning-input label=\"Enter Your Name\" value={userName} onchange={handleChange}></lightning-input>\n            <p class=\"slds-m-top_small\">Hello, <strong>{formattedName}</strong>!</p>\n        </div>\n    </lightning-card>\n</template>\n\n// userGreeting.js\nimport { LightningElement } from 'lwc';\nexport default class UserGreeting extends LightningElement {\n    userName = 'Srini';\n    handleChange(event) { this.userName = event.target.value; }\n    get formattedName() { return this.userName ? this.userName.trim().toUpperCase() : 'GUEST'; }\n}"
         },
         {
           "kind": "callout",
           "text": "Interview Tip: If asked WHY Salesforce moved from Aura's two-way binding ({!v.name}) to LWC's one-way binding, answer: 'One-way binding makes debugging predictable (only JS can change state) and gives much faster rendering performance.'"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q2. Why do we use a getter (get) in LWC instead of writing {price * 2} directly in HTML?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "LWC intentionally forbids JavaScript expressions (math, comparisons, ternary operators, or function calls) inside HTML curly braces { }. This keeps templates clean, fast, and easy to unit-test. Whenever you need to display a calculated value (like fullName, totalPrice, or isButtonDisabled), write a get method in JS and bind it in HTML without parentheses: {totalPrice}."
         }
       ]
     },
@@ -708,11 +870,20 @@
         },
         {
           "kind": "code",
-          "code": "<!-- statusBanner.html -->\n<template>\n    <lightning-card title=\"Order Status\">\n        <div class=\"slds-p-around_medium\">\n            <template lwc:if={isApproved}>\n                <p class=\"slds-text-color_success\">Order is Approved and ready to ship.</p>\n            </template>\n            <template lwc:elseif={isPending}>\n                <p class=\"slds-text-color_weak\">Order is Pending Manager Review.</p>\n            </template>\n            <template lwc:else>\n                <p class=\"slds-text-color_error\">Order was Rejected.</p>\n            </template>\n        </div>\n    </lightning-card>\n</template>\n\n// statusBanner.js\nimport { LightningElement, api } from 'lwc';\nexport default class StatusBanner extends LightningElement {\n    @api status = 'Pending';\n    // Use getters because LWC HTML does not allow expressions like {status === 'Approved'}\n    get isApproved() { return this.status === 'Approved'; }\n    get isPending()  { return this.status === 'Pending'; }\n}"
+          "code": "<!-- statusBanner.html -->\n<template>\n    <lightning-card title=\"Order Status\">\n        <div class=\"slds-p-around_medium\">\n            <template lwc:if={isApproved}>\n                <p class=\"slds-text-color_success\">Order is Approved and ready to ship.</p>\n            </template>\n            <template lwc:elseif={isPending}>\n                <p class=\"slds-text-color_weak\">Order is Pending Manager Review.</p>\n            </template>\n            <template lwc:else>\n                <p class=\"slds-text-color_error\">Order was Rejected.</p>\n            </template>\n        </div>\n    </lightning-card>\n</template>\n\n// statusBanner.js\nimport { LightningElement, api } from 'lwc';\nexport default class StatusBanner extends LightningElement {\n    @api status = 'Pending';\n    get isApproved() { return this.status === 'Approved'; }\n    get isPending()  { return this.status === 'Pending'; }\n}"
         },
         {
           "kind": "callout",
           "text": "Interview Tip: Know when to use lwc:if vs CSS slds-hide! Use lwc:if when you want to completely remove heavy child components or restricted content from the DOM. Use CSS slds-hide when toggling a form frequently and you want to preserve what the user already typed."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q2. Why is key={item.Id} mandatory in for:each, and when do you use iterator instead of for:each?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "The key attribute (which must be a unique string or number, NEVER an array index if rows can be reordered/deleted) lets LWC's diffing engine (algorithm that compares old and new HTML) update ONLY the changed row instead of destroying and rebuilding the entire list. Use iterator:it={list} instead of for:each whenever you need special styling or dividers on the first item (it.first) or last item (it.last)."
         }
       ]
     },
@@ -901,6 +1072,19 @@
         {
           "kind": "callout",
           "text": "Interview Tip: Explain APPLICATION_SCOPE vs default ACTIVE scope—with { scope: APPLICATION_SCOPE }, a subscriber receives messages even if it is currently sitting in an inactive tab or hidden utility bar; without it, only actively visible components receive messages."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q3. What is the execution order of LWC Lifecycle Hooks (Parent & Child), and what can you NOT do in constructor()?"
+        },
+        {
+          "kind": "orderedList",
+          "items": [
+            "Parent constructor() → Parent connectedCallback() → Child constructor() → Child connectedCallback() → Child renderedCallback() → Parent renderedCallback() (Constructor & connectedCallback flow TOP-DOWN; renderedCallback flows BOTTOM-UP!).",
+            "In constructor(): You MUST call super() first, and you CANNOT access @api properties (not populated yet) or query child HTML elements via this.template.querySelector() (DOM does not exist yet).",
+            "In renderedCallback(): Fires after EVERY re-render—always guard one-time DOM/library setup (like loading Chart.js) with a boolean flag (if (this.hasRendered) return; this.hasRendered = true;) to avoid an infinite render loop!"
+          ]
         }
       ]
     },
@@ -1066,11 +1250,20 @@
         },
         {
           "kind": "code",
-          "code": "// accountController.js (Both @wire and Imperative Apex side by side)\nimport { LightningElement, wire } from 'lwc';\nimport getAccounts from '@salesforce/apex/AccountController.getAccounts';   // @AuraEnabled(cacheable=true)\nimport updateRating from '@salesforce/apex/AccountController.updateRating'; // @AuraEnabled (DML)\n\nexport default class AccountViewer extends LightningElement {\n    searchKey = 'Acme';\n\n    // Way 1: @wire (note '$searchKey' with $ prefix for reactivity)\n    @wire(getAccounts, { keyword: '$searchKey' })\n    accounts;\n\n    // Way 2: Imperative Apex (pass this.var directly — NO '$' prefix!)\n    async handlePromote(event) {\n        try {\n            await updateRating({ accId: event.currentTarget.dataset.id, rating: 'Hot' });\n        } catch (error) {\n            console.error(error?.body?.message);\n        }\n    }\n}"
+          "code": "// accountViewer.js (Both @wire and Imperative Apex side by side)\nimport { LightningElement, wire } from 'lwc';\nimport getAccounts from '@salesforce/apex/AccountController.getAccounts';   // @AuraEnabled(cacheable=true)\nimport updateRating from '@salesforce/apex/AccountController.updateRating'; // @AuraEnabled (DML)\n\nexport default class AccountViewer extends LightningElement {\n    searchKey = 'Acme';\n    @wire(getAccounts, { keyword: '$searchKey' }) accounts;\n\n    async handlePromote(event) {\n        try {\n            await updateRating({ accId: event.currentTarget.dataset.id, rating: 'Hot' });\n        } catch (error) {\n            console.error(error?.body?.message);\n        }\n    }\n}"
         },
         {
           "kind": "callout",
           "text": "Interview Tip: To refresh a @wire result after an Imperative Apex DML update, call refreshApex(this.wiredResult) from '@salesforce/apex'—and remember to pass the entire wired response object (not wiredResult.data)!"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q2. When should you choose Lightning Data Service (LDS) over Apex?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Always choose LDS first for single-record create, read, update, or delete on supported objects—it requires zero Apex or test classes, enforces Sharing/FLS automatically, and shares one client-side cache across all components on the page (when one component updates an Account, every other LDS component updates automatically). Switch to Apex only when you need multi-record queries, complex SOQL joins/aggregates, or custom business transactions."
         }
       ]
     },
@@ -1182,6 +1375,29 @@
         {
           "kind": "callout",
           "text": "Thumb Rule: For Way 2 (App Builder icon), simply add a 120×120 SVG file named exactly like your component (e.g., svgDemo.svg) inside the LWC bundle folder—no import required!"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Interview Questions (Self-Test)"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. Why do we use @api getter and setter instead of a plain @api property, and why must you never decorate both?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "A plain @api property is read-only (cannot be mutated/changed directly inside the child) and gives you no hook when the parent updates it later (connectedCallback only runs once on mount). An @api getter/setter pair lets you intercept every parent update, clean/validate the value, store it in a private backing field (this._status), and recalculate dependent UI properties. Salesforce requires @api on ONLY ONE of the pair (best practice: the getter) so the property descriptor is registered once cleanly."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q2. What is the difference between a named slot and an unnamed slot, and whose CSS styles the slotted content?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "An unnamed <slot></slot> is the default placeholder that catches any parent HTML without a slot attribute. A named <slot name=\"header\"></slot> only catches elements explicitly tagged with slot=\"header\". Critical interview trap: slotted elements remain in the Parent's DOM, so they are styled by the PARENT's CSS—the Child's Shadow DOM CSS cannot style inside them (except via the limited ::slotted() pseudo-element)."
         }
       ]
     },
@@ -1271,6 +1487,29 @@
         {
           "kind": "callout",
           "text": "Thumb Rule: Keep bubbles: false, composed: false by default. Only enable bubbles: true, composed: true when you intentionally need an event to cross Shadow DOM boundaries to a Grandparent—and for unrelated components, use LMS (Lesson 3.3) instead!"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Interview Questions (Self-Test)"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. What is the difference between event.target and event.currentTarget in LWC?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "event.target is the exact deepest HTML element the user clicked (for example, an icon or <span> inside a button). event.currentTarget is ALWAYS the element where your onclick={handler} listener is attached (the <button> itself). When reading data-id from a button in a list, ALWAYS use event.currentTarget.dataset.id so clicking the icon inside the button doesn't return undefined!"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q2. Explain bubbles and composed in CustomEvent. Why is bubbles: false, composed: false the default?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "bubbles: true lets an event travel upward through parent HTML elements within the same template. composed: true lets a bubbling event cross the Shadow DOM (private component boundary) up to a Grandparent or Document. Salesforce defaults both to false to protect encapsulation (preventing internal child events from accidentally colliding with or leaking into outer components). Only set both to true when a Grandparent genuinely needs to hear a deeply nested child event."
         }
       ]
     },
@@ -1401,11 +1640,20 @@
         },
         {
           "kind": "code",
-          "code": "<!-- navButtons.html -->\n<template>\n    <lightning-card title=\"Record & List View Navigation\">\n        <div class=\"slds-p-around_medium\">\n            <lightning-button label=\"View Account Record\" onclick={goToRecordPage} class=\"slds-m-right_x-small\"></lightning-button>\n            <lightning-button label=\"Open Recent Accounts List\" variant=\"brand\" onclick={goToListView}></lightning-button>\n        </div>\n    </lightning-card>\n</template>\n\n// navButtons.js\nimport { LightningElement, api } from 'lwc';\nimport { NavigationMixin } from 'lightning/navigation';\n\nexport default class NavButtons extends NavigationMixin(LightningElement) {\n    @api recordId;\n\n    // 1. Navigate to a specific Record Page (view / edit / clone)\n    goToRecordPage() {\n        this[NavigationMixin.Navigate]({\n            type: 'standard__recordPage',\n            attributes: {\n                recordId: this.recordId,\n                objectApiName: 'Account',\n                actionName: 'view'\n            }\n        });\n    }\n\n    // 2. Navigate to an Object List View Page\n    goToListView() {\n        this[NavigationMixin.Navigate]({\n            type: 'standard__objectPage',\n            attributes: {\n                objectApiName: 'Account',\n                actionName: 'list'\n            },\n            state: {\n                filterName: 'Recent' // Or any custom List View API Name\n            }\n        });\n    }\n}"
+          "code": "<!-- navButtons.html -->\n<template>\n    <lightning-card title=\"Record & List View Navigation\">\n        <div class=\"slds-p-around_medium\">\n            <lightning-button label=\"View Account Record\" onclick={goToRecordPage} class=\"slds-m-right_x-small\"></lightning-button>\n            <lightning-button label=\"Open Recent Accounts List\" variant=\"brand\" onclick={goToListView}></lightning-button>\n        </div>\n    </lightning-card>\n</template>\n\n// navButtons.js\nimport { LightningElement, api } from 'lwc';\nimport { NavigationMixin } from 'lightning/navigation';\n\nexport default class NavButtons extends NavigationMixin(LightningElement) {\n    @api recordId;\n    goToRecordPage() {\n        this[NavigationMixin.Navigate]({\n            type: 'standard__recordPage',\n            attributes: { recordId: this.recordId, objectApiName: 'Account', actionName: 'view' }\n        });\n    }\n    goToListView() {\n        this[NavigationMixin.Navigate]({\n            type: 'standard__objectPage',\n            attributes: { objectApiName: 'Account', actionName: 'list' },\n            state: { filterName: 'Recent' }\n        });\n    }\n}"
         },
         {
           "kind": "callout",
           "text": "Interview Tip: If asked 'How do you open that Record Page in a NEW browser tab?', answer: Use this[NavigationMixin.GenerateUrl](pageRef).then(url => window.open(url, '_blank')) instead of Navigate."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q2. How do you share reusable JavaScript functions across multiple LWC components?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Create a headless (JavaScript-only, no HTML file) Service/Utility LWC (e.g., lwcUtils/lwcUtils.js + lwcUtils.js-meta.xml), export your functions using ES6 export function ..., and import them in any component via import { formatINR } from 'c/lwcUtils'. By contrast, if you need a Parent to trigger an action on a visible Child UI (like clearing a form), decorate a method on the Child with @api and call it via this.template.querySelector('c-child').clearForm()."
         }
       ]
     },

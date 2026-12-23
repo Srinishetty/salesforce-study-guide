@@ -133,6 +133,33 @@
         {
           "kind": "callout",
           "text": "Important Point: Passing a SOQL query directly into new Map<Id, sObject>([SELECT ...]) is one of the highest-ROI shortcuts in Apex—Salesforce automatically maps each record's Id as the key."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Interview Questions (Self-Test)"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. What is the difference between List, Set, and Map in Apex? Give a real-time example of each."
+        },
+        {
+          "kind": "list",
+          "items": [
+            "List<T>: Ordered, allows duplicates, accessed by index (0, 1, 2). Used to hold SOQL query results and pass records to bulk DML (update accList).",
+            "Set<T>: Unordered, stores ONLY unique values, fast .contains() lookup. Used to collect unique parent AccountIds from Trigger.new before running WHERE Id IN :accIds.",
+            "Map<K, V>: Key → Value pairs (keys are unique, values can duplicate). Used to look up a parent Account by Id in O(1) instant time without writing a nested for-loop."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q2. Why should you use Decimal instead of Double for money, and how do you eliminate nested loops using a Map?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Double uses binary floating-point math which can introduce tiny rounding errors (like 0.1 + 0.2 = 0.30000000000000004); Decimal uses exact base-10 arithmetic, making it mandatory for currency and tax calculations. To eliminate nested loops (which burn Apex CPU time), load your related records directly into a Map<Id, Account> accMap = new Map<Id, Account>([SELECT Id, Name FROM Account WHERE Id IN :accIds]); and fetch matches via accMap.get(con.AccountId)."
         }
       ]
     },
@@ -204,6 +231,29 @@
         {
           "kind": "callout",
           "text": "Interview Trap: 'with sharing' ONLY enforces Record-Level Sharing—it does NOT enforce Object CRUD or Field-Level Security (FLS)! For CRUD/FLS, always use WITH USER_MODE or AccessLevel.USER_MODE."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Interview Questions (Self-Test)"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. What is the difference between with sharing, without sharing, and inherited sharing? Does 'with sharing' enforce FLS?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "with sharing enforces the current user's Record-Level Sharing rules (OWD, Role Hierarchy, Sharing Rules). without sharing ignores record sharing (runs in system mode for records). inherited sharing adopts the caller's sharing mode (and safely defaults to with sharing if called directly from an LWC/VF page). CRITICAL INTERVIEW TRAP: 'with sharing' does NOT enforce Object CRUD or Field-Level Security (FLS)! Always add WITH USER_MODE in SOQL or AccessLevel.USER_MODE in DML to enforce CRUD + FLS."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q2. What happens if Class A (with sharing) calls a method in Class B (without sharing), or if no sharing keyword is written?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "The sharing keyword on the class where the code is ACTUALLY executing wins—so Class B's method runs WITHOUT sharing even though Class A called it. If a class omits the sharing keyword completely, it runs in system context (like without sharing) when called directly, or inherits the caller's sharing if called from another class—which is why Salesforce best practice is to ALWAYS explicitly declare with sharing or inherited sharing."
         }
       ]
     },
@@ -276,6 +326,29 @@
               "20 searches per transaction"
             ]
           ]
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Interview Questions (Self-Test)"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. What is the difference between SOQL and SOSL, and when do you pick each?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "SOQL (Salesforce Object Query Language) queries ONE object (and its related parent/child objects) when you know the exact fields to filter—returning List<sObject> (limit: 100 sync / 200 async). SOSL (Salesforce Object Search Language) searches text/email/phone fields across MULTIPLE unrelated objects at once (e.g., Account, Contact, Lead) using Salesforce's search index—returning List<List<sObject>> (limit: 20 per transaction). Use SOSL for global search bars; use SOQL for everything else."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q2. How do you write Child-to-Parent vs Parent-to-Child SOQL on custom objects, and what does WITH USER_MODE do?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "On a custom lookup field Account__c: Child-to-Parent replaces __c with __r using dot notation (SELECT Id, Account__r.Name FROM Invoice__c). Parent-to-Child uses an inner subquery with the plural child relationship name + __r (SELECT Id, (SELECT Id, Amount__c FROM Invoices__r) FROM Account). Adding WITH USER_MODE enforces Object CRUD, Field-Level Security (FLS), and Record Sharing in one modern clause—throwing a QueryException if the user lacks access."
         }
       ]
     },
@@ -317,6 +390,29 @@
         {
           "kind": "callout",
           "text": "Important Point: Database.setSavepoint() counts as 1 DML statement toward your 150 DML limit—never place it inside a loop."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Interview Questions (Self-Test)"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. What is the difference between 'insert accList' and 'Database.insert(accList, false)'?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "A standalone DML statement (insert accList) is All-or-None: if even 1 out of 200 records fails a validation rule, ALL 200 roll back and a DmlException is thrown. Database.insert(accList, false, AccessLevel.USER_MODE) enables partial success (allOrNone = false): the 199 valid records commit, and you inspect the returned List<Database.SaveResult> to log the exact error on the 1 failed row without crashing the transaction."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q2. When do you use Database.setSavepoint() and Database.rollback(), and what limit applies?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Use Savepoint + Rollback when you perform multiple dependent DML operations (for example, inserting an Account and then its Contacts) and want them to be atomic (either BOTH succeed or NEITHER is saved, preventing orphan records). Important limit: each Database.setSavepoint() and Database.rollback() counts as 1 DML statement toward your 150 DML governor limit—and you cannot make HTTP callouts after setting a savepoint!"
         }
       ]
     },
@@ -385,6 +481,38 @@
         {
           "kind": "callout",
           "text": "Deloitte / Senior Interview Trap: Why is 'private static Boolean hasRun = false' a bug? If Data Loader inserts 400 records, Salesforce splits them into two chunks of 200 in the same transaction. A Boolean blocks chunk #2 (records 201–400)! Always track processed record IDs with Set<Id>."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Interview Questions (Self-Test)"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. When do you use a before trigger vs an after trigger? Why is no DML needed in a before trigger?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Use a BEFORE trigger to validate records (.addError()) or update fields on the SAME record being saved—because Salesforce hasn't written the record to the database yet, modifying Trigger.new directly saves automatically with ZERO extra DML! Use an AFTER trigger when you need the system-generated Record Id (on insert) or when creating/updating OTHER related objects (e.g., creating a Task when an Opportunity closes), since Trigger.new is read-only in after triggers."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q2. How do you prevent Trigger Recursion, and why is a static Boolean flag a bug?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Recursion (a trigger repeatedly firing itself in a loop when an update triggers another update) is prevented by tracking already-processed record IDs in a 'private static Set<Id> processedIds = new Set<Id>();'. A plain 'static Boolean hasRun = false' is a classic production bug: when Data Loader inserts 400 records, Salesforce splits them into two chunks of 200 in the same transaction—the Boolean flips to true after chunk 1 and silently SKIPS records 201–400!"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q3. What is Trigger Bulkification and how do you avoid 'Too many SOQL queries: 101'?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Bulkification (writing code that handles 200+ records in a single transaction) follows 3 strict rules: 1) NEVER put SOQL or DML inside a for-loop, 2) Collect all foreign keys into a Set<Id> first, run ONE bulk SOQL query (WHERE Id IN :idSet) into a Map, and 3) Collect all records to save into a List and run ONE DML statement after the loop."
         }
       ]
     },
@@ -459,6 +587,29 @@
         {
           "kind": "callout",
           "text": "Thumb Rule: You can NEVER catch a LimitException (e.g., Too many SOQL queries: 101). Prevention via bulkification and Limits.getQueries() checks is the only defense."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Interview Questions (Self-Test)"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. What are the core Sync vs Async Governor Limits, and can you catch a LimitException?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Memorize the big 5: SOQL queries (100 sync / 200 async), SOQL rows (50,000), DML statements (150), DML rows (10,000), Apex CPU time (10s sync / 60s async), and Heap size (6 MB sync / 12 MB async). Interview trap: NO—you can NEVER catch a LimitException (like System.LimitException: Too many SOQL queries: 101) in a try/catch block! The only defense is bulkification and checking Limits.getQueries() / Limits.getCpuTime() proactively."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q2. How do you return a clean custom error message from Apex to LWC?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Catch the exception in Apex and throw 'new AuraHandledException(\"Friendly message here\")'. If you throw a regular exception, LWC only receives a generic 'Script-thrown exception' or internal stack trace."
         }
       ]
     },
@@ -501,6 +652,34 @@
         {
           "kind": "callout",
           "text": "Thumb Rule: Use Database.Stateful ONLY when you genuinely need counters/totals across batches—it serializes instance variables between chunks and slows down large batches."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Interview Questions (Self-Test)"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. Compare @future, Queueable, Batch Apex, and Schedulable. Why does Salesforce prefer Queueable over @future?"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Queueable (Modern Default): Accepts non-primitive types (sObjects, Lists, Wrappers), returns a trackable AsyncApexJob Id, supports job chaining (starting the next job when done), and supports System.Finalizer for error recovery—none of which @future can do!",
+            "Batch Apex: Built for high-volume data (up to 50 million records via Database.QueryLocator), splitting work into chunks (default 200) where each execute() chunk gets a brand-new set of governor limits.",
+            "Schedulable: Runs Apex on a time schedule (CRON expression, e.g., nightly at 2 AM)—usually kicks off a Batch or Queueable job inside execute().",
+            "@future (Legacy): Primitives/collections of primitives only, cannot chain, no Job Id returned—avoid for new builds."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q2. What is System.Finalizer in Queueable Apex, and what is Database.Stateful in Batch Apex?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "System.Finalizer attaches a cleanup/recovery handler to a Queueable job that runs EVEN IF the parent job crashes with an unhandled exception or governor limit—letting you log failures or safely re-enqueue a retry. Database.Stateful is an optional interface on Batch Apex that preserves instance variable values (like totalProcessedCount or errorLists) across execute() chunks; without it, instance variables reset to null/0 on every chunk."
         }
       ]
     },
@@ -524,6 +703,29 @@
         {
           "kind": "callout",
           "text": "Modern Standard: Prefer Assert.areEqual(expected, actual, msg), Assert.isTrue(...), and Assert.isNotNull(...) over legacy System.assertEquals(). Never use SeeAllData=true."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Interview Questions (Self-Test)"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. What is the purpose of Test.startTest() / Test.stopTest() and @TestSetup?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Test.startTest() gives the code under test a brand-new set of governor limits (separate from your test data setup). Test.stopTest() forces all asynchronous jobs (Queueable, Batch, @future) queued inside the block to finish synchronously right there so you can assert their results on the next line. @TestSetup runs once per test class to create shared test records and automatically rolls them back after every @IsTest method, making test suites much faster."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q2. How do you test user permissions and avoid MIXED_DML_OPERATION errors in test classes?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Wrap the test logic inside System.runAs(standardUser) { ... } to verify Sharing Rules, CRUD, and FLS as a real non-admin user. System.runAs() also solves MIXED_DML_OPERATION errors (which happen when you insert a Setup object like User/PermissionSetAssignment and a Non-Setup object like Account in the same transaction) by separating them into distinct contexts."
         }
       ]
     },

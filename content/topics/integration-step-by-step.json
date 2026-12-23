@@ -152,6 +152,29 @@
         {
           "kind": "callout",
           "text": "Expected Output: DEBUG|1 USD in INR = 84.25\nThumb Rule: If external JSON has a reserved Apex keyword (like 'currency' or 'number'), either rename it via .replace('\"currency\":', '\"currencyCode\":') before deserialize(), or use JSON.deserializeUntyped()."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Interview Questions (Self-Test)"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. What is the difference between PUT and PATCH, and what do status codes 401, 403, 429, and 500 mean?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "PATCH performs a partial update (changes only the fields you send, like Phone). PUT replaces the entire resource (or upserts by External ID). Status codes: 401 Unauthorized (missing or expired token—re-authenticate), 403 Forbidden (authenticated, but your user/profile lacks permission), 429 Too Many Requests (rate limit exceeded—retry using exponential backoff), and 500 Internal Server Error (the external server crashed—log and retry safely)."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q2. When do you use JSON.deserialize() vs JSON.deserializeUntyped(), and how do you handle reserved keywords like 'currency' in JSON?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Use JSON.deserialize(body, MyWrapper.class) as your default—it gives clean, compile-time safe dot access. Use JSON.deserializeUntyped(body) (returns Map<String, Object>) when the JSON structure is unpredictable or dynamic. If the JSON contains an Apex reserved keyword like \"currency\" or \"number\", either replace the key string before deserializing (body.replace('\"currency\":', '\"currencyCode\":')) or parse with deserializeUntyped()."
         }
       ]
     },
@@ -220,6 +243,29 @@
         {
           "kind": "callout",
           "text": "Interview Gold: Named Credentials also bypass the need for Remote Site Settings and let you swap Sandbox vs Production endpoints without changing a single line of Apex."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Interview Questions (Self-Test)"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. Why should you use modern Named Credentials + External Credentials instead of Remote Site Settings + hardcoded tokens?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Named Credentials store the base endpoint URL separately from code, while External Credentials manage OAuth 2.0 / API Key authentication and token refresh automatically (controlled cleanly via Permission Sets). You never hardcode secrets in Apex, you don't need a Remote Site Setting, and Sandbox vs Production URLs swap cleanly without changing Apex code."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q2. Which OAuth 2.0 flow should you pick for server-to-server integration, and why is Username-Password flow avoided?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "For server-to-server (no human browser login), choose Client Credentials Flow (simple Client ID + Secret bound to an Integration User) or JWT Bearer Flow (highest security—uses a signed X.509 digital certificate with zero passwords stored). Username-Password flow is legacy, disabled by default in new Salesforce orgs, and fails with MFA (Multi-Factor Authentication)."
         }
       ]
     },
@@ -256,6 +302,29 @@
             "Trap 1 — Callout from a Trigger: Triggers are synchronous (runs immediately while the user waits) and cannot make callouts directly. Always enqueue a Queueable class that implements Database.AllowsCallouts.",
             "Trap 2 — 'You have uncommitted work pending': Salesforce forbids making a callout AFTER a DML statement in the same transaction (to avoid holding DB locks while waiting on the network). Fix: Do ALL callouts BEFORE DML, or push the callout into a Queueable job."
           ]
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Interview Questions (Self-Test)"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. Why does 'System.CalloutException: You have uncommitted work pending' happen, and how do you fix it?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Salesforce forbids making an HTTP callout AFTER a DML statement (or Database.setSavepoint()) in the same transaction because waiting up to 120 seconds on an external network would hold database row locks and block other users. Fix: either perform ALL callouts BEFORE any DML, or commit the DML first and push the callout into a separate asynchronous Queueable job (implementing Database.AllowsCallouts)."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q2. Can you make an HTTP callout directly from an Apex Trigger?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "NO—triggers run synchronously (blocking the database save), so direct callouts are forbidden. To call an external API from a trigger, enqueue a Queueable Apex class that implements BOTH Queueable AND Database.AllowsCallouts (or publish a Platform Event for decoupled event-driven integration)."
         }
       ]
     },
@@ -279,6 +348,29 @@
         {
           "kind": "callout",
           "text": "Endpoint URL: POST https://<MyDomain>.my.salesforce.com/services/apexrest/v1/orders/\nThumb Rule: Always design inbound webhooks to be IDEMPOTENT (safe to repeat without creating duplicates) using an External ID field + upsert so external retries never create duplicate records."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Interview Questions (Self-Test)"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. When should an external system use Salesforce's Standard REST / Composite API vs a custom @RestResource Apex class?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Always prefer Standard REST API (single CRUD) or Composite / Composite Graph API (creating parent + child records in 1 call) whenever standard sObject CRUD is enough—zero Apex code to maintain or test. Build a custom @RestResource ONLY when you need custom business orchestration, payload transformation from a rigid external webhook, or custom idempotency/upsert logic."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q2. What does making an inbound webhook 'idempotent' mean, and how do you implement it in Salesforce?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Idempotent (safe to repeat multiple times without creating duplicate records) means if an external payment or ERP system retries the same webhook 3 times due to a network timeout, Salesforce creates only ONE Order instead of three duplicates. Implement it by marking a field as External ID + Unique (e.g., External_Order_Id__c) and using 'upsert ord External_Order_Id__c;' inside your @HttpPost method."
         }
       ]
     },
@@ -302,6 +394,29 @@
         {
           "kind": "callout",
           "text": "Pro Tip: Always write a second @IsTest with a mock returning HTTP 500 or 401 to verify your error-handling branch! For testing @RestResource, assign RestContext.request = new RestRequest() and RestContext.response = new RestResponse() directly."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Interview Questions (Self-Test)"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. Why can't Apex unit tests make real callouts, and how do you test both HTTP 200 and HTTP 500 scenarios?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Unit tests run in an isolated sandboxed transaction that must be fast, deterministic (same result every time), and never mutate external production systems. Register a mock class implementing HttpCalloutMock via Test.setMock(HttpCalloutMock.class, new MyMock()) before Test.startTest(). Write one @IsTest with a 200 JSON mock and a second @IsTest with a 500/401 error mock to prove your error-handling code works."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q2. How do you unit-test an inbound @RestResource Apex class?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "You don't need HttpCalloutMock for inbound REST—simply construct RestRequest and RestResponse objects directly in your @IsTest method, set req.requestURI, req.httpMethod = 'POST', and req.requestBody = Blob.valueOf(jsonPayload), assign them to RestContext.request and RestContext.response, and invoke your @HttpPost static method directly!"
         }
       ]
     },
@@ -366,6 +481,29 @@
         {
           "kind": "callout",
           "text": "Thumb Rule: Set Platform Event publish behavior to 'Publish After Commit' when subscribers need to query the newly committed database record; use 'Publish Immediately' for error logging that must survive a transaction rollback!"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Interview Questions (Self-Test)"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. What is the difference between Platform Events (__e) and Change Data Capture (CDC)?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Platform Events (__e) are custom-designed business events you define and publish explicitly (e.g., Order_Approved__e) with only the fields you choose. Change Data Capture (CDC) is automatic—you simply enable CDC on Account or Contact in Setup, and Salesforce automatically streams every create, update, delete, and undelete change for near-real-time external database replication."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q2. Explain 'Publish After Commit' vs 'Publish Immediately' on Platform Events."
+        },
+        {
+          "kind": "paragraph",
+          "text": "'Publish After Commit' waits until the Salesforce database transaction succeeds before firing the event—use this when subscribers need to query the newly saved record (if the transaction rolls back, the event is NOT published). 'Publish Immediately' fires the event right away even if the transaction later rolls back—making it essential for error-logging frameworks where you must record an exception even after a rollback!"
         }
       ]
     },
@@ -432,6 +570,35 @@
             "4. Remote Call-In: External system pushes/pulls data into Salesforce via Standard REST, Bulk 2.0, or custom @RestResource.",
             "5. Data Virtualization (Salesforce Connect): View external ERP/OData tables live inside Salesforce as External Objects (__x) without copying data."
           ]
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Interview Questions (Self-Test)"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. How do you choose between REST API, Composite API, Bulk API 2.0, GraphQL API, and Pub/Sub API?"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "REST API: Single or small real-time JSON requests from web/mobile apps.",
+            "Composite / Composite Graph API: Multiple related calls (Account + Contact + Opportunity) bundled into ONE HTTP round trip.",
+            "Bulk API 2.0: Asynchronous high-volume data loads or exports (50,000 to millions of records via CSV).",
+            "GraphQL API: Fetching exact nested parent/child fields with built-in pagination in a single lightweight query.",
+            "Pub/Sub API (gRPC): Real-time event-driven streaming for Platform Events and Change Data Capture (replaces legacy CometD)."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q2. Explain Request & Reply vs Fire & Forget vs Data Virtualization (Salesforce Connect)."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Request & Reply: Salesforce calls an external API and waits for an immediate answer to show the user (e.g., live shipping rate quote in LWC). Fire & Forget: Salesforce publishes a Platform Event and moves on without waiting (e.g., notifying an ERP when an Opportunity closes). Data Virtualization (Salesforce Connect): External ERP/OData tables are viewed live inside Salesforce as External Objects (__x) without copying or storing the data in Salesforce."
         }
       ]
     },
