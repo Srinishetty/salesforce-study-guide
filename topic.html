@@ -618,7 +618,7 @@
 
         async function renderTopicMenu() {
             try {
-                const response = await fetch('guide-config.json?v=20261223-v7');
+                const response = await fetch('guide-config.json?v=20261223-v8');
                 if (!response.ok) return;
                 const config = await response.json();
                 document.getElementById('headerMenu').replaceChildren();
@@ -723,7 +723,7 @@
         async function loadTopic() {
             const id = safeTopic(topic);
             if (!id) throw new Error('Unknown topic.');
-            const response = await fetch(`content/topics/${id}.json?v=20261223-v7`);
+            const response = await fetch(`content/topics/${id}.json?v=20261223-v8`);
             if (!response.ok) throw new Error(`Could not load ${id} content.`);
             return response.json();
         }
@@ -832,7 +832,7 @@
                     const firstHeading = node.querySelector('h1, h2');
                     if (firstHeading) firstHeading.classList.add('lesson-page-title');
                     node.querySelectorAll('h2').forEach(h => {
-                        if (/interview questions/i.test(h.textContent || '')) h.classList.add('qa-section-heading');
+                        if (/^(interview\s+)?questions\b/i.test((h.textContent || '').trim())) h.classList.add('qa-section-heading');
                     });
                 })();
                 function escapeHtml(str) {
@@ -928,33 +928,9 @@
                     );
                     if (!headings.length) return;
 
-                    let showAllBtn = null;
-                    let hideAllBtn = null;
-                    if (headings.length >= 2) {
-                        const toolbar = document.createElement('div');
-                        toolbar.className = 'quiz-toolbar';
-                        toolbar.innerHTML = '<span><strong>Self-Test Mode:</strong> Try answering each question before revealing the solution.</span>';
-                        const btns = document.createElement('div');
-                        btns.className = 'quiz-toolbar-btns';
-                        showAllBtn = document.createElement('button');
-                        showAllBtn.type = 'button';
-                        showAllBtn.textContent = 'Show All Answers';
-                        hideAllBtn = document.createElement('button');
-                        hideAllBtn.type = 'button';
-                        hideAllBtn.textContent = 'Hide All Answers';
-                        btns.append(showAllBtn, hideAllBtn);
-                        toolbar.appendChild(btns);
-                        const qaH2 = Array.from(node.querySelectorAll('h2')).find(h => /interview questions/i.test(h.textContent));
-                        const anchorH = qaH2 || node.querySelector('h1,h2');
-                        if (anchorH && anchorH.nextSibling) node.insertBefore(toolbar, anchorH.nextSibling);
-                        else node.prepend(toolbar);
-                    }
-
-                    const toggles = [];
-                    headings.forEach(h3 => {
+                    headings.forEach((h3, qIdx) => {
                         const answerNodes = [];
                         let sib = h3.nextElementSibling;
-                        // Keep Difficulty line or initial scenario prompt visible before collapsing answer
                         while (sib && sib.tagName !== 'H3' && sib.tagName !== 'H2') {
                             const txt = sib.textContent.trim();
                             if (!answerNodes.length && (/^Difficulty:/i.test(txt) || (topic === 'senior-interview' && !/^(What a strong answer|Expected architecture|Answer)/i.test(txt) && sib.tagName === 'P' && !txt.startsWith('For ')))) {
@@ -971,29 +947,17 @@
                         firstAns.parentNode.insertBefore(wrap, firstAns);
                         answerNodes.forEach(el => wrap.appendChild(el));
 
+                        const qMatch = h3.textContent.trim().match(/^(Q\d+|Question\s+\d+)/i);
+                        const qTag = qMatch ? qMatch[1].replace(/^Question\s+/i, 'Q') : `Q${qIdx + 1}`;
                         const btn = document.createElement('button');
                         btn.type = 'button';
                         btn.className = 'qa-toggle-btn';
-                        btn.textContent = '👁 Show Answer';
+                        btn.textContent = `👁 Show Answer (${qTag})`;
                         btn.addEventListener('click', () => {
                             const hidden = wrap.classList.toggle('collapsed');
-                            btn.textContent = hidden ? '👁 Show Answer' : '🙈 Hide Answer';
+                            btn.textContent = hidden ? `👁 Show Answer (${qTag})` : `🙈 Hide Answer (${qTag})`;
                         });
                         wrap.parentNode.insertBefore(btn, wrap);
-                        toggles.push({ wrap, btn });
-                    });
-
-                    if (showAllBtn) showAllBtn.addEventListener('click', () => {
-                        toggles.forEach(({ wrap, btn }) => {
-                            wrap.classList.remove('collapsed');
-                            btn.textContent = '🙈 Hide Answer';
-                        });
-                    });
-                    if (hideAllBtn) hideAllBtn.addEventListener('click', () => {
-                        toggles.forEach(({ wrap, btn }) => {
-                            wrap.classList.add('collapsed');
-                            btn.textContent = '👁 Show Answer';
-                        });
                     });
                 })();
 
@@ -1121,7 +1085,7 @@
             async function ensureIndex() {
                 if (indexData) return indexData;
                 try {
-                    const res = await fetch('search-index.json?v=20261223-v7');
+                    const res = await fetch('search-index.json?v=20261223-v8');
                     if (res.ok) indexData = await res.json();
                 } catch (e) {}
                 return indexData;
