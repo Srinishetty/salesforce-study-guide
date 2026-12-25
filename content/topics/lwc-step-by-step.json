@@ -2081,6 +2081,14 @@
           "code": "<!-- graphqlAccounts.html -->\n<template>\n    <lightning-card title=\"GraphQL Accounts (Zero Apex)\">\n        <ul class=\"slds-p-around_medium\">\n            <template for:each={accounts} for:item=\"acc\">\n                <li key={acc.id}>{acc.name} — {acc.industry}</li>\n            </template>\n        </ul>\n    </lightning-card>\n</template>\n\n// graphqlAccounts.js\nimport { LightningElement, wire } from 'lwc';\nimport { gql, graphql } from 'lightning/uiGraphQLApi';\n\nexport default class GraphqlAccounts extends LightningElement {\n    @wire(graphql, {\n        query: gql`\n            query recentAccounts {\n                uiapi {\n                    query {\n                        Account(first: 10, where: { Industry: { eq: \"Technology\" } }) {\n                            edges {\n                                node {\n                                    Id\n                                    Name { value }\n                                    Industry { value }\n                                }\n                            }\n                        }\n                    }\n                }\n            }\n        `\n    })\n    results;\n\n    get accounts() {\n        const edges = this.results?.data?.uiapi?.query?.Account?.edges || [];\n        return edges.map(({ node }) => ({\n            id: node.Id,\n            name: node.Name.value,\n            industry: node.Industry.value\n        }));\n    }\n}"
         },
         {
+          "kind": "image",
+          "src": "images/outputs/lwc/25-graphql-wire.gif",
+          "alt": "graphqlAccounts rendering live Accounts with zero Apex",
+          "label": "Live Demo Output:",
+          "caption": "Zero-Apex GraphQL wire adapter returning live Trailhead Playground Accounts.",
+          "maxWidth": 540
+        },
+        {
           "kind": "callout",
           "text": "Expected Output: Renders up to 10 Technology Accounts directly from Salesforce with zero Apex code and zero Apex test classes.\nThumb Rule: Use GraphQL for filtered/paginated read queries (replacing simple getter Apex methods); keep Apex for complex DML transactions or aggregate business logic."
         },

@@ -1,0 +1,18 @@
+<template>
+    <lightning-card title="GraphQL Accounts (Zero Apex)" icon-name="standard:dataset">
+        <div class="slds-p-around_medium">
+            <template lwc:if={hasAccounts}>
+                <ul class="slds-has-dividers_bottom-space">
+                    <template for:each={accounts} for:item="acc">
+                        <li key={acc.id} class="slds-item">
+                            <strong>{acc.name}</strong> — <span class="slds-text-color_weak">{acc.industry}</span>
+                        </li>
+                    </template>
+                </ul>
+            </template>
+            <template lwc:else>
+                <p class="slds-text-color_weak">Loading accounts via GraphQL...</p>
+            </template>
+        </div>
+    </lightning-card>
+</template>
