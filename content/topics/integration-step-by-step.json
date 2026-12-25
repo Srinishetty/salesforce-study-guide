@@ -789,6 +789,140 @@
           ]
         }
       ]
+    },
+    {
+      "id": "ch9-mulesoft-erp-pattern",
+      "title": "Step 11 — MuleSoft & ERP Integration Pattern",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "MuleSoft & ERP Integration Pattern (API-Led Connectivity)"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Why before How: In a real enterprise (like a Deloitte client running Salesforce + SAP/Oracle + Billing + Warehouse), connecting every system directly to every other system creates fragile 'point-to-point spaghetti.' If SAP changes one field name, 6 Salesforce Apex classes break. MuleSoft sits in the middle as an integration layer using API-Led Connectivity—three clean, reusable layers that keep Salesforce decoupled, secure, and resilient."
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "MuleSoft API Layer",
+            "Purpose in Plain English",
+            "Enterprise Example"
+          ],
+          "rows": [
+            [
+              "System API",
+              "Unlocks one backend system's raw data & hides its ugly protocol (SOAP, JDBC, RFC, SOQL)",
+              "SAP-System-API, Salesforce-System-API, Oracle-Inventory-API"
+            ],
+            [
+              "Process API",
+              "Combines, transforms, validates & orchestrates business logic across multiple System APIs",
+              "Order-Fulfillment-Process-API (merges SF Account + SAP Pricing + Warehouse Stock)"
+            ],
+            [
+              "Experience API",
+              "Shapes responses specifically for one consumer (mobile app, LWC portal, partner webhook)",
+              "SF-Portal-Experience-API (returns slim JSON tailored for LWC datatable)"
+            ]
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "End-to-End Request Flow (LWC → Apex → MuleSoft → ERP)"
+        },
+        {
+          "kind": "orderedList",
+          "items": [
+            "Sync Read (Live UI Lookup): User clicks 'Check ERP Stock' in LWC → calls @AuraEnabled Apex service → Apex calls MuleSoft Experience/Process API using a modern Named Credential (`callout:MuleSoft_ERP_API/v1/inventory`) with OAuth 2.0 Client Credentials → MuleSoft calls SAP System API → returns clean JSON back to LWC.",
+            "Async Write (Submit Order / Close Work Order): User saves Order or closes ServiceMax Work Order → Trigger/Flow publishes a 'Publish After Commit' Platform Event (or Change Data Capture / CDC event) → MuleSoft subscribes via Pub/Sub API (gRPC) → calls Salesforce System API to fetch committed line items → transforms & posts to SAP → writes back ERP_Order_Number__c + ERP_Sync_Status__c.",
+            "Correlation ID & Idempotency: Salesforce sends a unique External_Id / Correlation_Id (X-Correlation-Id header + payload key). If MuleSoft retries after a timeout, SAP recognizes the duplicate key and returns the existing order instead of double-billing the customer!",
+            "Error Handling & Retry: Transient 429/500/503 errors trigger MuleSoft exponential backoff (or Apex Queueable + System.Finalizer) before routing exhausted messages to a Dead-Letter Queue (DLQ) + Salesforce Integration_Log__c with an Admin 'Retry' button."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Sync vs Async Pattern Picker (Salesforce ↔ MuleSoft ↔ ERP)"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Pattern",
+            "Use When",
+            "Salesforce Mechanism"
+          ],
+          "rows": [
+            [
+              "Synchronous REST (Request & Reply)",
+              "User MUST see ERP data on screen right now (price check, credit limit, stock level)",
+              "LWC → Apex → Named Credential (OAuth 2.0) → MuleSoft Experience API"
+            ],
+            [
+              "Asynchronous Fire & Forget (Event-Driven)",
+              "Submitting Orders, Invoices, or Work Orders where ERP can be slow or briefly offline",
+              "Platform Event (Publish After Commit) or CDC → MuleSoft Pub/Sub API listener"
+            ],
+            [
+              "Async with Near-Real-Time Callback",
+              "High-value submission needing retry + explicit Salesforce status update",
+              "Queueable (AllowsCallouts) + System.Finalizer → MuleSoft Process API → Callback PATCH"
+            ],
+            [
+              "Batch / Bulk Sync",
+              "Nightly sync of 100K+ Products, Price Books, or Customer master data",
+              "MuleSoft Scheduler + Salesforce Bulk API 2.0"
+            ]
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Apex Service Calling MuleSoft via Named Credential (with Correlation ID)"
+        },
+        {
+          "kind": "code",
+          "code": "// Step 1: Dedicated integration service called by LWC or Queueable (never from a Trigger)\npublic with sharing class MuleSoftErpService {\n\n    public class StockResponse {\n        @AuraEnabled public String sku;\n        @AuraEnabled public Integer availableQty;\n        @AuraEnabled public String warehouse;\n    }\n\n    // Step 2: Synchronous read for LWC — secrets & OAuth token stay inside Named Credential\n    @AuraEnabled\n    public static StockResponse checkLiveStock(String productSku) {\n        if (String.isBlank(productSku)) {\n            throw new AuraHandledException('Product SKU is required.');\n        }\n\n        // Step 3: Build HTTP request using modern Named Credential + Correlation ID for tracing\n        HttpRequest req = new HttpRequest();\n        String correlationId = UUID.randomUUID().toString();\n        req.setEndpoint('callout:MuleSoft_ERP_API/v1/inventory/' + EncodingUtil.urlEncode(productSku, 'UTF-8'));\n        req.setMethod('GET');\n        req.setTimeout(10000); // 10s ceiling keeps UI snappy & protects concurrent callout limit\n        req.setHeader('Accept', 'application/json');\n        req.setHeader('X-Correlation-Id', correlationId);\n\n        // Step 4: Execute callout and translate HTTP failures into clean user-safe messages\n        HttpResponse res = new Http().send(req);\n        if (res.getStatusCode() == 200) {\n            return (StockResponse) JSON.deserialize(res.getBody(), StockResponse.class);\n        }\n\n        // Step 5: Log correlationId (never tokens/PII) so MuleSoft & SAP teams can trace the exact call\n        System.debug(LoggingLevel.ERROR, 'MuleSoft stock error [' + correlationId + ']: HTTP ' + res.getStatusCode());\n        if (res.getStatusCode() == 404) {\n            throw new AuraHandledException('SKU not found in ERP (Ref: ' + correlationId + ').');\n        }\n        throw new AuraHandledException('ERP temporarily unavailable. Please retry (Ref: ' + correlationId + ').');\n    }\n}"
+        },
+        {
+          "kind": "callout",
+          "text": "Production Gotchas: (1) Never put OAuth client secrets or API keys inside Apex or Custom Labels—use External Credentials + Named Credentials. (2) Always set a sensible HTTP timeout (e.g., 10s for UI, higher for async) to avoid hitting Salesforce's 10 concurrent long-running callouts (>5s) org limit! (3) Never publish Platform Events with 'Publish Immediately' when MuleSoft will immediately query back for child records—use 'Publish After Commit' so DML is visible. (4) Always pass X-Correlation-Id across LWC → Apex → MuleSoft → ERP so support teams can trace a failed order in seconds."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Questions"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. Why use MuleSoft's 3-layer API-led connectivity (System, Process, Experience) instead of calling SAP directly from Salesforce Apex?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Direct point-to-point calls couple Salesforce tightly to SAP's payload format, authentication, and uptime—if SAP upgrades or a new mobile app also needs the same order logic, you rebuild everything twice. With API-led connectivity, the System API isolates SAP changes, the Process API holds reusable orchestration/transformation once, and the Experience API returns tailored lightweight JSON to Salesforce LWC."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q2. When sending closed Orders from Salesforce to SAP via MuleSoft, why prefer Platform Events / CDC over a synchronous callout inside a Trigger?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Triggers cannot make synchronous HTTP callouts, and even forcing sync callouts on user Save slows the UI, hits concurrent callout limits, and loses orders whenever SAP is down for maintenance. Publishing a 'Publish After Commit' Platform Event (or CDC) decouples Salesforce from SAP latency, guarantees committed child records exist, lets MuleSoft retry transient 5xx failures cleanly, and preserves auditability with an Integration Log."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q3. What prevents duplicate invoices in ERP if a MuleSoft retry or network timeout happens right after SAP processed the POST request?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "An idempotency key (typically the Salesforce Order/Work Order External ID or a generated Correlation ID sent in both header and payload). Before creating a new invoice, the Process/System API checks whether that key was already processed and returns the existing ERP invoice reference instead of creating a duplicate."
+        }
+      ]
     }
   ]
 }
