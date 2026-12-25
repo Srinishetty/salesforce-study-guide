@@ -1452,6 +1452,14 @@
           "code": "<!-- 2. Parent HTML: accountOverview.html -->\n<template>\n    <c-info-card>\n        <span slot=\"header\">Account Health Summary</span>\n        <p>Annual Revenue: <strong>$250,000</strong></p>\n        <p>Open Cases: <strong>2</strong></p>\n        <lightning-button slot=\"footer\" label=\"View Details\" variant=\"brand\"></lightning-button>\n    </c-info-card>\n</template>"
         },
         {
+          "kind": "image",
+          "src": "images/outputs/lwc/15-composition-slots.gif",
+          "alt": "Reusable infoCard filled with named and unnamed slots",
+          "label": "Live Demo Output:",
+          "caption": "Named header/footer slots and default body slot injected by parent.",
+          "maxWidth": 520
+        },
+        {
           "kind": "paragraph",
           "text": "How It Works: Content with slot=\"header\" lands in <slot name=\"header\">, content with slot=\"footer\" lands in <slot name=\"footer\">, and the two <p> tags without a slot attribute automatically drop into the unnamed default <slot>. If the parent omits a named slot, the fallback text ('Default Card Title') renders instead."
         },
