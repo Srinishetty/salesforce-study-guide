@@ -952,6 +952,42 @@
         {
           "kind": "paragraph",
           "text": "Each layer only talks to adjacent layers. Controller → Service → Selector. Never Controller → SOQL directly."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Questions"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. Why should a Controller or Trigger never query SOQL directly instead of calling Service and Selector layers?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Keeping Controllers and Triggers thin lets you reuse the exact same business logic (Service) and SOQL queries (Selector) from LWCs, Triggers, Batch jobs, and Flows without duplicating rules or risking inconsistent sharing/FLS enforcement. It also makes unit testing and mocking far easier."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q2. What is the difference between the Service Layer, Selector Layer, and Unit of Work pattern?"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Selector Layer: Centralizes all SOQL queries for a single sObject so field lists, WITH USER_MODE, and ordering stay consistent everywhere.",
+            "Service Layer: Holds object-agnostic or cross-object business logic and orchestration (called by Triggers, LWCs, Batch, and REST APIs).",
+            "Unit of Work: Collects all inserts, updates, and deletes across related objects and commits them in one ordered, governor-safe transaction with rollback support."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q3. What is the main downside of over-layering a tiny Salesforce org?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Too many empty wrapper classes add boilerplate and cognitive overhead for simple CRUD requirements. Apply Selector/Service patterns where queries or rules are reused across multiple entry points, and keep trivial single-use logic clean and readable."
         }
       ]
     },
@@ -1015,6 +1051,38 @@
         {
           "kind": "paragraph",
           "text": "Version note: API 67.0+ defaults Apex database operations to user mode and enforces record sharing by default. API 66.0 and earlier default database operations to system mode. Explicitly set access mode and sharing behavior for clarity. Use stripInaccessible() when graceful removal of inaccessible fields is required."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Questions"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. How does the Safe Navigation Operator (?.) differ from Null Coalescing (??), and how do you pair them?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Safe Navigation (?.) short-circuits and returns null instead of throwing a NullPointerException when the left side is null (e.g., acc?.Owner?.Name). Null Coalescing (??) supplies a fallback value only when the left side evaluates to null. Together: String owner = acc?.Owner?.Name ?? 'Unassigned';"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q2. When should you use WITH USER_MODE / AccessLevel.USER_MODE vs Security.stripInaccessible()?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Use WITH USER_MODE or AccessLevel.USER_MODE when an unauthorized field or object access should immediately fail with an exception (strict security enforcement). Use Security.stripInaccessible() when you want a graceful response that simply removes unreadable/non-editable fields while still returning the permitted fields."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q3. Why is switch on record (SObject type matching) cleaner than chained instanceof checks?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "A single switch on record block handles Account, Contact, null, and default cases with automatic typed casting (when Account acc { ... }) — eliminating repetitive if (obj instanceof Account) { Account acc = (Account) obj; } boilerplate."
         }
       ]
     },
@@ -1105,6 +1173,42 @@
               "Summer '24",
               "convertCurrency() in SOQL"
             ]
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Questions"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. Do Custom Metadata Type (CMT) queries count against the 100 SOQL governor limit?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "No — standard SOQL queries on Custom Metadata Types and cached reads like MyConfig__mdt.getAll() do NOT count against the 100 SOQL query limit (though standard query row limits can apply in special cases like long text area fields). Always prefer getAll() / getInstance() for zero-query cached config access."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q2. When should you choose a Custom Permission over checking Profile Name or Role in Apex?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Hardcoding Profile.Name breaks whenever profiles are renamed, cloned, or shifted to Permission Set–led security. Custom Permissions checked via FeatureManagement.checkPermission('Can_Approve_Large_Deals') decouple code from profiles and let admins grant or revoke features cleanly via Permission Sets or Permission Set Groups."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q3. What is the difference between Custom Metadata Types, Custom Settings, and Custom Labels?"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Custom Metadata Types (CMT): App configuration whose records deploy directly via metadata/change sets between sandboxes and production (ideal for endpoints, rules, and mappings).",
+            "Custom Settings: Org/Profile/User-specific runtime data that is NOT deployed with records (better for dynamic per-user overrides or org switches).",
+            "Custom Labels: Translatable UI strings (up to 1,000 chars) shared across Apex, LWC, Flows, and Validation Rules."
           ]
         }
       ]

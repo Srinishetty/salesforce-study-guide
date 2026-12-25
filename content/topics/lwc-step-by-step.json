@@ -1241,6 +1241,14 @@
           "maxWidth": 580
         },
         {
+          "kind": "code",
+          "code": "// AccountController.cls — Complete Apex controller matching accountViewer.js\npublic with sharing class AccountController {\n\n    // cacheable=true is REQUIRED for @wire reads (and forbids DML inside this method)\n    @AuraEnabled(cacheable=true)\n    public static List<Account> getAccounts(String keyword) {\n        // Build safe wildcard pattern for bind variable (prevents SOQL injection)\n        String searchPattern = '%' + (String.isBlank(keyword) ? '' : keyword.trim()) + '%';\n\n        // WITH USER_MODE enforces sharing rules, object CRUD, and field-level security (FLS)\n        return [\n            SELECT Id, Name, Industry, Rating, Phone\n            FROM Account\n            WHERE Name LIKE :searchPattern\n            WITH USER_MODE\n            ORDER BY Name ASC\n            LIMIT 25\n        ];\n    }\n\n    // No cacheable=true here because this method performs DML (called imperatively)\n    @AuraEnabled\n    public static void updateRating(Id accId, String rating) {\n        if (accId == null) {\n            throw new AuraHandledException('Account Id is required.');\n        }\n\n        // Database.update(..., AccessLevel.USER_MODE) enforces CRUD, FLS, and sharing\n        Account acc = new Account(Id = accId, Rating = rating);\n        Database.SaveResult sr = Database.update(acc, false, AccessLevel.USER_MODE);\n        if (!sr.isSuccess()) {\n            throw new AuraHandledException(sr.getErrors()[0].getMessage());\n        }\n    }\n}"
+        },
+        {
+          "kind": "callout",
+          "text": "Demo Org Note: The live deployed example inside sfdx-demos/ uses AccountDemoController (same pattern: @AuraEnabled(cacheable=true) getAccounts with WITH USER_MODE plus non-cacheable updateRating)."
+        },
+        {
           "kind": "callout",
           "text": "Interview Tip: To refresh a @wire result after an Imperative Apex DML update, call refreshApex(this.wiredResult) from '@salesforce/apex'—and remember to pass the entire wired response object (not wiredResult.data)!"
         }
@@ -2057,6 +2065,14 @@
           "label": "Live Demo Output:",
           "caption": "Updating Account Rating via Imperative Apex, then refreshing @wire & LDS live.",
           "maxWidth": 520
+        },
+        {
+          "kind": "code",
+          "code": "// AccountController.cls — Complete Apex controller matching accountRefresh.js\npublic with sharing class AccountController {\n\n    // cacheable=true enables @wire + client-side caching (refreshed via refreshApex)\n    @AuraEnabled(cacheable=true)\n    public static Account getAccount(Id accId) {\n        // WITH USER_MODE enforces sharing, CRUD, and FLS for the running user\n        List<Account> rows = [\n            SELECT Id, Name, Rating\n            FROM Account\n            WHERE Id = :accId\n            WITH USER_MODE\n            LIMIT 1\n        ];\n        return rows.isEmpty() ? null : rows[0];\n    }\n\n    // Non-cacheable because it runs DML — call imperatively, then refreshApex() + notifyRecordUpdateAvailable()\n    @AuraEnabled\n    public static void promoteAccount(Id accId) {\n        if (accId == null) {\n            throw new AuraHandledException('Account Id is required.');\n        }\n\n        // AccessLevel.USER_MODE enforces object CRUD, field FLS, and sharing on DML\n        Account acc = new Account(Id = accId, Rating = 'Hot');\n        Database.SaveResult sr = Database.update(acc, false, AccessLevel.USER_MODE);\n        if (!sr.isSuccess()) {\n            throw new AuraHandledException(sr.getErrors()[0].getMessage());\n        }\n    }\n}"
+        },
+        {
+          "kind": "callout",
+          "text": "Demo Org Note: The live deployed example inside sfdx-demos/ uses AccountDemoController (getAccount + updateRating) so refreshApex() and notifyRecordUpdateAvailable() can also toggle back to Warm."
         },
         {
           "kind": "callout",
