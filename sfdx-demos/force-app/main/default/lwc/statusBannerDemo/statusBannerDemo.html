@@ -1,0 +1,14 @@
+<template>
+    <lightning-card title="lwc:if / lwc:elseif / lwc:else Demo" icon-name="standard:orders">
+        <div class="slds-p-around_medium">
+            <div class="slds-m-bottom_small">
+                <lightning-button label="Approved" variant={approvedVariant} onclick={setApproved} class="slds-m-right_x-small"></lightning-button>
+                <lightning-button label="Pending" variant={pendingVariant} onclick={setPending} class="slds-m-right_x-small"></lightning-button>
+                <lightning-button label="Rejected" variant={rejectedVariant} onclick={setRejected}></lightning-button>
+            </div>
+            <div class="slds-box slds-box_x-small">
+                <c-status-banner status={currentStatus}></c-status-banner>
+            </div>
+        </div>
+    </lightning-card>
+</template>

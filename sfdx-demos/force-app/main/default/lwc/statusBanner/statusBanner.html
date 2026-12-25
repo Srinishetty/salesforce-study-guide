@@ -1,0 +1,15 @@
+<template>
+    <lightning-card title="Order Status" icon-name="standard:orders">
+        <div class="slds-p-around_medium">
+            <template lwc:if={isApproved}>
+                <p class="slds-text-color_success slds-text-heading_small">Order is Approved and ready to ship.</p>
+            </template>
+            <template lwc:elseif={isPending}>
+                <p class="slds-text-color_weak slds-text-heading_small">Order is Pending Manager Review.</p>
+            </template>
+            <template lwc:else>
+                <p class="slds-text-color_error slds-text-heading_small">Order was Rejected.</p>
+            </template>
+        </div>
+    </lightning-card>
+</template>

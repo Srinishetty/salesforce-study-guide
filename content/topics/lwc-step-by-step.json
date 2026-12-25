@@ -897,6 +897,14 @@
           "code": "<!-- statusBanner.html -->\n<template>\n    <lightning-card title=\"Order Status\">\n        <div class=\"slds-p-around_medium\">\n            <template lwc:if={isApproved}>\n                <p class=\"slds-text-color_success\">Order is Approved and ready to ship.</p>\n            </template>\n            <template lwc:elseif={isPending}>\n                <p class=\"slds-text-color_weak\">Order is Pending Manager Review.</p>\n            </template>\n            <template lwc:else>\n                <p class=\"slds-text-color_error\">Order was Rejected.</p>\n            </template>\n        </div>\n    </lightning-card>\n</template>\n\n// statusBanner.js\nimport { LightningElement, api } from 'lwc';\nexport default class StatusBanner extends LightningElement {\n    @api status = 'Pending';\n    get isApproved() { return this.status === 'Approved'; }\n    get isPending()  { return this.status === 'Pending'; }\n}"
         },
         {
+          "kind": "image",
+          "src": "images/outputs/lwc/08-status-banner.gif",
+          "alt": "statusBanner LWC switching between Approved, Pending, and Rejected via lwc:if, lwc:elseif, and lwc:else",
+          "label": "Live Demo Output:",
+          "caption": "statusBanner switching branches live with lwc:if, lwc:elseif, and lwc:else.",
+          "maxWidth": 520
+        },
+        {
           "kind": "callout",
           "text": "Interview Tip: Know when to use lwc:if vs CSS slds-hide! Use lwc:if when you want to completely remove heavy child components or restricted content from the DOM. Use CSS slds-hide when toggling a form frequently and you want to preserve what the user already typed."
         },
