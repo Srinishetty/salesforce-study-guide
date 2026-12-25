@@ -296,6 +296,22 @@
           "code": "public with sharing class ExchangeRateService {\n    public static Decimal getUsdToInr() {\n        HttpRequest req = new HttpRequest();\n        req.setEndpoint('callout:Currency_API/v1/latest?base=USD&symbols=INR');\n        req.setMethod('GET');\n        req.setTimeout(15000); // 15s (max 120,000 ms per callout)\n\n        HttpResponse res = new Http().send(req);\n        if (res.getStatusCode() == 200) {\n            Map<String, Object> body = (Map<String, Object>) JSON.deserializeUntyped(res.getBody());\n            Map<String, Object> rates = (Map<String, Object>) body.get('rates');\n            return (Decimal) rates.get('INR');\n        }\n        throw new CalloutException('Currency API failed (' + res.getStatusCode() + '): ' + res.getBody());\n    }\n}"
         },
         {
+          "kind": "image",
+          "src": "images/outputs/integration/04-outbound-callout-before.png",
+          "alt": "HttpRequest configured with Named Credential endpoint before sending",
+          "label": "Before:",
+          "caption": "HttpRequest built with callout:Currency_API Named Credential and 15s timeout.",
+          "maxWidth": 680
+        },
+        {
+          "kind": "image",
+          "src": "images/outputs/integration/04-outbound-callout-after.png",
+          "alt": "Real callout error when Currency_API Named Credential is not configured in org",
+          "label": "After:",
+          "caption": "Live Salesforce response safely caught until Currency_API Named Credential is configured (see Step 6 for mocked 200 PASS).",
+          "maxWidth": 680
+        },
+        {
           "kind": "callout",
           "text": "Expected Output: Returns 84.25 (Decimal) on HTTP 200, or throws a clean CalloutException with status code + body on failure."
         },
