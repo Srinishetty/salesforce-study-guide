@@ -797,10 +797,10 @@
         },
         {
           "kind": "image",
-          "src": "images/outputs/user-greeting.png",
-          "alt": "Rendered userGreeting LWC card showing One-Way Data Binding Demo with input Srini and output Hello, SRINI!",
-          "label": "Output:",
-          "caption": "userGreeting deployed to Trailhead Playground showing live getter formatting (SRINI).",
+          "src": "images/outputs/user-greeting.gif",
+          "alt": "Animated userGreeting LWC card showing live one-way data binding from GUEST to SRINI to DELOITTE",
+          "label": "Live Demo Output:",
+          "caption": "userGreeting running live in Trailhead Playground — updates on every keystroke via onchange and a getter.",
           "maxWidth": 520
         },
         {
