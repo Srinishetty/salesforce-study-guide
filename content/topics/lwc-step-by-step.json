@@ -797,7 +797,7 @@
         },
         {
           "kind": "image",
-          "src": "images/outputs/user-greeting.gif",
+          "src": "images/outputs/lwc/07-user-greeting.gif",
           "alt": "Animated userGreeting LWC card showing live one-way data binding from GUEST to SRINI to DELOITTE",
           "label": "Live Demo Output:",
           "caption": "userGreeting running live in Trailhead Playground — updates on every keystroke via onchange and a getter.",
