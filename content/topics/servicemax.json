@@ -72,6 +72,10 @@
         {
           "kind": "callout",
           "text": "Thumb Rule: Because ServiceMax is a native Salesforce managed package (namespace SVMXC__), every ServiceMax object is a real custom sObject—meaning SOQL, Flows, Triggers, Validation Rules, Reports, and APIs all work with it, while honoring managed-package best practices (never hack SVMXC__ triggers; extend via SFMs, Flow, or wrapper Apex)."
+        },
+        {
+          "kind": "callout",
+          "text": "Official PTC Reference Links: • Work Order Overview: https://support.ptc.com/help/servicemaxcore/en/articles/core/work-order1.html  |  • Creating Records from Work Order: https://support.ptc.com/help/servicemaxcore/en/articles/core/from-work-order.html  |  • SFM Transaction Types: https://community.servicemax.com/s/article/What-are-the-types-of-SFM-transactions-supported-by-ServiceMax"
         }
       ]
     },
@@ -157,6 +161,50 @@
         {
           "kind": "heading",
           "level": 2,
+          "text": "ServiceMax Core vs Asset 360 (Key Difference)"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Dimension",
+            "ServiceMax Core (Managed Package)",
+            "ServiceMax Asset 360 (on Salesforce FSL)"
+          ],
+          "rows": [
+            [
+              "Namespace & Work Order Object",
+              "Custom managed object: SVMXC__Service_Order__c",
+              "Standard Salesforce object: WorkOrder (with SVMXA360__ custom fields)"
+            ],
+            [
+              "Line Items Object",
+              "Custom managed object: SVMXC__Service_Order_Line__c",
+              "Standard Salesforce object: WorkOrderLineItem (with SVMXA360__ extensions)"
+            ],
+            [
+              "Installed Equipment",
+              "SVMXC__Installed_Product__c (often synced with Asset)",
+              "Standard Salesforce Asset (extended with SVMXA360__ attributes)"
+            ],
+            [
+              "Transactions & Automation",
+              "SFM Transactions, SFM Wizards & Service Flow Designer",
+              "Salesforce Flow, Screen Flows, Lightning Actions & Asset 360 Wizards"
+            ],
+            [
+              "Scheduling Engine",
+              "Dispatch Console / Service Board",
+              "Salesforce Field Service (SFS / FSL) Dispatcher Console"
+            ]
+          ]
+        },
+        {
+          "kind": "callout",
+          "text": "Interview Tip: Always clarify which edition the client runs! Saying SVMXC__Service_Order__c for an Asset 360 project (or vice versa) immediately signals unfamiliarity—Core uses SVMXC__ custom objects + SFMs, while Asset 360 builds directly on standard WorkOrder / WorkOrderLineItem + SVMXA360__ fields + Salesforce Flow."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
           "text": "Questions"
         },
         {
@@ -195,35 +243,45 @@
         {
           "kind": "table",
           "headers": [
-            "SFM Type",
+            "SFM Transaction Type (Official 7)",
             "What It Does",
-            "Real-World Example"
+            "Real Work Order Example"
           ],
           "rows": [
             [
-              "Source to Target (Create)",
-              "Creates a new target record (and optional children) pre-populated from a source record",
+              "1. Source to Target All",
+              "Creates a new target header record (plus optional child lines) mapped from a source header record",
               "Case → Create Work Order; Work Order → Create Return Order (RMA)"
             ],
             [
-              "Standalone Create",
-              "Creates a record from scratch with default mappings and page layout",
-              "Ad-hoc Create Installed Product or Create Timesheet"
+              "2. Source to Target Child",
+              "Creates new child records under a target child type from existing child records on the same header",
+              "Work Order: Convert Estimate Lines → Usage / Consumption Lines"
             ],
             [
-              "Standalone Edit (Header + Child)",
-              "Updates one parent record plus adding/editing/deleting child lines in one Save",
-              "Work Order Debrief (update WO status + add Parts, Labor & Travel lines)"
+              "3. Standalone Edit",
+              "Modifies an existing header record and adds/edits/deletes child lines together in one Save",
+              "Work Order Debrief (update WO Status + Parts, Labor & Travel lines)"
             ],
             [
-              "View",
-              "Read-only formatted summary screen (often used in Go app / mobile / browser)",
-              "Technician Quick View of Work Order & Entitlement Details"
+              "4. Standalone Create",
+              "Creates a new header record (with optional child lines) from scratch without a source record",
+              "Create a new ad-hoc Work Order, RMA, or Shipment Order in Go Mobile"
             ],
             [
-              "Create/Edit Child Lines Only",
-              "Focused popup for manipulating lines on an existing header",
-              "Add Estimate Lines to a Work Order"
+              "5. View",
+              "Read-only structured summary layout of a header record and its child records (optimized for mobile)",
+              "Technician View Work Order (header, entitlement & parts summary)"
+            ],
+            [
+              "6. Output Document (Smart Docs)",
+              "Generates a formatted HTML/PDF report with header, child lines, signatures & optional checklists",
+              "Customer-signed Field Service Report PDF generated from a closed Work Order"
+            ],
+            [
+              "7. Checklist",
+              "Dynamic digital questionnaire/inspection with branching sections (often embedded in Output Docs)",
+              "MRI Safety & Calibration Checklist completed during a PM Work Order"
             ]
           ]
         },
