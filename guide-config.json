@@ -120,13 +120,33 @@
     },
     {
       "label": "Apex",
-      "type": "link",
-      "url": "topic.html?id=apex-step-by-step"
+      "items": [
+        {
+          "label": "Apex Step-by-Step (Start Here)",
+          "description": "Core Apex, Triggers, SOQL/SOSL, Governor Limits, Async Apex, Testing",
+          "url": "topic.html?id=apex-step-by-step"
+        },
+        {
+          "label": "Apex Reference & Q&A",
+          "description": "Deep-dive patterns, interview Q&A, and reference",
+          "url": "topic.html?id=apex"
+        }
+      ]
     },
     {
       "label": "Integration",
-      "type": "link",
-      "url": "topic.html?id=integration-step-by-step"
+      "items": [
+        {
+          "label": "Integration Step-by-Step (Start Here)",
+          "description": "REST/SOAP, Named Credentials, OAuth 2.0, MuleSoft, Platform Events, CDC",
+          "url": "topic.html?id=integration-step-by-step"
+        },
+        {
+          "label": "Integration Reference & Q&A",
+          "description": "Deep-dive patterns, interview Q&A, and reference",
+          "url": "topic.html?id=integration"
+        }
+      ]
     },
     {
       "label": "Platform",
