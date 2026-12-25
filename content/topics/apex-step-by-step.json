@@ -1041,6 +1041,14 @@
           "code": "// Check if current user has a Custom Permission\nBoolean canApprove = FeatureManagement.checkPermission(\n    'Can_Approve_Large_Deals'\n);\n\nif (canApprove) {\n    // User has this permission (via Permission Set)\n    approveRecord(recordId);\n} else {\n    throw new AuraHandledException('Insufficient permissions');\n}\n\n// In LWC — check from client side:\nimport hasPermission from '@salesforce/customPermission/Can_Approve_Large_Deals';\n\n// In template:\n// <template lwc:if={hasPermission}>\n//     <lightning-button label=\"Approve\"></lightning-button>\n// </template>\n\n// Use cases:\n// - Feature flags (enable/disable features per user group)\n// - Role-based UI (show/hide buttons)\n// - Tiered access (Basic vs Premium users)"
         },
         {
+          "kind": "image",
+          "src": "images/outputs/apex/14-feature-perm-output.png",
+          "alt": "FeatureManagement.checkPermission result showing zero SOQL queries consumed",
+          "label": "Output:",
+          "caption": "Custom permission check runs at 0 SOQL governor limit cost.",
+          "maxWidth": 680
+        },
+        {
           "kind": "heading",
           "level": 3,
           "text": "Custom Metadata Types in Apex"
