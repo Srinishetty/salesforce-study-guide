@@ -51,7 +51,7 @@
         },
         {
           "kind": "code",
-          "code": "// Trigger (thin)\ntrigger AccountTrigger on Account (after update) {\n    AccountTriggerHandler.handleAfterUpdate(Trigger.newMap, Trigger.oldMap);\n}\n\n// Handler\npublic class AccountTriggerHandler {\n    private static Set<Id> processed = new Set<Id>();\n\n    public static void handleAfterUpdate(Map<Id, Account> newMap, Map<Id, Account> oldMap) {\n        List<Id> changedAccounts = new List<Id>();\n        for (Id accId : newMap.keySet()) {\n            if (processed.contains(accId)) continue;\n            if (newMap.get(accId).Status__c != oldMap.get(accId).Status__c) {\n                changedAccounts.add(accId);\n                processed.add(accId);\n            }\n        }\n        if (changedAccounts.isEmpty()) return;\n\n        List<Contact> contactsToUpdate = [\n            SELECT Id, Account_Status__c FROM Contact\n            WHERE AccountId IN :changedAccounts\n        ];\n        for (Contact c : contactsToUpdate) {\n            c.Account_Status__c = newMap.get(c.AccountId).Status__c;\n        }\n        update contactsToUpdate;\n    }\n}"
+          "code": "// Trigger (thin)\n// Step 1: Keep the trigger logicless — delegate directly to the handler class\ntrigger AccountTrigger on Account (after update) {\n    AccountTriggerHandler.handleAfterUpdate(Trigger.newMap, Trigger.oldMap);\n}\n\n// Handler\npublic class AccountTriggerHandler {\n    // Step 2: Use a Set to store unique IDs/values cleanly for SOQL IN clauses\n    private static Set<Id> processed = new Set<Id>();\n\n    // Step 3: Use a Map for instant O(1) lookups and eliminate nested loops\n    public static void handleAfterUpdate(Map<Id, Account> newMap, Map<Id, Account> oldMap) {\n        List<Id> changedAccounts = new List<Id>();\n        for (Id accId : newMap.keySet()) {\n            if (processed.contains(accId)) continue;\n            if (newMap.get(accId).Status__c != oldMap.get(accId).Status__c) {\n                changedAccounts.add(accId);\n                processed.add(accId);\n            }\n        }\n        if (changedAccounts.isEmpty()) return;\n\n        // Step 4: Keep records in a bulk-safe List instead of running DML/SOQL per item\n        List<Contact> contactsToUpdate = [\n            SELECT Id, Account_Status__c FROM Contact\n            -- Step 5: Filter rows on indexed fields to stay selective and avoid table scans\n            WHERE AccountId IN :changedAccounts\n        ];\n        for (Contact c : contactsToUpdate) {\n            c.Account_Status__c = newMap.get(c.AccountId).Status__c;\n        }\n        update contactsToUpdate;\n    }\n}"
         },
         {
           "kind": "paragraph",
@@ -109,7 +109,7 @@
         },
         {
           "kind": "code",
-          "code": "// Parent\nhandleRowClick(event) {\n    this.selectedRow = JSON.parse(JSON.stringify(event.detail.row)); // Deep clone!\n    this.showModal = true;\n}\n\nhandleModalSave(event) {\n    const updatedRow = event.detail;\n    // Optimistic UI: update table immediately\n    this.data = this.data.map(row =>\n        row.Id === updatedRow.Id ? updatedRow : row\n    );\n    this.showModal = false;\n    // Then persist to server\n    this.saveToServer(updatedRow);\n}\n\nasync saveToServer(record) {\n    try {\n        await updateRecord({ fields: record });\n    } catch (error) {\n        // Rollback optimistic update\n        await refreshApex(this.wiredData);\n        this.showToast('Error', error.body.message, 'error');\n    }\n}"
+          "code": "// Parent\nhandleRowClick(event) {\n    this.selectedRow = JSON.parse(JSON.stringify(event.detail.row)); // Deep clone!\n    this.showModal = true;\n}\n\nhandleModalSave(event) {\n    const updatedRow = event.detail;\n    // Optimistic UI: update table immediately\n    // Step 1: Transform every item into a new object/shape (cloning read-only data)\n    this.data = this.data.map(row =>\n        row.Id === updatedRow.Id ? updatedRow : row\n    );\n    this.showModal = false;\n    // Then persist to server\n    this.saveToServer(updatedRow);\n}\n\n// Step 2: Mark method async so server calls can run cleanly with await\nasync saveToServer(record) {\n    try {\n        // Step 3: Wait for the Promise to resolve before continuing to the next step\n        await updateRecord({ fields: record });\n    } catch (error) {\n        // Rollback optimistic update\n        // Step 4: Re-fetch the @wire Apex cache (always pass the full wired result object)\n        await refreshApex(this.wiredData);\n        this.showToast('Error', error.body.message, 'error');\n    }\n}"
         },
         {
           "kind": "paragraph",
@@ -251,7 +251,7 @@
         },
         {
           "kind": "code",
-          "code": "// Trigger\ntrigger OrderTrigger on Order__c (after insert) {\n    OrderCalloutService.sendOrdersAsync(Trigger.newMap.keySet());\n}\n\n// Service\npublic class OrderCalloutService {\n    @future(callout=true)\n    public static void sendOrdersAsync(Set<Id> orderIds) {\n        List<Order__c> orders = [SELECT Id, Name, Amount__c FROM Order__c WHERE Id IN :orderIds];\n        HttpRequest req = new HttpRequest();\n        req.setEndpoint('callout:OrderAPI/orders');\n        req.setMethod('POST');\n        req.setBody(JSON.serialize(orders));\n        req.setTimeout(120000);\n        HttpResponse res = new Http().send(req);\n        // Handle response...\n    }\n}"
+          "code": "// Trigger\n// Step 1: Keep the trigger logicless — delegate directly to the handler class\ntrigger OrderTrigger on Order__c (after insert) {\n    OrderCalloutService.sendOrdersAsync(Trigger.newMap.keySet());\n}\n\n// Service\npublic class OrderCalloutService {\n    @future(callout=true)\n    // Step 2: Use a Set to store unique IDs/values cleanly for SOQL IN clauses\n    public static void sendOrdersAsync(Set<Id> orderIds) {\n        List<Order__c> orders = [SELECT Id, Name, Amount__c FROM Order__c WHERE Id IN :orderIds];\n        // Step 3: Configure the HTTP endpoint (prefer Named Credentials), method, and timeout\n        HttpRequest req = new HttpRequest();\n        req.setEndpoint('callout:OrderAPI/orders');\n        req.setMethod('POST');\n        // Step 4: Convert the Apex object/Map into a JSON payload string\n        req.setBody(JSON.serialize(orders));\n        req.setTimeout(120000);\n        // Step 5: Send the outbound request synchronously and inspect statusCode\n        HttpResponse res = new Http().send(req);\n        // Handle response...\n    }\n}"
         },
         {
           "kind": "paragraph",
@@ -335,11 +335,11 @@
         },
         {
           "kind": "code",
-          "code": "// APEX (server-side enforcement - THE REAL SECURITY)\n@AuraEnabled(cacheable=true)\npublic static EmployeeData getEmployeeData(Id empId) {\n    // Check custom permission FIRST\n    if (!FeatureManagement.checkPermission('View_Sensitive_Data')) {\n        throw new AuraHandledException('Access denied');\n    }\n    // Also check FLS\n    if (!Schema.SObjectType.Employee__c.fields.SSN__c.isAccessible()) {\n        throw new AuraHandledException('Field not accessible');\n    }\n    return [SELECT Name, SSN__c, Salary__c FROM Employee__c WHERE Id = :empId WITH USER_MODE];\n}"
+          "code": "// APEX (server-side enforcement - THE REAL SECURITY)\n// Step 1: Enable client-side caching for @wire reads (no DML allowed here)\n@AuraEnabled(cacheable=true)\npublic static EmployeeData getEmployeeData(Id empId) {\n    // Check custom permission FIRST\n    // Step 2: Check Custom Permission without hardcoding Profile names or SOQL\n    if (!FeatureManagement.checkPermission('View_Sensitive_Data')) {\n        throw new AuraHandledException('Access denied');\n    }\n    // Also check FLS\n    if (!Schema.SObjectType.Employee__c.fields.SSN__c.isAccessible()) {\n        throw new AuraHandledException('Field not accessible');\n    }\n    // Step 3: Enforce sharing rules, object CRUD, and FLS at query time\n    return [SELECT Name, SSN__c, Salary__c FROM Employee__c WHERE Id = :empId WITH USER_MODE];\n}"
         },
         {
           "kind": "code",
-          "code": "// LWC (client-side - UX only, NOT security)\nimport HAS_PERMISSION from '@salesforce/customPermission/View_Sensitive_Data';\n\nget canViewSensitive() { return HAS_PERMISSION; }\n// Template: <template lwc:if={canViewSensitive}> ... </template>"
+          "code": "// LWC (client-side - UX only, NOT security)\nimport HAS_PERMISSION from '@salesforce/customPermission/View_Sensitive_Data';\n\n// Step 1: Compute or intercept derived values reactively without HTML expressions\nget canViewSensitive() { return HAS_PERMISSION; }\n// Template: <template lwc:if={canViewSensitive}> ... </template>"
         },
         {
           "kind": "paragraph",
@@ -566,7 +566,7 @@
         },
         {
           "kind": "code",
-          "code": "// Custom objects:\n// Approval_Request__c (junction: Record Id, Status, Current Step)\n// Approval_Step__c (child: Approver, Status, Decision, Comments, Date)\n\n// Engine reads CMT config for department:\nList<Approval_Config__mdt> steps = [\n    SELECT Step_Number__c, Approver_Role__c, Is_Parallel__c, Timeout_Days__c\n    FROM Approval_Config__mdt\n    WHERE Department__c = :dept\n    ORDER BY Step_Number__c\n];\n\n// Create Approval_Step__c records for current step\n// If Is_Parallel = true, create multiple steps at same Step_Number\n// Platform Event for notifications"
+          "code": "// Custom objects:\n// Approval_Request__c (junction: Record Id, Status, Current Step)\n// Approval_Step__c (child: Approver, Status, Decision, Comments, Date)\n\n// Engine reads CMT config for department:\n// Step 1: Keep records in a bulk-safe List instead of running DML/SOQL per item\nList<Approval_Config__mdt> steps = [\n    SELECT Step_Number__c, Approver_Role__c, Is_Parallel__c, Timeout_Days__c\n    FROM Approval_Config__mdt\n    WHERE Department__c = :dept\n    ORDER BY Step_Number__c\n];\n\n// Create Approval_Step__c records for current step\n// If Is_Parallel = true, create multiple steps at same Step_Number\n// Platform Event for notifications"
         },
         {
           "kind": "paragraph",
@@ -758,7 +758,7 @@
         },
         {
           "kind": "code",
-          "code": "// Trigger publishes an event for decoupled processing\nOrder_Confirmed__e event = new Order_Confirmed__e(\n    Order_Id__c = order.Id,\n    Order_Data__c = JSON.serialize(orderData)\n);\nEventBus.publish(event);\n\n// External middleware subscribes via Pub/Sub API\n// Middleware fans out to 50 partners in parallel\n// Each with its own retry policy"
+          "code": "// Trigger publishes an event for decoupled processing\nOrder_Confirmed__e event = new Order_Confirmed__e(\n    Order_Id__c = order.Id,\n    // Step 1: Convert the Apex object/Map into a JSON payload string\n    Order_Data__c = JSON.serialize(orderData)\n);\n// Step 2: Publish the Platform Event asynchronously (fire-and-forget)\nEventBus.publish(event);\n\n// External middleware subscribes via Pub/Sub API\n// Middleware fans out to 50 partners in parallel\n// Each with its own retry policy"
         },
         {
           "kind": "paragraph",
