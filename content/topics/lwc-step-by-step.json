@@ -1841,6 +1841,14 @@
           "code": "// 1. Shared Utility Component: force-app/main/default/lwc/lwcUtils/lwcUtils.js\nexport function formatINR(amount) {\n    return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(amount || 0);\n}\n\nexport function reduceError(error) {\n    return error?.body?.message || error?.message || 'Unexpected error';\n}\n\n<!-- 2. Consumer HTML: invoiceCard.html -->\n<template>\n    <lightning-card title=\"Invoice Total\">\n        <p class=\"slds-p-around_medium\">Total Payable: <strong>{formattedTotal}</strong></p>\n    </lightning-card>\n</template>\n\n// 2. Consumer JS: invoiceCard.js\nimport { LightningElement } from 'lwc';\nimport { formatINR } from 'c/lwcUtils'; // Import directly from another LWC!\n\nexport default class InvoiceCard extends LightningElement {\n    rawTotal = 45000;\n    get formattedTotal() {\n        return formatINR(this.rawTotal); // '₹45,000.00'\n    }\n}"
         },
         {
+          "kind": "image",
+          "src": "images/outputs/lwc/21-shared-service-utils.gif",
+          "alt": "invoiceCard importing formatINR from headless c/lwcUtils",
+          "label": "Live Demo Output:",
+          "caption": "Way 1: Importing formatINR() from headless service LWC c/lwcUtils.",
+          "maxWidth": 520
+        },
+        {
           "kind": "heading",
           "level": 3,
           "text": "Way 2: Calling a Child Component's @api Method from a Parent"

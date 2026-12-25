@@ -1,0 +1,8 @@
+<template>
+    <lightning-card title="Invoice Total (Service LWC: c/lwcUtils)" icon-name="standard:investment_account">
+        <div class="slds-p-around_medium">
+            <lightning-input type="number" label="Amount (INR)" value={rawTotal} onchange={handleAmount}></lightning-input>
+            <p class="slds-m-top_small">Total Payable: <strong>{formattedTotal}</strong></p>
+        </div>
+    </lightning-card>
+</template>
