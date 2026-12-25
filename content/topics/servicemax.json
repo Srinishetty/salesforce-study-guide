@@ -1,0 +1,699 @@
+{
+  "title": "ServiceMax Core (Field Service)",
+  "sourcePage": "servicemax",
+  "sections": [
+    {
+      "id": "smx-roadmap",
+      "title": "Roadmap Overview & Why ServiceMax?",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "ServiceMax Core — Field Service on Salesforce"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Why before How: Standard Sales Cloud tracks deals and Service Cloud tracks Cases over phone or email. Neither was originally built to send a certified technician with the right spare parts to repair a $500,000 MRI scanner or industrial turbine on-site. ServiceMax Core (now part of PTC) is a managed package built natively on the Salesforce Platform that fills that exact gap—Asset-Centric Field Service Management from contract entitlement all the way through parts debrief, timesheets, and ERP invoicing."
+        },
+        {
+          "kind": "callout",
+          "text": "Real-World Scenario: A medical diagnostics company installs 2,000 MRI machines at hospitals. When a hospital calls about a cooling fault, Support opens a Case → converts it to a Work Order → Dispatcher assigns a nearby certified engineer in Dispatch Console → Engineer records labor, travel, and replaced parts via an SFM Debrief → Work Order syncs to SAP/Oracle ERP via MuleSoft for billing."
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Lesson",
+            "What You Will Learn",
+            "Time"
+          ],
+          "rows": [
+            [
+              "1. Architecture & Data Model",
+              "Work Orders, Work Details, Installed Products, Locations, Service Contracts & core Salesforce links",
+              "15 min"
+            ],
+            [
+              "2. SFM Transactions",
+              "Source-to-Target mappings, Create/Edit/View, Header + Child Lines, Formula/Lookup/Literal & DVRs",
+              "20 min"
+            ],
+            [
+              "3. Wizards, Custom Actions & SFD",
+              "SFM Wizards, Custom Actions, Service Flow Designer (SFD) & when to use Flow/Apex instead",
+              "15 min"
+            ],
+            [
+              "4. Dispatch Console & Service Board",
+              "Territories, Skills, Work Order Statuses, scheduling, Gantt view & bulk dispatch",
+              "15 min"
+            ],
+            [
+              "5. Timesheets & Preventive Maintenance",
+              "PM Plans, PM Schedules, Coverage, automated Work Order generation & Technician Timesheets",
+              "15 min"
+            ],
+            [
+              "6. Migration Tool & Gotchas",
+              "Promoting SFMs, Wizards, and Mappings across sandboxes + real production traps",
+              "15 min"
+            ],
+            [
+              "7. Interview & Deloitte Scenarios",
+              "ServiceMax + Flow + Apex + ERP/MuleSoft integration patterns & senior Q&As",
+              "20 min"
+            ]
+          ]
+        },
+        {
+          "kind": "callout",
+          "text": "Thumb Rule: Because ServiceMax is a native Salesforce managed package (namespace SVMXC__), every ServiceMax object is a real custom sObject—meaning SOQL, Flows, Triggers, Validation Rules, Reports, and APIs all work with it, while honoring managed-package best practices (never hack SVMXC__ triggers; extend via SFMs, Flow, or wrapper Apex)."
+        }
+      ]
+    },
+    {
+      "id": "smx-data-model",
+      "title": "1. Core Architecture & Data Model",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "Core Architecture & Data Model"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Why before How: If you understand the 6–7 core objects and how they connect, every SFM mapping, Dispatch rule, PM plan, and Apex query becomes effortless. Think of Account as who pays, Location as where the machine sits, Installed Product as the exact serialized machine being fixed, Service Contract as what they are entitled to, Work Order as the repair job, and Work Details as the line items (parts, labor, travel, expenses) recorded during the visit."
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Object (Label)",
+            "API Name",
+            "Role in Plain English",
+            "Key Relationships"
+          ],
+          "rows": [
+            [
+              "Account / Contact / Case",
+              "Account, Contact, Case",
+              "Standard Salesforce customer, caller, and support ticket objects",
+              "1 Account → many Locations, Installed Products, Contracts, Cases"
+            ],
+            [
+              "Location",
+              "SVMXC__Site__c",
+              "Physical hospital wing, factory, warehouse, or technician van stock",
+              "Lookup to Account; flags like Stocking Location for parts inventory"
+            ],
+            [
+              "Installed Product (IP)",
+              "SVMXC__Installed_Product__c",
+              "Serialized piece of equipment owned/used by a customer (often synced with standard Asset)",
+              "Lookup to Product2, Account, Location (Site); tracks Serial Number, Install Date, Status"
+            ],
+            [
+              "Service Contract",
+              "SVMXC__Service_Contract__c",
+              "Maintenance agreement defining start/end dates, SLA, and covered IPs/Products",
+              "Parent of Covered Products & Service Contract Services (entitlement coverage)"
+            ],
+            [
+              "Work Order (WO)",
+              "SVMXC__Service_Order__c",
+              "The master field service job ticket sent to a technician",
+              "Lookups to Account, Contact, Case, Installed Product, Location, Service Contract, Group Member (Tech)"
+            ],
+            [
+              "Work Detail (WD)",
+              "SVMXC__Service_Order_Line__c",
+              "Child lines on a WO: Parts, Labor, Travel, Expenses, or Estimate lines",
+              "Master-Detail to Work Order; distinguished by Record Type (Usage/Consumption vs Estimate)"
+            ],
+            [
+              "Service Team / Technician",
+              "SVMXC__Service_Group__c / SVMXC__Service_Group_Members__c",
+              "Teams/Territories and the individual field engineers assigned jobs",
+              "Links to Salesforce User, Home Location/Van Stock, Skills, and Territories"
+            ]
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Querying Work Orders & Child Work Details (SOQL)"
+        },
+        {
+          "kind": "code",
+          "code": "-- Step 1: Select header fields from Work Order plus parent names\nSELECT Id, Name, SVMXC__Order_Status__c, SVMXC__Order_Type__c,\n       SVMXC__Company__r.Name,\n       SVMXC__Component__r.SVMXC__Serial_Lot_Number__c,\n       SVMXC__Site__r.Name,\n       -- Step 2: Subquery child Usage/Consumption Work Detail lines\n       (SELECT Id, SVMXC__Line_Type__c, SVMXC__Actual_Quantity2__c,\n               SVMXC__Actual_Price2__c, SVMXC__Billable_Qty__c\n        FROM SVMXC__Service_Order_Line__r\n        WHERE RecordType.DeveloperName = 'UsageConsumption')\nFROM SVMXC__Service_Order__c\n-- Step 3: Filter for active work orders and enforce user-mode limits\nWHERE SVMXC__Order_Status__c IN ('Open', 'Assigned', 'In Progress')\nORDER BY CreatedDate DESC\nLIMIT 50"
+        },
+        {
+          "kind": "callout",
+          "text": "Gotcha — Asset vs Installed Product: Standard Salesforce uses Asset for customer equipment, while ServiceMax Core uses SVMXC__Installed_Product__c. In enterprise orgs running Sales + Service + ServiceMax together, teams commonly sync Asset ↔ Installed Product (keeping one system of record per field) to avoid duplicate equipment lists. Also note: always check exact relationship names in Object Manager because managed packages append __r to custom lookup/child relationships."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Questions"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. How does a Work Detail relate to a Work Order, and why are Record Types used on Work Details?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Work Detail (SVMXC__Service_Order_Line__c) is a child (Master-Detail) of Work Order (SVMXC__Service_Order__c). Record Types separate different lifecycle purposes inside one table—most commonly Estimate (quoted parts/hours before work starts) versus Usage/Consumption (actual parts consumed, labor hours, travel, and expenses debriefed by the technician). Line Type (SVMXC__Line_Type__c) further categorizes each row as Parts, Labor, Travel, or Expense."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q2. Why does ServiceMax have both Installed Product and Product2?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Product2 is the catalog definition (for example, 'MRI Scanner Model X'), shared across all customers. Installed Product (SVMXC__Installed_Product__c) is one specific serialized machine sitting at a customer's Location (for example, 'Model X, Serial #99812 at City Hospital, Wing B, installed Jan 2024'). Service history, warranties, PM plans, and entitlements attach to the Installed Product, not just the catalog Product2."
+        }
+      ]
+    },
+    {
+      "id": "smx-sfm-transactions",
+      "title": "2. SFM Transactions & Field Mappings",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "SFM Transactions (Service Flow Manager)"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Why before How: Standard Salesforce page layouts only let users edit one record at a time. A field technician finishing a repair does NOT want to click back and forth across 5 tabs to update the Work Order status, add 2 replaced parts, log 3 hours of labor, and capture travel mileage. SFM Transactions solve this with a single configurable screen that can create, edit, or view a Header record AND multiple Child Line sections at once—plus run validation and copy fields automatically from a source record."
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "SFM Type",
+            "What It Does",
+            "Real-World Example"
+          ],
+          "rows": [
+            [
+              "Source to Target (Create)",
+              "Creates a new target record (and optional children) pre-populated from a source record",
+              "Case → Create Work Order; Work Order → Create Return Order (RMA)"
+            ],
+            [
+              "Standalone Create",
+              "Creates a record from scratch with default mappings and page layout",
+              "Ad-hoc Create Installed Product or Create Timesheet"
+            ],
+            [
+              "Standalone Edit (Header + Child)",
+              "Updates one parent record plus adding/editing/deleting child lines in one Save",
+              "Work Order Debrief (update WO status + add Parts, Labor & Travel lines)"
+            ],
+            [
+              "View",
+              "Read-only formatted summary screen (often used in Go app / mobile / browser)",
+              "Technician Quick View of Work Order & Entitlement Details"
+            ],
+            [
+              "Create/Edit Child Lines Only",
+              "Focused popup for manipulating lines on an existing header",
+              "Add Estimate Lines to a Work Order"
+            ]
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Field Mapping Types & Lookup Filters"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Source Field Mapping: Copies a value directly from the source object (e.g., Case.AccountId → WO.SVMXC__Company__c, Case.Asset/IP → WO.SVMXC__Component__c).",
+            "Literal Mapping: Sets a fixed default value (e.g., WO.SVMXC__Order_Status__c = 'Open', Line.SVMXC__Line_Type__c = 'Labor').",
+            "Formula Mapping: Evaluates an expression dynamically (e.g., SVMX.NOW(), TODAY() + 7, or concatenating fields). Be careful: ServiceMax client-side SFM formulas (JS/mobile compatible) use slightly different syntax than Salesforce formula fields.",
+            "Parent-to-Child Mapping: Auto-copies Header values onto every new child line added in the grid (e.g., copying WO.SVMXC__Site__c into each Work Detail's From Location).",
+            "Lookup Filters & Form Fill: Filters lookup pickers dynamically (e.g., only show Installed Products belonging to the selected Account) and auto-populates related fields when a user picks a record."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Data Validation Rules (DVRs) — Client-Side Guardrails"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Why before How: Technicians often work offline in basements or rural plants using the ServiceMax Go mobile app. Salesforce Validation Rules only fire online during server save, which means bad data stays trapped until sync fails hours later. ServiceMax Data Validation Rules (DVRs) run right inside the SFM UI—both online and offline—showing clear inline errors or warnings before the user even taps Save."
+        },
+        {
+          "kind": "code",
+          "code": "// Example: SFM Data Validation Rule (DVR) logic for Work Order Debrief\n// Step 1: Target Object = Work Detail (Usage/Consumption)\n// Step 2: Entry Criteria = Line Type is 'Parts' AND Quantity > 0\n// Step 3: Rule Expression (Error if true / invalid condition)\n(SVMXC__Line_Type__c == 'Parts') && (SVMXC__Actual_Quantity2__c > 0) && ISBLANK(SVMXC__Product__c)\n// Error Message: \"Please select a Part (Product) when logging Parts quantity.\"\n\n// Step 4: Warning-level DVR (soft stop — user can confirm & proceed)\n// Criteria: Labor Hours > 12 on a single line\n// Message: \"You logged over 12 labor hours. Please confirm before submitting.\""
+        },
+        {
+          "kind": "callout",
+          "text": "Gotcha — DVRs Are NOT Server-Side Security: DVRs only fire inside SFM screens where they are attached! If a record is created/updated via Data Loader, Flow, Apex, or REST API, SFMs and DVRs are completely bypassed. Enforce hard business invariants in BOTH DVRs (for instant mobile UX) AND Salesforce Validation Rules / Flow / Apex (for server-side integrity)."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Questions"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. What is the difference between a Salesforce Validation Rule and a ServiceMax Data Validation Rule (DVR)?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "A ServiceMax DVR runs client-side inside an SFM Transaction (so it works offline on ServiceMax Go and supports Warning vs Error severity) and can validate across Header + Child lines before saving. A Salesforce Validation Rule runs server-side on every DML save (UI, API, Flow, Apex) and always blocks the save. Production projects use DVRs for immediate UX/offline validation and Salesforce Validation Rules for critical data integrity."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q2. Why do you configure both 'Value Map' and 'Header to Child' mapping in a Debrief SFM?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "A Source-to-Target Value Map copies fields when creating or launching the SFM (for example, Case → Work Order). Header-to-Child mapping auto-defaults fields onto every new child row the technician clicks 'Add Line' to create inside the grid (for example, defaulting every Part line's Warehouse/Van Location to the Work Order's assigned technician location), cutting manual clicks and preventing debrief mistakes."
+        }
+      ]
+    },
+    {
+      "id": "smx-wizards-sfd",
+      "title": "3. SFM Wizards, Custom Actions & Service Flow Designer",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "SFM Wizards, Custom Actions & Service Flow Designer"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Why before How: Even a well-built SFM needs a clean launch button that shows up only when it makes sense. You shouldn't let a tech click 'Close Work Order' when the status is still 'Open', or show 'Approve Estimate' to a junior technician. SFM Wizards organize allowed actions into conditional step-by-step button bars right on the record page."
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Feature",
+            "Purpose",
+            "Typical Use Case"
+          ],
+          "rows": [
+            [
+              "SFM Wizard",
+              "Container of conditional steps (buttons) displayed for a specific object and profile",
+              "Work Order Wizard: [Dispatch] → [Start Work] → [Debrief] → [Generate Service Report] → [Close WO]"
+            ],
+            [
+              "Wizard Step Entry Criteria",
+              "Expressions controlling whether a step is visible, enabled, or disabled",
+              "Show 'Debrief' only when Status IN ('Assigned', 'In Progress') and Profile = Field Tech"
+            ],
+            [
+              "Custom Actions",
+              "Buttons inside a Wizard that invoke non-SFM logic (Apex class, URL, Flow, Visualforce, or Output Document)",
+              "Call an Apex 'Check ERP Price' action, launch a Screen Flow, or open a PDF Service Report"
+            ],
+            [
+              "Service Flow Designer (SFD) / Inventory Processes",
+              "No-code visual designer / configuration rules in ServiceMax for multi-step service logic & stock movements",
+              "Automating stock transfers, decrementing Van Stock on Parts Debrief, or chaining actions post-save"
+            ],
+            [
+              "Output Documents (OPDOC)",
+              "HTML/PDF document templates pulling Header + Child records (with signature capture)",
+              "Customer-signed Field Service Report emailed automatically after debrief"
+            ]
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Calling Custom Apex From a ServiceMax Wizard Action"
+        },
+        {
+          "kind": "code",
+          "code": "// Step 1: Build a lightweight Apex service invoked by a Wizard Custom Action or Web Service\npublic with sharing class WorkOrderErpAction {\n\n    // Step 2: Expose an AuraEnabled or Invocable entry point for Flow/LWC/SFM integration\n    @InvocableMethod(label='Send Work Order to ERP' description='Queues ERP sync for closed Work Orders')\n    public static List<ActionResult> queueErpSync(List<Id> workOrderIds) {\n        List<ActionResult> results = new List<ActionResult>();\n        // Step 3: Query in USER_MODE to verify records are ready for billing\n        List<SVMXC__Service_Order__c> orders = [\n            SELECT Id, Name, SVMXC__Order_Status__c\n            FROM SVMXC__Service_Order__c\n            WHERE Id IN :workOrderIds\n            WITH USER_MODE\n        ];\n\n        // Step 4: Publish a Platform Event instead of doing a blocking callout inside the button click\n        List<Work_Order_Sync__e> events = new List<Work_Order_Sync__e>();\n        for (SVMXC__Service_Order__c wo : orders) {\n            ActionResult res = new ActionResult();\n            res.workOrderId = wo.Id;\n            if (wo.SVMXC__Order_Status__c == 'Closed') {\n                events.add(new Work_Order_Sync__e(Work_Order_Id__c = wo.Id));\n                res.message = 'Queued for ERP sync';\n            } else {\n                res.message = 'Skipped: Work Order must be Closed first';\n            }\n            results.add(res);\n        }\n        // Step 5: Publish all events in one bulk call\n        if (!events.isEmpty()) {\n            EventBus.publish(events);\n        }\n        return results;\n    }\n\n    public class ActionResult {\n        @InvocableVariable public Id workOrderId;\n        @InvocableVariable public String message;\n    }\n}"
+        },
+        {
+          "kind": "callout",
+          "text": "Architecture Thumb Rule: In modern ServiceMax-on-Lightning orgs, prefer Salesforce Flow / LWC Quick Actions for complex multi-screen server logic that doesn't need offline Go support, and use SFM Transactions + SFM Wizards when technicians work offline or need Header+Child debrief screens."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Questions"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. Why would a button inside an SFM Wizard be missing or grayed out for one user but visible for another?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Check three layers in order: (1) Wizard Access / Profile assignment (is the Wizard enabled for the user's ServiceMax Group Profile?), (2) Wizard Entry Criteria & Step Criteria (does the Work Order's Status/Type match the expression?), and (3) Underlying Salesforce object/field CRUD and target SFM permissions. Missing permissions or a mismatched status expression are the top two causes."
+        }
+      ]
+    },
+    {
+      "id": "smx-dispatch-console",
+      "title": "4. Dispatch Console & Service Board",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "Dispatch Console & Service Board"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Why before How: A dispatcher managing 80 field engineers across 4 cities cannot open Work Orders one by one to check who is free, who has the right certification, and who is closest to the hospital. Dispatch Console (legacy Flex/HTML5) and Service Board (modern real-time scheduling UI) provide a live Gantt timeline + map + unassigned Work Order queue so dispatchers can drag, drop, optimize, and bulk-assign jobs in seconds."
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Concept",
+            "What It Controls",
+            "Example"
+          ],
+          "rows": [
+            [
+              "Territory & Service Team",
+              "Geographic or business-unit grouping of technicians and Work Orders",
+              "South India Biomedical Team, London HVAC Zone 2"
+            ],
+            [
+              "Technician Skills & Certifications",
+              "Matches required Work Order skill against qualified engineers",
+              "MRI-3T Certified, High-Voltage License (with expiry dates)"
+            ],
+            [
+              "Business Hours & Breaks / Holidays",
+              "Prevents scheduling jobs outside shifts or during approved PTO",
+              "Mon–Fri 08:00–17:00, Lunch 12:30–13:00, Technician Leave event"
+            ],
+            [
+              "Dispatch / Order Statuses",
+              "Tracks lifecycle of the job and drives Gantt bar colors",
+              "New → Queued → Assigned → Dispatched → Accepted → En Route → In Progress → Completed"
+            ],
+            [
+              "Bulk Dispatch / Auto-Scheduling",
+              "Assigns dozens of PM or routine jobs across qualified techs at once",
+              "Quarterly PM batch generates 200 WOs → dispatcher runs Bulk Assign by Territory + Skill"
+            ],
+            [
+              "Map & Drive Time",
+              "Plots technician home/current location vs customer Site for routing",
+              "Assigning nearest tech minimizes travel time and SLA breach risk"
+            ]
+          ]
+        },
+        {
+          "kind": "callout",
+          "text": "ServiceMax Core Dispatch Console vs Service Board: Dispatch Console runs natively inside Salesforce and handles standard drag-and-drop Gantt scheduling. Service Board is ServiceMax's scalable, high-volume modern scheduling platform (especially for complex multi-day jobs, crews, and real-time sync with mobile). In interviews, mention that you verify the org's exact scheduling engine before building custom triggers on assignment fields—updating SVMXC__Group_Member__c or SVMXC__Scheduled_Date_Time__c directly in Apex without checking Dispatch Process / Event creation can leave the Gantt chart out of sync!"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Bulk Dispatch Gotcha — Event Creation"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Never assume changing the Technician lookup alone updates the Gantt calendar: Dispatch Console renders Salesforce Event (or SVMXC__SVMX_Event__c) records tied to the Work Order and Technician.",
+            "Respect Dispatch Status vs Order Status: Keep them consistent so the mobile app immediately downloads newly assigned jobs and removes reassigned ones.",
+            "Watch Governor Limits on Bulk Scheduling: If you assign 200 Work Orders at once via Apex/Data Loader, ServiceMax managed-package triggers + your custom triggers + Flows all share the same transaction limits—test with 200 records in a sandbox!"
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Questions"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. A dispatcher updated 50 Work Orders via Data Loader to assign a new Technician, but they don't appear on the Technician's Dispatch Console Gantt chart. Why?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Dispatch Console displays scheduled blocks from Event / SVMX Event records (with start/end DateTime and Technician link), not just the Work Order owner or lookup field. Bulk updating Work Orders without populating Scheduled Date/Time, Dispatch Status, or running through the Dispatch Process/API that generates the calendar Event leaves the Gantt chart blank. Re-run assignment through the supported Dispatch API or ServiceMax Process."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q2. How do Skills and Territories work together to prevent assigning an unqualified engineer?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Territory narrows the candidate pool geographically or by team (e.g., Bangalore North). Skills further filter for certified ability (e.g., Class-II Laser Certified, not expired). The scheduler compares Work Order required skills/territory against Technician skill records (and expertise level/dates) before allowing assignment or flagging a warning."
+        }
+      ]
+    },
+    {
+      "id": "smx-timesheets-pm",
+      "title": "5. Timesheets & Preventive Maintenance (PM)",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "Timesheets & Preventive Maintenance (PM)"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Why before How: Reactive 'break-fix' repairs are expensive and cause hospital or factory downtime. Preventive Maintenance (PM) flips the script by automatically generating scheduled Work Orders every month, quarter, or 1,000 operating hours—before a machine fails. Timesheets then roll up all technician labor, travel, overtime, and non-job time (training, admin, PTO) for payroll and project costing."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Preventive Maintenance (PM) Building Blocks"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "PM Object",
+            "Purpose",
+            "Example"
+          ],
+          "rows": [
+            [
+              "PM Plan Template",
+              "Reusable blueprint defining frequency & task template for a product family",
+              "Quarterly MRI Calibration (every 3 months, uses MRI-Calib Work Plan)"
+            ],
+            [
+              "PM Plan",
+              "Active plan linked to a Service Contract or Account",
+              "City Hospital 2026 Annual Maintenance Plan"
+            ],
+            [
+              "PM Coverage",
+              "Links specific Installed Products (machines) to the PM Plan",
+              "MRI #99812 and MRI #99844 covered under City Hospital's PM Plan"
+            ],
+            [
+              "PM Schedule",
+              "Individual upcoming visit dates (time-based or usage/counter-based)",
+              "Visit 1: Mar 1, Visit 2: Jun 1, Visit 3: Sep 1, Visit 4: Dec 1"
+            ],
+            [
+              "PM Engine (Scheduled Job)",
+              "Batch job that creates Work Orders X days ahead of each PM Schedule date",
+              "Run nightly: create Work Order 30 days before due date with 'PM' Order Type"
+            ]
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "How Timesheets Flow End-to-End"
+        },
+        {
+          "kind": "orderedList",
+          "items": [
+            "Technician logs Labor & Travel lines inside a Work Order Debrief (or logs Admin/PTO/Training manually).",
+            "The ServiceMax Timesheet Engine groups those Work Detail lines and Events into weekly or bi-weekly Timesheet Header + Timesheet Entry records per Technician.",
+            "Technician reviews hours, checks for gaps/overtime, and clicks Submit for Approval.",
+            "Service Manager approves or rejects via Salesforce Approval Process (or Flow Orchestrator).",
+            "Approved Timesheets lock against editing and export to ERP / Payroll via integration (MuleSoft/REST)."
+          ]
+        },
+        {
+          "kind": "callout",
+          "text": "Gotcha — Preventing Duplicate PM Work Orders: If someone accidentally clones a Service Contract or leaves two active PM Plans covering the same Installed Product with overlapping date ranges, the nightly PM Batch will generate duplicate Work Orders for the same hospital visit! Always validate active PM Coverage uniqueness and check the PM Engine's 'lead time' setting (days before due date) before deploying."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Questions"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. What is the difference between time-based PM and condition/usage-based PM?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Time-based PM triggers strictly on calendar intervals (every 3 months, 6 months, or annually). Usage/counter-based PM triggers based on equipment readings (for example, every 500 run-hours or 100,000 prints) synced from IoT sensors or technician logs via Technical Attributes. A PM Plan can even combine both ('every 6 months OR 500 hours, whichever comes first')."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q2. Why do teams sometimes see missing labor hours on a Technician's weekly Timesheet?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Common causes include: (1) Work Detail Line Type or Record Type doesn't match the Timesheet Process criteria, (2) the Start/End DateTime falls outside the Timesheet period timezone, (3) the technician record isn't mapped to an active Timesheet Configuration / Business Hours, or (4) the Timesheet batch hasn't run yet for newly synced offline records."
+        }
+      ]
+    },
+    {
+      "id": "smx-migration-gotchas",
+      "title": "6. ServiceMax Migration Tool & Production Gotchas",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "ServiceMax Migration Tool & Production Gotchas"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Why before How: Standard Salesforce Change Sets and SFDX deploy metadata (Apex, Flows, Fields, Layouts). They do NOT deploy ServiceMax configuration—because SFMs, Wizards, Object Mappings, Page Layouts, DVRs, and Timesheet rules are stored as DATA rows inside SVMXC__ custom objects! That is why ServiceMax provides its own Migration Tool to export and import config bundles between Dev → UAT → Production."
+        },
+        {
+          "kind": "orderedList",
+          "items": [
+            "Step 1 — Deploy Salesforce Metadata First: Push custom fields, Record Types, Permission Sets, Apex classes, Flows, and Validation Rules using SFDX / Gearset / Copado / Change Sets before touching ServiceMax config.",
+            "Step 2 — Export ServiceMax Config with Migration Tool: Connect Dev sandbox and export selected SFMs, Wizards, Field Mappings, Expressions, Page Layouts, and OPDOC templates.",
+            "Step 3 — Validate Dependencies & Import to UAT: Import into UAT; the tool checks referenced objects, fields, Record Types, and Profiles. Fix any missing custom fields immediately.",
+            "Step 4 — Post-Migration Manual Checks: Re-verify Profile/Group assignments, hard-coded Record IDs (never hard-code IDs!), Queue/User references, and Scheduled Batch jobs (PM Engine, Timesheet Engine).",
+            "Step 5 — Smoke Test Online + Mobile: Run the SFM in browser AND sync/test inside ServiceMax Go mobile before promoting to Production."
+          ]
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Production Gotcha",
+            "Why It Happens",
+            "How to Prevent It"
+          ],
+          "rows": [
+            [
+              "Missing Custom Field on Import",
+              "SFM JSON references a field that wasn't deployed to target org first",
+              "Always deploy SFDX metadata BEFORE running ServiceMax Migration Tool"
+            ],
+            [
+              "Broken Expression / Lookup After Sandbox Refresh",
+              "Expression references a hard-coded Queue ID, RecordType ID, or Account ID",
+              "Use DeveloperName / Name / Custom Metadata instead of 15/18-char Record IDs"
+            ],
+            [
+              "Overwriting Existing Prod SFM Config",
+              "Developer imported a full bundle with 'Overwrite' instead of selective items",
+              "Take a backup export of target org BEFORE every import and migrate only changed components"
+            ],
+            [
+              "Mobile Sync Slowness / Timeouts",
+              "Download Criteria pulls 10 years of closed Work Orders & huge attachments",
+              "Tighten Mobile Download Criteria (e.g., open WOs + last 30 days closed) & use selective indexed fields"
+            ],
+            [
+              "Double Execution (Trigger + Flow + SFM)",
+              "Unmanaged Trigger/Flow mutates fields that re-fire managed-package logic",
+              "Use recursion guards, Before-Save Flows for same-record defaults, and test with 200-record batches"
+            ]
+          ]
+        },
+        {
+          "kind": "callout",
+          "text": "Thumb Rule for Deployments: Metadata first (Git/SFDX), ServiceMax Data Config second (Migration Tool with backup), Reference Data third (PM Templates / Territories), Smoke Test fourth (Desktop + ServiceMax Go Mobile)."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Questions"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. Why can't you deploy an SFM Transaction using a standard Salesforce Change Set or SFDX package?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Because ServiceMax stores SFM Transactions, Wizards, Expressions, Mappings, and ServiceMax Page Layouts as regular data records inside managed custom objects (not as Salesforce Metadata API types). Change Sets and SFDX only move metadata definitions; you must use the ServiceMax Migration Tool (or CLI equivalent) to move ServiceMax configuration records—after deploying any referenced custom fields via SFDX."
+        }
+      ]
+    },
+    {
+      "id": "smx-deloitte-scenarios",
+      "title": "7. Deloitte & Senior Interview Scenarios (with ERP/MuleSoft)",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "Deloitte & Senior Interview Scenarios"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Why before How: Consulting interviews (like Deloitte, Accenture, PwC) rarely ask 'What is the API name of Work Order?' They ask architecture questions combining ServiceMax + Core Salesforce Flow/Apex + ERP (SAP/Oracle) via MuleSoft or REST APIs. Use the STAR structure (Situation → Architecture Choice → Trade-off → Guardrail) in every answer."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Pattern: ServiceMax Work Order Close → ERP Invoicing (via MuleSoft)"
+        },
+        {
+          "kind": "code",
+          "code": "// Step 1: Work Order Trigger Handler (never do sync HTTP callout in Trigger!)\npublic with sharing class WorkOrderSyncHandler {\n\n    public static void publishClosedOrders(\n        List<SVMXC__Service_Order__c> newList,\n        Map<Id, SVMXC__Service_Order__c> oldMap\n    ) {\n        List<Work_Order_Sync__e> eventsToPublish = new List<Work_Order_Sync__e>();\n\n        // Step 2: Detect status transition to 'Closed' (avoid firing on unrelated edits)\n        for (SVMXC__Service_Order__c wo : newList) {\n            String oldStatus = oldMap != null ? oldMap.get(wo.Id).SVMXC__Order_Status__c : null;\n            if (wo.SVMXC__Order_Status__c == 'Closed' && oldStatus != 'Closed') {\n                eventsToPublish.add(new Work_Order_Sync__e(\n                    Work_Order_Id__c = wo.Id,\n                    Correlation_Id__c = wo.Name + '-' + String.valueOf(Datetime.now().getTime())\n                ));\n            }\n        }\n\n        // Step 3: Publish After Commit so MuleSoft only queries committed Work Details\n        if (!eventsToPublish.isEmpty()) {\n            List<Database.SaveResult> results = EventBus.publish(eventsToPublish);\n            for (Database.SaveResult sr : results) {\n                if (!sr.isSuccess()) {\n                    // Step 4: Log publish failure to an Integration_Log__c object for replay\n                    System.debug(LoggingLevel.ERROR, 'Event publish failed: ' + sr.getErrors());\n                }\n            }\n        }\n    }\n}"
+        },
+        {
+          "kind": "callout",
+          "text": "Why MuleSoft + Platform Event Wins Here: (1) Zero UI lag when the technician closes the Work Order. (2) If SAP ERP is down for maintenance, MuleSoft queues/retries with exponential backoff without losing data. (3) The Process API transforms ServiceMax Work Details into SAP invoice payloads, decoupling Salesforce from ERP schema changes. (4) An Integration_Log__c / ERP_Sync_Status__c field on the Work Order gives Business Ops full visibility and a 1-click Retry button."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Questions"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. A client uses ServiceMax for field service, Salesforce Flow for approvals, and SAP ERP for parts inventory and invoicing. Design the end-to-end architecture when a technician closes a Work Order."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Technician completes parts/labor debrief inside an offline-capable SFM Transaction protected by DVRs. On status change to 'Closed', an approval/entitlement check runs (Flow or Flow Orchestrator if multi-department approval is needed). Once approved for billing, Salesforce publishes a 'Publish After Commit' Platform Event containing the Work Order Id and an idempotency Correlation Id. MuleSoft subscribes via Pub/Sub API (or Salesforce invokes MuleSoft Process API via Named Credential + Queueable with Finalizer for near-real-time feedback), fetches committed Work Detail lines using the Salesforce System API, transforms them to SAP format, posts to SAP System API, and writes back ERP Invoice Number + Sync Status onto the Work Order. Any 5xx failures retry automatically and route exhausted retries to an Integration Log / Dead-Letter Queue."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q2. When should you build a custom LWC instead of an SFM Transaction in a ServiceMax project?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Use an SFM Transaction first whenever the user is a field technician needing offline ServiceMax Go support, standard Header+Child debriefing, DVRs, or quick configuration maintained by admins. Build a custom LWC when desktop dispatchers/managers need rich interactive UX not possible in SFMs—such as live ERP pricing/stock lookup via MuleSoft, complex multi-object dashboards, custom inline-edit grids, or embedded Experience Cloud portals where ServiceMax mobile offline isn't required."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q3. How do you debug a performance problem where saving a Work Order in ServiceMax takes 12 seconds?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Capture a Salesforce Debug Log with Profiling and break down time between: (1) Managed-package SVMXC__ triggers (check if unnecessary features/entitlement/PM triggers are enabled), (2) Custom Apex triggers & SOQL (look for queries inside loops, missing indexes, or non-selective filters), (3) Record-Triggered Flows (consolidate After-Save updates into Before-Save Flows), and (4) Synchronous validations/callout delays. Confirm recursion guards stop Work Detail updates from repeatedly recalculating Work Order headers."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q4. How do you keep standard ServiceMax packages clean when a client asks for heavy custom logic?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Follow the Extension-Not-Modification principle: never rely on undocumented managed-package internals or hard-code SVMXC record IDs. Isolate custom logic in your own namespaced/prefixed wrapper classes and Flows, guard every automation with Custom Metadata feature flags (kill switches) so admins can toggle behavior safely during upgrades or data loads, and always test custom logic against ServiceMax semi-annual package upgrades in a preview sandbox."
+        }
+      ]
+    }
+  ]
+}
