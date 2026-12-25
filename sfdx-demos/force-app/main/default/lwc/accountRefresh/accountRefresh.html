@@ -1,0 +1,10 @@
+<template>
+    <lightning-card title="Refresh @wire &amp; LDS After Save" icon-name="standard:refresh">
+        <div class="slds-p-around_medium">
+            <p class="slds-m-bottom_x-small">Account: <strong>{accountName}</strong></p>
+            <p class="slds-m-bottom_small">Account Rating: <span class={badgeClass}>{rating}</span></p>
+            <lightning-button label="Set Hot &amp; Refresh" variant="brand" onclick={handlePromote} class="slds-m-right_x-small"></lightning-button>
+            <lightning-button label="Reset Warm" onclick={handleReset}></lightning-button>
+        </div>
+    </lightning-card>
+</template>

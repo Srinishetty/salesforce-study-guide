@@ -2051,6 +2051,14 @@
           "code": "<!-- accountRefresh.html -->\n<template>\n    <lightning-card title=\"Refresh @wire & LDS After Save\">\n        <div class=\"slds-p-around_medium\">\n            <p>Account Rating: <strong>{rating}</strong></p>\n            <lightning-button label=\"Set Hot & Refresh\" variant=\"brand\" onclick={handlePromote}></lightning-button>\n        </div>\n    </lightning-card>\n</template>\n\n// accountRefresh.js\nimport { LightningElement, api, wire } from 'lwc';\nimport { refreshApex } from '@salesforce/apex';\nimport { notifyRecordUpdateAvailable } from 'lightning/uiRecordApi';\nimport getAccount from '@salesforce/apex/AccountController.getAccount';\nimport promoteAccount from '@salesforce/apex/AccountController.promoteAccount';\n\nexport default class AccountRefresh extends LightningElement {\n    @api recordId;\n    wiredAccountResult; // MUST store the entire wired object (not just .data)!\n    rating = '';\n\n    @wire(getAccount, { accId: '$recordId' })\n    wiredAccount(result) {\n        this.wiredAccountResult = result;\n        if (result.data) {\n            this.rating = result.data.Rating;\n        }\n    }\n\n    async handlePromote() {\n        await promoteAccount({ accId: this.recordId });\n        // 1. Refresh this component's @wire Apex cache\n        await refreshApex(this.wiredAccountResult);\n        // 2. Refresh LDS cache for standard Record Page highlights/fields\n        await notifyRecordUpdateAvailable([{ recordId: this.recordId }]);\n    }\n}"
         },
         {
+          "kind": "image",
+          "src": "images/outputs/lwc/24-refresh-apex-lds.gif",
+          "alt": "accountRefresh updating Rating and refreshing @wire and LDS cache",
+          "label": "Live Demo Output:",
+          "caption": "Updating Account Rating via Imperative Apex, then refreshing @wire & LDS live.",
+          "maxWidth": 520
+        },
+        {
           "kind": "callout",
           "text": "Expected Output: Clicking 'Set Hot & Refresh' updates the record in Apex, refreshes this card's rating immediately, and updates the standard Lightning Record Page header without reloading the browser tab.\nThumb Rule: Pass the FULL wired result object to refreshApex()—passing result.data silently fails!"
         },
