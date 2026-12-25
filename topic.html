@@ -705,11 +705,40 @@
         body.light .qa-kw-summary { color:#1d4ed8; }
         body.light .qa-kw-chip { background:#e2e8f0; border-color:#cbd5e1; color:#475569; }
         body.light .qa-kw-chip.hit { background:#dcfce7; border-color:#16a34a; color:#166534; }
+        .qa-tts-bar {
+            display:flex; flex-wrap:wrap; align-items:center; gap:8px;
+            margin-top:8px; padding:8px 10px; border:1px solid var(--border); border-radius:9px;
+            background:rgba(15,23,42,.52); font-size:.78rem; color:var(--muted);
+        }
+        .qa-tts-bar[hidden] { display:none; }
+        .qa-tts-select {
+            flex:1 1 180px; min-width:0; max-width:100%; height:32px; padding:0 8px;
+            border:1px solid var(--border); border-radius:7px;
+            background:#0f1a2e; color:var(--text); font:inherit; font-size:.78rem;
+        }
+        .qa-tts-speeds { display:inline-flex; gap:4px; align-items:center; flex:0 0 auto; }
+        .qa-tts-speed-btn {
+            border:1px solid var(--border); border-radius:999px; padding:4px 9px; min-height:28px;
+            background:rgba(255,255,255,.04); color:var(--muted); font:inherit; font-size:.75rem;
+            font-weight:700; cursor:pointer;
+        }
+        .qa-tts-speed-btn.selected {
+            background:rgba(77,217,203,.18); border-color:var(--cyan); color:var(--cyan);
+        }
+        body.light .qa-tts-bar { background:#f8fafc; border-color:#cbd5e1; color:#475569; }
+        body.light .qa-tts-select { background:#ffffff; border-color:#cbd5e1; color:#0f172a; }
+        body.light .qa-tts-speed-btn { background:#ffffff; border-color:#cbd5e1; color:#475569; }
+        body.light .qa-tts-speed-btn.selected {
+            background:#ccfbf1; border-color:#0f766e; color:#0f766e;
+        }
         @media(max-width:640px) {
             .qa-actions { flex-direction:column; align-items:stretch; }
             .qa-card .qa-toggle-btn, .qa-voice-btn {
                 width:100%; justify-content:center; min-height:44px; font-size:.9rem; padding:10px 14px;
             }
+            .qa-tts-select { flex:1 1 100%; min-height:40px; font-size:.84rem; }
+            .qa-tts-speeds { width:100%; justify-content:space-between; }
+            .qa-tts-speed-btn { flex:1 1 0; min-height:38px; text-align:center; }
         }
 
     </style>
@@ -915,7 +944,7 @@
 
         async function renderTopicMenu() {
             try {
-                const response = await fetch('guide-config.json?v=20261225-v25');
+                const response = await fetch('guide-config.json?v=20261225-v26');
                 if (!response.ok) return;
                 const config = await response.json();
                 document.getElementById('headerMenu').replaceChildren();
@@ -1029,7 +1058,7 @@
         async function loadTopic() {
             const id = safeTopic(topic);
             if (!id) throw new Error('Unknown topic.');
-            const response = await fetch(`content/topics/${id}.json?v=20261225-v25`);
+            const response = await fetch(`content/topics/${id}.json?v=20261225-v26`);
             if (!response.ok) throw new Error(`Could not load ${id} content.`);
             return response.json();
         }
@@ -1118,8 +1147,96 @@
             let activeRec = null;
             let activeRecBtn = null;
             let activeRecTimer = null;
+            let ttsSessionId = 0;
+            let ttsPauseTimer = null;
+            let ttsVoicesCache = [];
+            const TTS_VOICE_KEY = 'studyGuideTtsVoice';
+            const TTS_RATE_KEY = 'studyGuideTtsRate';
+            const TTS_BASE_RATE = 0.96;
+
+            function scoreVoice(v) {
+                const name = v.name || '';
+                const lang = (v.lang || '').toLowerCase();
+                let score = 0;
+                if (/^en\b/.test(lang)) score += 10;
+                else return -1000;
+                if (lang === 'en-in') score += 25;
+                else if (lang === 'en-us') score += 22;
+                else if (lang === 'en-gb') score += 20;
+                if (/online \(natural\)/i.test(name)) score += 60;
+                else if (/\b(natural|neural)\b/i.test(name)) score += 50;
+                else if (/\bgoogle\b/i.test(name)) score += 35;
+                else if (/\b(enhanced|premium|siri)\b/i.test(name)) score += 30;
+                if (/\b(david|zira|mark)\b/i.test(name) && !/natural|online/i.test(name)) score -= 50;
+                return score;
+            }
+            function loadEnglishVoices() {
+                if (!('speechSynthesis' in window)) return [];
+                const raw = window.speechSynthesis.getVoices() || [];
+                const sorted = raw
+                    .filter(v => /^en\b/i.test(v.lang || ''))
+                    .sort((a, b) => scoreVoice(b) - scoreVoice(a));
+                ttsVoicesCache = sorted;
+                return sorted;
+            }
+            function getSelectedVoice() {
+                const voices = ttsVoicesCache.length ? ttsVoicesCache : loadEnglishVoices();
+                if (!voices.length) return null;
+                let saved = '';
+                try { saved = localStorage.getItem(TTS_VOICE_KEY) || ''; } catch (e) {}
+                if (saved) {
+                    const match = voices.find(v => v.name === saved);
+                    if (match) return match;
+                }
+                return voices[0];
+            }
+            function getSavedTtsSpeed() {
+                try {
+                    const val = Number(localStorage.getItem(TTS_RATE_KEY));
+                    if (val === 0.9 || val === 1 || val === 1.15) return val;
+                } catch (e) {}
+                return 1;
+            }
+            if ('speechSynthesis' in window) {
+                loadEnglishVoices();
+                try { window.speechSynthesis.addEventListener('voiceschanged', loadEnglishVoices); }
+                catch (e) { window.speechSynthesis.onvoiceschanged = loadEnglishVoices; }
+            }
+            function prepareSpeechSentences(raw) {
+                const cleaned = (raw || '')
+                    .replace(/```[\s\S]*?```/g, ' ')
+                    .replace(/`([^`]*)`/g, '$1')
+                    .replace(/\*\*|__|[*#]/g, '')
+                    .replace(/→|->/g, ' to ')
+                    .replace(/=>/g, ' returns ')
+                    .replace(/\bvs\.?(?=\s|$)/gi, 'versus')
+                    .replace(/\be\.g\.,?/gi, 'for example,')
+                    .replace(/\bi\.e\.,?/gi, 'that is,')
+                    .replace(/\betc\./gi, 'etcetera')
+                    .replace(/\bLWC\b/g, 'L W C')
+                    .replace(/\bSOQL\b/g, 'S O Q L')
+                    .replace(/\bSOSL\b/g, 'S O S L')
+                    .replace(/\bLMS\b/g, 'L M S')
+                    .replace(/\bLDS\b/g, 'L D S')
+                    .replace(/\bDML\b/g, 'D M L')
+                    .replace(/\bFLS\b/g, 'F L S')
+                    .replace(/\bOWD\b/g, 'O W D')
+                    .replace(/\bSLDS\b/g, 'S L D S')
+                    .replace(/\bgRPC\b/g, 'G R P C')
+                    .replace(/\bCDC\b/g, 'C D C')
+                    .replace(/[{}\[\];<>|=~^\\]/g, ' ')
+                    .replace(/\s+/g, ' ')
+                    .trim();
+                if (!cleaned) return [];
+                return cleaned
+                    .split(/(?<=[.!?])\s+/)
+                    .map(s => s.trim())
+                    .filter(Boolean);
+            }
 
             function stopVoicePractice() {
+                ttsSessionId++;
+                if (ttsPauseTimer) { clearTimeout(ttsPauseTimer); ttsPauseTimer = null; }
                 try { window.speechSynthesis?.cancel(); } catch (e) {}
                 if (activeSpeakBtn) {
                     activeSpeakBtn.classList.remove('active');
@@ -1369,34 +1486,122 @@
                         actions.className = 'qa-actions';
                         actions.appendChild(btn);
 
-                        // 🔊 Listen button (SpeechSynthesis)
+                        // 🔊 Listen button (Natural Web Speech API + compact Voice/Speed selector)
+                        let ttsBar = null;
                         if ('speechSynthesis' in window) {
                             const listenBtn = document.createElement('button');
                             listenBtn.type = 'button';
                             listenBtn.className = 'qa-voice-btn';
                             listenBtn.textContent = '🔊 Listen';
+
+                            ttsBar = document.createElement('div');
+                            ttsBar.className = 'qa-tts-bar';
+                            ttsBar.hidden = true;
+
+                            const voiceSelect = document.createElement('select');
+                            voiceSelect.className = 'qa-tts-select';
+                            voiceSelect.setAttribute('aria-label', 'Choose voice');
+
+                            function populateVoiceSelect() {
+                                const voices = loadEnglishVoices();
+                                const chosen = getSelectedVoice();
+                                voiceSelect.replaceChildren();
+                                if (!voices.length) {
+                                    const opt = document.createElement('option');
+                                    opt.value = '';
+                                    opt.textContent = 'Default browser voice';
+                                    voiceSelect.appendChild(opt);
+                                    return;
+                                }
+                                voices.forEach(v => {
+                                    const opt = document.createElement('option');
+                                    opt.value = v.name;
+                                    const tag = /online \(natural\)|natural|neural/i.test(v.name) ? '★ ' : (/google/i.test(v.name) ? '● ' : '');
+                                    opt.textContent = `${tag}${v.name} (${v.lang})`;
+                                    if (chosen && v.name === chosen.name) opt.selected = true;
+                                    voiceSelect.appendChild(opt);
+                                });
+                            }
+
+                            const speedsWrap = document.createElement('div');
+                            speedsWrap.className = 'qa-tts-speeds';
+                            const speedOpts = [0.9, 1, 1.15];
+                            const speedBtns = [];
+                            function syncSpeedPills() {
+                                const cur = getSavedTtsSpeed();
+                                speedBtns.forEach(({ btn: sb, val }) => sb.classList.toggle('selected', val === cur));
+                            }
+                            speedOpts.forEach(val => {
+                                const sb = document.createElement('button');
+                                sb.type = 'button';
+                                sb.className = 'qa-tts-speed-btn';
+                                sb.textContent = `${val}×`;
+                                sb.addEventListener('click', () => {
+                                    try { localStorage.setItem(TTS_RATE_KEY, String(val)); } catch (e) {}
+                                    syncSpeedPills();
+                                    if (activeSpeakBtn === listenBtn) startSpeaking();
+                                });
+                                speedBtns.push({ btn: sb, val });
+                                speedsWrap.appendChild(sb);
+                            });
+                            voiceSelect.addEventListener('change', () => {
+                                try { localStorage.setItem(TTS_VOICE_KEY, voiceSelect.value); } catch (e) {}
+                                if (activeSpeakBtn === listenBtn) startSpeaking();
+                            });
+
+                            ttsBar.append(voiceSelect, speedsWrap);
+
+                            function startSpeaking() {
+                                stopVoicePractice();
+                                populateVoiceSelect();
+                                syncSpeedPills();
+                                ttsBar.hidden = false;
+                                const sentences = prepareSpeechSentences(buildProseText());
+                                if (!sentences.length) return;
+                                const mySession = ttsSessionId;
+                                const voice = getSelectedVoice();
+                                const rate = Math.round(TTS_BASE_RATE * getSavedTtsSpeed() * 100) / 100;
+                                let idx = 0;
+
+                                activeSpeakBtn = listenBtn;
+                                listenBtn.classList.add('active');
+                                listenBtn.textContent = '⏹ Stop';
+
+                                function speakNext() {
+                                    if (mySession !== ttsSessionId) return;
+                                    if (idx >= sentences.length) {
+                                        if (activeSpeakBtn === listenBtn) {
+                                            listenBtn.classList.remove('active');
+                                            listenBtn.textContent = '🔊 Listen';
+                                            activeSpeakBtn = null;
+                                        }
+                                        return;
+                                    }
+                                    const utter = new SpeechSynthesisUtterance(sentences[idx++]);
+                                    if (voice) {
+                                        utter.voice = voice;
+                                        utter.lang = voice.lang;
+                                    }
+                                    utter.rate = rate;
+                                    utter.pitch = 1.0;
+                                    utter.onend = () => {
+                                        if (mySession !== ttsSessionId) return;
+                                        ttsPauseTimer = setTimeout(speakNext, 180);
+                                    };
+                                    utter.onerror = () => {
+                                        if (mySession === ttsSessionId) stopVoicePractice();
+                                    };
+                                    window.speechSynthesis.speak(utter);
+                                }
+                                speakNext();
+                            }
+
                             listenBtn.addEventListener('click', () => {
                                 if (activeSpeakBtn === listenBtn) {
                                     stopVoicePractice();
                                     return;
                                 }
-                                stopVoicePractice();
-                                const speechText = buildProseText();
-                                if (!speechText) return;
-                                const utter = new SpeechSynthesisUtterance(speechText);
-                                utter.rate = 0.98;
-                                activeSpeakBtn = listenBtn;
-                                listenBtn.classList.add('active');
-                                listenBtn.textContent = '⏹ Stop';
-                                utter.onend = () => {
-                                    if (activeSpeakBtn === listenBtn) {
-                                        listenBtn.classList.remove('active');
-                                        listenBtn.textContent = '🔊 Listen';
-                                        activeSpeakBtn = null;
-                                    }
-                                };
-                                utter.onerror = utter.onend;
-                                window.speechSynthesis.speak(utter);
+                                startSpeaking();
                             });
                             actions.appendChild(listenBtn);
                         }
@@ -1514,6 +1719,7 @@
                         }
 
                         card.appendChild(actions);
+                        if (ttsBar) card.appendChild(ttsBar);
                         if (voicePanel) card.appendChild(voicePanel);
                         card.appendChild(wrap);
                     });
@@ -1682,7 +1888,7 @@
             async function ensureIndex() {
                 if (indexData) return indexData;
                 try {
-                    const res = await fetch('search-index.json?v=20261225-v25');
+                    const res = await fetch('search-index.json?v=20261225-v26');
                     if (res.ok) indexData = await res.json();
                 } catch (e) {}
                 return indexData;
