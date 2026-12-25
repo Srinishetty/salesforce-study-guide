@@ -829,6 +829,14 @@
           "code": "@IsTest\nprivate class AccountTriggerHandlerTest {\n    @TestSetup\n    static void makeData() {\n        // Runs once and rolls back after each @IsTest method\n        List<Account> accs = new List<Account>();\n        for (Integer i = 0; i < 200; i++) {\n            accs.add(new Account(Name = 'Bulk Acc ' + i));\n        }\n        insert accs;\n    }\n\n    @IsTest\n    static void testDefaultRatingOnInsert() {\n        Test.startTest(); // Resets governor limits & forces async jobs to finish at stopTest()\n        Account a = new Account(Name = 'Fresh Co');\n        insert a;\n        Test.stopTest();\n\n        Account saved = [SELECT Rating FROM Account WHERE Id = :a.Id];\n        Assert.areEqual('Warm', saved.Rating, 'Blank rating should default to Warm');\n    }\n}"
         },
         {
+          "kind": "image",
+          "src": "images/outputs/apex/11-apex-test-pass.png",
+          "alt": "AccountTriggerHandlerTest passing 100% with modern Assert.areEqual and @TestSetup",
+          "label": "Output:",
+          "caption": "Live Trailhead Playground test run confirming 200 bulk accounts default to Warm.",
+          "maxWidth": 720
+        },
+        {
           "kind": "callout",
           "text": "Modern Standard: Prefer Assert.areEqual(expected, actual, msg), Assert.isTrue(...), and Assert.isNotNull(...) over legacy System.assertEquals(). Never use SeeAllData=true."
         },
