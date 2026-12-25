@@ -102,7 +102,7 @@
         },
         {
           "kind": "code",
-          "code": "// Enable Light DOM:\nexport default class MyComp extends LightningElement {\n    static renderMode = 'light';\n}"
+          "code": "// Enable Light DOM:\nexport default class MyComp extends LightningElement {\n    // Step 1: Opt this component into Light DOM (styles/queries cross boundary)\n    static renderMode = 'light';\n}"
         },
         {
           "kind": "callout",
@@ -151,7 +151,7 @@
         },
         {
           "kind": "code",
-          "code": "import { getRecord, getFieldValue } from 'lightning/uiRecordApi';\nimport NAME from '@salesforce/schema/Account.Name';\n\n@wire(getRecord, { recordId: '$recordId', fields: [NAME] })\naccount;"
+          "code": "import { getRecord, getFieldValue } from 'lightning/uiRecordApi';\nimport NAME from '@salesforce/schema/Account.Name';\n\n// Step 1: Automatically fetch and cache read-only data whenever '$params' change\n@wire(getRecord, { recordId: '$recordId', fields: [NAME] })\naccount;"
         },
         {
           "kind": "list",
@@ -203,7 +203,7 @@
         },
         {
           "kind": "code",
-          "code": "async handleSave() {\n    try {\n        const result = await saveRecord({ record: this.data });\n        // success\n    } catch (error) {\n        // handle error\n    }\n}"
+          "code": "// Step 1: Mark method async so server calls can run cleanly with await\nasync handleSave() {\n    try {\n        // Step 2: Wait for the Promise to resolve before continuing to the next step\n        const result = await saveRecord({ record: this.data });\n        // success\n    // Step 3: Handle failures gracefully and surface a clear, user-friendly error\n    } catch (error) {\n        // handle error\n    }\n}"
         },
         {
           "kind": "list",
@@ -358,7 +358,7 @@
         },
         {
           "kind": "code",
-          "code": "@IsTest\nprivate class AccountServiceTest {\n    @TestSetup\n    static void setup() {\n        // Create test data ONCE, shared across test methods\n        Account a = new Account(Name='Test');\n        insert a;\n    }\n\n    @IsTest\n    static void testPositiveCase() {\n        Test.startTest();\n        // Call your method\n        Test.stopTest(); // Forces async to complete\n        // Assert results\n        Assert.areEqual(expected, actual, 'message');\n    }\n}"
+          "code": "// Step 1: Mark this method/class as a unit test (excluded from org code limits)\n@IsTest\nprivate class AccountServiceTest {\n    // Step 2: Create shared test data once per class and roll it back after each test\n    @TestSetup\n    static void setup() {\n        // Create test data ONCE, shared across test methods\n        Account a = new Account(Name='Test');\n        insert a;\n    }\n\n    @IsTest\n    static void testPositiveCase() {\n        // Step 3: Reset governor limits and flush async jobs cleanly at Test.stopTest()\n        Test.startTest();\n        // Call your method\n        Test.stopTest(); // Forces async to complete\n        // Assert results\n        // Step 4: Verify expected behavior explicitly with modern Apex Assert\n        Assert.areEqual(expected, actual, 'message');\n    }\n}"
         },
         {
           "kind": "paragraph",
@@ -394,7 +394,7 @@
         },
         {
           "kind": "code",
-          "code": "// SOQL in User Mode - respects FLS + CRUD + sharing\nList<Account> accts = [SELECT Name, Revenue__c\n    FROM Account WITH USER_MODE];\n\n// DML in User Mode\nDatabase.insert(records, AccessLevel.USER_MODE);"
+          "code": "// SOQL in User Mode - respects FLS + CRUD + sharing\n// Step 1: Keep records in a bulk-safe List instead of running DML/SOQL per item\nList<Account> accts = [SELECT Name, Revenue__c\n    FROM Account WITH USER_MODE];\n\n// DML in User Mode\n// Step 2: Run DML with explicit SaveResult handling and security mode\nDatabase.insert(records, AccessLevel.USER_MODE);"
         },
         {
           "kind": "paragraph",
@@ -705,7 +705,7 @@
         },
         {
           "kind": "code",
-          "code": "public class ExternalService {\n    public static String getData(String endpoint) {\n        HttpRequest req = new HttpRequest();\n        req.setEndpoint('callout:MyNamedCred' + endpoint);\n        req.setMethod('GET');\n        req.setTimeout(120000); // Max 120 seconds\n\n        Http http = new Http();\n        HttpResponse res = http.send(req);\n\n        if (res.getStatusCode() == 200) {\n            return res.getBody();\n        }\n        throw new CalloutException('Error: ' + res.getStatus());\n    }\n}"
+          "code": "public class ExternalService {\n    public static String getData(String endpoint) {\n        // Step 1: Configure the HTTP endpoint (prefer Named Credentials), method, and timeout\n        HttpRequest req = new HttpRequest();\n        req.setEndpoint('callout:MyNamedCred' + endpoint);\n        req.setMethod('GET');\n        req.setTimeout(120000); // Max 120 seconds\n\n        Http http = new Http();\n        HttpResponse res = http.send(req);\n\n        if (res.getStatusCode() == 200) {\n            return res.getBody();\n        }\n        throw new CalloutException('Error: ' + res.getStatus());\n    }\n}"
         },
         {
           "kind": "paragraph",
@@ -727,7 +727,7 @@
         },
         {
           "kind": "code",
-          "code": "@IsTest\nprivate class ExternalServiceTest {\n    private class MockHttp implements HttpCalloutMock {\n        public HttpResponse respond(HttpRequest req) {\n            HttpResponse res = new HttpResponse();\n            res.setBody('{\"status\":\"ok\"}');\n            res.setStatusCode(200);\n            return res;\n        }\n    }\n\n    @IsTest\n    static void testCallout() {\n        Test.setMock(HttpCalloutMock.class, new MockHttp());\n        String result = ExternalService.getData('/api/test');\n        Assert.isTrue(result.contains('ok'));\n    }\n}"
+          "code": "// Step 1: Mark this method/class as a unit test (excluded from org code limits)\n@IsTest\nprivate class ExternalServiceTest {\n    private class MockHttp implements HttpCalloutMock {\n        public HttpResponse respond(HttpRequest req) {\n            HttpResponse res = new HttpResponse();\n            res.setBody('{\"status\":\"ok\"}');\n            res.setStatusCode(200);\n            return res;\n        }\n    }\n\n    @IsTest\n    static void testCallout() {\n        // Step 2: Register a mock HTTP response so callouts run safely inside tests\n        Test.setMock(HttpCalloutMock.class, new MockHttp());\n        String result = ExternalService.getData('/api/test');\n        // Step 3: Verify expected behavior explicitly with modern Apex Assert\n        Assert.isTrue(result.contains('ok'));\n    }\n}"
         },
         {
           "kind": "callout",
