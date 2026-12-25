@@ -1,0 +1,23 @@
+<template>
+    <lightning-card title="LDS Base Components (Zero Apex)" icon-name="standard:record">
+        <div class="slds-p-around_medium">
+            <p class="slds-text-title_caps slds-m-bottom_xx-small">1. lightning-record-view-form</p>
+            <lightning-record-view-form object-api-name="Account" record-id={recordId}>
+                <div class="slds-grid slds-gutters slds-box slds-box_x-small slds-m-bottom_small">
+                    <div class="slds-col"><lightning-output-field field-name="Name"></lightning-output-field></div>
+                    <div class="slds-col"><lightning-output-field field-name="Industry"></lightning-output-field></div>
+                </div>
+            </lightning-record-view-form>
+
+            <p class="slds-text-title_caps slds-m-bottom_xx-small">2. lightning-record-edit-form</p>
+            <lightning-record-edit-form
+                object-api-name="Account"
+                record-id={recordId}
+                onsuccess={handleSuccess}>
+                <lightning-messages></lightning-messages>
+                <lightning-input-field field-name="Phone"></lightning-input-field>
+                <lightning-button type="submit" label="Save Account" variant="brand" class="slds-m-top_x-small"></lightning-button>
+            </lightning-record-edit-form>
+        </div>
+    </lightning-card>
+</template>

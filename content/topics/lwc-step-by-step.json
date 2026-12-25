@@ -1294,6 +1294,14 @@
           "code": "<!-- accountQuickEdit.html (All 3 LDS Base Components) -->\n<template>\n    <!-- 1. Fastest: lightning-record-form (auto layout + buttons) -->\n    <lightning-record-form\n        object-api-name=\"Account\"\n        record-id={recordId}\n        layout-type=\"Compact\"\n        mode=\"view\">\n    </lightning-record-form>\n\n    <!-- 2. Custom Read-Only Layout: lightning-record-view-form -->\n    <lightning-record-view-form object-api-name=\"Account\" record-id={recordId}>\n        <div class=\"slds-grid slds-gutters slds-p-around_small\">\n            <div class=\"slds-col\"><lightning-output-field field-name=\"Name\"></lightning-output-field></div>\n            <div class=\"slds-col\"><lightning-output-field field-name=\"Industry\"></lightning-output-field></div>\n        </div>\n    </lightning-record-view-form>\n\n    <!-- 3. Custom Edit Form with JS Hooks: lightning-record-edit-form -->\n    <lightning-record-edit-form\n        object-api-name=\"Account\"\n        record-id={recordId}\n        onsubmit={handleSubmit}\n        onsuccess={handleSuccess}>\n        <lightning-messages></lightning-messages>\n        <lightning-input-field field-name=\"Name\"></lightning-input-field>\n        <lightning-input-field field-name=\"Phone\"></lightning-input-field>\n        <lightning-button type=\"submit\" label=\"Save Account\" variant=\"brand\"></lightning-button>\n    </lightning-record-edit-form>\n</template>\n\n// accountQuickEdit.js\nimport { LightningElement, api } from 'lwc';\nimport { ShowToastEvent } from 'lightning/platformShowToastEvent';\n\nexport default class AccountQuickEdit extends LightningElement {\n    @api recordId; // Auto-populated on Record Pages\n\n    handleSubmit(event) {\n        event.preventDefault(); // Pause submit to modify a field\n        const fields = event.detail.fields;\n        if (!fields.Phone) {\n            fields.Phone = '000-000-0000';\n        }\n        this.template.querySelector('lightning-record-edit-form').submit(fields);\n    }\n\n    handleSuccess(event) {\n        this.dispatchEvent(new ShowToastEvent({\n            title: 'Saved', message: 'Updated Account Id: ' + event.detail.id, variant: 'success'\n        }));\n    }\n}"
         },
         {
+          "kind": "image",
+          "src": "images/outputs/lwc/13-lds-quick-edit.gif",
+          "alt": "LDS lightning-record-view-form and lightning-record-edit-form on Account",
+          "label": "Live Demo Output:",
+          "caption": "Zero-Apex LDS view and edit forms rendering a live Account record.",
+          "maxWidth": 540
+        },
+        {
           "kind": "paragraph",
           "text": "How It Works: On a Record Page, Salesforce injects @api recordId. In lightning-record-edit-form, clicking Save fires onsubmit (letting you inspect or default fields before saving) and then onsuccess with event.detail.id—automatically refreshing any other LDS components on the same page."
         },
