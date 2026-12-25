@@ -888,6 +888,14 @@
           "code": "// Service class: business logic lives HERE\npublic with sharing class OpportunityService {\n\n    public static void closeWonOpportunities(Set<Id> oppIds) {\n        // 1. Validate\n        if (oppIds == null || oppIds.isEmpty()) return;\n\n        // 2. Query (use Selector)\n        List<Opportunity> opps = OpportunitySelector.getByIds(oppIds);\n\n        // 3. Business logic\n        List<Opportunity> toUpdate = new List<Opportunity>();\n        for (Opportunity opp : opps) {\n            if (opp.Amount > 0 && opp.HasProducts__c) {\n                opp.StageName = 'Closed Won';\n                opp.CloseDate = Date.today();\n                toUpdate.add(opp);\n            }\n        }\n\n        // 4. DML (use Unit of Work pattern for complex)\n        if (!toUpdate.isEmpty()) {\n            update toUpdate;\n        }\n    }\n}\n\n// Called from: Trigger, LWC Controller, Batch, Flow"
         },
         {
+          "kind": "image",
+          "src": "images/outputs/apex/12-design-patterns-output.png",
+          "alt": "OpportunitySelector returning open Opportunities for an Account",
+          "label": "Output:",
+          "caption": "Centralized Selector pattern returning open Opportunities with WITH USER_MODE.",
+          "maxWidth": 680
+        },
+        {
           "kind": "heading",
           "level": 3,
           "text": "Selector Pattern"
