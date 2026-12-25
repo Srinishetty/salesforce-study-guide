@@ -16,6 +16,11 @@
           "text": "Why before How: Standard Sales Cloud tracks deals and Service Cloud tracks Cases over phone or email. Neither was originally built to send a certified technician with the right spare parts to repair a $500,000 MRI scanner or industrial turbine on-site. ServiceMax Core (now part of PTC) is a managed package built natively on the Salesforce Platform that fills that exact gap—Asset-Centric Field Service Management from contract entitlement all the way through parts debrief, timesheets, and ERP invoicing."
         },
         {
+          "kind": "diagram",
+          "caption": "End-to-End ServiceMax Work Order Lifecycle: Case → Dispatch → Debrief → Timesheet → ERP Invoice",
+          "svg": "<svg viewBox=\"0 0 760 215\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"Inter,Segoe UI,system-ui,sans-serif\">\n  <defs>\n    <marker id=\"smx-wo\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M0 1 L10 5 L0 9 z\" fill=\"#4dd9cb\"/>\n    </marker>\n    <marker id=\"smx-wo-r\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M0 1 L10 5 L0 9 z\" fill=\"#fb7185\"/>\n    </marker>\n    <marker id=\"smx-wo-a\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n      <path d=\"M0 1 L10 5 L0 9 z\" fill=\"#fbbf24\"/>\n    </marker>\n  </defs>\n  <rect x=\"12\" y=\"26\" width=\"130\" height=\"52\" rx=\"10\" fill=\"#1e293b\" stroke=\"#68b7ff\" stroke-width=\"1.6\"/>\n  <rect x=\"22\" y=\"17\" width=\"56\" height=\"18\" rx=\"9\" fill=\"#68b7ff\"/>\n  <text x=\"50.0\" y=\"29\" fill=\"#0f172a\" font-size=\"9.5\" font-weight=\"800\" text-anchor=\"middle\">CRM</text>\n  <text x=\"77.0\" y=\"48.0\" fill=\"#f8fafc\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\">1. Case Opened</text>\n  <text x=\"77.0\" y=\"64.0\" fill=\"#cbd5e1\" font-size=\"10.2\" text-anchor=\"middle\">Support + Asset/IP</text>\n  <line x1=\"142\" y1=\"52\" x2=\"166\" y2=\"52\" stroke=\"#4dd9cb\" stroke-width=\"2\" marker-end=\"url(#smx-wo)\"/>\n  <rect x=\"170\" y=\"26\" width=\"138\" height=\"52\" rx=\"10\" fill=\"#1e293b\" stroke=\"#a78bfa\" stroke-width=\"1.6\"/>\n  <rect x=\"180\" y=\"17\" width=\"56\" height=\"18\" rx=\"9\" fill=\"#a78bfa\"/>\n  <text x=\"208.0\" y=\"29\" fill=\"#0f172a\" font-size=\"9.5\" font-weight=\"800\" text-anchor=\"middle\">SFM</text>\n  <text x=\"239.0\" y=\"48.0\" fill=\"#f8fafc\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\">2. Work Order</text>\n  <text x=\"239.0\" y=\"64.0\" fill=\"#cbd5e1\" font-size=\"10.2\" text-anchor=\"middle\">Contract Entitled</text>\n  <line x1=\"308\" y1=\"52\" x2=\"332\" y2=\"52\" stroke=\"#4dd9cb\" stroke-width=\"2\" marker-end=\"url(#smx-wo)\"/>\n  <rect x=\"336\" y=\"26\" width=\"152\" height=\"52\" rx=\"10\" fill=\"#1e293b\" stroke=\"#fbbf24\" stroke-width=\"1.6\"/>\n  <rect x=\"346\" y=\"17\" width=\"70\" height=\"18\" rx=\"9\" fill=\"#fbbf24\"/>\n  <text x=\"381.2\" y=\"29\" fill=\"#0f172a\" font-size=\"9.5\" font-weight=\"800\" text-anchor=\"middle\">SCHEDULE</text>\n  <text x=\"412.0\" y=\"48.0\" fill=\"#f8fafc\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\">3. Dispatch</text>\n  <text x=\"412.0\" y=\"64.0\" fill=\"#cbd5e1\" font-size=\"10.2\" text-anchor=\"middle\">Console / Svc Board</text>\n  <line x1=\"488\" y1=\"52\" x2=\"512\" y2=\"52\" stroke=\"#4dd9cb\" stroke-width=\"2\" marker-end=\"url(#smx-wo)\"/>\n  <rect x=\"516\" y=\"26\" width=\"224\" height=\"52\" rx=\"10\" fill=\"#1e293b\" stroke=\"#4dd9cb\" stroke-width=\"1.6\"/>\n  <rect x=\"526\" y=\"17\" width=\"57\" height=\"18\" rx=\"9\" fill=\"#4dd9cb\"/>\n  <text x=\"554.4\" y=\"29\" fill=\"#0f172a\" font-size=\"9.5\" font-weight=\"800\" text-anchor=\"middle\">MOBILE</text>\n  <text x=\"628.0\" y=\"48.0\" fill=\"#f8fafc\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\">4. Tech Go App (Offline)</text>\n  <text x=\"628.0\" y=\"64.0\" fill=\"#cbd5e1\" font-size=\"10.2\" text-anchor=\"middle\">Accept • Travel • Work</text>\n  <path d=\"M628,78 L628,108 L156,108 L156,132\" fill=\"none\" stroke=\"#4dd9cb\" stroke-width=\"2\" marker-end=\"url(#smx-wo)\"/>\n  <rect x=\"62\" y=\"136\" width=\"188\" height=\"54\" rx=\"10\" fill=\"#1e293b\" stroke=\"#a78bfa\" stroke-width=\"1.6\"/>\n  <rect x=\"72\" y=\"127\" width=\"64\" height=\"18\" rx=\"9\" fill=\"#a78bfa\"/>\n  <text x=\"103.8\" y=\"139\" fill=\"#0f172a\" font-size=\"9.5\" font-weight=\"800\" text-anchor=\"middle\">DEBRIEF</text>\n  <text x=\"156.0\" y=\"159.0\" fill=\"#f8fafc\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\">5. SFM Debrief + DVRs</text>\n  <text x=\"156.0\" y=\"175.0\" fill=\"#cbd5e1\" font-size=\"10.2\" text-anchor=\"middle\">Parts • Labor • Travel</text>\n  <line x1=\"250\" y1=\"163\" x2=\"278\" y2=\"163\" stroke=\"#4dd9cb\" stroke-width=\"2\" marker-end=\"url(#smx-wo)\"/>\n  <rect x=\"282\" y=\"136\" width=\"164\" height=\"54\" rx=\"10\" fill=\"#1e293b\" stroke=\"#34d399\" stroke-width=\"1.6\"/>\n  <rect x=\"292\" y=\"127\" width=\"56\" height=\"18\" rx=\"9\" fill=\"#34d399\"/>\n  <text x=\"320.0\" y=\"139\" fill=\"#0f172a\" font-size=\"9.5\" font-weight=\"800\" text-anchor=\"middle\">CLOSE</text>\n  <text x=\"364.0\" y=\"159.0\" fill=\"#f8fafc\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\">6. OPDOC &amp; Time</text>\n  <text x=\"364.0\" y=\"175.0\" fill=\"#cbd5e1\" font-size=\"10.2\" text-anchor=\"middle\">PDF Sign • Timesheet</text>\n  <line x1=\"446\" y1=\"163\" x2=\"474\" y2=\"163\" stroke=\"#4dd9cb\" stroke-width=\"2\" marker-end=\"url(#smx-wo)\"/>\n  <rect x=\"478\" y=\"136\" width=\"132\" height=\"54\" rx=\"10\" fill=\"#1e293b\" stroke=\"#fbbf24\" stroke-width=\"1.6\"/>\n  <rect x=\"488\" y=\"127\" width=\"56\" height=\"18\" rx=\"9\" fill=\"#fbbf24\"/>\n  <text x=\"516.0\" y=\"139\" fill=\"#0f172a\" font-size=\"9.5\" font-weight=\"800\" text-anchor=\"middle\">ASYNC</text>\n  <text x=\"544.0\" y=\"159.0\" fill=\"#f8fafc\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\">7. Platform Event</text>\n  <text x=\"544.0\" y=\"175.0\" fill=\"#cbd5e1\" font-size=\"10.2\" text-anchor=\"middle\">After Commit</text>\n  <line x1=\"610\" y1=\"163\" x2=\"636\" y2=\"163\" stroke=\"#4dd9cb\" stroke-width=\"2\" marker-end=\"url(#smx-wo)\"/>\n  <rect x=\"640\" y=\"136\" width=\"108\" height=\"54\" rx=\"10\" fill=\"#1e293b\" stroke=\"#68b7ff\" stroke-width=\"1.6\"/>\n  <rect x=\"650\" y=\"127\" width=\"64\" height=\"18\" rx=\"9\" fill=\"#68b7ff\"/>\n  <text x=\"681.8\" y=\"139\" fill=\"#0f172a\" font-size=\"9.5\" font-weight=\"800\" text-anchor=\"middle\">INVOICE</text>\n  <text x=\"694.0\" y=\"159.0\" fill=\"#f8fafc\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\">8. ERP</text>\n  <text x=\"694.0\" y=\"175.0\" fill=\"#cbd5e1\" font-size=\"10.2\" text-anchor=\"middle\">MuleSoft Bill</text>\n</svg>"
+        },
+        {
           "kind": "callout",
           "text": "Real-World Scenario: A medical diagnostics company installs 2,000 MRI machines at hospitals. When a hospital calls about a cooling fault, Support opens a Case → converts it to a Work Order → Dispatcher assigns a nearby certified engineer in Dispatch Console → Engineer records labor, travel, and replaced parts via an SFM Debrief → Work Order syncs to SAP/Oracle ERP via MuleSoft for billing."
         },
@@ -255,6 +260,10 @@
           "text": "Gotcha — DVRs Are NOT Server-Side Security: DVRs only fire inside SFM screens where they are attached! If a record is created/updated via Data Loader, Flow, Apex, or REST API, SFMs and DVRs are completely bypassed. Enforce hard business invariants in BOTH DVRs (for instant mobile UX) AND Salesforce Validation Rules / Flow / Apex (for server-side integrity)."
         },
         {
+          "kind": "callout",
+          "text": "ServiceMax Setup Click-Path: App Launcher → ServiceMax Setup → Service Flow Manager → SFM Transaction Designer → New/Edit Transaction (configure Header, Child Sections, Value/Field Mappings, Lookup Filters & Data Validation Rules) → Save & Assign to Profile."
+        },
+        {
           "kind": "heading",
           "level": 2,
           "text": "Questions"
@@ -341,6 +350,10 @@
           "text": "Architecture Thumb Rule: In modern ServiceMax-on-Lightning orgs, prefer Salesforce Flow / LWC Quick Actions for complex multi-screen server logic that doesn't need offline Go support, and use SFM Transactions + SFM Wizards when technicians work offline or need Header+Child debrief screens."
         },
         {
+          "kind": "callout",
+          "text": "ServiceMax Setup Click-Path: App Launcher → ServiceMax Setup → Service Flow Manager → SFM Wizards (select Object → add Steps/Custom Actions → set Entry Criteria & Profile Access) → Save. For inventory/post-save chains: ServiceMax Setup → Inventory Processes / Service Flow Designer."
+        },
+        {
           "kind": "heading",
           "level": 2,
           "text": "Questions"
@@ -425,6 +438,10 @@
             "Respect Dispatch Status vs Order Status: Keep them consistent so the mobile app immediately downloads newly assigned jobs and removes reassigned ones.",
             "Watch Governor Limits on Bulk Scheduling: If you assign 200 Work Orders at once via Apex/Data Loader, ServiceMax managed-package triggers + your custom triggers + Flows all share the same transaction limits—test with 200 records in a sandbox!"
           ]
+        },
+        {
+          "kind": "callout",
+          "text": "ServiceMax Setup Click-Path: App Launcher → ServiceMax Setup → Dispatch Management → Dispatch Processes / Dispatch Console Configuration (Territories, Skills, Status Colors, Gantt Views). For Service Board: Setup → Service Board / Max Designer / Sync Configuration."
         },
         {
           "kind": "heading",
@@ -524,6 +541,10 @@
           "text": "Gotcha — Preventing Duplicate PM Work Orders: If someone accidentally clones a Service Contract or leaves two active PM Plans covering the same Installed Product with overlapping date ranges, the nightly PM Batch will generate duplicate Work Orders for the same hospital visit! Always validate active PM Coverage uniqueness and check the PM Engine's 'lead time' setting (days before due date) before deploying."
         },
         {
+          "kind": "callout",
+          "text": "ServiceMax Setup Click-Path: Preventive Maintenance: ServiceMax Setup → Preventive Maintenance → PM Plan Templates / PM Plans → Add PM Coverage → Generate Schedules → Configure PM Engine Batch Job. | Timesheets: ServiceMax Setup → Timesheet Management → Timesheet Configurations & Period Rules."
+        },
+        {
           "kind": "heading",
           "level": 2,
           "text": "Questions"
@@ -609,6 +630,10 @@
         {
           "kind": "callout",
           "text": "Thumb Rule for Deployments: Metadata first (Git/SFDX), ServiceMax Data Config second (Migration Tool with backup), Reference Data third (PM Templates / Territories), Smoke Test fourth (Desktop + ServiceMax Go Mobile)."
+        },
+        {
+          "kind": "callout",
+          "text": "ServiceMax Setup Click-Path: Deploy SFDX metadata first → App Launcher → ServiceMax Setup → Migration Tool → Export selected SFMs / Wizards / Mappings / Expressions → Log into target sandbox → Migration Tool → Validate Dependencies → Import (take backup first!) → Test Desktop + ServiceMax Go Mobile."
         },
         {
           "kind": "heading",
