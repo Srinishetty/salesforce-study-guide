@@ -150,6 +150,14 @@
           "code": "public class RateResponse {\n    public String base;\n    public Map<String, Decimal> rates;\n}\n\nString jsonBody = '{\"base\":\"USD\",\"rates\":{\"INR\":84.25,\"EUR\":0.92}}';\nRateResponse parsed = (RateResponse) JSON.deserialize(jsonBody, RateResponse.class);\nSystem.debug('1 USD in INR = ' + parsed.rates.get('INR'));\n\n// Sending JSON outbound:\nString payload = JSON.serialize(new Map<String, Object>{\n    'orderId' => 'ORD-1001',\n    'amount'  => 499.00\n});"
         },
         {
+          "kind": "image",
+          "src": "images/outputs/integration/02-http-json-output.png",
+          "alt": "JSON deserialize and serialize debug output from Trailhead Playground",
+          "label": "Output:",
+          "caption": "Live JSON parsing and outbound payload serialization in Apex.",
+          "maxWidth": 680
+        },
+        {
           "kind": "callout",
           "text": "Expected Output: DEBUG|1 USD in INR = 84.25\nThumb Rule: If external JSON has a reserved Apex keyword (like 'currency' or 'number'), either rename it via .replace('\"currency\":', '\"currencyCode\":') before deserialize(), or use JSON.deserializeUntyped()."
         },
