@@ -2233,6 +2233,14 @@
           "code": "<!-- dynamicHost.html -->\n<template>\n    <lightning-card title=\"Dynamic Widget Loader\">\n        <div class=\"slds-p-around_medium\">\n            <template lwc:if={errorMessage}>\n                <p class=\"slds-text-color_error\">Fallback UI: {errorMessage}</p>\n            </template>\n            <template lwc:else>\n                <lwc:component lwc:is={widgetConstructor}></lwc:component>\n            </template>\n        </div>\n    </lightning-card>\n</template>\n\n// dynamicHost.js\nimport { LightningElement } from 'lwc';\nexport default class DynamicHost extends LightningElement {\n    widgetConstructor;\n    errorMessage;\n\n    async connectedCallback() {\n        // Lazy-imports ONLY the component needed right now\n        const { default: ctor } = await import('c/accountSummaryCard');\n        this.widgetConstructor = ctor;\n    }\n\n    // Error Boundary: catches unhandled JS errors thrown by ANY descendant child!\n    errorCallback(error, stack) {\n        this.errorMessage = error?.message || 'Something went wrong in child widget.';\n        console.error('Child stack:', stack);\n    }\n}"
         },
         {
+          "kind": "image",
+          "src": "images/outputs/lwc/28-dynamic-component-error.gif",
+          "alt": "dynamicHost lazy-loading widget and catching child error in errorCallback",
+          "label": "Live Demo Output:",
+          "caption": "Lazy-loading c/accountSummaryCard via lwc:component and catching errors in errorCallback.",
+          "maxWidth": 520
+        },
+        {
           "kind": "callout",
           "text": "Important Point: errorCallback(error, stack) ONLY catches errors from CHILD components inside this component's template—it does NOT catch errors thrown inside the parent component itself!"
         },
