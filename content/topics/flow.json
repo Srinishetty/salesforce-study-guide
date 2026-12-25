@@ -728,7 +728,7 @@
         },
         {
           "kind": "paragraph",
-          "text": "Use when: Complex business processes spanning multiple users/days (e.g., employee onboarding, loan approval, contract review)."
+          "text": "Use when: Complex business processes spanning multiple users/days (e.g., employee onboarding, loan approval, contract review). See the full 'Flow Orchestrator — End-to-End Guide' section next for Stages, Steps, Decision elements, evaluation conditions, and Orchestrator vs Record-Triggered Flow."
         },
         {
           "kind": "heading",
@@ -763,6 +763,155 @@
               "2,000 (per flow type)"
             ]
           ]
+        }
+      ]
+    },
+    {
+      "id": "flow-orchestrator",
+      "title": "Flow Orchestrator — End-to-End Guide",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "Flow Orchestrator — End-to-End Multi-User Automation"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Why before How: A single Record-Triggered Flow executes synchronously in one transaction (milliseconds) for one user—it CANNOT pause, assign a screen task to Finance, wait 2 days for Legal approval, run an automated background step, and then assign a final task to Deal Desk in parallel. Flow Orchestrator solves multi-user, multi-step, multi-day business processes declaratively by stitching multiple Screen Flows (Interactive steps) and Autolaunched Flows (Background steps) into tracked Stages."
+        },
+        {
+          "kind": "callout",
+          "text": "Real-World Scenario — Enterprise Deal Discount Approval: When an Opportunity Discount exceeds 25%, an Orchestration starts automatically → Stage 1 (Parallel Review): Finance reviews margin AND Legal reviews terms simultaneously via Work Guide → Decision checks if both approved → Stage 2 (Provisioning): Background Step updates Quote status & publishes ERP sync event → Stage 3 (Closeout): Interactive Step asks Sales Rep to send contract."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Core Building Blocks (Hierarchy)"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Building Block",
+            "What It Does",
+            "Key Details"
+          ],
+          "rows": [
+            [
+              "Orchestration",
+              "The master workflow wrapper (Record-Triggered or Autolaunched)",
+              "Lives in Flow Builder; tracks overall status across days or weeks"
+            ],
+            [
+              "Stage",
+              "A phase containing one or more Steps that can run in parallel",
+              "Has an Exit/Completion Condition (All steps complete, OR custom formula/logic)"
+            ],
+            [
+              "Interactive Step",
+              "Assigns a Screen Flow to a User, Group, or Queue inside the Lightning 'Work Guide' component",
+              "Has an Entry Condition (run immediately or wait for condition) & Completion Condition"
+            ],
+            [
+              "Background Step",
+              "Runs an Autolaunched Flow silently with zero user interaction",
+              "Great for field updates, sending notifications, creating tasks, or calling Apex/Platform Events"
+            ],
+            [
+              "Decision Element",
+              "Branches between Stages based on outputs returned from prior Steps",
+              "Example: If Finance_Decision == 'Rejected' → jump to 'Notify Rep & Stop' Stage"
+            ],
+            [
+              "Evaluation Flow",
+              "Optional custom Autolaunched Flow returning isOrchestrationConditionMet (Boolean)",
+              "Use when simple field comparisons aren't enough to decide when a Step starts or completes"
+            ]
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Step Output Wiring & Stage Flow (Pseudo-Flow Blueprint)"
+        },
+        {
+          "kind": "code",
+          "code": "// Orchestration: Opportunity_Discount_Orchestration (Record-Triggered: After Create/Update)\n// Entry Criteria: StageName = 'Proposal' AND Discount_Percent__c > 25\n\n// Step 1: Stage 1 — 'Parallel Review' (Exit: When ALL steps complete)\n//   • Interactive Step A: 'Finance Margin Review'\n//       Flow: Screen_Finance_Review  |  Assignee: Queue 'Finance_Approvers'\n//       Input:  recordId = {!$Record.Id}\n//       Output: financeApproved (Boolean), financeNotes (Text)\n//   • Interactive Step B: 'Legal Terms Review'\n//       Flow: Screen_Legal_Review    |  Assignee: Queue 'Legal_Reviewers'\n//       Entry Condition: Run ONLY when {!$Record.Total_Amount__c} >= 100000\n//       Output: legalApproved (Boolean)\n\n// Step 2: Decision Element — 'Both Approved?'\n//   Outcome 'Approved':\n//       {!Finance_Margin_Review.Outputs.financeApproved} == true\n//       AND ({!Legal_Terms_Review.Status} != 'Completed' OR {!Legal_Terms_Review.Outputs.legalApproved} == true)\n//   Outcome 'Rejected': Default / either reviewer denied\n\n// Step 3: Stage 2 — 'ERP Sync & Notification' (only on Approved branch)\n//   • Background Step: 'Publish_ERP_Order_Event' (Autolaunched Flow)\n//       Input:  opportunityId = {!$Record.Id}\n//       Action: Updates Approval_Status__c = 'Approved' & publishes Platform Event\n\n// Step 4: Stage 3 — 'Rep Final Action'\n//   • Interactive Step: 'Send Final Quote to Customer' -> Assignee: {!$Record.OwnerId}"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Flow Orchestrator vs Single Record-Triggered Flow"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Dimension",
+            "Record-Triggered Flow",
+            "Flow Orchestrator"
+          ],
+          "rows": [
+            [
+              "Execution Span",
+              "Single instant transaction (or Scheduled Paths for time offsets)",
+              "Multi-day / multi-week process with persistent runtime state"
+            ],
+            [
+              "Human Interaction",
+              "None (background only)",
+              "Built-in Interactive Steps assigned to Users/Groups/Queues via Work Guide"
+            ],
+            [
+              "Parallel Work",
+              "Sequential inside one flow interview",
+              "Multiple users complete parallel steps simultaneously inside a Stage"
+            ],
+            [
+              "Best For",
+              "Field defaults, child record creation, alerts, simple integrations",
+              "Complex multi-team onboarding, high-value approvals, Service/Loan workflows"
+            ],
+            [
+              "Licensing / Cost Note",
+              "Included with standard Salesforce licenses",
+              "Check org edition & Orchestration Run consumption limits (free tier allowance, then paid add-on)"
+            ]
+          ]
+        },
+        {
+          "kind": "callout",
+          "text": "Gotchas in Production: (1) Always drop the standard 'Flow Orchestration Work Guide' component onto the target Lightning Record Page—otherwise assigned users won't see their Interactive Step! (2) Check Run Consumption: every completed/active Orchestration Run counts against your org's allowance—don't use Orchestrator for simple 1-step notifications. (3) Make Background Steps bulk-safe and avoid hard-coding user IDs; assign Interactive Steps to Queues/Public Groups when possible so vacations don't stall approvals. (4) Debug stuck processes using Setup → Orchestration Runs (shows exact Stage, Step status, Assignee, and error message)."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Questions"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. What is the difference between a Background Step and an Interactive Step in Flow Orchestrator?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "An Interactive Step assigns a Screen Flow to a specific User, Group, or Queue, pausing until that human opens the record's Work Guide and completes the screen. A Background Step executes an Autolaunched Flow automatically in the background with no human input—for example, updating fields, sending custom emails, or invoking Apex/Platform Events."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q2. When would you choose Flow Orchestrator over a classic Salesforce Approval Process or a Record-Triggered Flow?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Use a Record-Triggered Flow for fast, automated single-transaction logic with no human steps. Use a classic Approval Process for simple linear approve/reject email chains with field locks. Choose Flow Orchestrator when a process spans multiple teams working in parallel, requires custom Screen Flow forms (Interactive Steps) mixed with automated Background Steps, or needs rich dynamic routing/evaluation conditions."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q3. A user says they received an Orchestration task email, opened the Opportunity record, and see nothing to click. What is the most common cause?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Either the 'Flow Orchestration Work Guide' Lightning component was not placed on that Opportunity Lightning Record Page (or hidden by visibility rules), or the step is assigned to a Queue/Group the user isn't currently a member of, or the user lacks permission to run Flows / access the target object."
         }
       ]
     }
