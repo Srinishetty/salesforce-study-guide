@@ -207,6 +207,14 @@
           "code": "public with sharing class PricingService {\n    private final Decimal taxRate; // instance state\n    public static final Decimal DEFAULT_TAX = 0.18; // shared constant\n\n    public PricingService(Decimal taxRate) {\n        this.taxRate = (taxRate == null) ? DEFAULT_TAX : taxRate;\n    }\n\n    public Decimal calculateTotal(Decimal subtotal) {\n        return (subtotal * (1 + this.taxRate)).setScale(2);\n    }\n}\n// Usage:\nPricingService svc = new PricingService(0.18);\nSystem.debug(svc.calculateTotal(1000)); // 1180.00"
         },
         {
+          "kind": "image",
+          "src": "images/outputs/apex/03-oop-pricing-output.png",
+          "alt": "PricingService calculateTotal and switch on discount rate output",
+          "label": "Output:",
+          "caption": "Live PricingService, switch on tier, and safe navigation (?.) output.",
+          "maxWidth": 680
+        },
+        {
           "kind": "heading",
           "level": 2,
           "text": "2.4 Sharing Keywords (Interview Favorite!)"
