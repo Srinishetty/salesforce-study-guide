@@ -370,6 +370,14 @@
           "code": "@RestResource(urlMapping='/v1/orders/*')\nglobal with sharing class OrderWebhookApi {\n    @HttpPost\n    global static OrderAck createOrUpdateOrder() {\n        RestRequest req = RestContext.request;\n        RestResponse res = RestContext.response;\n        try {\n            OrderPayload input = (OrderPayload) JSON.deserialize(\n                req.requestBody.toString(), OrderPayload.class\n            );\n            // Upsert by External ID for safe idempotency (prevents duplicate orders on retry!)\n            Order__c ord = new Order__c(\n                External_Order_Id__c = input.externalId,\n                Amount__c = input.amount,\n                Status__c = 'Received'\n            );\n            upsert as user ord External_Order_Id__c;\n            res.statusCode = 201;\n            return new OrderAck(true, ord.Id, 'Synced');\n        } catch (Exception e) {\n            res.statusCode = 400;\n            return new OrderAck(false, null, e.getMessage());\n        }\n    }\n    global class OrderPayload { public String externalId; public Decimal amount; }\n    global class OrderAck {\n        public Boolean success; public Id sfId; public String message;\n        public OrderAck(Boolean s, Id i, String m) { success = s; sfId = i; message = m; }\n    }\n}"
         },
         {
+          "kind": "image",
+          "src": "images/outputs/integration/05-inbound-rest-output.png",
+          "alt": "Inbound @RestResource handler returning HTTP 201 Synced JSON acknowledgement",
+          "label": "Output:",
+          "caption": "PartnerWebhookApi creating Account and returning HTTP 201 JSON ack (cleaned up).",
+          "maxWidth": 680
+        },
+        {
           "kind": "callout",
           "text": "Endpoint URL: POST https://<MyDomain>.my.salesforce.com/services/apexrest/v1/orders/\nThumb Rule: Always design inbound webhooks to be IDEMPOTENT (safe to repeat without creating duplicates) using an External ID field + upsert so external retries never create duplicate records."
         },
