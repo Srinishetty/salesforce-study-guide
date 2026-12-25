@@ -964,6 +964,14 @@
           "code": "// Child — childButton.js\nhandleSelect() {\n    this.dispatchEvent(new CustomEvent('accountselect', { detail: 'Acme Corp' }));\n}\n\n<!-- Parent — parentPage.html -->\n<c-child-button onaccountselect={handleAccountSelect}></c-child-button>\n\n// Parent — parentPage.js\nhandleAccountSelect(event) {\n    this.selectedAccount = event.detail;\n}"
         },
         {
+          "kind": "image",
+          "src": "images/outputs/lwc/09-parent-child-comm.gif",
+          "alt": "Parent-Child LWC showing @api data down and CustomEvent up",
+          "label": "Live Demo Output:",
+          "caption": "Data flows down via @api and events flow up via CustomEvent.",
+          "maxWidth": 520
+        },
+        {
           "kind": "callout",
           "text": "Thumb Rule: Child sends data UP to Parent -> dispatch lowercase CustomEvent with detail, listen with on<eventname>, read event.detail."
         },

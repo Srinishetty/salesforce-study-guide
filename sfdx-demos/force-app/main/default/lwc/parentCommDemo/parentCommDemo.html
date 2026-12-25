@@ -1,0 +1,12 @@
+<template>
+    <lightning-card title="Parent–Child Communication" icon-name="standard:hierarchy">
+        <div class="slds-p-around_medium">
+            <c-child-card record-title={dealTitle}></c-child-card>
+            <div class="slds-m-top_small">
+                <c-child-button account-name="Acme Corp" onaccountselect={handleAccountSelect}></c-child-button>
+                <c-child-button account-name="Global Tech" onaccountselect={handleAccountSelect}></c-child-button>
+            </div>
+            <p class="slds-m-top_small">Selected via CustomEvent: <strong>{selectedAccount}</strong></p>
+        </div>
+    </lightning-card>
+</template>
