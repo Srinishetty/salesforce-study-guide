@@ -264,6 +264,10 @@
           "text": "ServiceMax Setup Click-Path: App Launcher → ServiceMax Setup → Service Flow Manager → SFM Transaction Designer → New/Edit Transaction (configure Header, Child Sections, Value/Field Mappings, Lookup Filters & Data Validation Rules) → Save & Assign to Profile."
         },
         {
+          "kind": "callout",
+          "text": "Expected Result (What You'll See): Clicking the SFM button opens a unified Header + Child Lines grid with pre-filled defaults; entering invalid line data triggers an instant red DVR message before Save even reaches the server."
+        },
+        {
           "kind": "heading",
           "level": 2,
           "text": "Questions"
@@ -354,6 +358,10 @@
           "text": "ServiceMax Setup Click-Path: App Launcher → ServiceMax Setup → Service Flow Manager → SFM Wizards (select Object → add Steps/Custom Actions → set Entry Criteria & Profile Access) → Save. For inventory/post-save chains: ServiceMax Setup → Inventory Processes / Service Flow Designer."
         },
         {
+          "kind": "callout",
+          "text": "Expected Result (What You'll See): The Work Order page shows a clean row of role-aware action buttons (e.g., Dispatch, Start Work, Debrief, Close WO) that appear or gray out dynamically based on Status and Profile."
+        },
+        {
           "kind": "heading",
           "level": 2,
           "text": "Questions"
@@ -442,6 +450,10 @@
         {
           "kind": "callout",
           "text": "ServiceMax Setup Click-Path: App Launcher → ServiceMax Setup → Dispatch Management → Dispatch Processes / Dispatch Console Configuration (Territories, Skills, Status Colors, Gantt Views). For Service Board: Setup → Service Board / Max Designer / Sync Configuration."
+        },
+        {
+          "kind": "callout",
+          "text": "Expected Result (What You'll See): Dispatch Console / Service Board renders unassigned Work Orders beside a color-coded technician Gantt timeline filtered by Territory and Skill, showing each dispatched job block on the assigned tech's row."
         },
         {
           "kind": "heading",
@@ -545,6 +557,10 @@
           "text": "ServiceMax Setup Click-Path: Preventive Maintenance: ServiceMax Setup → Preventive Maintenance → PM Plan Templates / PM Plans → Add PM Coverage → Generate Schedules → Configure PM Engine Batch Job. | Timesheets: ServiceMax Setup → Timesheet Management → Timesheet Configurations & Period Rules."
         },
         {
+          "kind": "callout",
+          "text": "Expected Result (What You'll See): Generated PM Schedules list future visit dates under the PM Plan, the nightly PM batch auto-creates Work Orders ahead of due date, and logged Labor/Travel lines roll up onto weekly technician Timesheets."
+        },
+        {
           "kind": "heading",
           "level": 2,
           "text": "Questions"
@@ -634,6 +650,10 @@
         {
           "kind": "callout",
           "text": "ServiceMax Setup Click-Path: Deploy SFDX metadata first → App Launcher → ServiceMax Setup → Migration Tool → Export selected SFMs / Wizards / Mappings / Expressions → Log into target sandbox → Migration Tool → Validate Dependencies → Import (take backup first!) → Test Desktop + ServiceMax Go Mobile."
+        },
+        {
+          "kind": "callout",
+          "text": "Expected Result (What You'll See): The Migration Tool import summary reports zero missing-field errors, and the migrated SFM/Wizard immediately opens with identical mappings in both the UAT browser and ServiceMax Go mobile."
         },
         {
           "kind": "heading",
