@@ -1233,6 +1233,14 @@
           "code": "// accountViewer.js (Both @wire and Imperative Apex side by side)\nimport { LightningElement, wire } from 'lwc';\nimport getAccounts from '@salesforce/apex/AccountController.getAccounts';   // @AuraEnabled(cacheable=true)\nimport updateRating from '@salesforce/apex/AccountController.updateRating'; // @AuraEnabled (DML)\n\nexport default class AccountViewer extends LightningElement {\n    searchKey = 'Acme';\n    @wire(getAccounts, { keyword: '$searchKey' }) accounts;\n\n    async handlePromote(event) {\n        try {\n            await updateRating({ accId: event.currentTarget.dataset.id, rating: 'Hot' });\n        } catch (error) {\n            console.error(error?.body?.message);\n        }\n    }\n}"
         },
         {
+          "kind": "image",
+          "src": "images/outputs/lwc/12-wire-and-imperative-apex.gif",
+          "alt": "accountViewer LWC filtering via @wire and updating Rating via Imperative Apex",
+          "label": "Live Demo Output:",
+          "caption": "@wire live search plus Imperative Apex Rating toggle on real org Accounts.",
+          "maxWidth": 580
+        },
+        {
           "kind": "callout",
           "text": "Interview Tip: To refresh a @wire result after an Imperative Apex DML update, call refreshApex(this.wiredResult) from '@salesforce/apex'—and remember to pass the entire wired response object (not wiredResult.data)!"
         }

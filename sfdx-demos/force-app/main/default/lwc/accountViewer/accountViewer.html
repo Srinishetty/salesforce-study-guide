@@ -1,0 +1,23 @@
+<template>
+    <lightning-card title="@wire &amp; Imperative Apex Demo" icon-name="standard:account">
+        <div class="slds-p-around_medium">
+            <lightning-input label="Search Accounts (@wire)" value={searchKey} onchange={handleSearch} class="slds-m-bottom_small"></lightning-input>
+            <template lwc:if={hasRows}>
+                <ul class="slds-has-dividers_bottom-space">
+                    <template for:each={rows} for:item="acc">
+                        <li key={acc.Id} class="slds-item slds-grid slds-grid_vertical-align-center slds-grid_align-spread">
+                            <span><strong>{acc.Name}</strong> · Rating: <span class={acc.badgeClass}>{acc.displayRating}</span></span>
+                            <lightning-button label={acc.btnLabel} data-id={acc.Id} data-rating={acc.Rating} onclick={handleToggleRating} variant="neutral"></lightning-button>
+                        </li>
+                    </template>
+                </ul>
+            </template>
+            <template lwc:elseif={errorMsg}>
+                <p class="slds-text-color_error">{errorMsg}</p>
+            </template>
+            <template lwc:else>
+                <p class="slds-text-color_weak">No matching accounts found.</p>
+            </template>
+        </div>
+    </lightning-card>
+</template>
