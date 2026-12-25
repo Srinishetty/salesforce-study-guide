@@ -1787,6 +1787,14 @@
           "code": "<!-- toastDemo.html -->\n<template>\n    <lightning-card title=\"ShowToastEvent Demo\">\n        <div class=\"slds-p-around_medium\">\n            <lightning-button label=\"Save & Show Toast\" variant=\"brand\" onclick={handleSave}></lightning-button>\n            <lightning-button label=\"Simulate Error\" variant=\"destructive\" onclick={handleError} class=\"slds-m-left_x-small\"></lightning-button>\n        </div>\n    </lightning-card>\n</template>\n\n// toastDemo.js\nimport { LightningElement } from 'lwc';\nimport { ShowToastEvent } from 'lightning/platformShowToastEvent';\n\nexport default class ToastDemo extends LightningElement {\n    handleSave() {\n        this.dispatchEvent(new ShowToastEvent({\n            title: 'Account Created',\n            message: 'Record {0} is ready! See {1}.',\n            messageData: [\n                'Acme Corp',\n                { url: '/0015g00000AcmeAAA', label: 'Open Account' }\n            ],\n            variant: 'success',\n            mode: 'dismissable'\n        }));\n    }\n\n    handleError() {\n        this.dispatchEvent(new ShowToastEvent({\n            title: 'Save Failed',\n            message: 'Revenue must be greater than zero.',\n            variant: 'error',\n            mode: 'sticky' // User must click X so they don't miss the error\n        }));\n    }\n}"
         },
         {
+          "kind": "image",
+          "src": "images/outputs/lwc/20-show-toast-event.gif",
+          "alt": "ShowToastEvent showing green success toast with link and red sticky error toast",
+          "label": "Live Demo Output:",
+          "caption": "Dismissable success toast with hyperlink followed by sticky error toast.",
+          "maxWidth": 620
+        },
+        {
           "kind": "callout",
           "text": "Expected Output: Clicking 'Save & Show Toast' pops a green banner reading 'Record Acme Corp is ready! See Open Account.' with a clickable link.\nImportant Point: ShowToastEvent only renders inside Lightning Experience / Salesforce Mobile—in standalone LWR/Visualforce, use LightningAlert or a custom SLDS toast."
         },
