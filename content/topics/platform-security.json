@@ -866,7 +866,7 @@
         },
         {
           "kind": "paragraph",
-          "text": "Sharing grants are additive: if a user receives access through multiple paths, the broadest granted access applies. Apex sharing can support managed, repeatable sharing requirements that ordinary rules cannot express."
+          "text": "Sharing grants are additive: if a user receives access through multiple paths, the broadest granted access applies. Apex sharing can support managed, repeatable sharing requirements that ordinary rules cannot express. See the dedicated 'Apex Managed Sharing — Complete Working Example' section in this guide for the full bulkified __Share helper, custom RowCause, and Sharing Rules comparison."
         }
       ]
     },
@@ -1011,6 +1011,235 @@
             "Which users should gain access through roles or rules?",
             "Does Apex enforce record sharing and CRUD/FLS?"
           ]
+        }
+      ]
+    },
+    {
+      "id": "apex-managed-sharing",
+      "title": "Apex Managed Sharing (Complete Working Example)",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "Apex Managed Sharing — Complete Working Example"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Why before How: Sharing Rules are great for static team-to-team rules (e.g., 'Share EMEA Accounts with EMEA Sales Group'). They break down when record access depends on dynamic per-record lookups, complex business logic, or external relationships—like sharing a custom Project__c record with whatever Regional Lead and Backup Reviewer are dynamically chosen on that record. Apex Managed Sharing solves this by programmatically inserting and removing rows in the object's __Share table using a Custom Sharing Reason (RowCause)."
+        },
+        {
+          "kind": "callout",
+          "text": "Real-World Scenario: Your custom object Project__c has OWD = Private. Whenever a Project is created or its Regional_Lead__c / Backup_Reviewer__c lookup changes, the old user must lose access and the new user must automatically get Read/Write access—even if the record Owner changes later."
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Access Mechanism",
+            "Best For",
+            "Survives Owner Change?"
+          ],
+          "rows": [
+            [
+              "Sharing Rules (Owner / Criteria)",
+              "Static horizontal sharing to Public Groups, Roles, or Territories",
+              "Yes (platform recalculates automatically)"
+            ],
+            [
+              "Manual Sharing (UI button)",
+              "One-off ad-hoc grants clicked by a user/owner",
+              "No (RowCause = Manual is wiped when Owner changes)"
+            ],
+            [
+              "Account / Case / Opp Teams",
+              "Standard sales/support collaboration on standard objects",
+              "Depends on team settings / automation"
+            ],
+            [
+              "Apex Managed Sharing (__Share)",
+              "Dynamic, rule-driven programmatic access on custom objects (or standard with RowCause='Manual')",
+              "Yes — ONLY when using a Custom Apex Sharing Reason (e.g., Regional_Lead__c)"
+            ]
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Anatomy of a Share Table (__Share)"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Object Naming: For custom object Project__c, the share object is Project__Share (standard objects use AccountShare, CaseShare, etc.). Note: Share objects exist only when OWD is Private or Public Read Only!",
+            "ParentId: Id of the record being shared (standard objects use AccountId, CaseId, OpportunityId, etc.).",
+            "UserOrGroupId: Id of the User or Public Group receiving access.",
+            "AccessLevel: 'Read' or 'Edit' (standard objects use AccountAccessLevel, CaseAccessLevel, etc. and also require OpportunityAccessLevel/CaseAccessLevel on AccountShare).",
+            "RowCause: Why the share exists. Always create a Custom Apex Sharing Reason on the custom object (Setup → Object Manager → Project → Apex Sharing Reasons) so Salesforce preserves it on owner changes and lets your code cleanly target only its own rows."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Bulkified Apex Managed Sharing Helper (Production Pattern)"
+        },
+        {
+          "kind": "code",
+          "code": "// Step 1: Use 'without sharing' ONLY if non-owner users must grant/revoke shares\n// (Always validate business rules & caller intent carefully before elevating!)\npublic without sharing class ProjectSharingService {\n\n    private static final String CUSTOM_REASON = Schema.Project__Share.RowCause.Regional_Lead__c;\n\n    // Step 2: Accept full trigger/batch collections so the helper is 100% bulkified\n    public static void syncRegionalLeadShares(\n        List<Project__c> newProjects,\n        Map<Id, Project__c> oldMap\n    ) {\n        Set<Id> affectedProjectIds = new Set<Id>();\n        List<Project__Share> sharesToInsert = new List<Project__Share>();\n\n        // Step 3: Collect only records created or where Regional_Lead__c actually changed\n        for (Project__c proj : newProjects) {\n            Id oldLeadId = oldMap != null ? oldMap.get(proj.Id).Regional_Lead__c : null;\n            if (oldMap == null || proj.Regional_Lead__c != oldLeadId) {\n                affectedProjectIds.add(proj.Id);\n                // Skip creating a share if the new lead is already the record Owner\n                if (proj.Regional_Lead__c != null && proj.Regional_Lead__c != proj.OwnerId) {\n                    sharesToInsert.add(new Project__Share(\n                        ParentId = proj.Id,\n                        UserOrGroupId = proj.Regional_Lead__c,\n                        AccessLevel = 'Edit',\n                        RowCause = CUSTOM_REASON\n                    ));\n                }\n            }\n        }\n\n        if (affectedProjectIds.isEmpty()) {\n            return;\n        }\n\n        // Step 4: Remove stale shares ONLY for our custom RowCause (leaves Manual & Sharing Rules intact)\n        List<Project__Share> staleShares = [\n            SELECT Id\n            FROM Project__Share\n            WHERE ParentId IN :affectedProjectIds\n              AND RowCause = :CUSTOM_REASON\n        ];\n        if (!staleShares.isEmpty()) {\n            Database.delete(staleShares, false);\n        }\n\n        // Step 5: Partial insert so one inactive user doesn't roll back all 199 valid shares\n        if (!sharesToInsert.isEmpty()) {\n            Database.SaveResult[] results = Database.insert(sharesToInsert, false);\n            for (Database.SaveResult sr : results) {\n                if (!sr.isSuccess()) {\n                    for (Database.Error err : sr.getErrors()) {\n                        // Step 6: Ignore harmless 'redundant access' / owner errors; log real failures\n                        if (err.getStatusCode() != StatusCode.FIELD_FILTER_VALIDATION_EXCEPTION\n                            && err.getMessage().contains('cannot share') == false) {\n                            System.debug(LoggingLevel.ERROR, 'Share insert error: ' + err.getMessage());\n                        }\n                    }\n                }\n            }\n        }\n    }\n}"
+        },
+        {
+          "kind": "callout",
+          "text": "Gotchas to Mention in Interviews: (1) You CANNOT create a Custom Apex Sharing Reason on standard objects (Account, Case, Opportunity)—only custom objects support custom RowCause; standard objects only allow 'Manual', which gets wiped on Owner change. (2) Always verify the target User is active before inserting, and skip if UserOrGroupId == OwnerId. (3) Never forget delete/revoke logic when a lookup changes or clears—leaking old access is a security defect! (4) If sharing rules hit recalculation limits at scale (>1M records), prefer Public Groups + Apex Managed Sharing carefully and test with realistic volumes."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Questions"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. Why should you create a Custom Apex Sharing Reason instead of using RowCause = 'Manual' on a custom object?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Two huge reasons: (1) Persistence—Salesforce deletes Manual shares automatically when a record's Owner changes, whereas shares with a custom Apex Sharing Reason survive owner changes. (2) Clean lifecycle management—your helper can safely query and delete WHERE RowCause = :customReason without accidentally wiping out ad-hoc shares that business users granted manually in the UI."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q2. Why do we pass allOrNone = false to Database.insert(sharesToInsert, false) when inserting __Share records?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "In a bulk update of 200 records, if even one target user is inactive or already has implicit full access, standard DML insert would roll back all 200 shares. Using Database.insert(sharesToInsert, false) allows the valid 199 shares to succeed while letting you inspect sr.getErrors() and log or ignore benign failures cleanly."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q3. What happens if someone changes a custom object's OWD from Private to Public Read/Write when Apex Managed Sharing exists?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "When OWD is Public Read/Write, Salesforce does not allow new __Share rows that grant equal or lower access (and may remove the share object visibility/usage for unnecessary rows). Share records only exist to widen access beyond OWD—always check OWD before writing or deploying __Share code (especially in unit tests or managed packages)."
+        }
+      ]
+    },
+    {
+      "id": "dynamic-forms",
+      "title": "Dynamic Forms (Lightning App Builder)",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "Dynamic Forms — Modern Record Pages Without Layout Bloat"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Why before How: Historically, if Sales Ops wanted 3 different Account page views based on Type = 'Partner', 'Customer', or 'Prospect', admins had to clone 3 Page Layouts, 3 Record Types, and maintain every new field in 3 places forever. Dynamic Forms lets you place individual Field Sections and Fields directly inside Lightning App Builder—and show or hide each field or section conditionally using Visibility Rules with zero code and zero extra Record Types."
+        },
+        {
+          "kind": "callout",
+          "text": "Real-World Scenario: On an Opportunity Record Page, show the 'Renewal Details' Field Section only when Type = 'Renewal', show 'Competitor Lost Reason' only when Stage = 'Closed Lost', and mark 'Approved Discount %' as Read-Only inside the UI when Discount > 20%—all on one single Lightning Record Page."
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Feature",
+            "Classic Page Layout",
+            "Dynamic Forms (App Builder)"
+          ],
+          "rows": [
+            [
+              "Granularity",
+              "One monolithic 'Record Detail' block",
+              "Individual Field Sections & Fields placed anywhere (tabs, sidebars, columns)"
+            ],
+            [
+              "Conditional Visibility",
+              "Not supported (required Record Types + multiple Page Layouts)",
+              "Built-in Visibility Rules on every Field and Field Section"
+            ],
+            [
+              "Cross-Object Fields",
+              "Only via formula fields",
+              "Supported directly (drag parent lookup fields right onto the page)"
+            ],
+            [
+              "Performance",
+              "Loads entire layout block even when fields aren't needed",
+              "Cleaner, focused sections; lazy rendering across Accordion/Tab components"
+            ],
+            [
+              "Maintenance",
+              "Duplicate layouts per persona/type",
+              "Single Record Page with conditional rules (easier governance)"
+            ]
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Standard vs Custom Object Support & Key Capabilities"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Custom Objects: Fully supported—you can migrate any classic custom object Page Layout via the one-click 'Upgrade Now' button inside Lightning App Builder.",
+            "Standard Objects: Supported on the vast majority of modern LWC-enabled standard objects (Account, Contact, Opportunity, Lead, Case, Campaign, Contract, Asset, Product, etc., expanding each release). Some legacy/specialized objects (e.g., Task/Event quirks or specific managed/specialty records) still rely on classic Record Detail—always check Setup / Release Notes in your target org.",
+            "Field Sections & Columns: Arrange sections into 1-column or 2-column layouts inside Tabs, Accordions, or sidebars (great for surfacing Status/Next Step fields in the right sidebar).",
+            "UI Properties (Read-Only / Required): Set UI behavior per field placement directly in App Builder, without needing a separate Page Layout.",
+            "Dynamic Actions + Dynamic Forms: Pair Dynamic Forms (fields) with Dynamic Actions (Highlights Panel buttons) to eliminate almost every Record Type created solely for UI layout changes."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Desktop vs Mobile & Important Gotchas"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Mobile Support: Dynamic Forms supports the Salesforce Mobile App when enabled in Setup → Salesforce Mobile App → Enable Dynamic Forms on Mobile. Always test Form Factor visibility rules (Desktop vs Phone) so mobile screens stay concise and scrollable.",
+            "New Record / Clone Modal Note: Field visibility rules evaluate dynamically as users edit on the record page (and in New/Edit dialogs on supported objects), keeping required fields consistent across create/edit flows.",
+            "NOT a Security Boundary: Hiding a field via Dynamic Forms Visibility Rules only hides it from that Lightning page! Users can still read/edit it via Reports, List Views, Global Search, Data Loader, or API if they have FLS. Always enforce true security with Permission Sets / Field-Level Security (FLS) and Validation Rules.",
+            "Classic Page Layout Is Still Needed For: Related Lists (unless using Dynamic Related List – Single), Mini Page Layouts/Hover previews, Compact Layouts, and non-upgraded experiences/older integrations.",
+            "Blank Screen After Upgrade Trap: After clicking 'Upgrade Now', remember to review visibility rules and Activate the Lightning Page—and don't forget to check if any custom fields marked Required at the classic layout level need Required checked on the Dynamic Form."
+          ]
+        },
+        {
+          "kind": "callout",
+          "text": "Thumb Rule: Use Dynamic Forms + Dynamic Actions to avoid creating unnecessary Record Types! Create a Record Type ONLY when you genuinely need different Sales/Support Processes, different Picklist values per business line, or separate default layouts/API integrations."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Questions"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. Can you hide sensitive fields like Salary or SSN using Dynamic Forms visibility rules instead of Field-Level Security?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "No! Dynamic Forms visibility rules are purely a UI convenience feature—they never protect data at the platform/API layer. A user with FLS read access could still pull that field through Reports, List Views, SOQL, or REST API. Always restrict sensitive fields via FLS / Permission Sets first, then use Dynamic Forms purely for UX decluttering."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q2. When should you still create a separate Record Type instead of using Dynamic Forms alone?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Create a Record Type when you need different business processes (Sales Process / Lead Process / Support Process), different picklist value sets for the same field, or distinct business semantics/reporting buckets. If the ONLY reason was 'show 5 extra fields when Type = Partner', use Dynamic Forms on one Record Type instead."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q3. What should you check after upgrading a Record Page to Dynamic Forms for field technicians using Salesforce Mobile?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Verify that 'Dynamic Forms on Mobile' is enabled in Setup, test the page on Phone form factor (not just Desktop preview), confirm long sections are placed inside Accordions/Tabs for fast scrolling, and check that any UI-required fields are still enforced on mobile New/Edit flows."
         }
       ]
     }
