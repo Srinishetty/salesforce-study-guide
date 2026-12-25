@@ -150,6 +150,14 @@
           "code": "public class RateResponse {\n    public String base;\n    public Map<String, Decimal> rates;\n}\n\nString jsonBody = '{\"base\":\"USD\",\"rates\":{\"INR\":84.25,\"EUR\":0.92}}';\nRateResponse parsed = (RateResponse) JSON.deserialize(jsonBody, RateResponse.class);\nSystem.debug('1 USD in INR = ' + parsed.rates.get('INR'));\n\n// Sending JSON outbound:\nString payload = JSON.serialize(new Map<String, Object>{\n    'orderId' => 'ORD-1001',\n    'amount'  => 499.00\n});"
         },
         {
+          "kind": "image",
+          "src": "images/outputs/integration/02-http-json-output.png",
+          "alt": "JSON deserialize and serialize debug output from Trailhead Playground",
+          "label": "Output:",
+          "caption": "Live JSON parsing and outbound payload serialization in Apex.",
+          "maxWidth": 680
+        },
+        {
           "kind": "callout",
           "text": "Expected Output: DEBUG|1 USD in INR = 84.25\nThumb Rule: If external JSON has a reserved Apex keyword (like 'currency' or 'number'), either rename it via .replace('\"currency\":', '\"currencyCode\":') before deserialize(), or use JSON.deserializeUntyped()."
         },
@@ -288,6 +296,22 @@
           "code": "public with sharing class ExchangeRateService {\n    public static Decimal getUsdToInr() {\n        HttpRequest req = new HttpRequest();\n        req.setEndpoint('callout:Currency_API/v1/latest?base=USD&symbols=INR');\n        req.setMethod('GET');\n        req.setTimeout(15000); // 15s (max 120,000 ms per callout)\n\n        HttpResponse res = new Http().send(req);\n        if (res.getStatusCode() == 200) {\n            Map<String, Object> body = (Map<String, Object>) JSON.deserializeUntyped(res.getBody());\n            Map<String, Object> rates = (Map<String, Object>) body.get('rates');\n            return (Decimal) rates.get('INR');\n        }\n        throw new CalloutException('Currency API failed (' + res.getStatusCode() + '): ' + res.getBody());\n    }\n}"
         },
         {
+          "kind": "image",
+          "src": "images/outputs/integration/04-outbound-callout-before.png",
+          "alt": "HttpRequest configured with Named Credential endpoint before sending",
+          "label": "Before:",
+          "caption": "HttpRequest built with callout:Currency_API Named Credential and 15s timeout.",
+          "maxWidth": 680
+        },
+        {
+          "kind": "image",
+          "src": "images/outputs/integration/04-outbound-callout-after.png",
+          "alt": "Real callout error when Currency_API Named Credential is not configured in org",
+          "label": "After:",
+          "caption": "Live Salesforce response safely caught until Currency_API Named Credential is configured (see Step 6 for mocked 200 PASS).",
+          "maxWidth": 680
+        },
+        {
           "kind": "callout",
           "text": "Expected Output: Returns 84.25 (Decimal) on HTTP 200, or throws a clean CalloutException with status code + body on failure."
         },
@@ -346,6 +370,14 @@
           "code": "@RestResource(urlMapping='/v1/orders/*')\nglobal with sharing class OrderWebhookApi {\n    @HttpPost\n    global static OrderAck createOrUpdateOrder() {\n        RestRequest req = RestContext.request;\n        RestResponse res = RestContext.response;\n        try {\n            OrderPayload input = (OrderPayload) JSON.deserialize(\n                req.requestBody.toString(), OrderPayload.class\n            );\n            // Upsert by External ID for safe idempotency (prevents duplicate orders on retry!)\n            Order__c ord = new Order__c(\n                External_Order_Id__c = input.externalId,\n                Amount__c = input.amount,\n                Status__c = 'Received'\n            );\n            upsert as user ord External_Order_Id__c;\n            res.statusCode = 201;\n            return new OrderAck(true, ord.Id, 'Synced');\n        } catch (Exception e) {\n            res.statusCode = 400;\n            return new OrderAck(false, null, e.getMessage());\n        }\n    }\n    global class OrderPayload { public String externalId; public Decimal amount; }\n    global class OrderAck {\n        public Boolean success; public Id sfId; public String message;\n        public OrderAck(Boolean s, Id i, String m) { success = s; sfId = i; message = m; }\n    }\n}"
         },
         {
+          "kind": "image",
+          "src": "images/outputs/integration/05-inbound-rest-output.png",
+          "alt": "Inbound @RestResource handler returning HTTP 201 Synced JSON acknowledgement",
+          "label": "Output:",
+          "caption": "PartnerWebhookApi creating Account and returning HTTP 201 JSON ack (cleaned up).",
+          "maxWidth": 680
+        },
+        {
           "kind": "callout",
           "text": "Endpoint URL: POST https://<MyDomain>.my.salesforce.com/services/apexrest/v1/orders/\nThumb Rule: Always design inbound webhooks to be IDEMPOTENT (safe to repeat without creating duplicates) using an External ID field + upsert so external retries never create duplicate records."
         },
@@ -390,6 +422,14 @@
         {
           "kind": "code",
           "code": "global with sharing class AccountSoapService {\n    webService static Id createPartnerAccount(String accName) {\n        Account a = new Account(Name = accName, Type = 'Partner');\n        insert as user a;\n        return a.Id;\n    }\n}"
+        },
+        {
+          "kind": "image",
+          "src": "images/outputs/integration/06-soap-service-output.png",
+          "alt": "AccountSoapService returning newly created Partner Account Id",
+          "label": "Output:",
+          "caption": "Live SOAP webService static execution creating and returning Partner Account Id.",
+          "maxWidth": 680
         },
         {
           "kind": "table",
@@ -454,6 +494,14 @@
           "code": "@IsTest\nprivate class ExchangeRateServiceTest {\n    private class SuccessMock implements HttpCalloutMock {\n        public HttpResponse respond(HttpRequest req) {\n            Assert.areEqual('GET', req.getMethod());\n            HttpResponse res = new HttpResponse();\n            res.setStatusCode(200);\n            res.setHeader('Content-Type', 'application/json');\n            res.setBody('{\"base\":\"USD\",\"rates\":{\"INR\":84.50}}');\n            return res;\n        }\n    }\n\n    @IsTest\n    static void testGetUsdToInr() {\n        Test.setMock(HttpCalloutMock.class, new SuccessMock());\n        Test.startTest();\n        Decimal rate = ExchangeRateService.getUsdToInr();\n        Test.stopTest();\n        Assert.areEqual(84.50, rate, 'Should parse INR rate from mock JSON');\n    }\n}"
         },
         {
+          "kind": "image",
+          "src": "images/outputs/integration/07-callout-mock-pass.png",
+          "alt": "ExchangeRateServiceTest passing 100% using HttpCalloutMock",
+          "label": "Output:",
+          "caption": "Live HttpCalloutMock unit test passing with mocked HTTP 200 INR rate (84.50).",
+          "maxWidth": 720
+        },
+        {
           "kind": "callout",
           "text": "Pro Tip: Always write a second @IsTest with a mock returning HTTP 500 or 401 to verify your error-handling branch! For testing @RestResource, assign RestContext.request = new RestRequest() and RestContext.response = new RestResponse() directly."
         },
@@ -504,6 +552,22 @@
         {
           "kind": "code",
           "code": "// 1. Publish a Platform Event (Fire & Forget)\nOrder_Synced__e evt = new Order_Synced__e(\n    Order_Number__c = 'ORD-5001',\n    Total_Amount__c = 1250.00\n);\nDatabase.SaveResult sr = EventBus.publish(evt);\n\n// 2. Subscribe via Apex Trigger (runs asynchronously as Automated Process user)\ntrigger OrderSyncedTrigger on Order_Synced__e (after insert) {\n    for (Order_Synced__e e : Trigger.new) {\n        // Process event payload...\n        // Tip: EventBus.TriggerContext.currentContext().setResumeCheckpoint(e.ReplayId);\n    }\n}"
+        },
+        {
+          "kind": "image",
+          "src": "images/outputs/integration/08-platform-event-before.png",
+          "alt": "Order_Synced__e Platform Event published via EventBus.publish with isSuccess=true",
+          "label": "Before:",
+          "caption": "Platform Event ORD-5001 ($1250.00) published asynchronously via EventBus.publish().",
+          "maxWidth": 680
+        },
+        {
+          "kind": "image",
+          "src": "images/outputs/integration/08-platform-event-after.png",
+          "alt": "EventBusSubscriber showing OrderSyncedTrigger Running and subscribed to Order_Synced__e",
+          "label": "After:",
+          "caption": "OrderSyncedTrigger active on EventBusSubscriber advancing ReplayId Position.",
+          "maxWidth": 720
         },
         {
           "kind": "heading",
