@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomTab xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Demo page for recording orderParent LWC output GIF.</description>
+    <flexiPage>API_Setter_Demo</flexiPage>
+    <label>API Setter Demo</label>
+    <motif>Custom53: Bell</motif>
+</CustomTab>

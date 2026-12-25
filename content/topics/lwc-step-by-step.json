@@ -1399,6 +1399,14 @@
           "code": "<!-- 2. Child HTML: childBadge.html -->\n<template>\n    <div class=\"slds-m-top_small\">\n        <!-- Reads the cleaned value from the getter (status) and reactive CSS class -->\n        <span class={badgeClass}>{status}</span>\n    </div>\n</template>\n\n// 2. Child JS: childBadge.js\nimport { LightningElement, api } from 'lwc';\n\nexport default class ChildBadge extends LightningElement {\n    _status = 'NEW';           // Private backing field (holds the real value)\n    badgeClass = 'slds-badge'; // Updated automatically whenever setter runs\n\n    @api\n    get status() {\n        return this._status;\n    }\n    set status(value) {\n        // Intercept, clean, and react EVERY time the parent changes status\n        this._status = value ? value.trim().toUpperCase() : 'NEW';\n        this.badgeClass = this._status === 'CLOSED'\n            ? 'slds-badge slds-theme_success'\n            : 'slds-badge slds-theme_warning';\n    }\n}"
         },
         {
+          "kind": "image",
+          "src": "images/outputs/lwc/14-api-setter-badge.gif",
+          "alt": "childBadge transforming raw parent status via @api setter",
+          "label": "Live Demo Output:",
+          "caption": "@api setter trims, uppercases, and re-colors badge on every parent update.",
+          "maxWidth": 520
+        },
+        {
           "kind": "paragraph",
           "text": "How It Works (Step-by-Step): 1) Parent renders <c-child-badge status=\"  in progress  \"> -> 2) LWC calls Child's set status(value) -> 3) Setter trims & uppercases it into private this._status = 'IN PROGRESS' and sets badgeClass to warning -> 4) Child HTML reads {status} (calling get status()) and displays 'IN PROGRESS' -> 5) When user clicks 'Mark Closed', Parent updates orderStatus -> Setter fires again automatically -> Badge flips to green 'CLOSED'!"
         },
