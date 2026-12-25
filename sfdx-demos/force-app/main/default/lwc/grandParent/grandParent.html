@@ -1,0 +1,8 @@
+<template>
+    <lightning-card title="Event Bubbling &amp; Composed Demo" icon-name="standard:flow">
+        <div class="slds-p-around_medium" onitemnotify={handleGrandparentNotify}>
+            <c-parent-wrapper></c-parent-wrapper>
+            <p class="slds-m-top_small">Grandparent heard: <strong>{receivedCode}</strong></p>
+        </div>
+    </lightning-card>
+</template>
