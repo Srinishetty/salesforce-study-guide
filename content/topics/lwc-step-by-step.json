@@ -2150,6 +2150,14 @@
           "code": "<!-- 1. Modal Child HTML: confirmModal.html -->\n<template>\n    <lightning-modal-header label={headerTitle}></lightning-modal-header>\n    <lightning-modal-body>\n        <p>{message}</p>\n    </lightning-modal-body>\n    <lightning-modal-footer>\n        <lightning-button label=\"Cancel\" onclick={handleCancel} class=\"slds-m-right_x-small\"></lightning-button>\n        <lightning-button label=\"Confirm\" variant=\"brand\" onclick={handleConfirm}></lightning-button>\n    </lightning-modal-footer>\n</template>\n\n// 1. Modal Child JS: confirmModal.js\nimport { api } from 'lwc';\nimport LightningModal from 'lightning/modal';\n\nexport default class ConfirmModal extends LightningModal {\n    @api headerTitle;\n    @api message;\n    handleCancel()  { this.close('cancelled'); }\n    handleConfirm() { this.close('confirmed'); }\n}\n\n// 2. Caller JS (opening the modal + Custom Label + Static Resource)\nimport { LightningElement } from 'lwc';\nimport ConfirmModal from 'c/confirmModal';\nimport WELCOME_LABEL from '@salesforce/label/c.Welcome_Message';\nimport BRAND_LOGO from '@salesforce/resourceUrl/companyLogo';\n\nexport default class ModalLauncher extends LightningElement {\n    welcomeText = WELCOME_LABEL;\n    logoUrl = BRAND_LOGO;\n\n    async openConfirm() {\n        const result = await ConfirmModal.open({\n            size: 'small',\n            headerTitle: 'Confirm Approval',\n            message: 'Are you sure you want to approve this order?'\n        });\n        console.log('User chose:', result); // 'confirmed' or 'cancelled'\n    }\n}"
         },
         {
+          "kind": "image",
+          "src": "images/outputs/lwc/26-lightning-modal.gif",
+          "alt": "ConfirmModal opening over launcher and resolving Promise with confirmed",
+          "label": "Live Demo Output:",
+          "caption": "LightningModal.open() returning user choice ('confirmed') via async Promise.",
+          "maxWidth": 580
+        },
+        {
           "kind": "callout",
           "text": "Thumb Rule: Use Custom Labels (@salesforce/label/c.Name) for translatable UI text (never hardcode user-facing messages across languages), and Static Resources (@salesforce/resourceUrl/Name) for images, SVGs, CSS, or JS libraries."
         },
