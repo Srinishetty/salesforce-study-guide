@@ -721,6 +721,22 @@
           "code": "public class SyncAccountsQueueable implements Queueable, Database.AllowsCallouts {\n    private List<Id> accountIds;\n    public SyncAccountsQueueable(List<Id> accountIds) { this.accountIds = accountIds; }\n\n    public void execute(QueueableContext ctx) {\n        System.attachFinalizer(new SyncRetryFinalizer(this.accountIds));\n        // Perform callout or heavy processing here...\n    }\n}\n\npublic class SyncRetryFinalizer implements Finalizer {\n    private List<Id> accountIds;\n    public SyncRetryFinalizer(List<Id> ids) { this.accountIds = ids; }\n\n    public void execute(FinalizerContext ctx) {\n        if (ctx.getResult() == ParentJobResult.UNHANDLED_EXCEPTION) {\n            System.debug('Job failed: ' + ctx.getException().getMessage());\n            // Log error or re-enqueue with retry counter\n        }\n    }\n}\n// Enqueue:\nId jobId = System.enqueueJob(new SyncAccountsQueueable(accIds));"
         },
         {
+          "kind": "image",
+          "src": "images/outputs/apex/09-queueable-before.png",
+          "alt": "Queueable job enqueued with initial Queued status",
+          "label": "Before:",
+          "caption": "SyncAccountsQueueable enqueued with attached SyncRetryFinalizer.",
+          "maxWidth": 680
+        },
+        {
+          "kind": "image",
+          "src": "images/outputs/apex/09-queueable-after.png",
+          "alt": "AsyncApexJob row showing Queueable job Completed with zero errors",
+          "label": "After:",
+          "caption": "Live AsyncApexJob status after Queueable + Finalizer completed.",
+          "maxWidth": 720
+        },
+        {
           "kind": "heading",
           "level": 2,
           "text": "Questions"
