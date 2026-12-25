@@ -54,7 +54,7 @@
         },
         {
           "kind": "code",
-          "code": "public with sharing class ExampleService {\n    @AuraEnabled\n    public static void doWork() {\n        // business logic\n    }\n}"
+          "code": "// Step 1: Declare sharing enforcement explicitly on the Apex class\npublic with sharing class ExampleService {\n    @AuraEnabled\n    public static void doWork() {\n        // business logic\n    }\n}"
         },
         {
           "kind": "paragraph",
@@ -67,7 +67,7 @@
         },
         {
           "kind": "code",
-          "code": "trigger AccountTrigger on Account (before insert, before update) {\n    if (Trigger.isBefore) {\n        AccountHandler.handle(Trigger.new, Trigger.oldMap);\n    }\n}"
+          "code": "// Step 1: Keep the trigger logicless — delegate directly to the handler class\ntrigger AccountTrigger on Account (before insert, before update) {\n    if (Trigger.isBefore) {\n        AccountHandler.handle(Trigger.new, Trigger.oldMap);\n    }\n}"
         },
         {
           "kind": "paragraph",
@@ -80,7 +80,7 @@
         },
         {
           "kind": "code",
-          "code": "List<Contact> contacts = [SELECT Id, AccountId FROM Contact WHERE AccountId IN :accountIds];\nfor (Contact c : contacts) {\n    // process record\n}"
+          "code": "// Step 1: Keep records in a bulk-safe List instead of running DML/SOQL per item\nList<Contact> contacts = [SELECT Id, AccountId FROM Contact WHERE AccountId IN :accountIds];\nfor (Contact c : contacts) {\n    // process record\n}"
         },
         {
           "kind": "paragraph",
@@ -158,7 +158,7 @@
         },
         {
           "kind": "code",
-          "code": "// Primitives\nInteger count = 0;\nDecimal price = 19.99;\nString name = 'Hello';\nBoolean isActive = true;\nDate today = Date.today();\nDatetime now = Datetime.now();\nId recordId = '001XX000003ABC';\n\n// Collections\nList<Account> accts = new List<Account>();\nSet<Id> uniqueIds = new Set<Id>();\nMap<Id, Account> acctMap = new Map<Id, Account>();\n\n// sObject (any Salesforce record)\nAccount a = new Account(Name = 'Acme');\nSObject generic = a; // Polymorphic"
+          "code": "// Primitives\nInteger count = 0;\nDecimal price = 19.99;\nString name = 'Hello';\nBoolean isActive = true;\nDate today = Date.today();\nDatetime now = Datetime.now();\nId recordId = '001XX000003ABC';\n\n// Collections\n// Step 1: Keep records in a bulk-safe List instead of running DML/SOQL per item\nList<Account> accts = new List<Account>();\nSet<Id> uniqueIds = new Set<Id>();\n// Step 2: Use a Map for instant O(1) lookups and eliminate nested loops\nMap<Id, Account> acctMap = new Map<Id, Account>();\n\n// sObject (any Salesforce record)\nAccount a = new Account(Name = 'Acme');\nSObject generic = a; // Polymorphic"
         },
         {
           "kind": "heading",
@@ -167,7 +167,7 @@
         },
         {
           "kind": "code",
-          "code": "public with sharing class AccountService {\n    // Instance method\n    public List<Account> getActiveAccounts() {\n        return [SELECT Id, Name, Industry\n                FROM Account\n                WHERE IsActive__c = true\n                ORDER BY Name\n                LIMIT 100];\n    }\n\n    // Static method (called without instantiation)\n    public static Account createAccount(String name) {\n        Account acc = new Account(Name = name);\n        insert acc;\n        return acc;\n    }\n}\n\n// Usage:\nAccountService svc = new AccountService();\nList<Account> accts = svc.getActiveAccounts();\n\n// Static:\nAccount newAcc = AccountService.createAccount('Acme');"
+          "code": "// Step 1: Declare sharing enforcement explicitly on the Apex class\npublic with sharing class AccountService {\n    // Instance method\n    // Step 2: Keep records in a bulk-safe List instead of running DML/SOQL per item\n    public List<Account> getActiveAccounts() {\n        return [SELECT Id, Name, Industry\n                FROM Account\n                WHERE IsActive__c = true\n                ORDER BY Name\n                LIMIT 100];\n    }\n\n    // Static method (called without instantiation)\n    public static Account createAccount(String name) {\n        Account acc = new Account(Name = name);\n        insert acc;\n        return acc;\n    }\n}\n\n// Usage:\nAccountService svc = new AccountService();\nList<Account> accts = svc.getActiveAccounts();\n\n// Static:\nAccount newAcc = AccountService.createAccount('Acme');"
         },
         {
           "kind": "heading",
@@ -232,7 +232,7 @@
         },
         {
           "kind": "code",
-          "code": "// Basic query\nList<Account> accts = [\n    SELECT Id, Name, Industry, AnnualRevenue\n    FROM Account\n    WHERE Industry = 'Technology'\n    AND AnnualRevenue > 1000000\n    ORDER BY Name ASC\n    LIMIT 50\n    OFFSET 10\n];\n\n// Relationship queries (parent → child)\nList<Account> withContacts = [\n    SELECT Name,\n        (SELECT FirstName, LastName, Email\n         FROM Contacts\n         WHERE IsActive__c = true)\n    FROM Account\n    WHERE Id IN :accountIds\n];\n\n// Child → parent (dot notation)\nList<Contact> contacts = [\n    SELECT FirstName, Account.Name, Account.Industry\n    FROM Contact\n    WHERE Account.Industry = 'Tech'\n];\n\n// Aggregate queries\nList<AggregateResult> results = [\n    SELECT Industry, COUNT(Id) cnt, SUM(AnnualRevenue) total\n    FROM Account\n    GROUP BY Industry\n    HAVING COUNT(Id) > 5\n];"
+          "code": "// Basic query\n// Step 1: Keep records in a bulk-safe List instead of running DML/SOQL per item\nList<Account> accts = [\n    SELECT Id, Name, Industry, AnnualRevenue\n    FROM Account\n    WHERE Industry = 'Technology'\n    AND AnnualRevenue > 1000000\n    ORDER BY Name ASC\n    LIMIT 50\n    OFFSET 10\n];\n\n// Relationship queries (parent → child)\nList<Account> withContacts = [\n    SELECT Name,\n        (SELECT FirstName, LastName, Email\n         FROM Contacts\n         WHERE IsActive__c = true)\n    FROM Account\n    WHERE Id IN :accountIds\n];\n\n// Child → parent (dot notation)\nList<Contact> contacts = [\n    SELECT FirstName, Account.Name, Account.Industry\n    FROM Contact\n    WHERE Account.Industry = 'Tech'\n];\n\n// Aggregate queries\nList<AggregateResult> results = [\n    SELECT Industry, COUNT(Id) cnt, SUM(AnnualRevenue) total\n    FROM Account\n    GROUP BY Industry\n    HAVING COUNT(Id) > 5\n];"
         },
         {
           "kind": "heading",
@@ -241,7 +241,7 @@
         },
         {
           "kind": "code",
-          "code": "// Search across multiple objects at once\nList<List<SObject>> results = [\n    FIND 'Acme*' IN ALL FIELDS\n    RETURNING\n        Account(Name, Industry WHERE Industry = 'Tech'),\n        Contact(FirstName, LastName, Email),\n        Opportunity(Name, Amount)\n    LIMIT 20\n];\nList<Account> accts = (List<Account>) results[0];\nList<Contact> contacts = (List<Contact>) results[1];"
+          "code": "// Search across multiple objects at once\n// Step 1: Keep records in a bulk-safe List instead of running DML/SOQL per item\nList<List<SObject>> results = [\n    FIND 'Acme*' IN ALL FIELDS\n    RETURNING\n        Account(Name, Industry WHERE Industry = 'Tech'),\n        Contact(FirstName, LastName, Email),\n        Opportunity(Name, Amount)\n    LIMIT 20\n];\nList<Account> accts = (List<Account>) results[0];\nList<Contact> contacts = (List<Contact>) results[1];"
         },
         {
           "kind": "heading",
@@ -250,7 +250,7 @@
         },
         {
           "kind": "code",
-          "code": "// Build queries dynamically\nString objectName = 'Account';\nString fields = 'Id, Name, Industry';\nString conditions = 'Industry = :industry';\n\nString query = 'SELECT ' + fields\n    + ' FROM ' + objectName\n    + ' WHERE ' + conditions;\n\n// ⚠️ SECURITY: Use bind variables, not concatenation!\n// ✅ Safe: WHERE Name = :userInput\n// ❌ Unsafe: WHERE Name = \\'' + userInput + '\\''\n// ❌ = SQL Injection vulnerability!\n\nList<Account> results = Database.query(query);"
+          "code": "// Build queries dynamically\nString objectName = 'Account';\nString fields = 'Id, Name, Industry';\nString conditions = 'Industry = :industry';\n\nString query = 'SELECT ' + fields\n    + ' FROM ' + objectName\n    + ' WHERE ' + conditions;\n\n// ⚠️ SECURITY: Use bind variables, not concatenation!\n// ✅ Safe: WHERE Name = :userInput\n// ❌ Unsafe: WHERE Name = \\'' + userInput + '\\''\n// ❌ = SQL Injection vulnerability!\n\n// Step 1: Keep records in a bulk-safe List instead of running DML/SOQL per item\nList<Account> results = Database.query(query);"
         },
         {
           "kind": "heading",
@@ -330,7 +330,7 @@
         },
         {
           "kind": "code",
-          "code": "// Database.insert allows partial success\nDatabase.SaveResult[] results = Database.insert(\n    accounts, false // allOrNone = false\n);\n\nfor (Database.SaveResult sr : results) {\n    if (sr.isSuccess()) {\n        System.debug('Inserted: ' + sr.getId());\n    } else {\n        for (Database.Error err : sr.getErrors()) {\n            System.debug('Error: ' + err.getMessage());\n            System.debug('Fields: ' + err.getFields());\n        }\n    }\n}\n\n// vs. standard DML (all or nothing):\n// insert accounts; ← throws exception if ANY fail"
+          "code": "// Database.insert allows partial success\n// Step 1: Run DML with explicit SaveResult handling and security mode\nDatabase.SaveResult[] results = Database.insert(\n    accounts, false // allOrNone = false\n);\n\nfor (Database.SaveResult sr : results) {\n    if (sr.isSuccess()) {\n        System.debug('Inserted: ' + sr.getId());\n    } else {\n        for (Database.Error err : sr.getErrors()) {\n            System.debug('Error: ' + err.getMessage());\n            System.debug('Fields: ' + err.getFields());\n        }\n    }\n}\n\n// vs. standard DML (all or nothing):\n// insert accounts; ← throws exception if ANY fail"
         },
         {
           "kind": "heading",
@@ -397,7 +397,7 @@
         },
         {
           "kind": "code",
-          "code": "List<String> names = new List<String>();\nnames.add('Alice');\nnames.add('Bob');\nnames.add('Alice'); // Allowed!\nSystem.debug(names[0]); // 'Alice'\nSystem.debug(names.size()); // 3\n\n// SOQL returns a List\nList<Account> accts = [SELECT Name FROM Account];\n\n// Common patterns\nnames.sort(); // Alphabetical\nnames.contains('Alice'); // true\nnames.remove(0); // Remove by index\nList<String> sub = new List<String>(names); // Clone"
+          "code": "// Step 1: Keep records in a bulk-safe List instead of running DML/SOQL per item\nList<String> names = new List<String>();\nnames.add('Alice');\nnames.add('Bob');\nnames.add('Alice'); // Allowed!\nSystem.debug(names[0]); // 'Alice'\nSystem.debug(names.size()); // 3\n\n// SOQL returns a List\nList<Account> accts = [SELECT Name FROM Account];\n\n// Common patterns\nnames.sort(); // Alphabetical\nnames.contains('Alice'); // true\nnames.remove(0); // Remove by index\nList<String> sub = new List<String>(names); // Clone"
         },
         {
           "kind": "heading",
@@ -406,7 +406,7 @@
         },
         {
           "kind": "code",
-          "code": "Set<Id> accountIds = new Set<Id>();\naccountIds.add('001XX000003AAA');\naccountIds.add('001XX000003AAA'); // Ignored!\nSystem.debug(accountIds.size()); // 1\n\n// Perfect for: collecting unique IDs\nSet<Id> parentIds = new Set<Id>();\nfor (Contact c : contacts) {\n    parentIds.add(c.AccountId);\n}\n// Use in SOQL: WHERE Id IN :parentIds\n\n// Convert List → Set (remove dupes)\nSet<String> unique = new Set<String>(namesList);"
+          "code": "// Step 1: Use a Set to store unique IDs/values cleanly for SOQL IN clauses\nSet<Id> accountIds = new Set<Id>();\naccountIds.add('001XX000003AAA');\naccountIds.add('001XX000003AAA'); // Ignored!\nSystem.debug(accountIds.size()); // 1\n\n// Perfect for: collecting unique IDs\nSet<Id> parentIds = new Set<Id>();\nfor (Contact c : contacts) {\n    parentIds.add(c.AccountId);\n}\n// Use in SOQL: WHERE Id IN :parentIds\n\n// Convert List → Set (remove dupes)\nSet<String> unique = new Set<String>(namesList);"
         },
         {
           "kind": "heading",
@@ -415,7 +415,7 @@
         },
         {
           "kind": "code",
-          "code": "// The MOST important collection in Apex\nMap<Id, Account> acctMap = new Map<Id, Account>(\n    [SELECT Id, Name FROM Account WHERE Id IN :ids]\n);\n// ↑ SOQL result directly into Map! (keys = record Ids)\n\n// O(1) lookup by Id:\nAccount target = acctMap.get(someId);\n\n// Common patterns:\n// 1. Build lookup map from query\nMap<String, Decimal> priceMap = new Map<String, Decimal>();\nfor (Product2 p : products) {\n    priceMap.put(p.ProductCode, p.UnitPrice);\n}\n\n// 2. Group records by parent\nMap<Id, List<Contact>> byAccount = new Map<Id, List<Contact>>();\nfor (Contact c : contacts) {\n    if (!byAccount.containsKey(c.AccountId)) {\n        byAccount.put(c.AccountId, new List<Contact>());\n    }\n    byAccount.get(c.AccountId).add(c);\n}\n\n// 3. Check existence\nif (acctMap.containsKey(targetId)) { ... }\n\n// Map from SOQL (shortcut!)\nMap<Id, Account> m = new Map<Id, Account>(\n    [SELECT Id, Name FROM Account]\n);"
+          "code": "// The MOST important collection in Apex\n// Step 1: Use a Map for instant O(1) lookups and eliminate nested loops\nMap<Id, Account> acctMap = new Map<Id, Account>(\n    [SELECT Id, Name FROM Account WHERE Id IN :ids]\n);\n// ↑ SOQL result directly into Map! (keys = record Ids)\n\n// O(1) lookup by Id:\nAccount target = acctMap.get(someId);\n\n// Common patterns:\n// 1. Build lookup map from query\nMap<String, Decimal> priceMap = new Map<String, Decimal>();\nfor (Product2 p : products) {\n    priceMap.put(p.ProductCode, p.UnitPrice);\n}\n\n// 2. Group records by parent\n// Step 2: Keep records in a bulk-safe List instead of running DML/SOQL per item\nMap<Id, List<Contact>> byAccount = new Map<Id, List<Contact>>();\nfor (Contact c : contacts) {\n    if (!byAccount.containsKey(c.AccountId)) {\n        byAccount.put(c.AccountId, new List<Contact>());\n    }\n    byAccount.get(c.AccountId).add(c);\n}\n\n// 3. Check existence\nif (acctMap.containsKey(targetId)) { ... }\n\n// Map from SOQL (shortcut!)\nMap<Id, Account> m = new Map<Id, Account>(\n    [SELECT Id, Name FROM Account]\n);"
         }
       ]
     },
@@ -447,7 +447,7 @@
         },
         {
           "kind": "code",
-          "code": "// AccountTrigger.trigger\ntrigger AccountTrigger on Account (\n    before insert, before update, before delete,\n    after insert, after update, after delete,\n    after undelete\n) {\n    AccountTriggerHandler handler = new AccountTriggerHandler();\n\n    if (Trigger.isBefore) {\n        if (Trigger.isInsert) handler.beforeInsert(Trigger.new);\n        if (Trigger.isUpdate) handler.beforeUpdate(Trigger.new, Trigger.oldMap);\n        if (Trigger.isDelete) handler.beforeDelete(Trigger.old);\n    }\n    if (Trigger.isAfter) {\n        if (Trigger.isInsert) handler.afterInsert(Trigger.new);\n        if (Trigger.isUpdate) handler.afterUpdate(Trigger.new, Trigger.oldMap);\n        if (Trigger.isDelete) handler.afterDelete(Trigger.old);\n    }\n}"
+          "code": "// AccountTrigger.trigger\n// Step 1: Keep the trigger logicless — delegate directly to the handler class\ntrigger AccountTrigger on Account (\n    before insert, before update, before delete,\n    after insert, after update, after delete,\n    after undelete\n) {\n    AccountTriggerHandler handler = new AccountTriggerHandler();\n\n    if (Trigger.isBefore) {\n        if (Trigger.isInsert) handler.beforeInsert(Trigger.new);\n        if (Trigger.isUpdate) handler.beforeUpdate(Trigger.new, Trigger.oldMap);\n        if (Trigger.isDelete) handler.beforeDelete(Trigger.old);\n    }\n    if (Trigger.isAfter) {\n        if (Trigger.isInsert) handler.afterInsert(Trigger.new);\n        if (Trigger.isUpdate) handler.afterUpdate(Trigger.new, Trigger.oldMap);\n        if (Trigger.isDelete) handler.afterDelete(Trigger.old);\n    }\n}"
         },
         {
           "kind": "heading",
@@ -498,7 +498,7 @@
         },
         {
           "kind": "code",
-          "code": "public class AccountTriggerHandler {\n\n    public void beforeUpdate(List<Account> newAccs,\n                             Map<Id, Account> oldMap) {\n        List<Account> changedIndustry = new List<Account>();\n\n        for (Account acc : newAccs) {\n            Account old = oldMap.get(acc.Id);\n            // Only process records where field actually changed\n            if (acc.Industry != old.Industry) {\n                changedIndustry.add(acc);\n            }\n        }\n\n        if (!changedIndustry.isEmpty()) {\n            updateRelatedContacts(changedIndustry);\n        }\n    }\n\n    private void updateRelatedContacts(List<Account> accs) {\n        // Bulkified helper logic\n        List<Contact> toUpdate = [\n            SELECT Id, Account.Industry\n            FROM Contact\n            WHERE AccountId IN :accs\n        ];\n        for (Contact c : toUpdate) {\n            c.Industry__c = c.Account.Industry;\n        }\n        update toUpdate;\n    }\n}"
+          "code": "public class AccountTriggerHandler {\n\n    // Step 1: Keep records in a bulk-safe List instead of running DML/SOQL per item\n    public void beforeUpdate(List<Account> newAccs,\n                             Map<Id, Account> oldMap) {\n        List<Account> changedIndustry = new List<Account>();\n\n        for (Account acc : newAccs) {\n            Account old = oldMap.get(acc.Id);\n            // Only process records where field actually changed\n            if (acc.Industry != old.Industry) {\n                changedIndustry.add(acc);\n            }\n        }\n\n        if (!changedIndustry.isEmpty()) {\n            updateRelatedContacts(changedIndustry);\n        }\n    }\n\n    private void updateRelatedContacts(List<Account> accs) {\n        // Bulkified helper logic\n        List<Contact> toUpdate = [\n            SELECT Id, Account.Industry\n            FROM Contact\n            WHERE AccountId IN :accs\n        ];\n        for (Contact c : toUpdate) {\n            c.Industry__c = c.Account.Industry;\n        }\n        update toUpdate;\n    }\n}"
         },
         {
           "kind": "heading",
@@ -643,7 +643,7 @@
         },
         {
           "kind": "code",
-          "code": "List<Contact> contacts = new List<Contact>();\nfor (Account acc : newAccounts) {\n    contacts.add(new Contact(\n        LastName = acc.Name,\n        AccountId = acc.Id\n    ));\n}\ninsert contacts;"
+          "code": "// Step 1: Keep records in a bulk-safe List instead of running DML/SOQL per item\nList<Contact> contacts = new List<Contact>();\nfor (Account acc : newAccounts) {\n    contacts.add(new Contact(\n        LastName = acc.Name,\n        AccountId = acc.Id\n    ));\n}\ninsert contacts;"
         },
         {
           "kind": "heading",
@@ -715,7 +715,7 @@
         },
         {
           "kind": "code",
-          "code": "Set<Id> accountIds = new Set<Id>();\nfor (Case c : newCases) {\n    if (c.AccountId != null) {\n        accountIds.add(c.AccountId);\n    }\n}\n// Query latest child and update Accounts."
+          "code": "// Step 1: Use a Set to store unique IDs/values cleanly for SOQL IN clauses\nSet<Id> accountIds = new Set<Id>();\nfor (Case c : newCases) {\n    if (c.AccountId != null) {\n        accountIds.add(c.AccountId);\n    }\n}\n// Query latest child and update Accounts."
         },
         {
           "kind": "paragraph",
@@ -867,7 +867,7 @@
         },
         {
           "kind": "code",
-          "code": "// ❌ SOQL inside loop (100 limit)\nfor (Account acc : accounts) {\n    List<Contact> cons = [SELECT Id FROM Contact\n                          WHERE AccountId = :acc.Id];\n}\n\n// ✅ Query ONCE, use Map to organize\nMap<Id, List<Contact>> contactsByAcct = new Map<Id, List<Contact>>();\nfor (Contact c : [SELECT Id, AccountId FROM Contact\n                  WHERE AccountId IN :accounts]) {\n    if (!contactsByAcct.containsKey(c.AccountId)) {\n        contactsByAcct.put(c.AccountId, new List<Contact>());\n    }\n    contactsByAcct.get(c.AccountId).add(c);\n}\n\n// ❌ DML inside loop (150 limit)\nfor (Contact c : contacts) { update c; }\n\n// ✅ Collect all, DML once\nupdate contacts;\n\n// ❌ Multiple queries for same data\nAccount a = [SELECT Name FROM Account WHERE Id = :id];\nAccount b = [SELECT Industry FROM Account WHERE Id = :id];\n\n// ✅ One query, all fields\nAccount a = [SELECT Name, Industry FROM Account WHERE Id = :id];"
+          "code": "// ❌ SOQL inside loop (100 limit)\nfor (Account acc : accounts) {\n    // Step 1: Keep records in a bulk-safe List instead of running DML/SOQL per item\n    List<Contact> cons = [SELECT Id FROM Contact\n                          WHERE AccountId = :acc.Id];\n}\n\n// ✅ Query ONCE, use Map to organize\nMap<Id, List<Contact>> contactsByAcct = new Map<Id, List<Contact>>();\nfor (Contact c : [SELECT Id, AccountId FROM Contact\n                  WHERE AccountId IN :accounts]) {\n    if (!contactsByAcct.containsKey(c.AccountId)) {\n        contactsByAcct.put(c.AccountId, new List<Contact>());\n    }\n    contactsByAcct.get(c.AccountId).add(c);\n}\n\n// ❌ DML inside loop (150 limit)\nfor (Contact c : contacts) { update c; }\n\n// ✅ Collect all, DML once\nupdate contacts;\n\n// ❌ Multiple queries for same data\nAccount a = [SELECT Name FROM Account WHERE Id = :id];\nAccount b = [SELECT Industry FROM Account WHERE Id = :id];\n\n// ✅ One query, all fields\nAccount a = [SELECT Name, Industry FROM Account WHERE Id = :id];"
         }
       ]
     },
@@ -894,7 +894,7 @@
         },
         {
           "kind": "code",
-          "code": "// Fire-and-forget. No return value. No chaining.\npublic class CalloutService {\n    @future(callout=true)\n    public static void sendToExternal(Set<Id> recordIds) {\n        // Higher limits: 60s timeout, 12MB heap\n        List<Account> accts = [SELECT Name, Phone\n            FROM Account WHERE Id IN :recordIds];\n        // Make HTTP callout...\n    }\n}\n\n// Limitations:\n// - Can't call @future from @future\n// - Can't call from Batch\n// - Parameters: only primitives or collections of primitives\n// - No tracking (fire & forget)"
+          "code": "// Fire-and-forget. No return value. No chaining.\npublic class CalloutService {\n    @future(callout=true)\n    // Step 1: Use a Set to store unique IDs/values cleanly for SOQL IN clauses\n    public static void sendToExternal(Set<Id> recordIds) {\n        // Higher limits: 60s timeout, 12MB heap\n        // Step 2: Keep records in a bulk-safe List instead of running DML/SOQL per item\n        List<Account> accts = [SELECT Name, Phone\n            FROM Account WHERE Id IN :recordIds];\n        // Make HTTP callout...\n    }\n}\n\n// Limitations:\n// - Can't call @future from @future\n// - Can't call from Batch\n// - Parameters: only primitives or collections of primitives\n// - No tracking (fire & forget)"
         },
         {
           "kind": "heading",
@@ -903,7 +903,7 @@
         },
         {
           "kind": "code",
-          "code": "public class ProcessRecordsJob implements Queueable {\n    private List<Account> accounts;\n\n    public ProcessRecordsJob(List<Account> accts) {\n        this.accounts = accts;\n    }\n\n    public void execute(QueueableContext ctx) {\n        // Process records...\n        // Can chain: enqueue another job\n        if (moreWork) {\n            System.enqueueJob(new ProcessRecordsJob(remaining));\n        }\n    }\n}\n\n// Enqueue:\nId jobId = System.enqueueJob(new ProcessRecordsJob(accts));\n\n// Advantages over @future:\n// ✅ Can pass complex objects (sObjects, custom classes)\n// ✅ Can chain jobs (one after another)\n// ✅ Returns a Job ID for monitoring\n// ✅ Can implement Database.AllowsCallouts"
+          "code": "public class ProcessRecordsJob implements Queueable {\n    // Step 1: Keep records in a bulk-safe List instead of running DML/SOQL per item\n    private List<Account> accounts;\n\n    public ProcessRecordsJob(List<Account> accts) {\n        this.accounts = accts;\n    }\n\n    public void execute(QueueableContext ctx) {\n        // Process records...\n        // Can chain: enqueue another job\n        if (moreWork) {\n            // Step 2: Enqueue this Queueable job to execute asynchronously\n            System.enqueueJob(new ProcessRecordsJob(remaining));\n        }\n    }\n}\n\n// Enqueue:\nId jobId = System.enqueueJob(new ProcessRecordsJob(accts));\n\n// Advantages over @future:\n// ✅ Can pass complex objects (sObjects, custom classes)\n// ✅ Can chain jobs (one after another)\n// ✅ Returns a Job ID for monitoring\n// ✅ Can implement Database.AllowsCallouts"
         },
         {
           "kind": "heading",
@@ -926,7 +926,7 @@
         },
         {
           "kind": "code",
-          "code": "public class CleanupBatch implements\n    Database.Batchable<SObject>, Database.Stateful {\n\n    public Integer recordsProcessed = 0; // Stateful!\n\n    // 1. Collect records to process\n    public Database.QueryLocator start(Database.BatchableContext bc) {\n        return Database.getQueryLocator(\n            'SELECT Id FROM Account WHERE LastModifiedDate < LAST_YEAR'\n        );\n    }\n\n    // 2. Process in chunks (default 200)\n    public void execute(Database.BatchableContext bc,\n                        List<Account> scope) {\n        delete scope;\n        recordsProcessed += scope.size();\n    }\n\n    // 3. Finish (send email, chain next batch)\n    public void finish(Database.BatchableContext bc) {\n        System.debug('Processed: ' + recordsProcessed);\n    }\n}\n\n// Execute (200 records per batch by default):\nDatabase.executeBatch(new CleanupBatch(), 200);\n// For callouts: use batch size 1-100"
+          "code": "public class CleanupBatch implements\n    Database.Batchable<SObject>, Database.Stateful {\n\n    public Integer recordsProcessed = 0; // Stateful!\n\n    // 1. Collect records to process\n    public Database.QueryLocator start(Database.BatchableContext bc) {\n        return Database.getQueryLocator(\n            'SELECT Id FROM Account WHERE LastModifiedDate < LAST_YEAR'\n        );\n    }\n\n    // 2. Process in chunks (default 200)\n    public void execute(Database.BatchableContext bc,\n                        // Step 1: Keep records in a bulk-safe List instead of running DML/SOQL per item\n                        List<Account> scope) {\n        delete scope;\n        recordsProcessed += scope.size();\n    }\n\n    // 3. Finish (send email, chain next batch)\n    public void finish(Database.BatchableContext bc) {\n        System.debug('Processed: ' + recordsProcessed);\n    }\n}\n\n// Execute (200 records per batch by default):\n// Step 2: Queue the Batch Apex job to process records in governor-safe chunks\nDatabase.executeBatch(new CleanupBatch(), 200);\n// For callouts: use batch size 1-100"
         },
         {
           "kind": "paragraph",
@@ -984,7 +984,7 @@
         },
         {
           "kind": "code",
-          "code": "// Apex exception types\ntry {\n    insert accounts;\n} catch (DmlException e) {\n    // Specific DML failure\n    System.debug('DML Error: ' + e.getDmlMessage(0));\n    System.debug('Field: ' + e.getDmlFields(0));\n    System.debug('Status: ' + e.getDmlStatusCode(0));\n} catch (QueryException e) {\n    // SOQL failure (no rows, too many rows)\n    System.debug('Query Error: ' + e.getMessage());\n} catch (CalloutException e) {\n    // HTTP callout failure\n    System.debug('Callout Error: ' + e.getMessage());\n} catch (Exception e) {\n    // Catch-all (always last)\n    System.debug('Type: ' + e.getTypeName());\n    System.debug('Message: ' + e.getMessage());\n    System.debug('Stack: ' + e.getStackTraceString());\n} finally {\n    // Always runs (cleanup)\n}"
+          "code": "// Apex exception types\ntry {\n    insert accounts;\n// Step 1: Handle failures gracefully and surface a clear, user-friendly error\n} catch (DmlException e) {\n    // Specific DML failure\n    System.debug('DML Error: ' + e.getDmlMessage(0));\n    System.debug('Field: ' + e.getDmlFields(0));\n    System.debug('Status: ' + e.getDmlStatusCode(0));\n} catch (QueryException e) {\n    // SOQL failure (no rows, too many rows)\n    System.debug('Query Error: ' + e.getMessage());\n} catch (CalloutException e) {\n    // HTTP callout failure\n    System.debug('Callout Error: ' + e.getMessage());\n} catch (Exception e) {\n    // Catch-all (always last)\n    System.debug('Type: ' + e.getTypeName());\n    System.debug('Message: ' + e.getMessage());\n    System.debug('Stack: ' + e.getStackTraceString());\n// Step 2: Always run cleanup (like hiding spinners or writing audit logs)\n} finally {\n    // Always runs (cleanup)\n}"
         },
         {
           "kind": "heading",
@@ -1022,7 +1022,7 @@
         },
         {
           "kind": "code",
-          "code": "@IsTest\nprivate class AccountServiceTest {\n    @TestSetup\n    static void setup() {\n        // Create test data ONCE for all methods\n        List<Account> accts = TestDataFactory.createAccounts(200);\n        insert accts;\n    }\n\n    @IsTest\n    static void testBulkInsert_Success() {\n        // Given\n        List<Account> testAccs = [SELECT Id FROM Account];\n\n        // When\n        Test.startTest();\n        AccountService.processAccounts(testAccs);\n        Test.stopTest(); // Forces async to complete\n\n        // Then\n        List<Account> results = [SELECT Status__c FROM Account];\n        for (Account a : results) {\n            System.assertEquals('Processed', a.Status__c,\n                'Each account should be marked processed');\n        }\n    }\n}"
+          "code": "// Step 1: Mark this method/class as a unit test (excluded from org code limits)\n@IsTest\nprivate class AccountServiceTest {\n    // Step 2: Create shared test data once per class and roll it back after each test\n    @TestSetup\n    static void setup() {\n        // Create test data ONCE for all methods\n        // Step 3: Keep records in a bulk-safe List instead of running DML/SOQL per item\n        List<Account> accts = TestDataFactory.createAccounts(200);\n        insert accts;\n    }\n\n    @IsTest\n    static void testBulkInsert_Success() {\n        // Given\n        List<Account> testAccs = [SELECT Id FROM Account];\n\n        // When\n        // Step 4: Reset governor limits and flush async jobs cleanly at Test.stopTest()\n        Test.startTest();\n        AccountService.processAccounts(testAccs);\n        Test.stopTest(); // Forces async to complete\n\n        // Then\n        List<Account> results = [SELECT Status__c FROM Account];\n        for (Account a : results) {\n            System.assertEquals('Processed', a.Status__c,\n                'Each account should be marked processed');\n        }\n    }\n}"
         }
       ]
     },
@@ -1045,7 +1045,7 @@
         },
         {
           "kind": "code",
-          "code": "// Service class: business logic lives HERE\npublic with sharing class OpportunityService {\n\n    public static void closeWonOpportunities(Set<Id> oppIds) {\n        // 1. Validate\n        if (oppIds == null || oppIds.isEmpty()) return;\n\n        // 2. Query (use Selector)\n        List<Opportunity> opps = OpportunitySelector.getByIds(oppIds);\n\n        // 3. Business logic\n        List<Opportunity> toUpdate = new List<Opportunity>();\n        for (Opportunity opp : opps) {\n            if (opp.Amount > 0 && opp.HasProducts__c) {\n                opp.StageName = 'Closed Won';\n                opp.CloseDate = Date.today();\n                toUpdate.add(opp);\n            }\n        }\n\n        // 4. DML (use Unit of Work pattern for complex)\n        if (!toUpdate.isEmpty()) {\n            update toUpdate;\n        }\n    }\n}\n\n// Called from: Trigger, LWC Controller, Batch, Flow"
+          "code": "// Service class: business logic lives HERE\n// Step 1: Declare sharing enforcement explicitly on the Apex class\npublic with sharing class OpportunityService {\n\n    // Step 2: Use a Set to store unique IDs/values cleanly for SOQL IN clauses\n    public static void closeWonOpportunities(Set<Id> oppIds) {\n        // 1. Validate\n        if (oppIds == null || oppIds.isEmpty()) return;\n\n        // 2. Query (use Selector)\n        // Step 3: Keep records in a bulk-safe List instead of running DML/SOQL per item\n        List<Opportunity> opps = OpportunitySelector.getByIds(oppIds);\n\n        // 3. Business logic\n        List<Opportunity> toUpdate = new List<Opportunity>();\n        for (Opportunity opp : opps) {\n            if (opp.Amount > 0 && opp.HasProducts__c) {\n                opp.StageName = 'Closed Won';\n                opp.CloseDate = Date.today();\n                toUpdate.add(opp);\n            }\n        }\n\n        // 4. DML (use Unit of Work pattern for complex)\n        if (!toUpdate.isEmpty()) {\n            update toUpdate;\n        }\n    }\n}\n\n// Called from: Trigger, LWC Controller, Batch, Flow"
         },
         {
           "kind": "heading",
@@ -1054,7 +1054,7 @@
         },
         {
           "kind": "code",
-          "code": "// Centralize ALL queries for an object\npublic with sharing class OpportunitySelector {\n\n    public static List<Opportunity> getByIds(Set<Id> ids) {\n        return [SELECT Id, Name, StageName, Amount,\n                       CloseDate, HasProducts__c,\n                       Account.Name\n                FROM Opportunity\n                WHERE Id IN :ids];\n    }\n\n    public static List<Opportunity> getOpenByAccount(Id accountId) {\n        return [SELECT Id, Name, Amount, StageName\n                FROM Opportunity\n                WHERE AccountId = :accountId\n                AND IsClosed = false\n                ORDER BY CloseDate ASC];\n    }\n}"
+          "code": "// Centralize ALL queries for an object\n// Step 1: Declare sharing enforcement explicitly on the Apex class\npublic with sharing class OpportunitySelector {\n\n    // Step 2: Use a Set to store unique IDs/values cleanly for SOQL IN clauses\n    public static List<Opportunity> getByIds(Set<Id> ids) {\n        return [SELECT Id, Name, StageName, Amount,\n                       CloseDate, HasProducts__c,\n                       Account.Name\n                FROM Opportunity\n                WHERE Id IN :ids];\n    }\n\n    // Step 3: Keep records in a bulk-safe List instead of running DML/SOQL per item\n    public static List<Opportunity> getOpenByAccount(Id accountId) {\n        return [SELECT Id, Name, Amount, StageName\n                FROM Opportunity\n                WHERE AccountId = :accountId\n                AND IsClosed = false\n                ORDER BY CloseDate ASC];\n    }\n}"
         },
         {
           "kind": "heading",
@@ -1144,7 +1144,7 @@
         },
         {
           "kind": "code",
-          "code": "// Clean alternative to long if/else chains\nswitch on stage {\n    when 'Prospecting', 'Qualification' {\n        priority = 'Low';\n    }\n    when 'Proposal', 'Negotiation' {\n        priority = 'Medium';\n    }\n    when 'Closed Won' {\n        priority = 'Completed';\n    }\n    when else {\n        priority = 'Unknown';\n    }\n}\n\n// Switch on SObject type:\nswitch on record {\n    when Account acc {\n        System.debug('Account: ' + acc.Name);\n    }\n    when Contact con {\n        System.debug('Contact: ' + con.Email);\n    }\n    when null {\n        System.debug('Null record');\n    }\n    when else {\n        System.debug('Other type');\n    }\n}\n\n// Switch on Enum:\nswitch on season {\n    when WINTER { return 'Cold'; }\n    when SUMMER { return 'Hot'; }\n    when else { return 'Moderate'; }\n}"
+          "code": "// Clean alternative to long if/else chains\n// Step 1: Branch cleanly without long if/else chains (supports SObject/Enum types)\nswitch on stage {\n    when 'Prospecting', 'Qualification' {\n        priority = 'Low';\n    }\n    when 'Proposal', 'Negotiation' {\n        priority = 'Medium';\n    }\n    when 'Closed Won' {\n        priority = 'Completed';\n    }\n    when else {\n        priority = 'Unknown';\n    }\n}\n\n// Switch on SObject type:\nswitch on record {\n    when Account acc {\n        System.debug('Account: ' + acc.Name);\n    }\n    when Contact con {\n        System.debug('Contact: ' + con.Email);\n    }\n    when null {\n        System.debug('Null record');\n    }\n    when else {\n        System.debug('Other type');\n    }\n}\n\n// Switch on Enum:\nswitch on season {\n    when WINTER { return 'Cold'; }\n    when SUMMER { return 'Hot'; }\n    when else { return 'Moderate'; }\n}"
         },
         {
           "kind": "heading",
@@ -1153,7 +1153,7 @@
         },
         {
           "kind": "code",
-          "code": "// Explicit user-mode query (available since Spring '23)\nList<Account> accts = [\n    SELECT Name, Phone, Secret_Field__c\n    FROM Account\n    WITH USER_MODE  // Enforces sharing, CRUD, and FLS; access violations can fail the query\n];\n\n// Database class with AccessLevel:\nList<Account> results = Database.query(\n    'SELECT Name FROM Account',\n    AccessLevel.USER_MODE  // Enforces all security\n);\n\n// DML with User Mode:\nDatabase.insert(records, AccessLevel.USER_MODE);\nDatabase.update(records, AccessLevel.USER_MODE);\n\n// Explicit system mode bypasses user CRUD/FLS checks.\n// Record sharing still depends on the class sharing declaration.\nDatabase.query(q, AccessLevel.SYSTEM_MODE);\n\n// Graceful field/object sanitization when stripping is preferred:\nSObjectAccessDecision decision = Security.stripInaccessible(\n    AccessType.READABLE, records\n);\nList<Account> sanitized = decision.getRecords();\n// Fields user lacks FLS for are removed"
+          "code": "// Explicit user-mode query (available since Spring '23)\n// Step 1: Keep records in a bulk-safe List instead of running DML/SOQL per item\nList<Account> accts = [\n    SELECT Name, Phone, Secret_Field__c\n    FROM Account\n    // Step 2: Enforce sharing rules, object CRUD, and FLS at query time\n    WITH USER_MODE  // Enforces sharing, CRUD, and FLS; access violations can fail the query\n];\n\n// Database class with AccessLevel:\nList<Account> results = Database.query(\n    'SELECT Name FROM Account',\n    AccessLevel.USER_MODE  // Enforces all security\n);\n\n// DML with User Mode:\n// Step 3: Run DML with explicit SaveResult handling and security mode\nDatabase.insert(records, AccessLevel.USER_MODE);\nDatabase.update(records, AccessLevel.USER_MODE);\n\n// Explicit system mode bypasses user CRUD/FLS checks.\n// Record sharing still depends on the class sharing declaration.\nDatabase.query(q, AccessLevel.SYSTEM_MODE);\n\n// Graceful field/object sanitization when stripping is preferred:\n// Step 4: Remove fields the user cannot access instead of throwing an exception\nSObjectAccessDecision decision = Security.stripInaccessible(\n    AccessType.READABLE, records\n);\nList<Account> sanitized = decision.getRecords();\n// Fields user lacks FLS for are removed"
         },
         {
           "kind": "paragraph",
@@ -1180,7 +1180,7 @@
         },
         {
           "kind": "code",
-          "code": "// Check if current user has a Custom Permission\nBoolean canApprove = FeatureManagement.checkPermission(\n    'Can_Approve_Large_Deals'\n);\n\nif (canApprove) {\n    // User has this permission (via Permission Set)\n    approveRecord(recordId);\n} else {\n    throw new AuraHandledException('Insufficient permissions');\n}\n\n// In LWC — check from client side:\nimport hasPermission from '@salesforce/customPermission/Can_Approve_Large_Deals';\n\n// In template:\n// <template lwc:if={hasPermission}>\n//     <lightning-button label=\"Approve\"></lightning-button>\n// </template>\n\n// Use cases:\n// - Feature flags (enable/disable features per user group)\n// - Role-based UI (show/hide buttons)\n// - Tiered access (Basic vs Premium users)"
+          "code": "// Check if current user has a Custom Permission\n// Step 1: Check Custom Permission without hardcoding Profile names or SOQL\nBoolean canApprove = FeatureManagement.checkPermission(\n    'Can_Approve_Large_Deals'\n);\n\nif (canApprove) {\n    // User has this permission (via Permission Set)\n    approveRecord(recordId);\n} else {\n    throw new AuraHandledException('Insufficient permissions');\n}\n\n// In LWC — check from client side:\nimport hasPermission from '@salesforce/customPermission/Can_Approve_Large_Deals';\n\n// In template:\n// <template lwc:if={hasPermission}>\n//     <lightning-button label=\"Approve\"></lightning-button>\n// </template>\n\n// Use cases:\n// - Feature flags (enable/disable features per user group)\n// - Role-based UI (show/hide buttons)\n// - Tiered access (Basic vs Premium users)"
         },
         {
           "kind": "heading",
@@ -1189,7 +1189,7 @@
         },
         {
           "kind": "code",
-          "code": "// Query CMT records (NO SOQL governor limit cost!)\nList<Validation_Rule__mdt> rules =\n    Validation_Rule__mdt.getAll().values();\n\n// Or query specific records:\nList<Validation_Rule__mdt> rules = [\n    SELECT Field_Name__c, Error_Message__c,\n           Expression__c, Is_Active__c\n    FROM Validation_Rule__mdt\n    WHERE Is_Active__c = true\n    AND Object_Name__c = 'Account'\n];\n// ↑ This does NOT count against 100 SOQL limit!\n\n// Use for:\n// - Configuration (field mappings, validation rules)\n// - Feature toggles (enable/disable per org)\n// - Integration endpoints (URLs per environment)\n// - App settings (no hardcoded values)\n\n// Custom Labels in Apex:\nString msg = System.Label.Error_Required_Field;\n// Automatically translated per user's language"
+          "code": "// Query CMT records (NO SOQL governor limit cost!)\n// Step 1: Keep records in a bulk-safe List instead of running DML/SOQL per item\nList<Validation_Rule__mdt> rules =\n    Validation_Rule__mdt.getAll().values();\n\n// Or query specific records:\nList<Validation_Rule__mdt> rules = [\n    SELECT Field_Name__c, Error_Message__c,\n           Expression__c, Is_Active__c\n    FROM Validation_Rule__mdt\n    WHERE Is_Active__c = true\n    AND Object_Name__c = 'Account'\n];\n// ↑ This does NOT count against 100 SOQL limit!\n\n// Use for:\n// - Configuration (field mappings, validation rules)\n// - Feature toggles (enable/disable per org)\n// - Integration endpoints (URLs per environment)\n// - App settings (no hardcoded values)\n\n// Custom Labels in Apex:\nString msg = System.Label.Error_Required_Field;\n// Automatically translated per user's language"
         },
         {
           "kind": "heading",

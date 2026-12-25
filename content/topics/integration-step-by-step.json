@@ -147,7 +147,7 @@
         },
         {
           "kind": "code",
-          "code": "public class RateResponse {\n    public String base;\n    public Map<String, Decimal> rates;\n}\n\nString jsonBody = '{\"base\":\"USD\",\"rates\":{\"INR\":84.25,\"EUR\":0.92}}';\nRateResponse parsed = (RateResponse) JSON.deserialize(jsonBody, RateResponse.class);\nSystem.debug('1 USD in INR = ' + parsed.rates.get('INR'));\n\n// Sending JSON outbound:\nString payload = JSON.serialize(new Map<String, Object>{\n    'orderId' => 'ORD-1001',\n    'amount'  => 499.00\n});"
+          "code": "public class RateResponse {\n    public String base;\n    // Step 1: Use a Map for instant O(1) lookups and eliminate nested loops\n    public Map<String, Decimal> rates;\n}\n\nString jsonBody = '{\"base\":\"USD\",\"rates\":{\"INR\":84.25,\"EUR\":0.92}}';\n// Step 2: Parse the JSON string into typed Apex objects or a generic Map\nRateResponse parsed = (RateResponse) JSON.deserialize(jsonBody, RateResponse.class);\nSystem.debug('1 USD in INR = ' + parsed.rates.get('INR'));\n\n// Sending JSON outbound:\n// Step 3: Convert the Apex object/Map into a JSON payload string\nString payload = JSON.serialize(new Map<String, Object>{\n    'orderId' => 'ORD-1001',\n    'amount'  => 499.00\n});"
         },
         {
           "kind": "image",
@@ -293,7 +293,7 @@
         },
         {
           "kind": "code",
-          "code": "public with sharing class ExchangeRateService {\n    public static Decimal getUsdToInr() {\n        HttpRequest req = new HttpRequest();\n        req.setEndpoint('callout:Currency_API/v1/latest?base=USD&symbols=INR');\n        req.setMethod('GET');\n        req.setTimeout(15000); // 15s (max 120,000 ms per callout)\n\n        HttpResponse res = new Http().send(req);\n        if (res.getStatusCode() == 200) {\n            Map<String, Object> body = (Map<String, Object>) JSON.deserializeUntyped(res.getBody());\n            Map<String, Object> rates = (Map<String, Object>) body.get('rates');\n            return (Decimal) rates.get('INR');\n        }\n        throw new CalloutException('Currency API failed (' + res.getStatusCode() + '): ' + res.getBody());\n    }\n}"
+          "code": "// Step 1: Declare sharing enforcement explicitly on the Apex class\npublic with sharing class ExchangeRateService {\n    public static Decimal getUsdToInr() {\n        // Step 2: Configure the HTTP endpoint (prefer Named Credentials), method, and timeout\n        HttpRequest req = new HttpRequest();\n        req.setEndpoint('callout:Currency_API/v1/latest?base=USD&symbols=INR');\n        req.setMethod('GET');\n        req.setTimeout(15000); // 15s (max 120,000 ms per callout)\n\n        // Step 3: Send the outbound request synchronously and inspect statusCode\n        HttpResponse res = new Http().send(req);\n        if (res.getStatusCode() == 200) {\n            // Step 4: Parse the JSON string into typed Apex objects or a generic Map\n            Map<String, Object> body = (Map<String, Object>) JSON.deserializeUntyped(res.getBody());\n            Map<String, Object> rates = (Map<String, Object>) body.get('rates');\n            return (Decimal) rates.get('INR');\n        }\n        throw new CalloutException('Currency API failed (' + res.getStatusCode() + '): ' + res.getBody());\n    }\n}"
         },
         {
           "kind": "image",
@@ -367,7 +367,7 @@
         },
         {
           "kind": "code",
-          "code": "@RestResource(urlMapping='/v1/orders/*')\nglobal with sharing class OrderWebhookApi {\n    @HttpPost\n    global static OrderAck createOrUpdateOrder() {\n        RestRequest req = RestContext.request;\n        RestResponse res = RestContext.response;\n        try {\n            OrderPayload input = (OrderPayload) JSON.deserialize(\n                req.requestBody.toString(), OrderPayload.class\n            );\n            // Upsert by External ID for safe idempotency (prevents duplicate orders on retry!)\n            Order__c ord = new Order__c(\n                External_Order_Id__c = input.externalId,\n                Amount__c = input.amount,\n                Status__c = 'Received'\n            );\n            upsert as user ord External_Order_Id__c;\n            res.statusCode = 201;\n            return new OrderAck(true, ord.Id, 'Synced');\n        } catch (Exception e) {\n            res.statusCode = 400;\n            return new OrderAck(false, null, e.getMessage());\n        }\n    }\n    global class OrderPayload { public String externalId; public Decimal amount; }\n    global class OrderAck {\n        public Boolean success; public Id sfId; public String message;\n        public OrderAck(Boolean s, Id i, String m) { success = s; sfId = i; message = m; }\n    }\n}"
+          "code": "// Step 1: Expose this Apex class as a custom inbound REST endpoint\n@RestResource(urlMapping='/v1/orders/*')\nglobal with sharing class OrderWebhookApi {\n    // Step 2: Map the incoming HTTP verb to this static handler method\n    @HttpPost\n    global static OrderAck createOrUpdateOrder() {\n        RestRequest req = RestContext.request;\n        RestResponse res = RestContext.response;\n        try {\n            // Step 3: Parse the JSON string into typed Apex objects or a generic Map\n            OrderPayload input = (OrderPayload) JSON.deserialize(\n                req.requestBody.toString(), OrderPayload.class\n            );\n            // Upsert by External ID for safe idempotency (prevents duplicate orders on retry!)\n            Order__c ord = new Order__c(\n                External_Order_Id__c = input.externalId,\n                Amount__c = input.amount,\n                Status__c = 'Received'\n            );\n            // Step 4: Run user-mode DML so CRUD, FLS, and sharing are enforced\n            upsert as user ord External_Order_Id__c;\n            res.statusCode = 201;\n            return new OrderAck(true, ord.Id, 'Synced');\n        // Step 5: Handle failures gracefully and surface a clear, user-friendly error\n        } catch (Exception e) {\n            res.statusCode = 400;\n            return new OrderAck(false, null, e.getMessage());\n        }\n    }\n    global class OrderPayload { public String externalId; public Decimal amount; }\n    global class OrderAck {\n        public Boolean success; public Id sfId; public String message;\n        public OrderAck(Boolean s, Id i, String m) { success = s; sfId = i; message = m; }\n    }\n}"
         },
         {
           "kind": "image",
@@ -421,7 +421,7 @@
         },
         {
           "kind": "code",
-          "code": "global with sharing class AccountSoapService {\n    webService static Id createPartnerAccount(String accName) {\n        Account a = new Account(Name = accName, Type = 'Partner');\n        insert as user a;\n        return a.Id;\n    }\n}"
+          "code": "// Step 1: Declare sharing enforcement explicitly on the Apex class\nglobal with sharing class AccountSoapService {\n    webService static Id createPartnerAccount(String accName) {\n        Account a = new Account(Name = accName, Type = 'Partner');\n        // Step 2: Run user-mode DML so CRUD, FLS, and sharing are enforced\n        insert as user a;\n        return a.Id;\n    }\n}"
         },
         {
           "kind": "image",
@@ -491,7 +491,7 @@
         },
         {
           "kind": "code",
-          "code": "@IsTest\nprivate class ExchangeRateServiceTest {\n    private class SuccessMock implements HttpCalloutMock {\n        public HttpResponse respond(HttpRequest req) {\n            Assert.areEqual('GET', req.getMethod());\n            HttpResponse res = new HttpResponse();\n            res.setStatusCode(200);\n            res.setHeader('Content-Type', 'application/json');\n            res.setBody('{\"base\":\"USD\",\"rates\":{\"INR\":84.50}}');\n            return res;\n        }\n    }\n\n    @IsTest\n    static void testGetUsdToInr() {\n        Test.setMock(HttpCalloutMock.class, new SuccessMock());\n        Test.startTest();\n        Decimal rate = ExchangeRateService.getUsdToInr();\n        Test.stopTest();\n        Assert.areEqual(84.50, rate, 'Should parse INR rate from mock JSON');\n    }\n}"
+          "code": "// Step 1: Mark this method/class as a unit test (excluded from org code limits)\n@IsTest\nprivate class ExchangeRateServiceTest {\n    private class SuccessMock implements HttpCalloutMock {\n        public HttpResponse respond(HttpRequest req) {\n            // Step 2: Verify expected behavior explicitly with modern Apex Assert\n            Assert.areEqual('GET', req.getMethod());\n            HttpResponse res = new HttpResponse();\n            res.setStatusCode(200);\n            res.setHeader('Content-Type', 'application/json');\n            res.setBody('{\"base\":\"USD\",\"rates\":{\"INR\":84.50}}');\n            return res;\n        }\n    }\n\n    @IsTest\n    static void testGetUsdToInr() {\n        // Step 3: Register a mock HTTP response so callouts run safely inside tests\n        Test.setMock(HttpCalloutMock.class, new SuccessMock());\n        Test.startTest();\n        Decimal rate = ExchangeRateService.getUsdToInr();\n        Test.stopTest();\n        Assert.areEqual(84.50, rate, 'Should parse INR rate from mock JSON');\n    }\n}"
         },
         {
           "kind": "image",
@@ -551,7 +551,7 @@
         },
         {
           "kind": "code",
-          "code": "// 1. Publish a Platform Event (Fire & Forget)\nOrder_Synced__e evt = new Order_Synced__e(\n    Order_Number__c = 'ORD-5001',\n    Total_Amount__c = 1250.00\n);\nDatabase.SaveResult sr = EventBus.publish(evt);\n\n// 2. Subscribe via Apex Trigger (runs asynchronously as Automated Process user)\ntrigger OrderSyncedTrigger on Order_Synced__e (after insert) {\n    for (Order_Synced__e e : Trigger.new) {\n        // Process event payload...\n        // Tip: EventBus.TriggerContext.currentContext().setResumeCheckpoint(e.ReplayId);\n    }\n}"
+          "code": "// 1. Publish a Platform Event (Fire & Forget)\nOrder_Synced__e evt = new Order_Synced__e(\n    Order_Number__c = 'ORD-5001',\n    Total_Amount__c = 1250.00\n);\n// Step 1: Publish the Platform Event asynchronously (fire-and-forget)\nDatabase.SaveResult sr = EventBus.publish(evt);\n\n// 2. Subscribe via Apex Trigger (runs asynchronously as Automated Process user)\n// Step 2: Keep the trigger logicless — delegate directly to the handler class\ntrigger OrderSyncedTrigger on Order_Synced__e (after insert) {\n    for (Order_Synced__e e : Trigger.new) {\n        // Process event payload...\n        // Tip: EventBus.TriggerContext.currentContext().setResumeCheckpoint(e.ReplayId);\n    }\n}"
         },
         {
           "kind": "image",

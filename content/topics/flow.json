@@ -362,7 +362,7 @@
         },
         {
           "kind": "code",
-          "code": "// Flow Variables (comparable to Apex variables)\nText Variable     → String name = '';\nNumber Variable   → Decimal amount = 0;\nBoolean Variable  → Boolean isActive = false;\nDate Variable     → Date dueDate;\nRecord Variable   → Account acc; (single record)\nRecord Collection → List<Account> accounts;\n\n// Special Resources (auto-available)\n$Record       → The triggering record (Record-Triggered)\n$Record__Prior → Previous values (before update)\n$Flow.CurrentDate → Today's date\n$Flow.CurrentDateTime → Now\n$GlobalConstant.True / False / EmptyString\n$User.Id       → Running user's ID\n$Api.Session_ID → Session ID (for callouts)\n\n// Formulas (reusable calculated values)\nFormula: TODAY() + 30   → Due date formula\nFormula: {!Amount} * 0.1 → 10% of amount\nFormula: IF({!Status} = 'Closed', true, false)"
+          "code": "// Flow Variables (comparable to Apex variables)\nText Variable     → String name = '';\nNumber Variable   → Decimal amount = 0;\nBoolean Variable  → Boolean isActive = false;\nDate Variable     → Date dueDate;\nRecord Variable   → Account acc; (single record)\n// Step 1: Keep records in a bulk-safe List instead of running DML/SOQL per item\nRecord Collection → List<Account> accounts;\n\n// Special Resources (auto-available)\n$Record       → The triggering record (Record-Triggered)\n$Record__Prior → Previous values (before update)\n$Flow.CurrentDate → Today's date\n$Flow.CurrentDateTime → Now\n$GlobalConstant.True / False / EmptyString\n$User.Id       → Running user's ID\n$Api.Session_ID → Session ID (for callouts)\n\n// Formulas (reusable calculated values)\nFormula: TODAY() + 30   → Due date formula\nFormula: {!Amount} * 0.1 → 10% of amount\nFormula: IF({!Status} = 'Closed', true, false)"
         },
         {
           "kind": "heading",
@@ -371,7 +371,7 @@
         },
         {
           "kind": "code",
-          "code": "// Apex equivalent of a Record-Triggered Flow:\n// \"When Account is created, set Rating based on Revenue\"\n\n// FLOW (declarative):\n// Trigger: Account | After Create\n// Decision: Revenue > 1M?\n//   Yes → Assignment: Rating = 'Hot'\n//   No → Assignment: Rating = 'Warm'\n\n// APEX (code):\ntrigger AccountTrigger on Account (before insert) {\n    for (Account acc : Trigger.new) {\n        if (acc.AnnualRevenue > 1000000) {\n            acc.Rating = 'Hot';\n        } else {\n            acc.Rating = 'Warm';\n        }\n    }\n}"
+          "code": "// Apex equivalent of a Record-Triggered Flow:\n// \"When Account is created, set Rating based on Revenue\"\n\n// FLOW (declarative):\n// Trigger: Account | After Create\n// Decision: Revenue > 1M?\n//   Yes → Assignment: Rating = 'Hot'\n//   No → Assignment: Rating = 'Warm'\n\n// APEX (code):\n// Step 1: Keep the trigger logicless — delegate directly to the handler class\ntrigger AccountTrigger on Account (before insert) {\n    for (Account acc : Trigger.new) {\n        if (acc.AnnualRevenue > 1000000) {\n            acc.Rating = 'Hot';\n        } else {\n            acc.Rating = 'Warm';\n        }\n    }\n}"
         }
       ]
     },
@@ -701,7 +701,7 @@
         },
         {
           "kind": "code",
-          "code": "// Create an Invocable Apex method:\npublic class FlowActions {\n\n    @InvocableMethod(\n        label='Calculate Discount'\n        description='Returns discount % based on rules'\n    )\n    public static List<Decimal> calculateDiscount(\n        List<DiscountRequest> requests\n    ) {\n        List<Decimal> results = new List<Decimal>();\n        for (DiscountRequest req : requests) {\n            if (req.customerTier == 'Platinum') {\n                results.add(20.0);\n            } else if (req.totalAmount > 10000) {\n                results.add(10.0);\n            } else {\n                results.add(5.0);\n            }\n        }\n        return results;\n    }\n\n    public class DiscountRequest {\n        @InvocableVariable(required=true)\n        public String customerTier;\n        @InvocableVariable\n        public Decimal totalAmount;\n    }\n}\n\n// In Flow: Action element → \"Calculate Discount\"\n// Inputs auto-map from flow variables!"
+          "code": "// Create an Invocable Apex method:\npublic class FlowActions {\n\n    @InvocableMethod(\n        label='Calculate Discount'\n        description='Returns discount % based on rules'\n    )\n    // Step 1: Keep records in a bulk-safe List instead of running DML/SOQL per item\n    public static List<Decimal> calculateDiscount(\n        List<DiscountRequest> requests\n    ) {\n        List<Decimal> results = new List<Decimal>();\n        for (DiscountRequest req : requests) {\n            if (req.customerTier == 'Platinum') {\n                results.add(20.0);\n            } else if (req.totalAmount > 10000) {\n                results.add(10.0);\n            } else {\n                results.add(5.0);\n            }\n        }\n        return results;\n    }\n\n    public class DiscountRequest {\n        @InvocableVariable(required=true)\n        public String customerTier;\n        @InvocableVariable\n        public Decimal totalAmount;\n    }\n}\n\n// In Flow: Action element → \"Calculate Discount\"\n// Inputs auto-map from flow variables!"
         },
         {
           "kind": "heading",

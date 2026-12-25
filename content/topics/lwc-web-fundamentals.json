@@ -191,7 +191,7 @@
         },
         {
           "kind": "code",
-          "code": "<template>\n  <lightning-card title=\"Customer Details\">\n    <p>Name: {contactName}</p>\n    <lightning-input label=\"Email\" value={email} onchange={handleEmailChange}></lightning-input>\n    <template lwc:if={hasPhone}>\n      <p>Phone: {phoneNumber}</p>\n    </template>\n  </lightning-card>\n</template>"
+          "code": "<template>\n  <lightning-card title=\"Customer Details\">\n    <p>Name: {contactName}</p>\n    <!-- Step 1: Capture user input and sync back to JS via event handlers -->\n    <lightning-input label=\"Email\" value={email} onchange={handleEmailChange}></lightning-input>\n    <template lwc:if={hasPhone}>\n      <p>Phone: {phoneNumber}</p>\n    </template>\n  </lightning-card>\n</template>"
         },
         {
           "kind": "heading",
@@ -214,7 +214,7 @@
         },
         {
           "kind": "code",
-          "code": "<template>\n  <lightning-input\n    class=\"field\"\n    type=\"text\"\n    value={name}\n    onchange={handleNameChange}\n    data-field=\"Name\"\n  ></lightning-input>\n\n  <template for:each={items} for:item=\"item\">\n    <div key={item.id}>{item.label}</div>\n  </template>\n</template>"
+          "code": "<template>\n  <!-- Step 1: Capture user input and sync back to JS via event handlers -->\n  <lightning-input\n    class=\"field\"\n    type=\"text\"\n    value={name}\n    onchange={handleNameChange}\n    data-field=\"Name\"\n  ></lightning-input>\n\n  <!-- Step 2: Loop through the list (always give the first child a unique key) -->\n  <template for:each={items} for:item=\"item\">\n    <div key={item.id}>{item.label}</div>\n  </template>\n</template>"
         }
       ]
     },
@@ -244,7 +244,7 @@
         },
         {
           "kind": "code",
-          "code": "import { LightningElement } from 'lwc';\nimport getContacts from '@salesforce/apex/ContactController.getContacts';\n\nexport default class ContactList extends LightningElement {\n  contacts = [];\n  isLoading = false;\n\n  connectedCallback() {\n    this.loadContacts();\n  }\n\n  async loadContacts() {\n    this.isLoading = true;\n    try {\n      this.contacts = await getContacts();\n    } finally {\n      this.isLoading = false;\n    }\n  }\n\n  get hasContacts() {\n    return this.contacts.length > 0;\n  }\n\n  handleSearchChange(event) {\n    const searchTerm = event.target.value;\n    console.log('Search:', searchTerm);\n  }\n}"
+          "code": "import { LightningElement } from 'lwc';\nimport getContacts from '@salesforce/apex/ContactController.getContacts';\n\nexport default class ContactList extends LightningElement {\n  contacts = [];\n  isLoading = false;\n\n  // Step 1: Run one-time setup when the component is inserted into the DOM\n  connectedCallback() {\n    this.loadContacts();\n  }\n\n  // Step 2: Mark method async so server calls can run cleanly with await\n  async loadContacts() {\n    this.isLoading = true;\n    try {\n      // Step 3: Wait for the Promise to resolve before continuing to the next step\n      this.contacts = await getContacts();\n    } finally {\n      this.isLoading = false;\n    }\n  }\n\n  // Step 4: Compute or intercept derived values reactively without HTML expressions\n  get hasContacts() {\n    return this.contacts.length > 0;\n  }\n\n  handleSearchChange(event) {\n    // Step 5: Read the latest input value and assign it so LWC re-renders the UI\n    const searchTerm = event.target.value;\n    console.log('Search:', searchTerm);\n  }\n}"
         },
         {
           "kind": "heading",
@@ -268,7 +268,7 @@
         },
         {
           "kind": "code",
-          "code": "const values = [1, 2, 3];\nconst doubled = values.map(n => n * 2);\n\nconst user = { name: 'Maya', role: 'Admin' };\nconst { name, role } = user;\n\nconst clone = { ...user, role: 'User' };\n\nconst message = `Hello ${name}, you are ${role}`;"
+          "code": "const values = [1, 2, 3];\n// Step 1: Transform every item into a new object/shape (cloning read-only data)\nconst doubled = values.map(n => n * 2);\n\nconst user = { name: 'Maya', role: 'Admin' };\nconst { name, role } = user;\n\nconst clone = { ...user, role: 'User' };\n\nconst message = `Hello ${name}, you are ${role}`;"
         }
       ]
     },
@@ -309,7 +309,7 @@
         },
         {
           "kind": "code",
-          "code": "const selected = accounts.find(\n    account => account.id === selectedId\n);\nconst total = amounts.reduce(\n    (sum, amount) => sum + amount,\n    0\n);"
+          "code": "// Step 1: Return the first single matching record (or undefined if none)\nconst selected = accounts.find(\n    account => account.id === selectedId\n);\n// Step 2: Accumulate the entire array down into a single total/summary value\nconst total = amounts.reduce(\n    (sum, amount) => sum + amount,\n    0\n);"
         },
         {
           "kind": "heading",
@@ -335,7 +335,7 @@
         },
         {
           "kind": "code",
-          "code": "function sumAll(...numbers) {\n    return numbers.reduce(\n        (total, number) => total + number,\n        0\n    );\n}\nconst label = isActive ? 'Active' : 'Inactive';\nconst message = error && error.body?.message;"
+          "code": "function sumAll(...numbers) {\n    // Step 1: Accumulate the entire array down into a single total/summary value\n    return numbers.reduce(\n        (total, number) => total + number,\n        0\n    );\n}\nconst label = isActive ? 'Active' : 'Inactive';\nconst message = error && error.body?.message;"
         },
         {
           "kind": "paragraph",
@@ -551,7 +551,7 @@
         },
         {
           "kind": "code",
-          "code": "<template>\n  <p>Hello, {userName}</p>\n  <template lwc:if={hasItems}>\n    <ul>\n      <template for:each={items} for:item=\"item\">\n        <li key={item.id}>{item.label}</li>\n      </template>\n    </ul>\n  </template>\n  <template lwc:else>\n    <p>No items found.</p>\n  </template>\n</template>"
+          "code": "<template>\n  <p>Hello, {userName}</p>\n  <!-- Step 1: Conditionally render this branch only when the boolean/getter is true -->\n  <template lwc:if={hasItems}>\n    <ul>\n      <!-- Step 2: Loop through the list (always give the first child a unique key) -->\n      <template for:each={items} for:item=\"item\">\n        <li key={item.id}>{item.label}</li>\n      </template>\n    </ul>\n  </template>\n  <template lwc:else>\n    <p>No items found.</p>\n  </template>\n</template>"
         },
         {
           "kind": "heading",
@@ -587,7 +587,7 @@
         },
         {
           "kind": "code",
-          "code": "import { LightningElement } from 'lwc';\n\nexport default class MyComponent extends LightningElement {\n  items = [];\n\n  connectedCallback() {\n    this.items = [{ id: 1, label: 'First' }];\n  }\n\n  handleClick(event) {\n    console.log('Clicked', event.target.label);\n  }\n}"
+          "code": "import { LightningElement } from 'lwc';\n\nexport default class MyComponent extends LightningElement {\n  items = [];\n\n  // Step 1: Run one-time setup when the component is inserted into the DOM\n  connectedCallback() {\n    this.items = [{ id: 1, label: 'First' }];\n  }\n\n  handleClick(event) {\n    console.log('Clicked', event.target.label);\n  }\n}"
         },
         {
           "kind": "paragraph",

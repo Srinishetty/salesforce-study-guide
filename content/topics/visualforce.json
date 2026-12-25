@@ -244,7 +244,7 @@
         },
         {
           "kind": "code",
-          "code": "// Apex Controller class\npublic with sharing class AccountSearchController {\n    public String searchTerm { get; set; }\n    public List<Account> results { get; set; }\n\n    public AccountSearchController() {\n        results = new List<Account>();\n    }\n\n    public void doSearch() {\n        String term = '%' + String.escapeSingleQuotes(searchTerm) + '%';\n        results = [SELECT Name, Industry, Phone\n                   FROM Account\n                   WHERE Name LIKE :term\n                   LIMIT 50];\n    }\n\n    // Page navigation\n    public PageReference goToRecord() {\n        return new PageReference('/' + selectedId);\n    }\n}"
+          "code": "// Apex Controller class\n// Step 1: Declare sharing enforcement explicitly on the Apex class\npublic with sharing class AccountSearchController {\n    public String searchTerm { get; set; }\n    // Step 2: Keep records in a bulk-safe List instead of running DML/SOQL per item\n    public List<Account> results { get; set; }\n\n    public AccountSearchController() {\n        results = new List<Account>();\n    }\n\n    public void doSearch() {\n        String term = '%' + String.escapeSingleQuotes(searchTerm) + '%';\n        results = [SELECT Name, Industry, Phone\n                   FROM Account\n                   WHERE Name LIKE :term\n                   LIMIT 50];\n    }\n\n    // Page navigation\n    public PageReference goToRecord() {\n        return new PageReference('/' + selectedId);\n    }\n}"
         }
       ]
     },
@@ -267,7 +267,7 @@
         },
         {
           "kind": "code",
-          "code": "// Extension class — augments standard controller\npublic with sharing class AccountExtension {\n    private final Account acct;\n\n    // MUST have this constructor signature\n    public AccountExtension(ApexPages.StandardController std) {\n        this.acct = (Account) std.getRecord();\n    }\n\n    public Integer getRelatedOpportunityCount() {\n        return [SELECT COUNT() FROM Opportunity\n                WHERE AccountId = :acct.Id];\n    }\n\n    public PageReference doCustomAction() {\n        // Custom logic here\n        acct.Status__c = 'Reviewed';\n        update acct;\n        ApexPages.addMessage(new ApexPages.Message(\n            ApexPages.Severity.CONFIRM, 'Account reviewed!'));\n        return null; // Stay on same page\n    }\n}"
+          "code": "// Extension class — augments standard controller\n// Step 1: Declare sharing enforcement explicitly on the Apex class\npublic with sharing class AccountExtension {\n    private final Account acct;\n\n    // MUST have this constructor signature\n    public AccountExtension(ApexPages.StandardController std) {\n        this.acct = (Account) std.getRecord();\n    }\n\n    public Integer getRelatedOpportunityCount() {\n        return [SELECT COUNT() FROM Opportunity\n                WHERE AccountId = :acct.Id];\n    }\n\n    public PageReference doCustomAction() {\n        // Custom logic here\n        acct.Status__c = 'Reviewed';\n        update acct;\n        ApexPages.addMessage(new ApexPages.Message(\n            ApexPages.Severity.CONFIRM, 'Account reviewed!'));\n        return null; // Stay on same page\n    }\n}"
         },
         {
           "kind": "heading",
