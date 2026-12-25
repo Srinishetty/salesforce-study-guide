@@ -3,9 +3,9 @@
         <span slot="header">Account Health Summary</span>
         <p>Annual Revenue: <strong>$250,000</strong></p>
         <p>Open Cases: <strong>2</strong></p>
-        <lightning-button slot="footer" label="View Details" variant="brand" onclick={handleDetails}></lightning-button>
+        <lightning-button slot="footer" label="View Details" variant="brand" onclick={handleViewDetails}></lightning-button>
         <template lwc:if={showNote}>
-            <span slot="footer" class="slds-m-left_small slds-text-color_success">Details opened!</span>
+            <span slot="footer" class="slds-m-left_small slds-text-color_success">Handled directly in Parent DOM!</span>
         </template>
     </c-info-card>
 </template>
