@@ -296,6 +296,14 @@
           "code": "Set<String> targetIndustries = new Set<String>{ 'Technology', 'Finance' };\n\n// 1. Child-to-Parent (Dot notation: Contact -> Account)\nList<Contact> contacts = [\n    SELECT Id, Name, Email, Account.Name, Account.Industry\n    FROM Contact\n    WHERE Account.Industry IN :targetIndustries\n    WITH USER_MODE\n    LIMIT 50\n];\n\n// 2. Parent-to-Child (Inner Subquery using plural Relationship Name)\nList<Account> accWithOpps = [\n    SELECT Id, Name,\n           (SELECT Id, Name, Amount FROM Opportunities WHERE IsClosed = false)\n    FROM Account\n    WHERE Industry IN :targetIndustries\n    WITH USER_MODE\n    LIMIT 20\n];"
         },
         {
+          "kind": "image",
+          "src": "images/outputs/apex/04-soql-query-output.png",
+          "alt": "SOQL query result showing Contacts with Account.Name and Account.Industry",
+          "label": "Output:",
+          "caption": "Read-only SOQL query with WITH USER_MODE executed on trailhead-org.",
+          "maxWidth": 720
+        },
+        {
           "kind": "callout",
           "text": "Thumb Rule: For custom relationships, Child-to-Parent changes __c to __r (e.g., Invoice__r.Name), and Parent-to-Child uses the plural child relationship name + __r (e.g., Invoices__r)."
         },
