@@ -2188,6 +2188,14 @@
           "code": "/* myButton.css — Customizing a base component safely via SLDS Styling Hooks */\n.branded-btn {\n    --slds-c-button-brand-color-background: #0f766e;\n    --slds-c-button-brand-color-border: #0f766e;\n    --slds-c-button-radius-border: 10px;\n}\n\n<!-- myButton.html -->\n<template>\n    <lightning-button label=\"Teal Action\" variant=\"brand\" class=\"branded-btn\"></lightning-button>\n</template>\n\n// Opting into Light DOM (only when explicitly needed)\nimport { LightningElement } from 'lwc';\nexport default class OpenList extends LightningElement {\n    static renderMode = 'light'; // Also put lwc:render-mode=\"light\" on <template>!\n}"
         },
         {
+          "kind": "image",
+          "src": "images/outputs/lwc/27-slds-styling-hooks.gif",
+          "alt": "Default blue lightning-button next to button styled with --slds-c-* hooks",
+          "label": "Live Demo Output:",
+          "caption": "Customizing lightning-button across Shadow DOM using --slds-c-* styling hooks.",
+          "maxWidth": 520
+        },
+        {
           "kind": "callout",
           "text": "Thumb Rule: Never try to override Salesforce base component internals with deep CSS selectors (like .slds-button inside Shadow DOM)—always use SLDS Styling Hooks (--slds-c-*) because Salesforce guarantees they stay supported across releases."
         },
