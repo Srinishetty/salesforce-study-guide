@@ -1,0 +1,26 @@
+<template>
+    <lightning-card title="SVG Icons Demo (3 Ways)" icon-name="standard:brand">
+        <div class="slds-p-around_medium slds-grid slds-grid_vertical-align-center slds-wrap">
+            <div class="slds-m-right_large slds-text-align_center">
+                <div>
+                    <lightning-icon icon-name="standard:account" alternative-text="Account" size="medium"></lightning-icon>
+                    <lightning-icon icon-name="utility:check" variant="success" size="small" class="slds-m-left_x-small"></lightning-icon>
+                </div>
+                <p class="slds-text-body_small slds-m-top_xx-small">1. lightning-icon</p>
+            </div>
+            <div class="slds-m-right_large slds-text-align_center">
+                <img src={brandLogoUrl} alt="Company Logo" style="height:32px;" />
+                <p class="slds-text-body_small slds-m-top_xx-small">2. Static Resource SVG</p>
+            </div>
+            <div class="slds-text-align_center">
+                <svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10" fill={dotColor}></circle>
+                </svg>
+                <p class="slds-text-body_small slds-m-top_xx-small">3. Inline SVG</p>
+            </div>
+        </div>
+        <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+            <lightning-button label="Toggle Inline SVG Color" onclick={toggleColor}></lightning-button>
+        </div>
+    </lightning-card>
+</template>

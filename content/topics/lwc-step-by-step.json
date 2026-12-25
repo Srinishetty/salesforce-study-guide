@@ -1526,6 +1526,14 @@
           "code": "<!-- svgDemo.html -->\n<template>\n    <lightning-card title=\"SVG Icons Demo\">\n        <div class=\"slds-p-around_medium slds-grid slds-gutters\">\n            <!-- Way 1: Built-in SLDS icon -->\n            <lightning-icon icon-name=\"standard:account\" alternative-text=\"Account\" size=\"medium\"></lightning-icon>\n            <lightning-icon icon-name=\"utility:check\" variant=\"success\" size=\"small\"></lightning-icon>\n\n            <!-- Way 3a: Custom SVG from Static Resource -->\n            <img src={brandLogoUrl} alt=\"Company Logo\" class=\"slds-m-left_small\" style=\"height:32px;\" />\n\n            <!-- Way 3b: Small Inline SVG -->\n            <svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" class=\"slds-m-left_small\" aria-hidden=\"true\">\n                <circle cx=\"12\" cy=\"12\" r=\"10\" fill=\"#0176d3\"></circle>\n            </svg>\n        </div>\n    </lightning-card>\n</template>\n\n// svgDemo.js\nimport { LightningElement } from 'lwc';\nimport BRAND_LOGO from '@salesforce/resourceUrl/companyLogoSvg';\n\nexport default class SvgDemo extends LightningElement {\n    brandLogoUrl = BRAND_LOGO;\n}"
         },
         {
+          "kind": "image",
+          "src": "images/outputs/lwc/16-svg-icons.gif",
+          "alt": "lightning-icon, Static Resource SVG, and inline SVG side by side",
+          "label": "Live Demo Output:",
+          "caption": "Built-in lightning-icon, Static Resource SVG, and interactive inline SVG.",
+          "maxWidth": 540
+        },
+        {
           "kind": "callout",
           "text": "Thumb Rule: For Way 2 (App Builder icon), simply add a 120×120 SVG file named exactly like your component (e.g., svgDemo.svg) inside the LWC bundle folder—no import required!"
         },
