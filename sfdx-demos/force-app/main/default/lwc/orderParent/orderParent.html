@@ -1,0 +1,10 @@
+<template>
+    <lightning-card title="Parent Passing Status (@api Setter)" icon-name="standard:task">
+        <div class="slds-p-around_medium">
+            <lightning-button label="Mark Closed" variant="brand" onclick={handleClose} class="slds-m-right_x-small"></lightning-button>
+            <lightning-button label="Reset In Progress" onclick={handleReset}></lightning-button>
+            <c-child-badge status={orderStatus}></c-child-badge>
+            <p class="slds-m-top_x-small slds-text-body_small slds-text-color_weak">Raw parent value: "{orderStatus}"</p>
+        </div>
+    </lightning-card>
+</template>
