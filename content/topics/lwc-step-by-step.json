@@ -2339,6 +2339,14 @@
           "code": "<!-- 1. Custom Cell Template: statusBadgeCell.html -->\n<template>\n    <span class=\"slds-badge slds-theme_success\">{value}</span>\n</template>\n\n// 2. Extended Datatable JS: customDatatable.js\nimport LightningDatatable from 'lightning/datatable';\nimport statusBadgeTemplate from './statusBadgeCell.html';\n\nexport default class CustomDatatable extends LightningDatatable {\n    static customTypes = {\n        statusBadge: {\n            template: statusBadgeTemplate,\n            standardCellLayout: true,\n            typeAttributes: ['variant']\n        }\n    };\n}\n\n// 3. Column definition in Parent JS:\ncolumns = [\n    { label: 'Name', fieldName: 'Name' },\n    { label: 'Status', fieldName: 'Status__c', type: 'statusBadge' }\n];"
         },
         {
+          "kind": "image",
+          "src": "images/outputs/lwc/30-custom-datatable.gif",
+          "alt": "Extended LightningDatatable rendering colored status badges inside cells",
+          "label": "Live Demo Output:",
+          "caption": "Extended LightningDatatable rendering custom statusBadge cells via SLDS pills.",
+          "maxWidth": 540
+        },
+        {
           "kind": "callout",
           "text": "Thumb Rule: Use standard <lightning-datatable> whenever built-in types fit; extend LightningDatatable with customTypes only for rich cells (badges, images, inline picklists)."
         },
