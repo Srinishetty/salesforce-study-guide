@@ -1846,6 +1846,14 @@
           "code": "<!-- 1. Child HTML: searchBox.html -->\n<template>\n    <lightning-input label=\"Search\" value={query} onchange={handleChange}></lightning-input>\n</template>\n\n// 1. Child JS: searchBox.js\nimport { LightningElement, api } from 'lwc';\nexport default class SearchBox extends LightningElement {\n    query = '';\n    handleChange(e) { this.query = e.target.value; }\n\n    @api\n    clearSearch() {\n        this.query = ''; // Public method callable by Parent!\n    }\n}\n\n<!-- 2. Parent HTML: searchContainer.html -->\n<template>\n    <lightning-card title=\"Parent Calling Child @api Method\">\n        <div class=\"slds-p-around_medium\">\n            <c-search-box></c-search-box>\n            <lightning-button label=\"Reset Child Input\" onclick={handleReset} class=\"slds-m-top_small\"></lightning-button>\n        </div>\n    </lightning-card>\n</template>\n\n// 2. Parent JS: searchContainer.js\nimport { LightningElement } from 'lwc';\nexport default class SearchContainer extends LightningElement {\n    handleReset() {\n        this.template.querySelector('c-search-box').clearSearch();\n    }\n}"
         },
         {
+          "kind": "image",
+          "src": "images/outputs/lwc/21-parent-calls-child-api.gif",
+          "alt": "Parent clearing child searchBox input via @api clearSearch()",
+          "label": "Live Demo Output:",
+          "caption": "Way 2: Parent invoking child @api clearSearch() method via querySelector.",
+          "maxWidth": 520
+        },
+        {
           "kind": "callout",
           "text": "Thumb Rule: Pure reusable helper logic (formatting, error parsing, math)? Use Way 1 (headless (JavaScript-only, with no HTML UI) Service LWC imported via 'c/lwcUtils'). Need to trigger an action on a rendered child UI (reset, focus, refresh)? Use Way 2 (@api method + querySelector)."
         },
