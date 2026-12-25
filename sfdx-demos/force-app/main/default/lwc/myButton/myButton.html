@@ -1,0 +1,14 @@
+<template>
+    <lightning-card title="SLDS Styling Hooks Demo" icon-name="standard:branding">
+        <div class="slds-p-around_medium slds-grid slds-grid_vertical-align-center slds-wrap">
+            <div class="slds-m-right_large">
+                <p class="slds-text-body_small slds-m-bottom_xx-small">Default Brand Button</p>
+                <lightning-button label="Standard Blue" variant="brand" onclick={handleClick}></lightning-button>
+            </div>
+            <div>
+                <p class="slds-text-body_small slds-m-bottom_xx-small">Styled via --slds-c-* Hooks</p>
+                <lightning-button label="Teal Action" variant="brand" class={hookClass} onclick={toggleTheme}></lightning-button>
+            </div>
+        </div>
+    </lightning-card>
+</template>

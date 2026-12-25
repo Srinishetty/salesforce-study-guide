@@ -1,0 +1,13 @@
+<template>
+    <section class="slds-card slds-p-around_medium">
+        <header class="slds-text-heading_small slds-m-bottom_small">
+            <slot name="header">Default Card Title</slot>
+        </header>
+        <div class="slds-m-bottom_small">
+            <slot onslotchange={handleSlotChange}></slot>
+        </div>
+        <footer class="slds-border_top slds-p-top_x-small">
+            <slot name="footer"></slot>
+        </footer>
+    </section>
+</template>
