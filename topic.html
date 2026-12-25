@@ -650,6 +650,68 @@
             .topic-image-caption { font-size:.78rem; margin-top:8px; text-align:left; }
         }
 
+        /* === Free Voice Practice Controls (Web Speech API) === */
+        .qa-actions {
+            display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0;
+        }
+        .qa-voice-btn {
+            margin:0; padding:8px 13px; border-radius:9px; min-height:38px;
+            background:rgba(77,217,203,.12); border:1px solid rgba(77,217,203,.42);
+            color:var(--cyan); font:inherit; font-weight:700; font-size:.84rem; cursor:pointer;
+            display:inline-flex; align-items:center; gap:6px;
+            transition:background .15s ease, border-color .15s ease;
+        }
+        .qa-voice-btn:hover { background:rgba(77,217,203,.22); border-color:var(--cyan); }
+        .qa-voice-btn.active {
+            background:rgba(248,113,113,.16); border-color:#f87171; color:#fecaca;
+        }
+        .qa-voice-panel {
+            margin-top:10px; padding:12px 13px; border:1px solid var(--border); border-radius:10px;
+            background:rgba(15,23,42,.55); font-size:.86rem; line-height:1.5;
+        }
+        .qa-voice-meta {
+            display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;
+            margin-bottom:8px; font-weight:700; font-size:.8rem; color:var(--muted);
+        }
+        .qa-voice-timer.in-range { color:#86efac; }
+        .qa-voice-transcript {
+            margin:0 0 10px; padding:9px 11px; border-radius:8px;
+            background:rgba(7,17,31,.65); border:1px solid var(--border);
+            color:#e2e8f0; min-height:42px; font-size:.86rem; white-space:pre-wrap;
+        }
+        .qa-kw-summary {
+            margin:0 0 6px; font-size:.79rem; font-weight:700; color:var(--blue);
+        }
+        .qa-kw-chips {
+            display:flex; flex-wrap:wrap; gap:6px;
+        }
+        .qa-kw-chip {
+            display:inline-flex; align-items:center; padding:3px 9px; border-radius:999px;
+            font-size:.76rem; font-weight:600; border:1px solid rgba(148,163,184,.3);
+            background:rgba(148,163,184,.12); color:#cbd5e1;
+        }
+        .qa-kw-chip.hit {
+            background:rgba(34,197,94,.18); border-color:#22c55e; color:#86efac;
+        }
+        body.light .qa-voice-btn {
+            background:#f0fdfa; border-color:#5eead4; color:#0f766e;
+        }
+        body.light .qa-voice-btn:hover { background:#ccfbf1; }
+        body.light .qa-voice-btn.active {
+            background:#fef2f2; border-color:#ef4444; color:#b91c1c;
+        }
+        body.light .qa-voice-panel { background:#f8fafc; border-color:#cbd5e1; }
+        body.light .qa-voice-transcript { background:#ffffff; border-color:#cbd5e1; color:#1e293b; }
+        body.light .qa-kw-summary { color:#1d4ed8; }
+        body.light .qa-kw-chip { background:#e2e8f0; border-color:#cbd5e1; color:#475569; }
+        body.light .qa-kw-chip.hit { background:#dcfce7; border-color:#16a34a; color:#166534; }
+        @media(max-width:640px) {
+            .qa-actions { flex-direction:column; align-items:stretch; }
+            .qa-card .qa-toggle-btn, .qa-voice-btn {
+                width:100%; justify-content:center; min-height:44px; font-size:.9rem; padding:10px 14px;
+            }
+        }
+
     </style>
 </head>
 <body>
@@ -853,7 +915,7 @@
 
         async function renderTopicMenu() {
             try {
-                const response = await fetch('guide-config.json?v=20261225-v24');
+                const response = await fetch('guide-config.json?v=20261225-v25');
                 if (!response.ok) return;
                 const config = await response.json();
                 document.getElementById('headerMenu').replaceChildren();
@@ -967,7 +1029,7 @@
         async function loadTopic() {
             const id = safeTopic(topic);
             if (!id) throw new Error('Unknown topic.');
-            const response = await fetch(`content/topics/${id}.json?v=20261225-v24`);
+            const response = await fetch(`content/topics/${id}.json?v=20261225-v25`);
             if (!response.ok) throw new Error(`Could not load ${id} content.`);
             return response.json();
         }
@@ -1052,8 +1114,35 @@
                 });
             }
 
+            let activeSpeakBtn = null;
+            let activeRec = null;
+            let activeRecBtn = null;
+            let activeRecTimer = null;
+
+            function stopVoicePractice() {
+                try { window.speechSynthesis?.cancel(); } catch (e) {}
+                if (activeSpeakBtn) {
+                    activeSpeakBtn.classList.remove('active');
+                    activeSpeakBtn.textContent = '🔊 Listen';
+                    activeSpeakBtn = null;
+                }
+                if (activeRecTimer) { clearInterval(activeRecTimer); activeRecTimer = null; }
+                if (activeRec) {
+                    const r = activeRec;
+                    activeRec = null;
+                    try { r.stop(); } catch (e) {}
+                }
+                if (activeRecBtn) {
+                    activeRecBtn.classList.remove('active');
+                    activeRecBtn.textContent = '🎤 Speak Answer';
+                    activeRecBtn = null;
+                }
+            }
+            window.addEventListener('beforeunload', stopVoicePractice);
+
             function showSection(index) {
                 if (!sections[index]) return;
+                stopVoicePractice();
                 current = index;
                 const target = sections[index].id || `section-${index}`;
                 history.replaceState(null, '', `?id=${encodeURIComponent(topic)}#${target}`);
@@ -1232,7 +1321,200 @@
                             btn.textContent = hidden ? `👁 Show Answer (${qTag})` : `🙈 Hide Answer (${qTag})`;
                         });
 
-                        card.appendChild(btn);
+                        // Build clean plain-English text for TTS and keyword extraction
+                        function buildProseText() {
+                            const clone = wrap.cloneNode(true);
+                            clone.querySelectorAll('.code-wrap, pre, figure, .diagram-card, .table-swipe-hint').forEach(n => n.remove());
+                            return (clone.textContent || '')
+                                .replace(/[`{}[\];<>|=*~^\\]/g, ' ')
+                                .replace(/\s+/g, ' ')
+                                .trim();
+                        }
+                        function extractKeyTerms(raw) {
+                            const stop = new Set([
+                                'the','and','for','with','that','this','from','when','your','into','only','also','used',
+                                'uses','using','each','have','does','will','what','which','where','then','than','they',
+                                'them','their','there','about','always','never','because','instead','should','would',
+                                'could','must','need','needs','like','make','makes','want','wants','first','second',
+                                'third','every','without','within','between','across','after','before','while','both',
+                                'such','more','most','some','many','very','just','keep','keeps','runs','call','calls',
+                                'data','code','page','file','line','value','values','name','type','item','items','list',
+                                'example','answer','interview','important','point','thumb','rule','simple','clean'
+                            ]);
+                            const found = [];
+                            const seen = new Set();
+                            function addTerm(t) {
+                                const cleaned = t.replace(/^[^@A-Za-z0-9]+|[^A-Za-z0-9_+]+$/g, '');
+                                if (!cleaned || cleaned.length < 2) return;
+                                const key = cleaned.toLowerCase();
+                                if (stop.has(key) || seen.has(key)) return;
+                                seen.add(key);
+                                found.push(cleaned);
+                            }
+                            // 1) Salesforce decorators & identifiers (highest signal)
+                            (raw.match(/@[A-Za-z_]\w+|\b(?:[A-Z]{2,6}|[A-Z][a-z]+[A-Z]\w*|[a-z]+[A-Z]\w*)\b/g) || []).forEach(addTerm);
+                            // 2) Backfill with longer technical prose words if needed
+                            if (found.length < 6) {
+                                (raw.match(/\b[A-Za-z][A-Za-z-]{5,}\b/g) || []).forEach(addTerm);
+                            }
+                            return found.slice(0, 7);
+                        }
+                        function formatClock(sec) {
+                            const m = Math.floor(sec / 60);
+                            const s = sec % 60;
+                            return `${m}:${String(s).padStart(2, '0')}`;
+                        }
+
+                        const actions = document.createElement('div');
+                        actions.className = 'qa-actions';
+                        actions.appendChild(btn);
+
+                        // 🔊 Listen button (SpeechSynthesis)
+                        if ('speechSynthesis' in window) {
+                            const listenBtn = document.createElement('button');
+                            listenBtn.type = 'button';
+                            listenBtn.className = 'qa-voice-btn';
+                            listenBtn.textContent = '🔊 Listen';
+                            listenBtn.addEventListener('click', () => {
+                                if (activeSpeakBtn === listenBtn) {
+                                    stopVoicePractice();
+                                    return;
+                                }
+                                stopVoicePractice();
+                                const speechText = buildProseText();
+                                if (!speechText) return;
+                                const utter = new SpeechSynthesisUtterance(speechText);
+                                utter.rate = 0.98;
+                                activeSpeakBtn = listenBtn;
+                                listenBtn.classList.add('active');
+                                listenBtn.textContent = '⏹ Stop';
+                                utter.onend = () => {
+                                    if (activeSpeakBtn === listenBtn) {
+                                        listenBtn.classList.remove('active');
+                                        listenBtn.textContent = '🔊 Listen';
+                                        activeSpeakBtn = null;
+                                    }
+                                };
+                                utter.onerror = utter.onend;
+                                window.speechSynthesis.speak(utter);
+                            });
+                            actions.appendChild(listenBtn);
+                        }
+
+                        // 🎤 Speak Answer button (SpeechRecognition — shown only when supported)
+                        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+                        let voicePanel = null;
+                        if (SpeechRec) {
+                            const speakBtn = document.createElement('button');
+                            speakBtn.type = 'button';
+                            speakBtn.className = 'qa-voice-btn';
+                            speakBtn.textContent = '🎤 Speak Answer';
+                            voicePanel = document.createElement('div');
+                            voicePanel.className = 'qa-voice-panel';
+                            voicePanel.hidden = true;
+
+                            const metaRow = document.createElement('div');
+                            metaRow.className = 'qa-voice-meta';
+                            const statusSpan = document.createElement('span');
+                            statusSpan.textContent = 'Live transcript';
+                            const timerSpan = document.createElement('span');
+                            timerSpan.className = 'qa-voice-timer';
+                            timerSpan.textContent = '0:00 — target 60–90s';
+                            metaRow.append(statusSpan, timerSpan);
+
+                            const transcriptBox = document.createElement('div');
+                            transcriptBox.className = 'qa-voice-transcript';
+                            transcriptBox.textContent = 'Listening… speak your answer clearly.';
+
+                            const kwSummary = document.createElement('div');
+                            kwSummary.className = 'qa-kw-summary';
+                            const kwChips = document.createElement('div');
+                            kwChips.className = 'qa-kw-chips';
+
+                            voicePanel.append(metaRow, transcriptBox, kwSummary, kwChips);
+
+                            const keywords = extractKeyTerms(buildProseText());
+                            function renderKeywords(spokenText) {
+                                if (!keywords.length) {
+                                    kwSummary.textContent = '';
+                                    kwChips.replaceChildren();
+                                    return;
+                                }
+                                const lower = (spokenText || '').toLowerCase();
+                                let hits = 0;
+                                kwChips.replaceChildren();
+                                keywords.forEach(term => {
+                                    const norm = term.toLowerCase().replace(/^@/, '');
+                                    const isHit = lower.includes(term.toLowerCase()) || (norm.length >= 3 && lower.includes(norm));
+                                    if (isHit) hits++;
+                                    const chip = document.createElement('span');
+                                    chip.className = 'qa-kw-chip' + (isHit ? ' hit' : '');
+                                    chip.textContent = (isHit ? '✓ ' : '') + term;
+                                    kwChips.appendChild(chip);
+                                });
+                                kwSummary.textContent = `Keywords hit: ${hits}/${keywords.length}`;
+                            }
+
+                            speakBtn.addEventListener('click', () => {
+                                if (activeRecBtn === speakBtn) {
+                                    stopVoicePractice();
+                                    statusSpan.textContent = 'Practice complete';
+                                    return;
+                                }
+                                stopVoicePractice();
+                                voicePanel.hidden = false;
+                                let finalText = '';
+                                let elapsed = 0;
+                                timerSpan.classList.remove('in-range');
+                                timerSpan.textContent = '0:00 — target 60–90s';
+                                statusSpan.textContent = 'Recording…';
+                                transcriptBox.textContent = 'Listening… speak your answer clearly.';
+                                renderKeywords('');
+
+                                const rec = new SpeechRec();
+                                rec.continuous = true;
+                                rec.interimResults = true;
+                                rec.lang = navigator.language || 'en-US';
+                                activeRec = rec;
+                                activeRecBtn = speakBtn;
+                                speakBtn.classList.add('active');
+                                speakBtn.textContent = '⏹ Stop';
+
+                                activeRecTimer = setInterval(() => {
+                                    elapsed++;
+                                    timerSpan.textContent = `${formatClock(elapsed)} — target 60–90s`;
+                                    timerSpan.classList.toggle('in-range', elapsed >= 60 && elapsed <= 90);
+                                }, 1000);
+
+                                rec.onresult = (ev) => {
+                                    let interim = '';
+                                    for (let i = ev.resultIndex; i < ev.results.length; i++) {
+                                        const seg = ev.results[i][0]?.transcript || '';
+                                        if (ev.results[i].isFinal) finalText += seg + ' ';
+                                        else interim += seg;
+                                    }
+                                    const combined = (finalText + interim).trim();
+                                    transcriptBox.textContent = combined || 'Listening…';
+                                    renderKeywords(combined);
+                                };
+                                rec.onerror = () => {
+                                    statusSpan.textContent = 'Microphone unavailable or stopped';
+                                    stopVoicePractice();
+                                };
+                                rec.onend = () => {
+                                    if (activeRec === rec) {
+                                        statusSpan.textContent = 'Practice complete';
+                                        stopVoicePractice();
+                                    }
+                                };
+                                try { rec.start(); } catch (e) { stopVoicePractice(); }
+                            });
+
+                            actions.appendChild(speakBtn);
+                        }
+
+                        card.appendChild(actions);
+                        if (voicePanel) card.appendChild(voicePanel);
                         card.appendChild(wrap);
                     });
                 })();
@@ -1400,7 +1682,7 @@
             async function ensureIndex() {
                 if (indexData) return indexData;
                 try {
-                    const res = await fetch('search-index.json?v=20261225-v24');
+                    const res = await fetch('search-index.json?v=20261225-v25');
                     if (res.ok) indexData = await res.json();
                 } catch (e) {}
                 return indexData;
