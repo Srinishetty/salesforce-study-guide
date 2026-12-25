@@ -944,7 +944,7 @@
 
         async function renderTopicMenu() {
             try {
-                const response = await fetch('guide-config.json?v=20261225-v27');
+                const response = await fetch('guide-config.json?v=20261225-v28');
                 if (!response.ok) return;
                 const config = await response.json();
                 document.getElementById('headerMenu').replaceChildren();
@@ -1058,7 +1058,7 @@
         async function loadTopic() {
             const id = safeTopic(topic);
             if (!id) throw new Error('Unknown topic.');
-            const response = await fetch(`content/topics/${id}.json?v=20261225-v27`);
+            const response = await fetch(`content/topics/${id}.json?v=20261225-v28`);
             if (!response.ok) throw new Error(`Could not load ${id} content.`);
             return response.json();
         }
@@ -1888,7 +1888,7 @@
             async function ensureIndex() {
                 if (indexData) return indexData;
                 try {
-                    const res = await fetch('search-index.json?v=20261225-v27');
+                    const res = await fetch('search-index.json?v=20261225-v28');
                     if (res.ok) indexData = await res.json();
                 } catch (e) {}
                 return indexData;

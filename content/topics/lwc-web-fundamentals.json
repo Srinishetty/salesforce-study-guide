@@ -247,6 +247,10 @@
           "code": "import { LightningElement } from 'lwc';\nimport getContacts from '@salesforce/apex/ContactController.getContacts';\n\nexport default class ContactList extends LightningElement {\n  contacts = [];\n  isLoading = false;\n\n  // Step 1: Run one-time setup when the component is inserted into the DOM\n  connectedCallback() {\n    this.loadContacts();\n  }\n\n  // Step 2: Mark method async so server calls can run cleanly with await\n  async loadContacts() {\n    this.isLoading = true;\n    try {\n      // Step 3: Wait for the Promise to resolve before continuing to the next step\n      this.contacts = await getContacts();\n    } finally {\n      this.isLoading = false;\n    }\n  }\n\n  // Step 4: Compute or intercept derived values reactively without HTML expressions\n  get hasContacts() {\n    return this.contacts.length > 0;\n  }\n\n  handleSearchChange(event) {\n    // Step 5: Read the latest input value and assign it so LWC re-renders the UI\n    const searchTerm = event.target.value;\n    console.log('Search:', searchTerm);\n  }\n}"
         },
         {
+          "kind": "code",
+          "code": "// ContactController.cls — Complete Apex controller matching contactDatatable.js\npublic with sharing class ContactController {\n    // Step 1: cacheable=true is required for @wire reads and forbids DML\n    @AuraEnabled(cacheable=true)\n    public static List<Contact> getContacts() {\n        // Step 2: WITH USER_MODE enforces sharing rules, CRUD, and FLS automatically\n        return [\n            SELECT Id, FirstName, LastName, Name, Email\n            FROM Contact\n            WITH USER_MODE\n            ORDER BY Name ASC\n            LIMIT 50\n        ];\n    }\n}"
+        },
+        {
           "kind": "heading",
           "level": 2,
           "text": "JavaScript — Essential Notes"
