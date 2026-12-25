@@ -108,6 +108,10 @@
           "text": "Steps to Build in Setup: Setup → Quick Find: \"Flows\" → New Flow → Pick Flow Type (Record-Triggered / Screen / Autolaunched) → Configure Start (Object, Trigger, Entry Conditions, Fast Field Updates vs Actions) → Add Nodes in Auto-Layout → Save → Debug (test with sample record) → Activate."
         },
         {
+          "kind": "callout",
+          "text": "Expected Result (What You'll See): Your Flow appears in Setup → Flows with Status = Active and the Auto-Layout vertical diagram shows green checkmarks along every path when you run Debug."
+        },
+        {
           "kind": "paragraph",
           "text": "Salesforce offers different flow types for different automation needs. Choose based on whether you need UI interaction or background processing."
         },
@@ -247,6 +251,14 @@
             "Use Screen Flows for guided, user-facing processes formerly built with Visual Workflow.",
             "Plan and test migration of existing automation; legacy processes aren’t automatically converted."
           ]
+        },
+        {
+          "kind": "callout",
+          "text": "Legacy Migration Click-Path (Workflow Rules & Process Builder): Setup → Quick Find: \"Migrate to Flow\" → Select Workflow Rule or Process Builder → Click \"Migrate to Flow\" → Open generated Flow in Flow Builder → Optimize (move same-record updates to Before-Save) → Test & Debug → Activate Flow → Deactivate legacy Rule/Process."
+        },
+        {
+          "kind": "callout",
+          "text": "Expected Result (What You'll See): A new draft Flow opens in Flow Builder replicating your legacy criteria and actions, and after activating it and deactivating the old Rule/Process, only the Flow row shows Active."
         }
       ]
     },
@@ -488,6 +500,10 @@
           "text": "Steps to Build a Screen Flow in Setup: Setup → Quick Find: \"Flows\" → New Flow → Screen Flow → Add Screen / Get / Create elements (drag input components & connect Fault Path) → Save → Debug → Activate → Embed via Lightning App Builder (Flow component), Quick Action, or Experience Cloud."
         },
         {
+          "kind": "callout",
+          "text": "Expected Result (What You'll See): A step-by-step interactive wizard screen renders right on the Lightning page (or Quick Action modal), ending on your confirmation screen with the newly created Case Number clickable."
+        },
+        {
           "kind": "heading",
           "level": 3,
           "text": "Where to Place Screen Flows"
@@ -521,6 +537,10 @@
         {
           "kind": "callout",
           "text": "Steps to Build a Record-Triggered Flow in Setup: Setup → Quick Find: \"Flows\" → New Flow → Record-Triggered Flow → Choose Object & Trigger (Create / Update / Delete) → Set Entry Conditions & Optimize For (Fast Field Updates = Before Save; Actions & Related Records = After Save) → Add Elements (+ optional Async Path) → Save → Debug → Activate."
+        },
+        {
+          "kind": "callout",
+          "text": "Expected Result (What You'll See): Saving a matching record immediately updates the target field (Before Save) or creates the related Task/roll-up/email (After Save), and Debug shows \"All records are ready to be updated/created\"."
         },
         {
           "kind": "heading",
@@ -810,6 +830,10 @@
           "text": "Steps to Build Flow Orchestrator in Setup: Setup → Quick Find: \"Flows\" → New Flow → All + Templates → Record-Triggered Orchestration → Configure Start Criteria → Add Stages → Add Interactive Steps (assign Screen Flow + User/Group/Queue) & Background Steps (Autolaunched Flow) → Add Decision Element between Stages → Save & Activate → Drop \"Flow Orchestration Work Guide\" component onto the target Lightning Record Page → Monitor via Setup → Orchestration Runs."
         },
         {
+          "kind": "callout",
+          "text": "Expected Result (What You'll See): Assigned reviewers see their interactive Screen Flow inside the \"Work Guide\" box on the record page, while Setup → Orchestration Runs tracks each Stage transitioning from In Progress to Completed."
+        },
+        {
           "kind": "heading",
           "level": 2,
           "text": "Core Building Blocks (Hierarchy)"
@@ -963,6 +987,10 @@
         {
           "kind": "callout",
           "text": "Steps to Build in Setup: Setup → Quick Find: \"Approval Processes\" → Manage Approval Processes For (pick Object) → Create New Approval Process → Entry Criteria → Initial Submission Actions (e.g., Lock record, set Status='Pending') → Approval Steps (assign Manager/Queue/User + criteria) → Final Approval / Rejection / Recall Actions (field updates, emails, unlock) → Activate."
+        },
+        {
+          "kind": "callout",
+          "text": "Expected Result (What You'll See): The record page displays a \"Submit for Approval\" button; after submitting, the record locks with Status = \"Pending\", appears in the Approver's Approval History related list, and unlocks automatically on Final Approval or Rejection."
         },
         {
           "kind": "table",
