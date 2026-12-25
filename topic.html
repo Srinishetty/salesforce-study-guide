@@ -943,10 +943,12 @@
                 ['Web Fundamentals', 'topic.html?id=lwc-web-fundamentals']
             ] },
             { label: 'Apex', items: [
-                ['Apex & SOQL (Complete Guide)', 'topic.html?id=apex-step-by-step']
+                ['Apex Step-by-Step (Start Here)', 'topic.html?id=apex-step-by-step'],
+                ['Apex Reference & Q&A', 'topic.html?id=apex']
             ] },
             { label: 'Integration', items: [
-                ['Integration (Step 1–10 Complete Guide)', 'topic.html?id=integration-step-by-step']
+                ['Integration Step-by-Step (Start Here)', 'topic.html?id=integration-step-by-step'],
+                ['Integration Reference & Q&A', 'topic.html?id=integration']
             ] },
             { label: 'Platform', items: [
                 ['Platform & Security', 'topic.html?id=platform-security'],
@@ -1035,7 +1037,7 @@
 
         async function renderTopicMenu() {
             try {
-                const response = await fetch('guide-config.json?v=20261225-v37');
+                const response = await fetch('guide-config.json?v=20261225-v38');
                 if (!response.ok) return;
                 const config = await response.json();
                 document.getElementById('headerMenu').replaceChildren();
@@ -1149,7 +1151,7 @@
         async function loadTopic() {
             const id = safeTopic(topic);
             if (!id) throw new Error('Unknown topic.');
-            const response = await fetch(`content/topics/${id}.json?v=20261225-v37`);
+            const response = await fetch(`content/topics/${id}.json?v=20261225-v38`);
             if (!response.ok) throw new Error(`Could not load ${id} content.`);
             return response.json();
         }
@@ -1995,7 +1997,7 @@
             async function ensureIndex() {
                 if (indexData) return indexData;
                 try {
-                    const res = await fetch('search-index.json?v=20261225-v37');
+                    const res = await fetch('search-index.json?v=20261225-v38');
                     if (res.ok) indexData = await res.json();
                 } catch (e) {}
                 return indexData;
