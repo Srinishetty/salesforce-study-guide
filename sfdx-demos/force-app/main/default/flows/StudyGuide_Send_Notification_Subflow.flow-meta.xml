@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>62.0</apiVersion>
+    <assignments>
+        <name>Set_Email_Status</name>
+        <label>Result: Email Queued</label>
+        <locationX>50</locationX>
+        <locationY>242</locationY>
+        <assignmentItems>
+            <assignToReference>resultStatus</assignToReference>
+            <operator>Assign</operator>
+            <value><stringValue>Email Queued</stringValue></value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <name>Set_Bell_Status</name>
+        <label>Result: Bell Sent</label>
+        <locationX>314</locationX>
+        <locationY>242</locationY>
+        <assignmentItems>
+            <assignToReference>resultStatus</assignToReference>
+            <operator>Assign</operator>
+            <value><stringValue>Bell Notification Sent</stringValue></value>
+        </assignmentItems>
+    </assignments>
+    <decisions>
+        <name>Choose_Channel</name>
+        <label>Which Channel?</label>
+        <locationX>182</locationX>
+        <locationY>134</locationY>
+        <defaultConnector>
+            <targetReference>Set_Bell_Status</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>In-App Bell</defaultConnectorLabel>
+        <rules>
+            <name>Email_Channel</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>channel</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue><stringValue>Email</stringValue></rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Set_Email_Status</targetReference>
+            </connector>
+            <label>Email</label>
+        </rules>
+    </decisions>
+    <description>StudyGuide demo: Reusable Autolaunched Subflow with Inputs, Decision &amp; Output.</description>
+    <interviewLabel>StudyGuide Send Notification Subflow {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>StudyGuide Send Notification Subflow</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value><stringValue>LightningFlowBuilder</stringValue></value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value><stringValue>AUTO_LAYOUT_CANVAS</stringValue></value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Choose_Channel</targetReference>
+        </connector>
+    </start>
+    <status>Active</status>
+    <variables>
+        <name>channel</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>messageText</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>resultStatus</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+</Flow>
