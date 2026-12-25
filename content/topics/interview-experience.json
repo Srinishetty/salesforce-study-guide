@@ -219,7 +219,7 @@
         },
         {
           "kind": "code",
-          "code": "trigger AccountTrigger on Account (before insert, after update) {\n    if(Trigger.isBefore && Trigger.isInsert) {\n        AccountTriggerHandler.onBeforeInsert(Trigger.new);\n    }\n}"
+          "code": "// Step 1: Keep the trigger logicless — delegate directly to the handler class\ntrigger AccountTrigger on Account (before insert, after update) {\n    if(Trigger.isBefore && Trigger.isInsert) {\n        AccountTriggerHandler.onBeforeInsert(Trigger.new);\n    }\n}"
         },
         {
           "kind": "paragraph",
