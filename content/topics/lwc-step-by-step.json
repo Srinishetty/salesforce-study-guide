@@ -1851,62 +1851,502 @@
         {
           "kind": "heading",
           "level": 2,
-          "text": "Chapter 6: Advanced LWC Roadmap (Next Steps)"
+          "text": "Chapter 6: Advanced LWC Roadmap (Phases 5–8)"
         },
         {
           "kind": "paragraph",
-          "text": "Once you are comfortable with Phases 1–4 and the 5 hands-on scenarios, use the 'LWC Reference & Interview Q&A' guide to dive into Phases 5–8:"
+          "text": "All genuinely new topics from Phases 5–8 now have their own focused 1-topic-per-page micro-lessons below (complete HTML + JS, plain-English meanings in brackets, and self-test Questions)."
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Phase",
+            "New Micro-Lesson Pages",
+            "Already Covered (No Duplicates)"
+          ],
+          "rows": [
+            [
+              "Phase 5 · Data & UI",
+              "6.1 refreshApex & LDS Refresh · 6.2 GraphQL · 6.3 LightningModal, Labels & Static Resources",
+              "NavigationMixin → Lesson 4.10"
+            ],
+            [
+              "Phase 6 · Styling & DOM",
+              "6.4 Shadow vs Light DOM & SLDS Hooks · 6.5 Dynamic Components & errorCallback",
+              "Bubbling/Composed → Lesson 4.9 · Slots → Lesson 4.6"
+            ],
+            [
+              "Phase 7 · Platform",
+              "6.6 Fetch vs Apex & loadScript · 6.7 LWS & Custom Datatable · 6.8 Flow, Quick Actions & Utility Bar",
+              "Callouts & Named Credentials → Integration Guide"
+            ],
+            [
+              "Phase 8 · Quality",
+              "6.9 Jest Unit Testing · 6.10 Performance, Lazy Loading & Accessibility (ARIA)",
+              "Service/Utility LWCs → Lesson 4.12"
+            ]
+          ]
+        },
+        {
+          "kind": "callout",
+          "text": "Study Tip: Take one page at a time (3–5 minutes each). Read Why → Code → Output → Thumb Rule, then tap Show Answer (Q1) to check your spoken interview answer!"
+        }
+      ]
+    },
+    {
+      "id": "ch6-1-refresh-apex-lds",
+      "title": "6.1 refreshApex & notifyRecordUpdateAvailable (Cache Refresh)",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "6.1 refreshApex & notifyRecordUpdateAvailable"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Why do we need these two functions? Both @wire and Lightning Data Service (LDS) cache (temporarily save) data in the browser for speed. When you update a record using Imperative Apex (like clicking 'Mark Closed'), the browser still shows the stale (outdated) cached value until you explicitly tell Salesforce to refresh."
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Function",
+            "Import From",
+            "Refreshes What?"
+          ],
+          "rows": [
+            [
+              "refreshApex(wiredResult)",
+              "@salesforce/apex",
+              "Re-runs an @wire(apexMethod) query against the server."
+            ],
+            [
+              "notifyRecordUpdateAvailable([{ recordId }])",
+              "lightning/uiRecordApi",
+              "Tells LDS cache (record pages, getRecord, standard forms) that specific record IDs changed."
+            ]
+          ]
+        },
+        {
+          "kind": "code",
+          "code": "<!-- accountRefresh.html -->\n<template>\n    <lightning-card title=\"Refresh @wire & LDS After Save\">\n        <div class=\"slds-p-around_medium\">\n            <p>Account Rating: <strong>{rating}</strong></p>\n            <lightning-button label=\"Set Hot & Refresh\" variant=\"brand\" onclick={handlePromote}></lightning-button>\n        </div>\n    </lightning-card>\n</template>\n\n// accountRefresh.js\nimport { LightningElement, api, wire } from 'lwc';\nimport { refreshApex } from '@salesforce/apex';\nimport { notifyRecordUpdateAvailable } from 'lightning/uiRecordApi';\nimport getAccount from '@salesforce/apex/AccountController.getAccount';\nimport promoteAccount from '@salesforce/apex/AccountController.promoteAccount';\n\nexport default class AccountRefresh extends LightningElement {\n    @api recordId;\n    wiredAccountResult; // MUST store the entire wired object (not just .data)!\n    rating = '';\n\n    @wire(getAccount, { accId: '$recordId' })\n    wiredAccount(result) {\n        this.wiredAccountResult = result;\n        if (result.data) {\n            this.rating = result.data.Rating;\n        }\n    }\n\n    async handlePromote() {\n        await promoteAccount({ accId: this.recordId });\n        // 1. Refresh this component's @wire Apex cache\n        await refreshApex(this.wiredAccountResult);\n        // 2. Refresh LDS cache for standard Record Page highlights/fields\n        await notifyRecordUpdateAvailable([{ recordId: this.recordId }]);\n    }\n}"
+        },
+        {
+          "kind": "callout",
+          "text": "Expected Output: Clicking 'Set Hot & Refresh' updates the record in Apex, refreshes this card's rating immediately, and updates the standard Lightning Record Page header without reloading the browser tab.\nThumb Rule: Pass the FULL wired result object to refreshApex()—passing result.data silently fails!"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Questions"
         },
         {
           "kind": "heading",
           "level": 3,
-          "text": "Phase 5: Data Refresh, Caching & UI Actions"
+          "text": "Q1. What is the difference between refreshApex and notifyRecordUpdateAvailable?"
         },
         {
-          "kind": "list",
-          "items": [
-            "refreshApex (re-fetching @wire data) & notifyRecordUpdateAvailable (LDS cache)",
-            "GraphQL Wire Adapter (lightning/uiGraphQLApi)",
-            "NavigationMixin, Standard Modals (LightningModal), Custom Labels & Static Resources"
-          ]
+          "kind": "paragraph",
+          "text": "refreshApex() re-fetches data returned by a wired @AuraEnabled(cacheable=true) Apex method and requires passing the complete wired result object. notifyRecordUpdateAvailable([{ recordId }]) replaces legacy getRecordNotifyChange() and notifies Lightning Data Service (LDS) cache that a record changed on the server—automatically refreshing standard record forms and getRecord wires on the page."
         },
         {
           "kind": "heading",
           "level": 3,
-          "text": "Phase 6: Advanced Events, Styling & DOM"
+          "text": "Q2. Why does refreshApex(this.accounts.data) not work?"
         },
         {
-          "kind": "list",
-          "items": [
-            "Event Bubbling & Composing (bubbles: true, composed: true)",
-            "Shadow DOM (a private, isolated HTML/CSS boundary around each component) vs. Light DOM, CSS Custom Properties & SLDS Styling Hooks",
-            "Slots (Unnamed & Named), Dynamic Components (lwc:component / lwc:is), Error Boundaries (errorCallback)"
-          ]
+          "kind": "paragraph",
+          "text": "Because refreshApex needs the internal metadata wrapper attached to the full wired response object (this.wiredResult) so it knows which Apex method and parameters to re-invoke. Passing only .data strips that metadata away."
+        }
+      ]
+    },
+    {
+      "id": "ch6-2-graphql-wire",
+      "title": "6.2 GraphQL Wire Adapter (No-Apex Queries)",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "6.2 GraphQL Wire Adapter (lightning/uiGraphQLApi)"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Why do we need GraphQL in LWC? Traditionally, if you wanted to query 10 Accounts with filtering and pagination (loading records page by page), you had to write an Apex controller + test class. The GraphQL Wire Adapter lets LWC query multiple objects and exact fields directly from the UI with zero Apex, full FLS (Field-Level Security), Sharing enforcement, and automatic offline caching."
+        },
+        {
+          "kind": "code",
+          "code": "<!-- graphqlAccounts.html -->\n<template>\n    <lightning-card title=\"GraphQL Accounts (Zero Apex)\">\n        <ul class=\"slds-p-around_medium\">\n            <template for:each={accounts} for:item=\"acc\">\n                <li key={acc.id}>{acc.name} — {acc.industry}</li>\n            </template>\n        </ul>\n    </lightning-card>\n</template>\n\n// graphqlAccounts.js\nimport { LightningElement, wire } from 'lwc';\nimport { gql, graphql } from 'lightning/uiGraphQLApi';\n\nexport default class GraphqlAccounts extends LightningElement {\n    @wire(graphql, {\n        query: gql`\n            query recentAccounts {\n                uiapi {\n                    query {\n                        Account(first: 10, where: { Industry: { eq: \"Technology\" } }) {\n                            edges {\n                                node {\n                                    Id\n                                    Name { value }\n                                    Industry { value }\n                                }\n                            }\n                        }\n                    }\n                }\n            }\n        `\n    })\n    results;\n\n    get accounts() {\n        const edges = this.results?.data?.uiapi?.query?.Account?.edges || [];\n        return edges.map(({ node }) => ({\n            id: node.Id,\n            name: node.Name.value,\n            industry: node.Industry.value\n        }));\n    }\n}"
+        },
+        {
+          "kind": "callout",
+          "text": "Expected Output: Renders up to 10 Technology Accounts directly from Salesforce with zero Apex code and zero Apex test classes.\nThumb Rule: Use GraphQL for filtered/paginated read queries (replacing simple getter Apex methods); keep Apex for complex DML transactions or aggregate business logic."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Questions"
         },
         {
           "kind": "heading",
           "level": 3,
-          "text": "Phase 7: Integration, Security & Platform Features"
+          "text": "Q1. Why would you choose the GraphQL Wire Adapter over writing an Apex @wire method?"
         },
         {
-          "kind": "list",
-          "items": [
-            "External APIs (Fetch API vs. Apex Callouts & CSP Trusted Sites) & Third-Party Libraries",
-            "Lightning Web Security (LWS) & Custom Data Types in <lightning-datatable>",
-            "Embedding LWC in Flows, Quick Actions, Utility Bars & Experience Cloud"
-          ]
+          "kind": "paragraph",
+          "text": "GraphQL eliminates boilerplate Apex controllers and test classes for read-only queries, automatically respects CRUD/FLS and Sharing Rules, lets the UI request exact fields (no over-fetching), and supports cursor-based pagination (fetching the next page cleanly with after/endCursor)."
+        }
+      ]
+    },
+    {
+      "id": "ch6-3-modals-labels-resources",
+      "title": "6.3 LightningModal, Custom Labels & Static Resources",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "6.3 LightningModal, Custom Labels & Static Resources"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Why do we use LightningModal instead of writing custom CSS popup overlays? Hand-built modal <div>s break focus trapping (keeping keyboard Tab inside the popup), Escape-key closing, and mobile scrolling. Extending LightningModal gives you an accessible, platform-native popup that returns data to the caller like an async Promise!"
+        },
+        {
+          "kind": "code",
+          "code": "<!-- 1. Modal Child HTML: confirmModal.html -->\n<template>\n    <lightning-modal-header label={headerTitle}></lightning-modal-header>\n    <lightning-modal-body>\n        <p>{message}</p>\n    </lightning-modal-body>\n    <lightning-modal-footer>\n        <lightning-button label=\"Cancel\" onclick={handleCancel} class=\"slds-m-right_x-small\"></lightning-button>\n        <lightning-button label=\"Confirm\" variant=\"brand\" onclick={handleConfirm}></lightning-button>\n    </lightning-modal-footer>\n</template>\n\n// 1. Modal Child JS: confirmModal.js\nimport { api } from 'lwc';\nimport LightningModal from 'lightning/modal';\n\nexport default class ConfirmModal extends LightningModal {\n    @api headerTitle;\n    @api message;\n    handleCancel()  { this.close('cancelled'); }\n    handleConfirm() { this.close('confirmed'); }\n}\n\n// 2. Caller JS (opening the modal + Custom Label + Static Resource)\nimport { LightningElement } from 'lwc';\nimport ConfirmModal from 'c/confirmModal';\nimport WELCOME_LABEL from '@salesforce/label/c.Welcome_Message';\nimport BRAND_LOGO from '@salesforce/resourceUrl/companyLogo';\n\nexport default class ModalLauncher extends LightningElement {\n    welcomeText = WELCOME_LABEL;\n    logoUrl = BRAND_LOGO;\n\n    async openConfirm() {\n        const result = await ConfirmModal.open({\n            size: 'small',\n            headerTitle: 'Confirm Approval',\n            message: 'Are you sure you want to approve this order?'\n        });\n        console.log('User chose:', result); // 'confirmed' or 'cancelled'\n    }\n}"
+        },
+        {
+          "kind": "callout",
+          "text": "Thumb Rule: Use Custom Labels (@salesforce/label/c.Name) for translatable UI text (never hardcode user-facing messages across languages), and Static Resources (@salesforce/resourceUrl/Name) for images, SVGs, CSS, or JS libraries."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Questions"
         },
         {
           "kind": "heading",
           "level": 3,
-          "text": "Phase 8: Testing, Performance & Best Practices"
+          "text": "Q1. How does LightningModal return data back to the parent component that opened it?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "LightningModal.open({ ... }) returns a JavaScript Promise. Inside the modal, calling this.close(returnValue) closes the modal and resolves that Promise with returnValue—so the caller simply uses 'const result = await MyModal.open(...);' to read what the user clicked or entered."
+        }
+      ]
+    },
+    {
+      "id": "ch6-4-shadow-light-dom-hooks",
+      "title": "6.4 Shadow DOM vs Light DOM & SLDS Styling Hooks",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "6.4 Shadow DOM vs Light DOM, CSS Custom Properties & SLDS Styling Hooks"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Why does CSS from a Parent component NOT affect a Child component's internal HTML? Because LWC uses Shadow DOM (a private, isolated HTML/CSS boundary around each component) so styles never accidentally leak out or break other components. When you intentionally want to theme a base component like lightning-button or share styles across components, use SLDS Styling Hooks (official CSS variables starting with --slds-c-) or Light DOM."
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Feature",
+            "Shadow DOM (Default)",
+            "Light DOM (static renderMode = 'light')"
+          ],
+          "rows": [
+            [
+              "CSS Isolation",
+              "Strict — styles stay inside the component.",
+              "Open — parent/global CSS can style inside."
+            ],
+            [
+              "DOM Querying",
+              "Parent cannot querySelector inside Child.",
+              "Parent can querySelector directly inside Child."
+            ],
+            [
+              "Best Use Case",
+              "95% of LWC components (safe encapsulation).",
+              "Third-party libraries (e.g., global CSS tools) or SEO/Experience Cloud styling."
+            ]
+          ]
+        },
+        {
+          "kind": "code",
+          "code": "/* myButton.css — Customizing a base component safely via SLDS Styling Hooks */\n.branded-btn {\n    --slds-c-button-brand-color-background: #0f766e;\n    --slds-c-button-brand-color-border: #0f766e;\n    --slds-c-button-radius-border: 10px;\n}\n\n<!-- myButton.html -->\n<template>\n    <lightning-button label=\"Teal Action\" variant=\"brand\" class=\"branded-btn\"></lightning-button>\n</template>\n\n// Opting into Light DOM (only when explicitly needed)\nimport { LightningElement } from 'lwc';\nexport default class OpenList extends LightningElement {\n    static renderMode = 'light'; // Also put lwc:render-mode=\"light\" on <template>!\n}"
+        },
+        {
+          "kind": "callout",
+          "text": "Thumb Rule: Never try to override Salesforce base component internals with deep CSS selectors (like .slds-button inside Shadow DOM)—always use SLDS Styling Hooks (--slds-c-*) because Salesforce guarantees they stay supported across releases."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Questions"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. How do you change the background color of a standard lightning-button if Shadow DOM blocks normal CSS?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Use SLDS Styling Hooks (CSS Custom Properties) on a wrapper class—for example, setting '--slds-c-button-brand-color-background: #0f766e;'—because CSS custom properties inherit cleanly through Shadow DOM boundaries."
+        }
+      ]
+    },
+    {
+      "id": "ch6-5-dynamic-components-errors",
+      "title": "6.5 Dynamic Components (lwc:component) & errorCallback",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "6.5 Dynamic Components (lwc:is) & Error Boundaries (errorCallback)"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Why do we need Dynamic Components? Normally, if a screen can render 5 different widget types based on config, you'd write a messy chain of lwc:if statements. Dynamic components let you load ONLY the chosen component at runtime using <lwc:component lwc:is={componentConstructor}>—making pages much faster."
+        },
+        {
+          "kind": "code",
+          "code": "<!-- dynamicHost.html -->\n<template>\n    <lightning-card title=\"Dynamic Widget Loader\">\n        <div class=\"slds-p-around_medium\">\n            <template lwc:if={errorMessage}>\n                <p class=\"slds-text-color_error\">Fallback UI: {errorMessage}</p>\n            </template>\n            <template lwc:else>\n                <lwc:component lwc:is={widgetConstructor}></lwc:component>\n            </template>\n        </div>\n    </lightning-card>\n</template>\n\n// dynamicHost.js\nimport { LightningElement } from 'lwc';\nexport default class DynamicHost extends LightningElement {\n    widgetConstructor;\n    errorMessage;\n\n    async connectedCallback() {\n        // Lazy-imports ONLY the component needed right now\n        const { default: ctor } = await import('c/accountSummaryCard');\n        this.widgetConstructor = ctor;\n    }\n\n    // Error Boundary: catches unhandled JS errors thrown by ANY descendant child!\n    errorCallback(error, stack) {\n        this.errorMessage = error?.message || 'Something went wrong in child widget.';\n        console.error('Child stack:', stack);\n    }\n}"
+        },
+        {
+          "kind": "callout",
+          "text": "Important Point: errorCallback(error, stack) ONLY catches errors from CHILD components inside this component's template—it does NOT catch errors thrown inside the parent component itself!"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Questions"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. What is an Error Boundary in LWC and how does errorCallback work?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "A parent component acts as an Error Boundary by implementing errorCallback(error, stack). If any child component throws an unhandled runtime error during rendering or lifecycle execution, the parent catches it and shows a graceful fallback message instead of crashing the entire page."
+        }
+      ]
+    },
+    {
+      "id": "ch6-6-fetch-csp-thirdparty",
+      "title": "6.6 Fetch API vs Apex Callouts, CSP & Third-Party Libraries",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "6.6 Fetch API vs Apex Callouts, CSP & loadScript"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Should you call an external API directly from LWC using JavaScript fetch(), or go through Apex? By default, Salesforce blocks browser fetch() calls unless you add the URL to CSP Trusted Sites (Content Security Policy — browser allowlist for external domains)."
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Approach",
+            "Security & Secrets",
+            "Best Use Case"
+          ],
+          "rows": [
+            [
+              "Apex Callout + Named Credential (Recommended)",
+              "API keys & OAuth tokens stay hidden on server.",
+              "95% of real integrations (ERP, Stripe, private APIs)."
+            ],
+            [
+              "LWC fetch() + CSP Trusted Site",
+              "Keys exposed in browser DevTools!",
+              "Public, unauthenticated APIs (e.g., public weather/maps) only."
+            ]
+          ]
+        },
+        {
+          "kind": "code",
+          "code": "<!-- chartWidget.html -->\n<template>\n    <lightning-card title=\"Chart.js (Third-Party Library)\">\n        <div class=\"slds-p-around_medium\">\n            <canvas lwc:dom=\"manual\" class=\"my-chart\"></canvas>\n        </div>\n    </lightning-card>\n</template>\n\n// chartWidget.js\nimport { LightningElement } from 'lwc';\nimport { loadScript, loadStyle } from 'lightning/platformResourceLoader';\nimport CHART_JS from '@salesforce/resourceUrl/chartJs';\n\nexport default class ChartWidget extends LightningElement {\n    isInitialized = false; // Guard so renderedCallback loads library ONLY ONCE!\n\n    async renderedCallback() {\n        if (this.isInitialized) return;\n        this.isInitialized = true;\n        await Promise.all([\n            loadScript(this, CHART_JS + '/chart.umd.min.js'),\n            loadStyle(this, CHART_JS + '/chart.min.css')\n        ]);\n        // Safe to initialize window.Chart on this.template.querySelector('.my-chart') now!\n    }\n}"
+        },
+        {
+          "kind": "callout",
+          "text": "Thumb Rule: Always guard loadScript() inside renderedCallback() with a boolean flag (if (this.isInitialized) return;), and add lwc:dom=\"manual\" on any container whose inner HTML is managed by a third-party library like Chart.js or D3."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Questions"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. Why do we prefer Apex Callouts over browser fetch() in LWC?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Apex callouts with Named + External Credentials keep API keys, OAuth tokens, and secrets securely on Salesforce servers instead of exposing them in browser DevTools—and bypass CORS (Cross-Origin Resource Sharing) restrictions."
+        }
+      ]
+    },
+    {
+      "id": "ch6-7-lws-custom-datatable",
+      "title": "6.7 Lightning Web Security (LWS) & Custom Datatable Types",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "6.7 Lightning Web Security (LWS) & Custom Datatable Types"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Lightning Web Security (LWS) is Salesforce's modern browser security architecture (replacing older Lightning Locker). It uses JavaScript sandboxing (isolating each namespace into its own virtual window) so components can safely run third-party libraries and cross-namespace modules without blocking legitimate APIs."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Custom Data Types in <lightning-datatable>: Standard datatable columns only support text, number, currency, date, url, and boolean. To render a custom badge, clickable icon, or picklist inside a table cell, extend LightningDatatable and register customTypes."
+        },
+        {
+          "kind": "code",
+          "code": "<!-- 1. Custom Cell Template: statusBadgeCell.html -->\n<template>\n    <span class=\"slds-badge slds-theme_success\">{value}</span>\n</template>\n\n// 2. Extended Datatable JS: customDatatable.js\nimport LightningDatatable from 'lightning/datatable';\nimport statusBadgeTemplate from './statusBadgeCell.html';\n\nexport default class CustomDatatable extends LightningDatatable {\n    static customTypes = {\n        statusBadge: {\n            template: statusBadgeTemplate,\n            standardCellLayout: true,\n            typeAttributes: ['variant']\n        }\n    };\n}\n\n// 3. Column definition in Parent JS:\ncolumns = [\n    { label: 'Name', fieldName: 'Name' },\n    { label: 'Status', fieldName: 'Status__c', type: 'statusBadge' }\n];"
+        },
+        {
+          "kind": "callout",
+          "text": "Thumb Rule: Use standard <lightning-datatable> whenever built-in types fit; extend LightningDatatable with customTypes only for rich cells (badges, images, inline picklists)."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Questions"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. What is the difference between Lightning Web Security (LWS) and legacy Lightning Locker?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Lightning Locker wrapped DOM/window APIs tightly, breaking many modern third-party libraries and preventing cross-namespace imports. LWS uses per-namespace virtual sandboxes (real browser features) for better performance, broader JavaScript compatibility, and safer cross-namespace LWC usage."
+        }
+      ]
+    },
+    {
+      "id": "ch6-8-flows-actions-utility",
+      "title": "6.8 Embedding LWC in Flows, Quick Actions & Utility Bars",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "6.8 Embedding LWC in Flows, Quick Actions, Utility Bars & Experience Cloud"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Why does an LWC sometimes NOT show up in Flow Builder or as a Record Quick Action? Because every surface requires an exact <target> inside your component's .js-meta.xml file."
+        },
+        {
+          "kind": "code",
+          "code": "<!-- multiTarget.js-meta.xml -->\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<LightningComponentBundle xmlns=\"http://soap.sforce.com/2006/04/metadata\">\n    <apiVersion>62.0</apiVersion>\n    <isExposed>true</isExposed>\n    <targets>\n        <target>lightning__RecordPage</target>\n        <target>lightning__FlowScreen</target>\n        <target>lightning__RecordAction</target>\n        <target>lightning__UtilityBar</target>\n        <target>lightningCommunity__Page</target>\n    </targets>\n    <targetConfigs>\n        <!-- Headless Action (runs JS immediately with no modal) or Screen Action -->\n        <targetConfig targets=\"lightning__RecordAction\">\n            <actionType>ScreenAction</actionType>\n        </targetConfig>\n        <!-- Expose @api properties to Screen Flow -->\n        <targetConfig targets=\"lightning__FlowScreen\">\n            <property name=\"selectedAccountId\" type=\"String\" label=\"Selected Account Id\" />\n        </targetConfig>\n    </targetConfigs>\n</LightningComponentBundle>"
+        },
+        {
+          "kind": "callout",
+          "text": "Flow Integration Tip: Whenever an @api property changes inside a Flow Screen LWC, dispatch 'new FlowAttributeChangeEvent(\"selectedAccountId\", value)' (from lightning/flowSupport) so Flow receives the updated value!"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Questions"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. What is the difference between a ScreenAction and a Headless Action on a Lightning Record Page?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "A ScreenAction opens a modal popup UI when the user clicks the Quick Action button. A Headless Action (<actionType>Action</actionType>) has NO UI—it exposes an @api invoke() method that runs JavaScript immediately when clicked (for example, copying a link or firing a quick Apex call with a Toast)."
+        }
+      ]
+    },
+    {
+      "id": "ch6-9-jest-testing",
+      "title": "6.9 Jest Unit Testing (Mocking Apex, @wire & DOM)",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "6.9 Jest Unit Testing (Local LWC Tests)"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Why do we write Jest tests for LWC? Unlike Apex (which requires 75% coverage on Salesforce servers), LWC Jest tests run locally on your laptop in Node.js in milliseconds—catching broken clicks, conditional rendering bugs, and event payloads before you even deploy."
+        },
+        {
+          "kind": "code",
+          "code": "// force-app/main/default/lwc/greetingCard/__tests__/greetingCard.test.js\nimport { createElement } from 'lwc';\nimport GreetingCard from 'c/greetingCard';\n\ndescribe('c-greeting-card', () => {\n    afterEach(() => {\n        // Always clean DOM between tests so tests never leak into each other\n        while (document.body.firstChild) {\n            document.body.removeChild(document.body.firstChild);\n        }\n    });\n\n    it('renders updated greeting after button click', async () => {\n        const element = createElement('c-greeting-card', { is: GreetingCard });\n        document.body.appendChild(element);\n\n        const btn = element.shadowRoot.querySelector('lightning-button');\n        btn.click();\n\n        // Wait one microtask flush (let LWC finish re-rendering the DOM)\n        await Promise.resolve();\n\n        const text = element.shadowRoot.querySelector('p').textContent;\n        expect(text).toBe('Hello, Deloitte!');\n    });\n});"
+        },
+        {
+          "kind": "callout",
+          "text": "Thumb Rule for Jest: 1) Always clear document.body in afterEach(). 2) Always await Promise.resolve() after changing a property or clicking a button before asserting DOM changes. 3) Use jest.mock() to fake Apex calls."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Questions"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. Why do we write 'await Promise.resolve()' in Jest tests before checking element.shadowRoot?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "LWC batches DOM updates asynchronously (in the browser microtask queue) for performance. Calling await Promise.resolve() waits for that update cycle to finish so element.shadowRoot reflects the freshly updated HTML."
+        }
+      ]
+    },
+    {
+      "id": "ch6-10-performance-accessibility",
+      "title": "6.10 Performance, Lazy Loading & Accessibility (ARIA)",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "6.10 Performance Optimization, Lazy Loading & Accessibility (ARIA)"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Enterprise Lightning pages often host 10+ components at once. Following a few high-ROI habits keeps pages snappy and accessible (usable by keyboard-only and screen-reader users)."
         },
         {
           "kind": "list",
           "items": [
-            "Jest Unit Testing (Mocking Apex, @wire, Events & DOM)",
-            "Performance Optimization, Lazy Loading, Accessibility (ARIA) & Reusable Service Components"
+            "Use LDS / @wire caching first: Avoid duplicate Apex calls when multiple components need the same Account fields.",
+            "Lazy load heavy data & modals: Fetch tab/detail data only when the user clicks that tab or opens a modal (use enable-infinite-loading on <lightning-datatable> for large lists).",
+            "Avoid heavy loops in getters: Getters re-run on every render cycle—cache transformed arrays in a JS property when @wire data arrives instead of recomputing inside a getter.",
+            "Accessibility (ARIA — Accessible Rich Internet Applications): Always add alternative-text on <lightning-icon>, aria-label on icon-only buttons, semantic tags (<button>, <h1>–<h3>), and proper label attributes on inputs."
           ]
+        },
+        {
+          "kind": "code",
+          "code": "<!-- Accessible icon-only button + lazy-loaded tab -->\n<template>\n    <lightning-button-icon\n        icon-name=\"utility:delete\"\n        alternative-text=\"Delete Account\"\n        aria-label=\"Delete Account\">\n    </lightning-button-icon>\n</template>"
+        },
+        {
+          "kind": "callout",
+          "text": "Thumb Rule: Never build clickable <div>s or <span>s when a <button> or <lightning-button> works—native buttons give you keyboard Enter/Space support and screen-reader focus for free!"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Questions"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. Name 3 practical ways to improve performance of a slow LWC page."
+        },
+        {
+          "kind": "paragraph",
+          "text": "1) Switch repeated read queries to cached @wire / LDS / GraphQL instead of Imperative Apex in connectedCallback. 2) Use lazy loading (pagination or enable-infinite-loading) instead of rendering 1,000+ DOM rows at once. 3) Keep getters lightweight and avoid triggering SOQL/Apex or heavy array sorting on every render."
         }
       ]
     }
