@@ -399,6 +399,22 @@
           "code": "List<Account> batch = new List<Account>{\n    new Account(Name = 'Valid Corp'),\n    new Account() // Missing required Name -> will fail\n};\n\n// Partial success + modern USER_MODE enforcement\nList<Database.SaveResult> results = Database.insert(batch, false, AccessLevel.USER_MODE);\n\nfor (Integer i = 0; i < results.size(); i++) {\n    if (results[i].isSuccess()) {\n        System.debug('Inserted Id: ' + results[i].getId());\n    } else {\n        for (Database.Error err : results[i].getErrors()) {\n            System.debug('Row ' + i + ' failed: ' + err.getMessage());\n        }\n    }\n}"
         },
         {
+          "kind": "image",
+          "src": "images/outputs/apex/05-dml-savepoint-before.png",
+          "alt": "Account count before DML partial success and rollback test",
+          "label": "Before:",
+          "caption": "Initial Account count before running partial-success insert + rollback.",
+          "maxWidth": 680
+        },
+        {
+          "kind": "image",
+          "src": "images/outputs/apex/05-dml-savepoint-after.png",
+          "alt": "Database.insert partial success results and Savepoint rollback confirming zero orphans",
+          "label": "After:",
+          "caption": "Row 0 inserted, Row 1 failed cleanly, and Savepoint rollback restored exact count.",
+          "maxWidth": 680
+        },
+        {
           "kind": "callout",
           "text": "Expected Output: Row 0 succeeds with a new Account Id; Row 1 logs 'Required fields are missing: [Name]' without rolling back Row 0."
         },
@@ -526,6 +542,22 @@
         {
           "kind": "code",
           "code": "// 1. Logicless Trigger (AccountTrigger.trigger)\ntrigger AccountTrigger on Account (before insert, after update) {\n    AccountTriggerHandler.run(Trigger.operationType, Trigger.new, Trigger.oldMap);\n}\n\n// 2. Bulkified Handler with Set<Id> Recursion Guard\npublic with sharing class AccountTriggerHandler {\n    private static Set<Id> processedIds = new Set<Id>();\n\n    public static void run(System.TriggerOperation op, List<Account> newList, Map<Id, Account> oldMap) {\n        switch on op {\n            when BEFORE_INSERT { handleBeforeInsert(newList); }\n            when AFTER_UPDATE  { handleAfterUpdate(newList, oldMap); }\n        }\n    }\n\n    private static void handleBeforeInsert(List<Account> newList) {\n        for (Account acc : newList) {\n            if (String.isBlank(acc.Rating)) {\n                acc.Rating = 'Warm'; // No DML needed in before trigger!\n            }\n        }\n    }\n\n    private static void handleAfterUpdate(List<Account> newList, Map<Id, Account> oldMap) {\n        Set<Id> changedAccIds = new Set<Id>();\n        for (Account acc : newList) {\n            Account oldAcc = oldMap.get(acc.Id);\n            if (acc.OwnerId != oldAcc.OwnerId && !processedIds.contains(acc.Id)) {\n                changedAccIds.add(acc.Id);\n                processedIds.add(acc.Id);\n            }\n        }\n        if (changedAccIds.isEmpty()) return;\n\n        List<Contact> consToUpdate = [\n            SELECT Id, OwnerId, AccountId FROM Contact WHERE AccountId IN :changedAccIds\n        ];\n        Map<Id, Account> newMap = new Map<Id, Account>(newList);\n        for (Contact c : consToUpdate) {\n            c.OwnerId = newMap.get(c.AccountId).OwnerId;\n        }\n        if (!consToUpdate.isEmpty()) update consToUpdate;\n    }\n}"
+        },
+        {
+          "kind": "image",
+          "src": "images/outputs/apex/07-trigger-before.png",
+          "alt": "Account payload with blank Rating before AccountTrigger runs",
+          "label": "Before:",
+          "caption": "Fresh Account created with Rating = null prior to insert.",
+          "maxWidth": 680
+        },
+        {
+          "kind": "image",
+          "src": "images/outputs/apex/07-trigger-after.png",
+          "alt": "Account saved with Rating defaulted to Warm by AccountTrigger",
+          "label": "After:",
+          "caption": "AccountTrigger before insert automatically set Rating = Warm (cleaned up after).",
+          "maxWidth": 680
         },
         {
           "kind": "callout",
