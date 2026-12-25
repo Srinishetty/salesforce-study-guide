@@ -796,6 +796,14 @@
           "code": "<!-- userGreeting.html -->\n<template>\n    <lightning-card title=\"One-Way Data Binding Demo\">\n        <div class=\"slds-p-around_medium\">\n            <lightning-input label=\"Enter Your Name\" value={userName} onchange={handleChange}></lightning-input>\n            <p class=\"slds-m-top_small\">Hello, <strong>{formattedName}</strong>!</p>\n        </div>\n    </lightning-card>\n</template>\n\n// userGreeting.js\nimport { LightningElement } from 'lwc';\nexport default class UserGreeting extends LightningElement {\n    userName = 'Srini';\n    handleChange(event) { this.userName = event.target.value; }\n    get formattedName() { return this.userName ? this.userName.trim().toUpperCase() : 'GUEST'; }\n}"
         },
         {
+          "kind": "image",
+          "src": "images/outputs/user-greeting.png",
+          "alt": "Rendered userGreeting LWC card showing One-Way Data Binding Demo with input Srini and output Hello, SRINI!",
+          "label": "Output:",
+          "caption": "userGreeting deployed to Trailhead Playground showing live getter formatting (SRINI).",
+          "maxWidth": 520
+        },
+        {
           "kind": "callout",
           "text": "Interview Tip: If asked WHY Salesforce moved from Aura's two-way binding ({!v.name}) to LWC's one-way binding, answer: 'One-way binding makes debugging predictable (only JS can change state) and gives much faster rendering performance.'"
         },

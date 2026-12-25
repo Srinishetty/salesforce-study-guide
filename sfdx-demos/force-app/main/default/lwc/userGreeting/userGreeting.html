@@ -1,0 +1,14 @@
+<template>
+    <lightning-card title="One-Way Data Binding Demo" icon-name="standard:user">
+        <div class="slds-p-around_medium">
+            <lightning-input
+                label="Enter Your Name"
+                value={userName}
+                onchange={handleChange}>
+            </lightning-input>
+            <p class="slds-m-top_small">
+                Hello, <strong>{formattedName}</strong>!
+            </p>
+        </div>
+    </lightning-card>
+</template>
