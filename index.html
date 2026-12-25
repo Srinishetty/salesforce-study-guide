@@ -445,32 +445,73 @@
             -webkit-overflow-scrolling: touch;
             padding: 4px 18px 20px;
         }
+        .roadmap-legend {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 14px;
+            padding: 0 22px 10px;
+            font-size: .78rem;
+            color: var(--muted);
+        }
+        .roadmap-legend-item { display: inline-flex; align-items: center; gap: 7px; }
+        .rm-swatch-live {
+            display: inline-block; width: 20px; height: 12px; border-radius: 4px;
+            border: 1.6px solid #4dd9cb; background: rgba(77,217,203,.12);
+        }
+        .rm-swatch-muted {
+            display: inline-block; width: 20px; height: 12px; border-radius: 4px;
+            border: 1.4px dashed rgba(148,163,184,.55); background: transparent; opacity: .75;
+        }
         .roadmap-svg {
             display: block;
             width: 100%;
             min-width: 1100px;
             height: auto;
-            pointer-events: none;
             user-select: none;
-            cursor: default;
         }
         /* Theme-aware SVG surfaces (Dark Mode default) */
         .roadmap-svg .rm-bg { fill: #0a1526; }
-        .roadmap-svg .rm-pill { fill: #132238; }
-        .roadmap-svg .rm-text { fill: #e6f0fb; }
+        .roadmap-svg .rm-pill { fill: #132238; transition: fill .16s ease, stroke-width .16s ease; }
+        .roadmap-svg .rm-pill-muted { fill: rgba(19,34,56,.45); stroke: rgba(148,163,184,.42); }
+        .roadmap-svg .rm-dot-muted { fill: rgba(148,163,184,.45); }
+        .roadmap-svg .rm-text { fill: #eef6ff; }
+        .roadmap-svg .rm-text-muted { fill: #8093ad; }
         .roadmap-svg .rm-hub { fill: #0f2036; }
         .roadmap-svg .rm-hub-title { fill: #f8fafc; }
         .roadmap-svg .rm-hub-sub { fill: #9fb0c5; }
+        .roadmap-svg a.rm-link { cursor: pointer; text-decoration: none; outline: none; }
+        .roadmap-svg a.rm-link:hover .rm-pill-live,
+        .roadmap-svg a.rm-link:focus-visible .rm-pill-live {
+            fill: #1e3556;
+            stroke-width: 2.2;
+            stroke-opacity: 1;
+        }
+        .roadmap-svg a.rm-link:active .rm-pill-live { fill: #26446f; }
+        .roadmap-svg a.rm-link .rm-arrow { opacity: 0.72; transition: opacity .16s ease; }
+        .roadmap-svg a.rm-link:hover .rm-arrow,
+        .roadmap-svg a.rm-link:focus-visible .rm-arrow { opacity: 1; }
         /* Light Mode SVG surfaces */
         body.light .roadmap-card { background: #fff; box-shadow: 0 12px 30px rgba(15,23,42,.07); }
         body.light .roadmap-card > summary:hover { background: rgba(59,130,246,.05); }
         body.light .roadmap-toggle-pill { color: #0f766e; background: rgba(20,184,166,.10); border-color: rgba(15,118,110,.25); }
+        body.light .rm-swatch-live { border-color: #0d9488; background: rgba(20,184,166,.12); }
+        body.light .rm-swatch-muted { border-color: rgba(100,116,139,.6); }
         body.light .roadmap-svg .rm-bg { fill: #f8fafc; }
         body.light .roadmap-svg .rm-pill { fill: #ffffff; }
-        body.light .roadmap-svg .rm-text { fill: #1e293b; }
+        body.light .roadmap-svg .rm-pill-muted { fill: rgba(241,245,249,.7); stroke: rgba(100,116,139,.45); }
+        body.light .roadmap-svg .rm-dot-muted { fill: rgba(100,116,139,.45); }
+        body.light .roadmap-svg .rm-text { fill: #0f172a; }
+        body.light .roadmap-svg .rm-text-muted { fill: #64748b; }
         body.light .roadmap-svg .rm-hub { fill: #ffffff; }
         body.light .roadmap-svg .rm-hub-title { fill: #0f172a; }
         body.light .roadmap-svg .rm-hub-sub { fill: #475569; }
+        body.light .roadmap-svg a.rm-link:hover .rm-pill-live,
+        body.light .roadmap-svg a.rm-link:focus-visible .rm-pill-live {
+            fill: #eff6ff;
+            stroke-width: 2.2;
+            stroke-opacity: 1;
+        }
         @media (max-width: 1180px) {
             .roadmap-swipe-hint { display: block; }
         }
@@ -511,7 +552,7 @@
 
     <script>
         async function loadGuideConfig() {
-            const response = await fetch('guide-config.json?v=20261225-v34');
+            const response = await fetch('guide-config.json?v=20261225-v35');
             if (!response.ok) throw new Error('Unable to load guide-config.json');
             return response.json();
         }
@@ -586,7 +627,7 @@
             roadmapDetails.className = 'roadmap-card';
             roadmapDetails.id = 'masterRoadmapCard';
             roadmapDetails.open = true;
-            roadmapDetails.innerHTML = `<summary><div class="roadmap-summary-left"><strong>Salesforce Master Roadmap — Swipe to Explore</strong><span>Visual checklist · 8 core pillars · 73 topics · Non-clickable overview (light &amp; dark theme)</span></div><span class="roadmap-toggle-pill" aria-hidden="true"></span></summary><p class="roadmap-swipe-hint">← Swipe horizontally to view full map →</p><div class="roadmap-scroll"><svg class="roadmap-svg" viewBox="0 0 1320 1470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Salesforce Master Developer Roadmap Mind Map" font-family="Inter,Segoe UI,system-ui,-apple-system,sans-serif">
+            roadmapDetails.innerHTML = `<summary><div class="roadmap-summary-left"><strong>Salesforce Master Roadmap — Swipe to Explore</strong><span>8 core pillars · 56 clickable guides · 17 track-only topics (light &amp; dark theme)</span></div><span class="roadmap-toggle-pill" aria-hidden="true"></span></summary><div class="roadmap-legend"><span class="roadmap-legend-item"><span class="rm-swatch-live"></span><strong>Solid border</strong> = Click to open guide</span><span class="roadmap-legend-item"><span class="rm-swatch-muted"></span><strong>Dashed muted</strong> = Track only (not on site yet)</span></div><p class="roadmap-swipe-hint">← Swipe horizontally to view full map →</p><div class="roadmap-scroll"><svg class="roadmap-svg" viewBox="0 0 1320 1470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Salesforce Master Developer Roadmap Mind Map" font-family="Inter,Segoe UI,system-ui,-apple-system,sans-serif">
   <rect x="0" y="0" width="1320" height="1470" rx="16" class="rm-bg"/>
   <path d="M562.0,640.6 C520.0,640.6 538.0,61.0 496.0,61.0" fill="none" stroke="#3b82f6" stroke-width="2.6" stroke-linecap="round" opacity="0.88"/>
   <line x1="482" y1="78.0" x2="482" y2="325.0" stroke="#3b82f6" stroke-width="1.8" opacity="0.45"/>
@@ -606,252 +647,179 @@
   <line x1="838" y1="1150.0" x2="838" y2="1429.0" stroke="#14b8a6" stroke-width="1.8" opacity="0.45"/>
   <rect x="24" y="44.0" width="472" height="34" rx="9" fill="#3b82f6"/>
   <text x="40" y="66.0" fill="#ffffff" font-size="13.5" font-weight="800" letter-spacing="0.02em">Data Model &amp; Core Admin</text>
-  <text x="482" y="65.0" fill="rgba(255,255,255,0.88)" font-size="11" font-weight="700" text-anchor="end">8 topics</text>
-  <rect x="24" y="88.0" width="448" height="26" rx="7" class="rm-pill" stroke="#3b82f6" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="482" cy="101.0" r="3" fill="#3b82f6"/>
-  <text x="36" y="105.2" class="rm-text" font-size="11.7" font-weight="600">Standard &amp; Custom Objects</text>
-  <rect x="24" y="120.0" width="448" height="26" rx="7" class="rm-pill" stroke="#3b82f6" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="482" cy="133.0" r="3" fill="#3b82f6"/>
-  <text x="36" y="137.2" class="rm-text" font-size="11.7" font-weight="600">Lookup vs Master-Detail</text>
-  <rect x="24" y="152.0" width="448" height="26" rx="7" class="rm-pill" stroke="#3b82f6" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="482" cy="165.0" r="3" fill="#3b82f6"/>
-  <text x="36" y="169.2" class="rm-text" font-size="11.7" font-weight="600">Junction Objects</text>
-  <rect x="24" y="184.0" width="448" height="26" rx="7" class="rm-pill" stroke="#3b82f6" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="482" cy="197.0" r="3" fill="#3b82f6"/>
-  <text x="36" y="201.2" class="rm-text" font-size="11.7" font-weight="600">Formula &amp; Roll-Up Fields</text>
-  <rect x="24" y="216.0" width="448" height="26" rx="7" class="rm-pill" stroke="#3b82f6" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="482" cy="229.0" r="3" fill="#3b82f6"/>
-  <text x="36" y="233.2" class="rm-text" font-size="11.7" font-weight="600">Schema Builder</text>
-  <rect x="24" y="248.0" width="448" height="26" rx="7" class="rm-pill" stroke="#3b82f6" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="482" cy="261.0" r="3" fill="#3b82f6"/>
-  <text x="36" y="265.2" class="rm-text" font-size="11.7" font-weight="600">Record Types &amp; Page Layouts</text>
-  <rect x="24" y="280.0" width="448" height="26" rx="7" class="rm-pill" stroke="#3b82f6" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="482" cy="293.0" r="3" fill="#3b82f6"/>
-  <text x="36" y="297.2" class="rm-text" font-size="11.7" font-weight="600">List Views &amp; Global Picklists</text>
-  <rect x="24" y="312.0" width="448" height="26" rx="7" class="rm-pill" stroke="#3b82f6" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="482" cy="325.0" r="3" fill="#3b82f6"/>
-  <text x="36" y="329.2" class="rm-text" font-size="11.7" font-weight="600">Reports &amp; Dashboards</text>
+  <text x="482" y="65.0" fill="rgba(255,255,255,0.9)" font-size="10.8" font-weight="700" text-anchor="end">5/8 on site</text>
+  <circle cx="482" cy="101.0" r="3.2" fill="#3b82f6"/>
+  <a href="topic.html?id=platform-security" class="rm-link" aria-label="Open guide: Standard &amp; Custom Objects"><rect x="24" y="88.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#3b82f6" stroke-opacity="0.82" stroke-width="1.5"/><text x="36" y="105.2" class="rm-text" font-size="11.5" font-weight="600">Standard &amp; Custom Objects</text><text x="461" y="105.0" fill="#3b82f6" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <circle cx="482" cy="133.0" r="3.2" fill="#3b82f6"/>
+  <a href="topic.html?id=platform-security" class="rm-link" aria-label="Open guide: Lookup vs Master-Detail"><rect x="24" y="120.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#3b82f6" stroke-opacity="0.82" stroke-width="1.5"/><text x="36" y="137.2" class="rm-text" font-size="11.5" font-weight="600">Lookup vs Master-Detail</text><text x="461" y="137.0" fill="#3b82f6" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <circle cx="482" cy="165.0" r="3.2" fill="#3b82f6"/>
+  <a href="topic.html?id=platform-security" class="rm-link" aria-label="Open guide: Junction Objects"><rect x="24" y="152.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#3b82f6" stroke-opacity="0.82" stroke-width="1.5"/><text x="36" y="169.2" class="rm-text" font-size="11.5" font-weight="600">Junction Objects</text><text x="461" y="169.0" fill="#3b82f6" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <circle cx="482" cy="197.0" r="3.2" fill="#3b82f6"/>
+  <a href="topic.html?id=platform-security" class="rm-link" aria-label="Open guide: Formula &amp; Roll-Up Fields"><rect x="24" y="184.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#3b82f6" stroke-opacity="0.82" stroke-width="1.5"/><text x="36" y="201.2" class="rm-text" font-size="11.5" font-weight="600">Formula &amp; Roll-Up Fields</text><text x="461" y="201.0" fill="#3b82f6" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <circle cx="482" cy="229.0" r="2.6" class="rm-dot-muted"/>
+  <g class="rm-pill-group-muted"><rect x="24" y="216.0" width="448" height="26" rx="7" class="rm-pill rm-pill-muted" stroke-dasharray="4,3" stroke-width="1.2"/><text x="36" y="233.2" class="rm-text-muted" font-size="11.5" font-weight="500">Schema Builder</text></g>
+  <circle cx="482" cy="261.0" r="3.2" fill="#3b82f6"/>
+  <a href="topic.html?id=platform-security" class="rm-link" aria-label="Open guide: Record Types &amp; Page Layouts"><rect x="24" y="248.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#3b82f6" stroke-opacity="0.82" stroke-width="1.5"/><text x="36" y="265.2" class="rm-text" font-size="11.5" font-weight="600">Record Types &amp; Page Layouts</text><text x="461" y="265.0" fill="#3b82f6" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <circle cx="482" cy="293.0" r="2.6" class="rm-dot-muted"/>
+  <g class="rm-pill-group-muted"><rect x="24" y="280.0" width="448" height="26" rx="7" class="rm-pill rm-pill-muted" stroke-dasharray="4,3" stroke-width="1.2"/><text x="36" y="297.2" class="rm-text-muted" font-size="11.5" font-weight="500">List Views &amp; Global Picklists</text></g>
+  <circle cx="482" cy="325.0" r="2.6" class="rm-dot-muted"/>
+  <g class="rm-pill-group-muted"><rect x="24" y="312.0" width="448" height="26" rx="7" class="rm-pill rm-pill-muted" stroke-dasharray="4,3" stroke-width="1.2"/><text x="36" y="329.2" class="rm-text-muted" font-size="11.5" font-weight="500">Reports &amp; Dashboards</text></g>
   <rect x="24" y="364.0" width="472" height="34" rx="9" fill="#f59e0b"/>
   <text x="40" y="386.0" fill="#ffffff" font-size="13.5" font-weight="800" letter-spacing="0.02em">Declarative Automation</text>
-  <text x="482" y="385.0" fill="rgba(255,255,255,0.88)" font-size="11" font-weight="700" text-anchor="end">9 topics</text>
-  <rect x="24" y="408.0" width="448" height="26" rx="7" class="rm-pill" stroke="#f59e0b" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="482" cy="421.0" r="3" fill="#f59e0b"/>
-  <text x="36" y="425.2" class="rm-text" font-size="10.6" font-weight="600">Record-Triggered / Screen / Autolaunched / Scheduled Flows</text>
-  <rect x="24" y="440.0" width="448" height="26" rx="7" class="rm-pill" stroke="#f59e0b" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="482" cy="453.0" r="3" fill="#f59e0b"/>
-  <text x="36" y="457.2" class="rm-text" font-size="11.7" font-weight="600">Subflows &amp; Flow Orchestrator</text>
-  <rect x="24" y="472.0" width="448" height="26" rx="7" class="rm-pill" stroke="#f59e0b" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="482" cy="485.0" r="3" fill="#f59e0b"/>
-  <text x="36" y="489.2" class="rm-text" font-size="11.7" font-weight="600">Fault Paths &amp; Custom Error</text>
-  <rect x="24" y="504.0" width="448" height="26" rx="7" class="rm-pill" stroke="#f59e0b" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="482" cy="517.0" r="3" fill="#f59e0b"/>
-  <text x="36" y="521.2" class="rm-text" font-size="11.7" font-weight="600">Approval Processes</text>
-  <rect x="24" y="536.0" width="448" height="26" rx="7" class="rm-pill" stroke="#f59e0b" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="482" cy="549.0" r="3" fill="#f59e0b"/>
-  <text x="36" y="553.2" class="rm-text" font-size="11.7" font-weight="600">Assignment / Escalation / Auto-Response Rules</text>
-  <rect x="24" y="568.0" width="448" height="26" rx="7" class="rm-pill" stroke="#f59e0b" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="482" cy="581.0" r="3" fill="#f59e0b"/>
-  <text x="36" y="585.2" class="rm-text" font-size="11.7" font-weight="600">Queues &amp; Public Groups</text>
-  <rect x="24" y="600.0" width="448" height="26" rx="7" class="rm-pill" stroke="#f59e0b" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="482" cy="613.0" r="3" fill="#f59e0b"/>
-  <text x="36" y="617.2" class="rm-text" font-size="11.7" font-weight="600">Validation Rules</text>
-  <rect x="24" y="632.0" width="448" height="26" rx="7" class="rm-pill" stroke="#f59e0b" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="482" cy="645.0" r="3" fill="#f59e0b"/>
-  <text x="36" y="649.2" class="rm-text" font-size="11.7" font-weight="600">Dynamic Forms</text>
-  <rect x="24" y="664.0" width="448" height="26" rx="7" class="rm-pill" stroke="#f59e0b" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="482" cy="677.0" r="3" fill="#f59e0b"/>
-  <text x="36" y="681.2" class="rm-text" font-size="11.7" font-weight="600">Legacy Workflow &amp; Process Builder Migration</text>
+  <text x="482" y="385.0" fill="rgba(255,255,255,0.9)" font-size="10.8" font-weight="700" text-anchor="end">7/9 on site</text>
+  <circle cx="482" cy="421.0" r="3.2" fill="#f59e0b"/>
+  <a href="topic.html?id=flow" class="rm-link" aria-label="Open guide: Record-Triggered / Screen / Autolaunched / Scheduled Flows"><rect x="24" y="408.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#f59e0b" stroke-opacity="0.82" stroke-width="1.5"/><text x="36" y="425.2" class="rm-text" font-size="10.4" font-weight="600">Record-Triggered / Screen / Autolaunched / Scheduled Flows</text><text x="461" y="425.0" fill="#f59e0b" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <circle cx="482" cy="453.0" r="3.2" fill="#f59e0b"/>
+  <a href="topic.html?id=flow#flow-orchestrator" class="rm-link" aria-label="Open guide: Subflows &amp; Flow Orchestrator"><rect x="24" y="440.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#f59e0b" stroke-opacity="0.82" stroke-width="1.5"/><text x="36" y="457.2" class="rm-text" font-size="11.5" font-weight="600">Subflows &amp; Flow Orchestrator</text><text x="461" y="457.0" fill="#f59e0b" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <circle cx="482" cy="485.0" r="3.2" fill="#f59e0b"/>
+  <a href="topic.html?id=flow" class="rm-link" aria-label="Open guide: Fault Paths &amp; Custom Error"><rect x="24" y="472.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#f59e0b" stroke-opacity="0.82" stroke-width="1.5"/><text x="36" y="489.2" class="rm-text" font-size="11.5" font-weight="600">Fault Paths &amp; Custom Error</text><text x="461" y="489.0" fill="#f59e0b" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <circle cx="482" cy="517.0" r="3.2" fill="#f59e0b"/>
+  <a href="topic.html?id=flow#approval-process" class="rm-link" aria-label="Open guide: Approval Processes"><rect x="24" y="504.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#f59e0b" stroke-opacity="0.82" stroke-width="1.5"/><text x="36" y="521.2" class="rm-text" font-size="11.5" font-weight="600">Approval Processes</text><text x="461" y="521.0" fill="#f59e0b" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <circle cx="482" cy="549.0" r="2.6" class="rm-dot-muted"/>
+  <g class="rm-pill-group-muted"><rect x="24" y="536.0" width="448" height="26" rx="7" class="rm-pill rm-pill-muted" stroke-dasharray="4,3" stroke-width="1.2"/><text x="36" y="553.2" class="rm-text-muted" font-size="11.5" font-weight="500">Assignment / Escalation / Auto-Response Rules</text></g>
+  <circle cx="482" cy="581.0" r="2.6" class="rm-dot-muted"/>
+  <g class="rm-pill-group-muted"><rect x="24" y="568.0" width="448" height="26" rx="7" class="rm-pill rm-pill-muted" stroke-dasharray="4,3" stroke-width="1.2"/><text x="36" y="585.2" class="rm-text-muted" font-size="11.5" font-weight="500">Queues &amp; Public Groups</text></g>
+  <circle cx="482" cy="613.0" r="3.2" fill="#f59e0b"/>
+  <a href="topic.html?id=platform-security#validation-rules" class="rm-link" aria-label="Open guide: Validation Rules"><rect x="24" y="600.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#f59e0b" stroke-opacity="0.82" stroke-width="1.5"/><text x="36" y="617.2" class="rm-text" font-size="11.5" font-weight="600">Validation Rules</text><text x="461" y="617.0" fill="#f59e0b" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <circle cx="482" cy="645.0" r="3.2" fill="#f59e0b"/>
+  <a href="topic.html?id=platform-security#dynamic-forms" class="rm-link" aria-label="Open guide: Dynamic Forms"><rect x="24" y="632.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#f59e0b" stroke-opacity="0.82" stroke-width="1.5"/><text x="36" y="649.2" class="rm-text" font-size="11.5" font-weight="600">Dynamic Forms</text><text x="461" y="649.0" fill="#f59e0b" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <circle cx="482" cy="677.0" r="3.2" fill="#f59e0b"/>
+  <a href="topic.html?id=flow" class="rm-link" aria-label="Open guide: Legacy Workflow &amp; Process Builder Migration"><rect x="24" y="664.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#f59e0b" stroke-opacity="0.82" stroke-width="1.5"/><text x="36" y="681.2" class="rm-text" font-size="11.5" font-weight="600">Legacy Workflow &amp; Process Builder Migration</text><text x="461" y="681.0" fill="#f59e0b" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
   <rect x="24" y="716.0" width="472" height="34" rx="9" fill="#10b981"/>
   <text x="40" y="738.0" fill="#ffffff" font-size="13.5" font-weight="800" letter-spacing="0.02em">Security &amp; Access</text>
-  <text x="482" y="737.0" fill="rgba(255,255,255,0.88)" font-size="11" font-weight="700" text-anchor="end">9 topics</text>
-  <rect x="24" y="760.0" width="448" height="26" rx="7" class="rm-pill" stroke="#10b981" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="482" cy="773.0" r="3" fill="#10b981"/>
-  <text x="36" y="777.2" class="rm-text" font-size="11.7" font-weight="600">Licenses, Profiles, Permission Sets &amp; Groups</text>
-  <rect x="24" y="792.0" width="448" height="26" rx="7" class="rm-pill" stroke="#10b981" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="482" cy="805.0" r="3" fill="#10b981"/>
-  <text x="36" y="809.2" class="rm-text" font-size="11.7" font-weight="600">OWD (Org-Wide Defaults)</text>
-  <rect x="24" y="824.0" width="448" height="26" rx="7" class="rm-pill" stroke="#10b981" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="482" cy="837.0" r="3" fill="#10b981"/>
-  <text x="36" y="841.2" class="rm-text" font-size="11.7" font-weight="600">Role Hierarchy</text>
-  <rect x="24" y="856.0" width="448" height="26" rx="7" class="rm-pill" stroke="#10b981" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="482" cy="869.0" r="3" fill="#10b981"/>
-  <text x="36" y="873.2" class="rm-text" font-size="11.7" font-weight="600">Sharing Rules (Owner / Criteria)</text>
-  <rect x="24" y="888.0" width="448" height="26" rx="7" class="rm-pill" stroke="#10b981" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="482" cy="901.0" r="3" fill="#10b981"/>
-  <text x="36" y="905.2" class="rm-text" font-size="11.7" font-weight="600">Manual &amp; Teams Sharing</text>
-  <rect x="24" y="920.0" width="448" height="26" rx="7" class="rm-pill" stroke="#10b981" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="482" cy="933.0" r="3" fill="#10b981"/>
-  <text x="36" y="937.2" class="rm-text" font-size="11.7" font-weight="600">Apex Managed Sharing (__Share, RowCause)</text>
-  <rect x="24" y="952.0" width="448" height="26" rx="7" class="rm-pill" stroke="#10b981" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="482" cy="965.0" r="3" fill="#10b981"/>
-  <text x="36" y="969.2" class="rm-text" font-size="11.7" font-weight="600">CRUD &amp; FLS (WITH USER_MODE, stripInaccessible)</text>
-  <rect x="24" y="984.0" width="448" height="26" rx="7" class="rm-pill" stroke="#10b981" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="482" cy="997.0" r="3" fill="#10b981"/>
-  <text x="36" y="1001.2" class="rm-text" font-size="11.7" font-weight="600">Field History &amp; Audit Trail</text>
-  <rect x="24" y="1016.0" width="448" height="26" rx="7" class="rm-pill" stroke="#10b981" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="482" cy="1029.0" r="3" fill="#10b981"/>
-  <text x="36" y="1033.2" class="rm-text" font-size="11.7" font-weight="600">Shield / Platform Encryption</text>
+  <text x="482" y="737.0" fill="rgba(255,255,255,0.9)" font-size="10.8" font-weight="700" text-anchor="end">7/9 on site</text>
+  <circle cx="482" cy="773.0" r="3.2" fill="#10b981"/>
+  <a href="topic.html?id=platform-security" class="rm-link" aria-label="Open guide: Licenses, Profiles, Permission Sets &amp; Groups"><rect x="24" y="760.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#10b981" stroke-opacity="0.82" stroke-width="1.5"/><text x="36" y="777.2" class="rm-text" font-size="11.5" font-weight="600">Licenses, Profiles, Permission Sets &amp; Groups</text><text x="461" y="777.0" fill="#10b981" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <circle cx="482" cy="805.0" r="3.2" fill="#10b981"/>
+  <a href="topic.html?id=platform-security" class="rm-link" aria-label="Open guide: OWD (Org-Wide Defaults)"><rect x="24" y="792.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#10b981" stroke-opacity="0.82" stroke-width="1.5"/><text x="36" y="809.2" class="rm-text" font-size="11.5" font-weight="600">OWD (Org-Wide Defaults)</text><text x="461" y="809.0" fill="#10b981" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <circle cx="482" cy="837.0" r="3.2" fill="#10b981"/>
+  <a href="topic.html?id=platform-security" class="rm-link" aria-label="Open guide: Role Hierarchy"><rect x="24" y="824.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#10b981" stroke-opacity="0.82" stroke-width="1.5"/><text x="36" y="841.2" class="rm-text" font-size="11.5" font-weight="600">Role Hierarchy</text><text x="461" y="841.0" fill="#10b981" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <circle cx="482" cy="869.0" r="3.2" fill="#10b981"/>
+  <a href="topic.html?id=platform-security" class="rm-link" aria-label="Open guide: Sharing Rules (Owner / Criteria)"><rect x="24" y="856.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#10b981" stroke-opacity="0.82" stroke-width="1.5"/><text x="36" y="873.2" class="rm-text" font-size="11.5" font-weight="600">Sharing Rules (Owner / Criteria)</text><text x="461" y="873.0" fill="#10b981" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <circle cx="482" cy="901.0" r="3.2" fill="#10b981"/>
+  <a href="topic.html?id=platform-security" class="rm-link" aria-label="Open guide: Manual &amp; Teams Sharing"><rect x="24" y="888.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#10b981" stroke-opacity="0.82" stroke-width="1.5"/><text x="36" y="905.2" class="rm-text" font-size="11.5" font-weight="600">Manual &amp; Teams Sharing</text><text x="461" y="905.0" fill="#10b981" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <circle cx="482" cy="933.0" r="3.2" fill="#10b981"/>
+  <a href="topic.html?id=platform-security#apex-managed-sharing" class="rm-link" aria-label="Open guide: Apex Managed Sharing (__Share, RowCause)"><rect x="24" y="920.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#10b981" stroke-opacity="0.82" stroke-width="1.5"/><text x="36" y="937.2" class="rm-text" font-size="11.5" font-weight="600">Apex Managed Sharing (__Share, RowCause)</text><text x="461" y="937.0" fill="#10b981" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <circle cx="482" cy="965.0" r="3.2" fill="#10b981"/>
+  <a href="topic.html?id=platform-security" class="rm-link" aria-label="Open guide: CRUD &amp; FLS (WITH USER_MODE, stripInaccessible)"><rect x="24" y="952.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#10b981" stroke-opacity="0.82" stroke-width="1.5"/><text x="36" y="969.2" class="rm-text" font-size="11.5" font-weight="600">CRUD &amp; FLS (WITH USER_MODE, stripInaccessible)</text><text x="461" y="969.0" fill="#10b981" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <circle cx="482" cy="997.0" r="2.6" class="rm-dot-muted"/>
+  <g class="rm-pill-group-muted"><rect x="24" y="984.0" width="448" height="26" rx="7" class="rm-pill rm-pill-muted" stroke-dasharray="4,3" stroke-width="1.2"/><text x="36" y="1001.2" class="rm-text-muted" font-size="11.5" font-weight="500">Field History &amp; Audit Trail</text></g>
+  <circle cx="482" cy="1029.0" r="2.6" class="rm-dot-muted"/>
+  <g class="rm-pill-group-muted"><rect x="24" y="1016.0" width="448" height="26" rx="7" class="rm-pill rm-pill-muted" stroke-dasharray="4,3" stroke-width="1.2"/><text x="36" y="1033.2" class="rm-text-muted" font-size="11.5" font-weight="500">Shield / Platform Encryption</text></g>
   <rect x="24" y="1068.0" width="472" height="34" rx="9" fill="#8b5cf6"/>
   <text x="40" y="1090.0" fill="#ffffff" font-size="13.5" font-weight="800" letter-spacing="0.02em">Backend (Apex)</text>
-  <text x="482" y="1089.0" fill="rgba(255,255,255,0.88)" font-size="11" font-weight="700" text-anchor="end">10 topics</text>
-  <rect x="24" y="1112.0" width="448" height="26" rx="7" class="rm-pill" stroke="#8b5cf6" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="482" cy="1125.0" r="3" fill="#8b5cf6"/>
-  <text x="36" y="1129.2" class="rm-text" font-size="11.7" font-weight="600">OOP &amp; Collections (List / Set / Map)</text>
-  <rect x="24" y="1144.0" width="448" height="26" rx="7" class="rm-pill" stroke="#8b5cf6" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="482" cy="1157.0" r="3" fill="#8b5cf6"/>
-  <text x="36" y="1161.2" class="rm-text" font-size="11.7" font-weight="600">Triggers &amp; Trigger Handler Frameworks</text>
-  <rect x="24" y="1176.0" width="448" height="26" rx="7" class="rm-pill" stroke="#8b5cf6" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="482" cy="1189.0" r="3" fill="#8b5cf6"/>
-  <text x="36" y="1193.2" class="rm-text" font-size="11.7" font-weight="600">Order of Execution</text>
-  <rect x="24" y="1208.0" width="448" height="26" rx="7" class="rm-pill" stroke="#8b5cf6" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="482" cy="1221.0" r="3" fill="#8b5cf6"/>
-  <text x="36" y="1225.2" class="rm-text" font-size="11.7" font-weight="600">SOQL / SOSL &amp; Selective Queries</text>
-  <rect x="24" y="1240.0" width="448" height="26" rx="7" class="rm-pill" stroke="#8b5cf6" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="482" cy="1253.0" r="3" fill="#8b5cf6"/>
-  <text x="36" y="1257.2" class="rm-text" font-size="11.7" font-weight="600">LDV, Indexing &amp; Skinny Tables</text>
-  <rect x="24" y="1272.0" width="448" height="26" rx="7" class="rm-pill" stroke="#8b5cf6" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="482" cy="1285.0" r="3" fill="#8b5cf6"/>
-  <text x="36" y="1289.2" class="rm-text" font-size="11.7" font-weight="600">Governor Limits &amp; Bulkification</text>
-  <rect x="24" y="1304.0" width="448" height="26" rx="7" class="rm-pill" stroke="#8b5cf6" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="482" cy="1317.0" r="3" fill="#8b5cf6"/>
-  <text x="36" y="1321.2" class="rm-text" font-size="11.2" font-weight="600">Async Apex (Future, Queueable, Batch, Scheduled)</text>
-  <rect x="24" y="1336.0" width="448" height="26" rx="7" class="rm-pill" stroke="#8b5cf6" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="482" cy="1349.0" r="3" fill="#8b5cf6"/>
-  <text x="36" y="1353.2" class="rm-text" font-size="11.7" font-weight="600">Platform Cache</text>
-  <rect x="24" y="1368.0" width="448" height="26" rx="7" class="rm-pill" stroke="#8b5cf6" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="482" cy="1381.0" r="3" fill="#8b5cf6"/>
-  <text x="36" y="1385.2" class="rm-text" font-size="11.7" font-weight="600">Custom Metadata &amp; Custom Settings</text>
-  <rect x="24" y="1400.0" width="448" height="26" rx="7" class="rm-pill" stroke="#8b5cf6" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="482" cy="1413.0" r="3" fill="#8b5cf6"/>
-  <text x="36" y="1417.2" class="rm-text" font-size="11.7" font-weight="600">Test Classes (Assert.*, Test.startTest, Mocks)</text>
+  <text x="482" y="1089.0" fill="rgba(255,255,255,0.9)" font-size="10.8" font-weight="700" text-anchor="end">8/10 on site</text>
+  <circle cx="482" cy="1125.0" r="3.2" fill="#8b5cf6"/>
+  <a href="topic.html?id=apex-step-by-step" class="rm-link" aria-label="Open guide: OOP &amp; Collections (List / Set / Map)"><rect x="24" y="1112.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#8b5cf6" stroke-opacity="0.82" stroke-width="1.5"/><text x="36" y="1129.2" class="rm-text" font-size="11.5" font-weight="600">OOP &amp; Collections (List / Set / Map)</text><text x="461" y="1129.0" fill="#8b5cf6" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <circle cx="482" cy="1157.0" r="3.2" fill="#8b5cf6"/>
+  <a href="topic.html?id=apex-step-by-step" class="rm-link" aria-label="Open guide: Triggers &amp; Trigger Handler Frameworks"><rect x="24" y="1144.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#8b5cf6" stroke-opacity="0.82" stroke-width="1.5"/><text x="36" y="1161.2" class="rm-text" font-size="11.5" font-weight="600">Triggers &amp; Trigger Handler Frameworks</text><text x="461" y="1161.0" fill="#8b5cf6" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <circle cx="482" cy="1189.0" r="3.2" fill="#8b5cf6"/>
+  <a href="topic.html?id=platform-security" class="rm-link" aria-label="Open guide: Order of Execution"><rect x="24" y="1176.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#8b5cf6" stroke-opacity="0.82" stroke-width="1.5"/><text x="36" y="1193.2" class="rm-text" font-size="11.5" font-weight="600">Order of Execution</text><text x="461" y="1193.0" fill="#8b5cf6" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <circle cx="482" cy="1221.0" r="3.2" fill="#8b5cf6"/>
+  <a href="topic.html?id=apex-step-by-step" class="rm-link" aria-label="Open guide: SOQL / SOSL &amp; Selective Queries"><rect x="24" y="1208.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#8b5cf6" stroke-opacity="0.82" stroke-width="1.5"/><text x="36" y="1225.2" class="rm-text" font-size="11.5" font-weight="600">SOQL / SOSL &amp; Selective Queries</text><text x="461" y="1225.0" fill="#8b5cf6" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <circle cx="482" cy="1253.0" r="2.6" class="rm-dot-muted"/>
+  <g class="rm-pill-group-muted"><rect x="24" y="1240.0" width="448" height="26" rx="7" class="rm-pill rm-pill-muted" stroke-dasharray="4,3" stroke-width="1.2"/><text x="36" y="1257.2" class="rm-text-muted" font-size="11.5" font-weight="500">LDV, Indexing &amp; Skinny Tables</text></g>
+  <circle cx="482" cy="1285.0" r="3.2" fill="#8b5cf6"/>
+  <a href="topic.html?id=apex-step-by-step" class="rm-link" aria-label="Open guide: Governor Limits &amp; Bulkification"><rect x="24" y="1272.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#8b5cf6" stroke-opacity="0.82" stroke-width="1.5"/><text x="36" y="1289.2" class="rm-text" font-size="11.5" font-weight="600">Governor Limits &amp; Bulkification</text><text x="461" y="1289.0" fill="#8b5cf6" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <circle cx="482" cy="1317.0" r="3.2" fill="#8b5cf6"/>
+  <a href="topic.html?id=apex-step-by-step" class="rm-link" aria-label="Open guide: Async Apex (Future, Queueable, Batch, Scheduled)"><rect x="24" y="1304.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#8b5cf6" stroke-opacity="0.82" stroke-width="1.5"/><text x="36" y="1321.2" class="rm-text" font-size="11.0" font-weight="600">Async Apex (Future, Queueable, Batch, Scheduled)</text><text x="461" y="1321.0" fill="#8b5cf6" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <circle cx="482" cy="1349.0" r="2.6" class="rm-dot-muted"/>
+  <g class="rm-pill-group-muted"><rect x="24" y="1336.0" width="448" height="26" rx="7" class="rm-pill rm-pill-muted" stroke-dasharray="4,3" stroke-width="1.2"/><text x="36" y="1353.2" class="rm-text-muted" font-size="11.5" font-weight="500">Platform Cache</text></g>
+  <circle cx="482" cy="1381.0" r="3.2" fill="#8b5cf6"/>
+  <a href="topic.html?id=apex-step-by-step" class="rm-link" aria-label="Open guide: Custom Metadata &amp; Custom Settings"><rect x="24" y="1368.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#8b5cf6" stroke-opacity="0.82" stroke-width="1.5"/><text x="36" y="1385.2" class="rm-text" font-size="11.5" font-weight="600">Custom Metadata &amp; Custom Settings</text><text x="461" y="1385.0" fill="#8b5cf6" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <circle cx="482" cy="1413.0" r="3.2" fill="#8b5cf6"/>
+  <a href="topic.html?id=apex-step-by-step" class="rm-link" aria-label="Open guide: Test Classes (Assert.*, Test.startTest, Mocks)"><rect x="24" y="1400.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#8b5cf6" stroke-opacity="0.82" stroke-width="1.5"/><text x="36" y="1417.2" class="rm-text" font-size="11.5" font-weight="600">Test Classes (Assert.*, Test.startTest, Mocks)</text><text x="461" y="1417.0" fill="#8b5cf6" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
   <rect x="824" y="28.0" width="472" height="34" rx="9" fill="#06b6d4"/>
   <text x="840" y="50.0" fill="#ffffff" font-size="13.5" font-weight="800" letter-spacing="0.02em">Frontend (UI)</text>
-  <text x="1282" y="49.0" fill="rgba(255,255,255,0.88)" font-size="11" font-weight="700" text-anchor="end">9 topics</text>
-  <rect x="848" y="72.0" width="448" height="26" rx="7" class="rm-pill" stroke="#06b6d4" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="838" cy="85.0" r="3" fill="#06b6d4"/>
-  <text x="860" y="89.2" class="rm-text" font-size="11.7" font-weight="600">ES6+ JavaScript</text>
-  <rect x="848" y="104.0" width="448" height="26" rx="7" class="rm-pill" stroke="#06b6d4" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="838" cy="117.0" r="3" fill="#06b6d4"/>
-  <text x="860" y="121.2" class="rm-text" font-size="11.7" font-weight="600">LWC Bundle &amp; Lifecycle Hooks</text>
-  <rect x="848" y="136.0" width="448" height="26" rx="7" class="rm-pill" stroke="#06b6d4" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="838" cy="149.0" r="3" fill="#06b6d4"/>
-  <text x="860" y="153.2" class="rm-text" font-size="11.7" font-weight="600">Reactivity (@api, @track, getters)</text>
-  <rect x="848" y="168.0" width="448" height="26" rx="7" class="rm-pill" stroke="#06b6d4" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="838" cy="181.0" r="3" fill="#06b6d4"/>
-  <text x="860" y="185.2" class="rm-text" font-size="11.7" font-weight="600">Slots &amp; Shadow DOM</text>
-  <rect x="848" y="200.0" width="448" height="26" rx="7" class="rm-pill" stroke="#06b6d4" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="838" cy="213.0" r="3" fill="#06b6d4"/>
-  <text x="860" y="217.2" class="rm-text" font-size="11.7" font-weight="600">Communication (CustomEvent, LMS)</text>
-  <rect x="848" y="232.0" width="448" height="26" rx="7" class="rm-pill" stroke="#06b6d4" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="838" cy="245.0" r="3" fill="#06b6d4"/>
-  <text x="860" y="249.2" class="rm-text" font-size="11.2" font-weight="600">Data Access (@wire, LDS, Imperative, refreshApex)</text>
-  <rect x="848" y="264.0" width="448" height="26" rx="7" class="rm-pill" stroke="#06b6d4" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="838" cy="277.0" r="3" fill="#06b6d4"/>
-  <text x="860" y="281.2" class="rm-text" font-size="11.7" font-weight="600">Lightning Design System (SLDS)</text>
-  <rect x="848" y="296.0" width="448" height="26" rx="7" class="rm-pill" stroke="#06b6d4" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="838" cy="309.0" r="3" fill="#06b6d4"/>
-  <text x="860" y="313.2" class="rm-text" font-size="11.7" font-weight="600">Accessibility &amp; Performance</text>
-  <rect x="848" y="328.0" width="448" height="26" rx="7" class="rm-pill" stroke="#06b6d4" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="838" cy="341.0" r="3" fill="#06b6d4"/>
-  <text x="860" y="345.2" class="rm-text" font-size="11.7" font-weight="600">Aura &amp; Visualforce (Legacy)</text>
+  <text x="1282" y="49.0" fill="rgba(255,255,255,0.9)" font-size="10.8" font-weight="700" text-anchor="end">9/9 on site</text>
+  <circle cx="838" cy="85.0" r="3.2" fill="#06b6d4"/>
+  <a href="topic.html?id=lwc-web-fundamentals" class="rm-link" aria-label="Open guide: ES6+ JavaScript"><rect x="848" y="72.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#06b6d4" stroke-opacity="0.82" stroke-width="1.5"/><text x="860" y="89.2" class="rm-text" font-size="11.5" font-weight="600">ES6+ JavaScript</text><text x="1285" y="89.0" fill="#06b6d4" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <circle cx="838" cy="117.0" r="3.2" fill="#06b6d4"/>
+  <a href="topic.html?id=lwc-step-by-step" class="rm-link" aria-label="Open guide: LWC Bundle &amp; Lifecycle Hooks"><rect x="848" y="104.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#06b6d4" stroke-opacity="0.82" stroke-width="1.5"/><text x="860" y="121.2" class="rm-text" font-size="11.5" font-weight="600">LWC Bundle &amp; Lifecycle Hooks</text><text x="1285" y="121.0" fill="#06b6d4" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <circle cx="838" cy="149.0" r="3.2" fill="#06b6d4"/>
+  <a href="topic.html?id=lwc-step-by-step" class="rm-link" aria-label="Open guide: Reactivity (@api, @track, getters)"><rect x="848" y="136.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#06b6d4" stroke-opacity="0.82" stroke-width="1.5"/><text x="860" y="153.2" class="rm-text" font-size="11.5" font-weight="600">Reactivity (@api, @track, getters)</text><text x="1285" y="153.0" fill="#06b6d4" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <circle cx="838" cy="181.0" r="3.2" fill="#06b6d4"/>
+  <a href="topic.html?id=lwc-step-by-step" class="rm-link" aria-label="Open guide: Slots &amp; Shadow DOM"><rect x="848" y="168.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#06b6d4" stroke-opacity="0.82" stroke-width="1.5"/><text x="860" y="185.2" class="rm-text" font-size="11.5" font-weight="600">Slots &amp; Shadow DOM</text><text x="1285" y="185.0" fill="#06b6d4" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <circle cx="838" cy="213.0" r="3.2" fill="#06b6d4"/>
+  <a href="topic.html?id=lwc-step-by-step" class="rm-link" aria-label="Open guide: Communication (CustomEvent, LMS)"><rect x="848" y="200.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#06b6d4" stroke-opacity="0.82" stroke-width="1.5"/><text x="860" y="217.2" class="rm-text" font-size="11.5" font-weight="600">Communication (CustomEvent, LMS)</text><text x="1285" y="217.0" fill="#06b6d4" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <circle cx="838" cy="245.0" r="3.2" fill="#06b6d4"/>
+  <a href="topic.html?id=lwc-step-by-step" class="rm-link" aria-label="Open guide: Data Access (@wire, LDS, Imperative, refreshApex)"><rect x="848" y="232.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#06b6d4" stroke-opacity="0.82" stroke-width="1.5"/><text x="860" y="249.2" class="rm-text" font-size="11.0" font-weight="600">Data Access (@wire, LDS, Imperative, refreshApex)</text><text x="1285" y="249.0" fill="#06b6d4" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <circle cx="838" cy="277.0" r="3.2" fill="#06b6d4"/>
+  <a href="topic.html?id=lwc-step-by-step" class="rm-link" aria-label="Open guide: Lightning Design System (SLDS)"><rect x="848" y="264.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#06b6d4" stroke-opacity="0.82" stroke-width="1.5"/><text x="860" y="281.2" class="rm-text" font-size="11.5" font-weight="600">Lightning Design System (SLDS)</text><text x="1285" y="281.0" fill="#06b6d4" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <circle cx="838" cy="309.0" r="3.2" fill="#06b6d4"/>
+  <a href="topic.html?id=lwc-step-by-step" class="rm-link" aria-label="Open guide: Accessibility &amp; Performance"><rect x="848" y="296.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#06b6d4" stroke-opacity="0.82" stroke-width="1.5"/><text x="860" y="313.2" class="rm-text" font-size="11.5" font-weight="600">Accessibility &amp; Performance</text><text x="1285" y="313.0" fill="#06b6d4" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <circle cx="838" cy="341.0" r="3.2" fill="#06b6d4"/>
+  <a href="topic.html?id=visualforce" class="rm-link" aria-label="Open guide: Aura &amp; Visualforce (Legacy)"><rect x="848" y="328.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#06b6d4" stroke-opacity="0.82" stroke-width="1.5"/><text x="860" y="345.2" class="rm-text" font-size="11.5" font-weight="600">Aura &amp; Visualforce (Legacy)</text><text x="1285" y="345.0" fill="#06b6d4" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
   <rect x="824" y="380.0" width="472" height="34" rx="9" fill="#f43f5e"/>
   <text x="840" y="402.0" fill="#ffffff" font-size="13.5" font-weight="800" letter-spacing="0.02em">Integration &amp; Events</text>
-  <text x="1282" y="401.0" fill="rgba(255,255,255,0.88)" font-size="11" font-weight="700" text-anchor="end">11 topics</text>
-  <rect x="848" y="424.0" width="448" height="26" rx="7" class="rm-pill" stroke="#f43f5e" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="838" cy="437.0" r="3" fill="#f43f5e"/>
-  <text x="860" y="441.2" class="rm-text" font-size="11.7" font-weight="600">REST &amp; SOAP APIs</text>
-  <rect x="848" y="456.0" width="448" height="26" rx="7" class="rm-pill" stroke="#f43f5e" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="838" cy="469.0" r="3" fill="#f43f5e"/>
-  <text x="860" y="473.2" class="rm-text" font-size="11.7" font-weight="600">HTTP Callouts &amp; JSON / XML</text>
-  <rect x="848" y="488.0" width="448" height="26" rx="7" class="rm-pill" stroke="#f43f5e" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="838" cy="501.0" r="3" fill="#f43f5e"/>
-  <text x="860" y="505.2" class="rm-text" font-size="11.7" font-weight="600">Named &amp; External Credentials</text>
-  <rect x="848" y="520.0" width="448" height="26" rx="7" class="rm-pill" stroke="#f43f5e" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="838" cy="533.0" r="3" fill="#f43f5e"/>
-  <text x="860" y="537.2" class="rm-text" font-size="11.7" font-weight="600">OAuth 2.0 Flows</text>
-  <rect x="848" y="552.0" width="448" height="26" rx="7" class="rm-pill" stroke="#f43f5e" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="838" cy="565.0" r="3" fill="#f43f5e"/>
-  <text x="860" y="569.2" class="rm-text" font-size="11.7" font-weight="600">Connected / External Client Apps</text>
-  <rect x="848" y="584.0" width="448" height="26" rx="7" class="rm-pill" stroke="#f43f5e" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="838" cy="597.0" r="3" fill="#f43f5e"/>
-  <text x="860" y="601.2" class="rm-text" font-size="11.7" font-weight="600">Bulk API 2.0</text>
-  <rect x="848" y="616.0" width="448" height="26" rx="7" class="rm-pill" stroke="#f43f5e" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="838" cy="629.0" r="3" fill="#f43f5e"/>
-  <text x="860" y="633.2" class="rm-text" font-size="11.7" font-weight="600">MuleSoft (API-Led Connectivity)</text>
-  <rect x="848" y="648.0" width="448" height="26" rx="7" class="rm-pill" stroke="#f43f5e" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="838" cy="661.0" r="3" fill="#f43f5e"/>
-  <text x="860" y="665.2" class="rm-text" font-size="11.7" font-weight="600">Platform Events</text>
-  <rect x="848" y="680.0" width="448" height="26" rx="7" class="rm-pill" stroke="#f43f5e" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="838" cy="693.0" r="3" fill="#f43f5e"/>
-  <text x="860" y="697.2" class="rm-text" font-size="11.7" font-weight="600">Change Data Capture (CDC)</text>
-  <rect x="848" y="712.0" width="448" height="26" rx="7" class="rm-pill" stroke="#f43f5e" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="838" cy="725.0" r="3" fill="#f43f5e"/>
-  <text x="860" y="729.2" class="rm-text" font-size="11.7" font-weight="600">Outbound Messages &amp; Webhooks</text>
-  <rect x="848" y="744.0" width="448" height="26" rx="7" class="rm-pill" stroke="#f43f5e" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="838" cy="757.0" r="3" fill="#f43f5e"/>
-  <text x="860" y="761.2" class="rm-text" font-size="11.7" font-weight="600">Retry &amp; Error Handling</text>
+  <text x="1282" y="401.0" fill="rgba(255,255,255,0.9)" font-size="10.8" font-weight="700" text-anchor="end">11/11 on site</text>
+  <circle cx="838" cy="437.0" r="3.2" fill="#f43f5e"/>
+  <a href="topic.html?id=integration-step-by-step" class="rm-link" aria-label="Open guide: REST &amp; SOAP APIs"><rect x="848" y="424.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#f43f5e" stroke-opacity="0.82" stroke-width="1.5"/><text x="860" y="441.2" class="rm-text" font-size="11.5" font-weight="600">REST &amp; SOAP APIs</text><text x="1285" y="441.0" fill="#f43f5e" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <circle cx="838" cy="469.0" r="3.2" fill="#f43f5e"/>
+  <a href="topic.html?id=integration-step-by-step" class="rm-link" aria-label="Open guide: HTTP Callouts &amp; JSON / XML"><rect x="848" y="456.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#f43f5e" stroke-opacity="0.82" stroke-width="1.5"/><text x="860" y="473.2" class="rm-text" font-size="11.5" font-weight="600">HTTP Callouts &amp; JSON / XML</text><text x="1285" y="473.0" fill="#f43f5e" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <circle cx="838" cy="501.0" r="3.2" fill="#f43f5e"/>
+  <a href="topic.html?id=integration-step-by-step" class="rm-link" aria-label="Open guide: Named &amp; External Credentials"><rect x="848" y="488.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#f43f5e" stroke-opacity="0.82" stroke-width="1.5"/><text x="860" y="505.2" class="rm-text" font-size="11.5" font-weight="600">Named &amp; External Credentials</text><text x="1285" y="505.0" fill="#f43f5e" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <circle cx="838" cy="533.0" r="3.2" fill="#f43f5e"/>
+  <a href="topic.html?id=integration-step-by-step" class="rm-link" aria-label="Open guide: OAuth 2.0 Flows"><rect x="848" y="520.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#f43f5e" stroke-opacity="0.82" stroke-width="1.5"/><text x="860" y="537.2" class="rm-text" font-size="11.5" font-weight="600">OAuth 2.0 Flows</text><text x="1285" y="537.0" fill="#f43f5e" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <circle cx="838" cy="565.0" r="3.2" fill="#f43f5e"/>
+  <a href="topic.html?id=integration-step-by-step" class="rm-link" aria-label="Open guide: Connected / External Client Apps"><rect x="848" y="552.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#f43f5e" stroke-opacity="0.82" stroke-width="1.5"/><text x="860" y="569.2" class="rm-text" font-size="11.5" font-weight="600">Connected / External Client Apps</text><text x="1285" y="569.0" fill="#f43f5e" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <circle cx="838" cy="597.0" r="3.2" fill="#f43f5e"/>
+  <a href="topic.html?id=integration-step-by-step" class="rm-link" aria-label="Open guide: Bulk API 2.0"><rect x="848" y="584.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#f43f5e" stroke-opacity="0.82" stroke-width="1.5"/><text x="860" y="601.2" class="rm-text" font-size="11.5" font-weight="600">Bulk API 2.0</text><text x="1285" y="601.0" fill="#f43f5e" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <circle cx="838" cy="629.0" r="3.2" fill="#f43f5e"/>
+  <a href="topic.html?id=integration-step-by-step#ch9-mulesoft-erp-pattern" class="rm-link" aria-label="Open guide: MuleSoft (API-Led Connectivity)"><rect x="848" y="616.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#f43f5e" stroke-opacity="0.82" stroke-width="1.5"/><text x="860" y="633.2" class="rm-text" font-size="11.5" font-weight="600">MuleSoft (API-Led Connectivity)</text><text x="1285" y="633.0" fill="#f43f5e" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <circle cx="838" cy="661.0" r="3.2" fill="#f43f5e"/>
+  <a href="topic.html?id=integration-step-by-step" class="rm-link" aria-label="Open guide: Platform Events"><rect x="848" y="648.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#f43f5e" stroke-opacity="0.82" stroke-width="1.5"/><text x="860" y="665.2" class="rm-text" font-size="11.5" font-weight="600">Platform Events</text><text x="1285" y="665.0" fill="#f43f5e" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <circle cx="838" cy="693.0" r="3.2" fill="#f43f5e"/>
+  <a href="topic.html?id=integration-step-by-step" class="rm-link" aria-label="Open guide: Change Data Capture (CDC)"><rect x="848" y="680.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#f43f5e" stroke-opacity="0.82" stroke-width="1.5"/><text x="860" y="697.2" class="rm-text" font-size="11.5" font-weight="600">Change Data Capture (CDC)</text><text x="1285" y="697.0" fill="#f43f5e" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <circle cx="838" cy="725.0" r="3.2" fill="#f43f5e"/>
+  <a href="topic.html?id=integration-step-by-step" class="rm-link" aria-label="Open guide: Outbound Messages &amp; Webhooks"><rect x="848" y="712.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#f43f5e" stroke-opacity="0.82" stroke-width="1.5"/><text x="860" y="729.2" class="rm-text" font-size="11.5" font-weight="600">Outbound Messages &amp; Webhooks</text><text x="1285" y="729.0" fill="#f43f5e" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <circle cx="838" cy="757.0" r="3.2" fill="#f43f5e"/>
+  <a href="topic.html?id=integration-step-by-step" class="rm-link" aria-label="Open guide: Retry &amp; Error Handling"><rect x="848" y="744.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#f43f5e" stroke-opacity="0.82" stroke-width="1.5"/><text x="860" y="761.2" class="rm-text" font-size="11.5" font-weight="600">Retry &amp; Error Handling</text><text x="1285" y="761.0" fill="#f43f5e" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
   <rect x="824" y="796.0" width="472" height="34" rx="9" fill="#6366f1"/>
   <text x="840" y="818.0" fill="#ffffff" font-size="13.5" font-weight="800" letter-spacing="0.02em">Clouds, Packages &amp; AI</text>
-  <text x="1282" y="817.0" fill="rgba(255,255,255,0.88)" font-size="11" font-weight="700" text-anchor="end">8 topics</text>
-  <rect x="848" y="840.0" width="448" height="26" rx="7" class="rm-pill" stroke="#6366f1" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="838" cy="853.0" r="3" fill="#6366f1"/>
-  <text x="860" y="857.2" class="rm-text" font-size="11.7" font-weight="600">Sales Cloud (Leads, Opps, Quotes, Forecasts)</text>
-  <rect x="848" y="872.0" width="448" height="26" rx="7" class="rm-pill" stroke="#6366f1" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="838" cy="885.0" r="3" fill="#6366f1"/>
-  <text x="860" y="889.2" class="rm-text" font-size="10.6" font-weight="600">Service Cloud (Cases, Entitlements, Knowledge, Omni-Channel)</text>
-  <rect x="848" y="904.0" width="448" height="26" rx="7" class="rm-pill" stroke="#6366f1" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="838" cy="917.0" r="3" fill="#6366f1"/>
-  <text x="860" y="921.2" class="rm-text" font-size="11.7" font-weight="600">Experience Cloud</text>
-  <rect x="848" y="936.0" width="448" height="26" rx="7" class="rm-pill" stroke="#6366f1" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="838" cy="949.0" r="3" fill="#6366f1"/>
-  <text x="860" y="953.2" class="rm-text" font-size="11.7" font-weight="600">Salesforce Field Service</text>
-  <rect x="848" y="968.0" width="448" height="26" rx="7" class="rm-pill" stroke="#6366f1" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="838" cy="981.0" r="3" fill="#6366f1"/>
-  <text x="860" y="985.2" class="rm-text" font-size="10.6" font-weight="600">ServiceMax Core (SVMXC__, SFM, Wizards, Dispatch, PM, Timesheets)</text>
-  <rect x="848" y="1000.0" width="448" height="26" rx="7" class="rm-pill" stroke="#6366f1" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="838" cy="1013.0" r="3" fill="#6366f1"/>
-  <text x="860" y="1017.2" class="rm-text" font-size="11.7" font-weight="600">ServiceMax Asset 360 (SVMXA360__)</text>
-  <rect x="848" y="1032.0" width="448" height="26" rx="7" class="rm-pill" stroke="#6366f1" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="838" cy="1045.0" r="3" fill="#6366f1"/>
-  <text x="860" y="1049.2" class="rm-text" font-size="11.7" font-weight="600">Data Cloud Basics</text>
-  <rect x="848" y="1064.0" width="448" height="26" rx="7" class="rm-pill" stroke="#6366f1" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="838" cy="1077.0" r="3" fill="#6366f1"/>
-  <text x="860" y="1081.2" class="rm-text" font-size="11.7" font-weight="600">Agentforce / Einstein AI &amp; Prompt Builder</text>
+  <text x="1282" y="817.0" fill="rgba(255,255,255,0.9)" font-size="10.8" font-weight="700" text-anchor="end">5/8 on site</text>
+  <circle cx="838" cy="853.0" r="3.2" fill="#6366f1"/>
+  <a href="topic.html?id=sales-cloud" class="rm-link" aria-label="Open guide: Sales Cloud (Leads, Opps, Quotes, Forecasts)"><rect x="848" y="840.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#6366f1" stroke-opacity="0.82" stroke-width="1.5"/><text x="860" y="857.2" class="rm-text" font-size="11.5" font-weight="600">Sales Cloud (Leads, Opps, Quotes, Forecasts)</text><text x="1285" y="857.0" fill="#6366f1" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <circle cx="838" cy="885.0" r="3.2" fill="#6366f1"/>
+  <a href="topic.html?id=service-cloud" class="rm-link" aria-label="Open guide: Service Cloud (Cases, Entitlements, Knowledge, Omni-Channel)"><rect x="848" y="872.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#6366f1" stroke-opacity="0.82" stroke-width="1.5"/><text x="860" y="889.2" class="rm-text" font-size="10.4" font-weight="600">Service Cloud (Cases, Entitlements, Knowledge, Omni-Channel)</text><text x="1285" y="889.0" fill="#6366f1" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <circle cx="838" cy="917.0" r="2.6" class="rm-dot-muted"/>
+  <g class="rm-pill-group-muted"><rect x="848" y="904.0" width="448" height="26" rx="7" class="rm-pill rm-pill-muted" stroke-dasharray="4,3" stroke-width="1.2"/><text x="860" y="921.2" class="rm-text-muted" font-size="11.5" font-weight="500">Experience Cloud</text></g>
+  <circle cx="838" cy="949.0" r="2.6" class="rm-dot-muted"/>
+  <g class="rm-pill-group-muted"><rect x="848" y="936.0" width="448" height="26" rx="7" class="rm-pill rm-pill-muted" stroke-dasharray="4,3" stroke-width="1.2"/><text x="860" y="953.2" class="rm-text-muted" font-size="11.5" font-weight="500">Salesforce Field Service</text></g>
+  <circle cx="838" cy="981.0" r="3.2" fill="#6366f1"/>
+  <a href="topic.html?id=servicemax" class="rm-link" aria-label="Open guide: ServiceMax Core (SVMXC__, SFM, Wizards, Dispatch, PM, Timesheets)"><rect x="848" y="968.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#6366f1" stroke-opacity="0.82" stroke-width="1.5"/><text x="860" y="985.2" class="rm-text" font-size="10.4" font-weight="600">ServiceMax Core (SVMXC__, SFM, Wizards, Dispatch, PM, Timesheets)</text><text x="1285" y="985.0" fill="#6366f1" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <circle cx="838" cy="1013.0" r="3.2" fill="#6366f1"/>
+  <a href="topic.html?id=servicemax#smx-data-model" class="rm-link" aria-label="Open guide: ServiceMax Asset 360 (SVMXA360__)"><rect x="848" y="1000.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#6366f1" stroke-opacity="0.82" stroke-width="1.5"/><text x="860" y="1017.2" class="rm-text" font-size="11.5" font-weight="600">ServiceMax Asset 360 (SVMXA360__)</text><text x="1285" y="1017.0" fill="#6366f1" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <circle cx="838" cy="1045.0" r="2.6" class="rm-dot-muted"/>
+  <g class="rm-pill-group-muted"><rect x="848" y="1032.0" width="448" height="26" rx="7" class="rm-pill rm-pill-muted" stroke-dasharray="4,3" stroke-width="1.2"/><text x="860" y="1049.2" class="rm-text-muted" font-size="11.5" font-weight="500">Data Cloud Basics</text></g>
+  <circle cx="838" cy="1077.0" r="3.2" fill="#6366f1"/>
+  <a href="topic.html?id=agentforce" class="rm-link" aria-label="Open guide: Agentforce / Einstein AI &amp; Prompt Builder"><rect x="848" y="1064.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#6366f1" stroke-opacity="0.82" stroke-width="1.5"/><text x="860" y="1081.2" class="rm-text" font-size="11.5" font-weight="600">Agentforce / Einstein AI &amp; Prompt Builder</text><text x="1285" y="1081.0" fill="#6366f1" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
   <rect x="824" y="1116.0" width="472" height="34" rx="9" fill="#14b8a6"/>
   <text x="840" y="1138.0" fill="#ffffff" font-size="13.5" font-weight="800" letter-spacing="0.02em">DevOps, Tools &amp; Architecture</text>
-  <text x="1282" y="1137.0" fill="rgba(255,255,255,0.88)" font-size="11" font-weight="700" text-anchor="end">9 topics</text>
-  <rect x="848" y="1160.0" width="448" height="26" rx="7" class="rm-pill" stroke="#14b8a6" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="838" cy="1173.0" r="3" fill="#14b8a6"/>
-  <text x="860" y="1177.2" class="rm-text" font-size="11.7" font-weight="600">SFDX / Salesforce CLI &amp; VS Code</text>
-  <rect x="848" y="1192.0" width="448" height="26" rx="7" class="rm-pill" stroke="#14b8a6" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="838" cy="1205.0" r="3" fill="#14b8a6"/>
-  <text x="860" y="1209.2" class="rm-text" font-size="11.7" font-weight="600">Git, Branching &amp; GitLab CI/CD</text>
-  <rect x="848" y="1224.0" width="448" height="26" rx="7" class="rm-pill" stroke="#14b8a6" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="838" cy="1237.0" r="3" fill="#14b8a6"/>
-  <text x="860" y="1241.2" class="rm-text" font-size="11.7" font-weight="600">Change Sets vs Unlocked Packages</text>
-  <rect x="848" y="1256.0" width="448" height="26" rx="7" class="rm-pill" stroke="#14b8a6" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="838" cy="1269.0" r="3" fill="#14b8a6"/>
-  <text x="860" y="1273.2" class="rm-text" font-size="11.7" font-weight="600">Sandboxes &amp; Scratch Orgs</text>
-  <rect x="848" y="1288.0" width="448" height="26" rx="7" class="rm-pill" stroke="#14b8a6" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="838" cy="1301.0" r="3" fill="#14b8a6"/>
-  <text x="860" y="1305.2" class="rm-text" font-size="11.7" font-weight="600">Data Loader &amp; Workbench</text>
-  <rect x="848" y="1320.0" width="448" height="26" rx="7" class="rm-pill" stroke="#14b8a6" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="838" cy="1333.0" r="3" fill="#14b8a6"/>
-  <text x="860" y="1337.2" class="rm-text" font-size="11.7" font-weight="600">Postman</text>
-  <rect x="848" y="1352.0" width="448" height="26" rx="7" class="rm-pill" stroke="#14b8a6" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="838" cy="1365.0" r="3" fill="#14b8a6"/>
-  <text x="860" y="1369.2" class="rm-text" font-size="11.7" font-weight="600">Debug Logs &amp; Checkpoints</text>
-  <rect x="848" y="1384.0" width="448" height="26" rx="7" class="rm-pill" stroke="#14b8a6" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="838" cy="1397.0" r="3" fill="#14b8a6"/>
-  <text x="860" y="1401.2" class="rm-text" font-size="11.7" font-weight="600">Code Reviews &amp; Design Patterns</text>
-  <rect x="848" y="1416.0" width="448" height="26" rx="7" class="rm-pill" stroke="#14b8a6" stroke-opacity="0.48" stroke-width="1.25"/>
-  <circle cx="838" cy="1429.0" r="3" fill="#14b8a6"/>
-  <text x="860" y="1433.2" class="rm-text" font-size="11.7" font-weight="600">Multi-Tenant Architecture &amp; Limits</text>
-  <rect x="562.0" y="679.0" width="196" height="112" rx="20" class="rm-hub" stroke="#4dd9cb" stroke-width="2.5"/>
-  <text x="660.0" y="717.0" fill="#4dd9cb" font-size="11" font-weight="800" text-anchor="middle" letter-spacing="0.14em">MASTER ROADMAP</text>
-  <text x="660.0" y="743.0" class="rm-hub-title" font-size="18.5" font-weight="900" text-anchor="middle" letter-spacing="0.04em">SALESFORCE</text>
-  <text x="660.0" y="764.0" class="rm-hub-title" font-size="18.5" font-weight="900" text-anchor="middle" letter-spacing="0.04em">PLATFORM</text>
-  <text x="660.0" y="781.0" class="rm-hub-sub" font-size="9.8" font-weight="600" text-anchor="middle">8 Pillars · 73 Core Topics</text>
+  <text x="1282" y="1137.0" fill="rgba(255,255,255,0.9)" font-size="10.8" font-weight="700" text-anchor="end">4/9 on site</text>
+  <circle cx="838" cy="1173.0" r="3.2" fill="#14b8a6"/>
+  <a href="topic.html?id=deloitte-interview-prep" class="rm-link" aria-label="Open guide: SFDX / Salesforce CLI &amp; VS Code"><rect x="848" y="1160.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#14b8a6" stroke-opacity="0.82" stroke-width="1.5"/><text x="860" y="1177.2" class="rm-text" font-size="11.5" font-weight="600">SFDX / Salesforce CLI &amp; VS Code</text><text x="1285" y="1177.0" fill="#14b8a6" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <circle cx="838" cy="1205.0" r="3.2" fill="#14b8a6"/>
+  <a href="topic.html?id=deloitte-interview-prep" class="rm-link" aria-label="Open guide: Git, Branching &amp; GitLab CI/CD"><rect x="848" y="1192.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#14b8a6" stroke-opacity="0.82" stroke-width="1.5"/><text x="860" y="1209.2" class="rm-text" font-size="11.5" font-weight="600">Git, Branching &amp; GitLab CI/CD</text><text x="1285" y="1209.0" fill="#14b8a6" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <circle cx="838" cy="1237.0" r="2.6" class="rm-dot-muted"/>
+  <g class="rm-pill-group-muted"><rect x="848" y="1224.0" width="448" height="26" rx="7" class="rm-pill rm-pill-muted" stroke-dasharray="4,3" stroke-width="1.2"/><text x="860" y="1241.2" class="rm-text-muted" font-size="11.5" font-weight="500">Change Sets vs Unlocked Packages</text></g>
+  <circle cx="838" cy="1269.0" r="2.6" class="rm-dot-muted"/>
+  <g class="rm-pill-group-muted"><rect x="848" y="1256.0" width="448" height="26" rx="7" class="rm-pill rm-pill-muted" stroke-dasharray="4,3" stroke-width="1.2"/><text x="860" y="1273.2" class="rm-text-muted" font-size="11.5" font-weight="500">Sandboxes &amp; Scratch Orgs</text></g>
+  <circle cx="838" cy="1301.0" r="2.6" class="rm-dot-muted"/>
+  <g class="rm-pill-group-muted"><rect x="848" y="1288.0" width="448" height="26" rx="7" class="rm-pill rm-pill-muted" stroke-dasharray="4,3" stroke-width="1.2"/><text x="860" y="1305.2" class="rm-text-muted" font-size="11.5" font-weight="500">Data Loader &amp; Workbench</text></g>
+  <circle cx="838" cy="1333.0" r="2.6" class="rm-dot-muted"/>
+  <g class="rm-pill-group-muted"><rect x="848" y="1320.0" width="448" height="26" rx="7" class="rm-pill rm-pill-muted" stroke-dasharray="4,3" stroke-width="1.2"/><text x="860" y="1337.2" class="rm-text-muted" font-size="11.5" font-weight="500">Postman</text></g>
+  <circle cx="838" cy="1365.0" r="2.6" class="rm-dot-muted"/>
+  <g class="rm-pill-group-muted"><rect x="848" y="1352.0" width="448" height="26" rx="7" class="rm-pill rm-pill-muted" stroke-dasharray="4,3" stroke-width="1.2"/><text x="860" y="1369.2" class="rm-text-muted" font-size="11.5" font-weight="500">Debug Logs &amp; Checkpoints</text></g>
+  <circle cx="838" cy="1397.0" r="3.2" fill="#14b8a6"/>
+  <a href="topic.html?id=apex-step-by-step" class="rm-link" aria-label="Open guide: Code Reviews &amp; Design Patterns"><rect x="848" y="1384.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#14b8a6" stroke-opacity="0.82" stroke-width="1.5"/><text x="860" y="1401.2" class="rm-text" font-size="11.5" font-weight="600">Code Reviews &amp; Design Patterns</text><text x="1285" y="1401.0" fill="#14b8a6" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <circle cx="838" cy="1429.0" r="3.2" fill="#14b8a6"/>
+  <a href="topic.html?id=apex-step-by-step" class="rm-link" aria-label="Open guide: Multi-Tenant Architecture &amp; Limits"><rect x="848" y="1416.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#14b8a6" stroke-opacity="0.82" stroke-width="1.5"/><text x="860" y="1433.2" class="rm-text" font-size="11.5" font-weight="600">Multi-Tenant Architecture &amp; Limits</text><text x="1285" y="1433.0" fill="#14b8a6" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <rect x="562.0" y="677.0" width="196" height="116" rx="20" class="rm-hub" stroke="#4dd9cb" stroke-width="2.5"/>
+  <text x="660.0" y="715.0" fill="#4dd9cb" font-size="11" font-weight="800" text-anchor="middle" letter-spacing="0.14em">MASTER ROADMAP</text>
+  <text x="660.0" y="741.0" class="rm-hub-title" font-size="18.5" font-weight="900" text-anchor="middle" letter-spacing="0.04em">SALESFORCE</text>
+  <text x="660.0" y="762.0" class="rm-hub-title" font-size="18.5" font-weight="900" text-anchor="middle" letter-spacing="0.04em">PLATFORM</text>
+  <text x="660.0" y="780.0" class="rm-hub-sub" font-size="9.6" font-weight="600" text-anchor="middle">56 Linked · 17 Track Only</text>
 </svg></div>`;
             home.appendChild(roadmapDetails);
 
@@ -984,7 +952,7 @@
 
         async function hydrateHomeProgress() {
             try {
-                const res = await fetch('search-index.json?v=20261225-v34');
+                const res = await fetch('search-index.json?v=20261225-v35');
                 if (!res.ok) return;
                 const data = await res.json();
                 const counts = data.topicCounts || {};
@@ -1028,7 +996,7 @@
             async function ensureIndex() {
                 if (indexData) return indexData;
                 try {
-                    const res = await fetch('search-index.json?v=20261225-v34');
+                    const res = await fetch('search-index.json?v=20261225-v35');
                     if (res.ok) indexData = await res.json();
                 } catch (e) {}
                 return indexData;
