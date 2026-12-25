@@ -152,6 +152,11 @@
           "url": "topic.html?id=service-cloud"
         },
         {
+          "label": "ServiceMax Core",
+          "description": "Work Orders, SFMs, Wizards, Dispatch Console, PM, Timesheets & ERP sync.",
+          "url": "topic.html?id=servicemax"
+        },
+        {
           "label": "Agentforce",
           "description": "Agents, topics, actions, grounding, and trust controls.",
           "url": "topic.html?id=agentforce"
