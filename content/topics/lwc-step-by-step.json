@@ -964,6 +964,14 @@
           "code": "// Child — childButton.js\nhandleSelect() {\n    this.dispatchEvent(new CustomEvent('accountselect', { detail: 'Acme Corp' }));\n}\n\n<!-- Parent — parentPage.html -->\n<c-child-button onaccountselect={handleAccountSelect}></c-child-button>\n\n// Parent — parentPage.js\nhandleAccountSelect(event) {\n    this.selectedAccount = event.detail;\n}"
         },
         {
+          "kind": "image",
+          "src": "images/outputs/lwc/09-parent-child-comm.gif",
+          "alt": "Parent-Child LWC showing @api data down and CustomEvent up",
+          "label": "Live Demo Output:",
+          "caption": "Data flows down via @api and events flow up via CustomEvent.",
+          "maxWidth": 520
+        },
+        {
           "kind": "callout",
           "text": "Thumb Rule: Child sends data UP to Parent -> dispatch lowercase CustomEvent with detail, listen with on<eventname>, read event.detail."
         },
@@ -1041,6 +1049,14 @@
         {
           "kind": "code",
           "code": "<!-- 3. Subscriber HTML: accountSubscriber.html -->\n<template>\n    <lightning-card title=\"Subscriber Component\">\n        <div class=\"slds-p-around_medium\">\n            <p>Received Account Id: <strong>{selectedAccountId}</strong></p>\n        </div>\n    </lightning-card>\n</template>\n\n// 3. Subscriber JS: accountSubscriber.js\nimport { LightningElement, wire } from 'lwc';\nimport { subscribe, unsubscribe, APPLICATION_SCOPE, MessageContext } from 'lightning/messageService';\nimport ACCOUNT_CHANNEL from '@salesforce/messageChannel/AccountSelected__c';\n\nexport default class AccountSubscriber extends LightningElement {\n    selectedAccountId = 'None yet';\n    subscription = null;\n    @wire(MessageContext) messageContext;\n\n    connectedCallback() {\n        if (!this.subscription) {\n            this.subscription = subscribe(\n                this.messageContext,\n                ACCOUNT_CHANNEL,\n                (message) => { this.selectedAccountId = message.accountId; },\n                { scope: APPLICATION_SCOPE }\n            );\n        }\n    }\n\n    disconnectedCallback() {\n        unsubscribe(this.subscription);\n        this.subscription = null;\n    }\n}"
+        },
+        {
+          "kind": "image",
+          "src": "images/outputs/lwc/10-lms-pubsub.gif",
+          "alt": "Two sibling LWCs communicating via Lightning Message Service",
+          "label": "Live Demo Output:",
+          "caption": "Unrelated Publisher and Subscriber LWCs communicating live via LMS.",
+          "maxWidth": 520
         },
         {
           "kind": "paragraph",
