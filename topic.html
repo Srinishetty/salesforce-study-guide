@@ -609,6 +609,47 @@
             color:#0f766e !important;
         }
 
+        /* === Responsive Image / Output Screenshot Cards === */
+        .topic-image-card {
+            margin:18px 0; padding:12px; border:1px solid var(--border); border-radius:14px;
+            background:#0c1526; box-shadow:0 10px 28px rgba(0,0,0,.28); overflow:hidden;
+            max-width:100%;
+        }
+        .topic-image-frame {
+            display:flex; justify-content:center; align-items:center; width:100%;
+            border-radius:10px; overflow:hidden; background:transparent;
+        }
+        .topic-image-card img {
+            display:block; width:auto; max-width:100%; height:auto; margin:0 auto;
+            border-radius:10px; border:1px solid rgba(148,163,184,.24);
+            box-shadow:0 6px 20px rgba(0,0,0,.22);
+        }
+        .topic-image-caption {
+            margin:10px 2px 2px; font-size:.82rem; line-height:1.45;
+            color:var(--muted); text-align:center;
+        }
+        .topic-image-caption strong {
+            color:var(--cyan); font-weight:700; text-transform:uppercase;
+            letter-spacing:.05em; font-size:.74rem; margin-right:6px;
+        }
+        body.light .topic-image-card {
+            background:#f8fafc; box-shadow:0 8px 24px rgba(15,23,42,.08);
+        }
+        body.light .topic-image-card img {
+            border-color:rgba(15,23,42,.14); box-shadow:0 4px 14px rgba(15,23,42,.08);
+        }
+        body.light .topic-image-caption {
+            color:#475569;
+        }
+        body.light .topic-image-caption strong {
+            color:#0f766e;
+        }
+        @media(max-width:640px) {
+            .topic-image-card { margin:14px 0; padding:8px; border-radius:11px; }
+            .topic-image-frame { border-radius:8px; }
+            .topic-image-caption { font-size:.78rem; margin-top:8px; text-align:left; }
+        }
+
     </style>
 </head>
 <body>
@@ -1291,6 +1332,45 @@
                     svgWrap.innerHTML = block.svg || '';
                     card.appendChild(svgWrap);
                     return card;
+                }
+                if (kind === 'image') {
+                    const figure = document.createElement('figure');
+                    figure.className = 'topic-image-card';
+                    const rawSrc = String(block.src || block.url || '').trim();
+                    const isSafeSrc = rawSrc && (
+                        !/^[a-z][a-z0-9+.-]*:/i.test(rawSrc) ||
+                        /^https?:\/\//i.test(rawSrc) ||
+                        /^data:image\/(?:png|jpe?g|webp|gif);base64,/i.test(rawSrc)
+                    );
+                    if (isSafeSrc) {
+                        const frame = document.createElement('div');
+                        frame.className = 'topic-image-frame';
+                        const img = document.createElement('img');
+                        img.src = rawSrc;
+                        img.alt = block.alt || block.caption || 'Output screenshot';
+                        img.loading = 'lazy';
+                        img.decoding = 'async';
+                        if (block.maxWidth) {
+                            const mw = typeof block.maxWidth === 'number'
+                                ? `${block.maxWidth}px`
+                                : String(block.maxWidth).trim();
+                            img.style.maxWidth = `min(100%, ${mw})`;
+                        }
+                        frame.appendChild(img);
+                        figure.appendChild(frame);
+                    }
+                    if (block.caption) {
+                        const caption = document.createElement('figcaption');
+                        caption.className = 'topic-image-caption';
+                        if (block.label) {
+                            const label = document.createElement('strong');
+                            label.textContent = block.label;
+                            caption.appendChild(label);
+                        }
+                        caption.appendChild(document.createTextNode(block.caption));
+                        figure.appendChild(caption);
+                    }
+                    return figure;
                 }
                 if (kind === 'callout' || kind === 'note') {
                     const callout = document.createElement('div');
