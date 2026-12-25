@@ -1731,6 +1731,14 @@
           "code": "<!-- navButtons.html -->\n<template>\n    <lightning-card title=\"Record & List View Navigation\">\n        <div class=\"slds-p-around_medium\">\n            <lightning-button label=\"View Account Record\" onclick={goToRecordPage} class=\"slds-m-right_x-small\"></lightning-button>\n            <lightning-button label=\"Open Recent Accounts List\" variant=\"brand\" onclick={goToListView}></lightning-button>\n        </div>\n    </lightning-card>\n</template>\n\n// navButtons.js\nimport { LightningElement, api } from 'lwc';\nimport { NavigationMixin } from 'lightning/navigation';\n\nexport default class NavButtons extends NavigationMixin(LightningElement) {\n    @api recordId;\n    goToRecordPage() {\n        this[NavigationMixin.Navigate]({\n            type: 'standard__recordPage',\n            attributes: { recordId: this.recordId, objectApiName: 'Account', actionName: 'view' }\n        });\n    }\n    goToListView() {\n        this[NavigationMixin.Navigate]({\n            type: 'standard__objectPage',\n            attributes: { objectApiName: 'Account', actionName: 'list' },\n            state: { filterName: 'Recent' }\n        });\n    }\n}"
         },
         {
+          "kind": "image",
+          "src": "images/outputs/lwc/19-navigation-mixin.gif",
+          "alt": "NavigationMixin navigating to Recent Accounts list view",
+          "label": "Live Demo Output:",
+          "caption": "NavigationMixin navigating to standard Account Recent List View inside Lightning SPA.",
+          "maxWidth": 620
+        },
+        {
           "kind": "callout",
           "text": "Interview Tip: If asked 'How do you open that Record Page in a NEW browser tab?', answer: Use this[NavigationMixin.GenerateUrl](pageRef).then(url => window.open(url, '_blank')) instead of Navigate."
         }
