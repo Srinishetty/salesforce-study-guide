@@ -1,0 +1,21 @@
+<template>
+    <lightning-card title="Dynamic Component &amp; errorCallback" icon-name="standard:lightning_component">
+        <div class="slds-p-around_medium">
+            <div class="slds-m-bottom_small">
+                <lightning-button label="Load Widget" variant="brand" onclick={loadWidget} class="slds-m-right_x-small"></lightning-button>
+                <lightning-button label="Trigger Child Error" variant="destructive" onclick={triggerError}></lightning-button>
+            </div>
+            <template lwc:if={errorMessage}>
+                <div class="slds-box slds-box_x-small slds-theme_error">
+                    <p>Fallback UI (errorCallback): <strong>{errorMessage}</strong></p>
+                </div>
+            </template>
+            <template lwc:elseif={widgetConstructor}>
+                <lwc:component lwc:is={widgetConstructor} crash={shouldCrash}></lwc:component>
+            </template>
+            <template lwc:else>
+                <p class="slds-text-color_weak">Click "Load Widget" to dynamically instantiate c/accountSummaryCard.</p>
+            </template>
+        </div>
+    </lightning-card>
+</template>
