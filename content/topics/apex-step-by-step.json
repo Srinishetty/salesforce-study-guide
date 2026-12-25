@@ -657,6 +657,14 @@
           "code": "public class InsufficientCreditException extends Exception {}\n\npublic static void approveOrder(Decimal orderTotal, Decimal creditLimit) {\n    try {\n        if (orderTotal > creditLimit) {\n            throw new InsufficientCreditException('Order exceeds credit limit by ' + (orderTotal - creditLimit));\n        }\n    } catch (InsufficientCreditException ex) {\n        System.debug(LoggingLevel.ERROR, ex.getMessage());\n        throw new AuraHandledException(ex.getMessage()); // Clean message for LWC\n    } finally {\n        System.debug('Audit log: approval check completed.');\n    }\n}"
         },
         {
+          "kind": "image",
+          "src": "images/outputs/apex/08-limits-exception-output.png",
+          "alt": "Custom InsufficientCreditException caught with finally log and governor limit usage",
+          "label": "Output:",
+          "caption": "Custom exception catch, finally audit log, and live Governor Limits readout.",
+          "maxWidth": 680
+        },
+        {
           "kind": "callout",
           "text": "Thumb Rule: You can NEVER catch a LimitException (e.g., Too many SOQL queries: 101). Prevention via bulkification and Limits.getQueries() checks is the only defense."
         },
