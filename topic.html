@@ -747,6 +747,68 @@
             .qa-tts-speed-btn { flex:1 1 0; min-height:38px; text-align:center; }
         }
 
+        /* === Quiet Inline Feedback Queue (No Floating Button) === */
+        .feedback-link {
+            background:transparent; border:0; color:var(--muted); font:inherit; font-size:.82rem;
+            padding:8px 10px; cursor:pointer; text-decoration:underline; text-decoration-color:rgba(148,163,184,.4);
+            text-underline-offset:3px; margin-left:auto; min-height:36px; border-radius:8px;
+        }
+        .feedback-link:hover, .feedback-link:focus-visible { color:var(--cyan); text-decoration-color:var(--cyan); background:rgba(77,217,203,.08); }
+        .fb-backdrop {
+            position:fixed; inset:0; z-index:400; display:none; align-items:center; justify-content:center;
+            padding:16px; background:rgba(3,9,20,.68); backdrop-filter:blur(4px);
+        }
+        .fb-backdrop.open { display:flex; }
+        .fb-sheet {
+            width:min(460px, 100%); background:#0f1c30; border:1px solid var(--border); border-radius:16px;
+            padding:20px; box-shadow:0 24px 60px rgba(0,0,0,.45); color:var(--text);
+        }
+        .fb-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:6px; }
+        .fb-head h2 { margin:0; font-size:1.05rem; }
+        .fb-close {
+            width:32px; height:32px; border:1px solid var(--border); border-radius:8px;
+            background:transparent; color:var(--muted); font-size:1rem; cursor:pointer;
+        }
+        .fb-close:hover { color:var(--text); background:rgba(255,255,255,.06); }
+        .fb-context { margin:0 0 14px; font-size:.8rem; color:var(--muted); line-height:1.45; }
+        .fb-chips { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+        .fb-chip {
+            border:1px solid var(--border); border-radius:999px; padding:7px 12px; min-height:36px;
+            background:rgba(255,255,255,.04); color:var(--text); font:inherit; font-size:.82rem;
+            font-weight:600; cursor:pointer; transition:.15s ease;
+        }
+        .fb-chip:hover { border-color:rgba(104,183,255,.55); background:rgba(104,183,255,.10); }
+        .fb-chip.active { border-color:var(--cyan); background:rgba(77,217,203,.18); color:var(--cyan); }
+        .fb-input {
+            width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:10px;
+            background:#091322; color:var(--text); font:inherit; font-size:.9rem; margin-bottom:14px;
+        }
+        .fb-input:focus { outline:2px solid rgba(77,217,203,.45); border-color:var(--cyan); }
+        .fb-actions { display:flex; align-items:center; justify-content:flex-end; gap:8px; }
+        .fb-cancel {
+            border:1px solid var(--border); border-radius:10px; padding:9px 14px; min-height:40px;
+            background:transparent; color:var(--muted); font:inherit; font-size:.86rem; cursor:pointer;
+        }
+        .fb-submit {
+            border:0; border-radius:10px; padding:9px 16px; min-height:40px; font:inherit;
+            font-size:.86rem; font-weight:700; cursor:pointer;
+            background:linear-gradient(135deg,#2f81f7,#34d3c5); color:#06111f;
+        }
+        .fb-submit:hover { filter:brightness(1.06); }
+        body.light .feedback-link:hover { color:#0f766e; background:rgba(20,184,166,.08); }
+        body.light .fb-sheet { background:#fff; color:#0f172a; box-shadow:0 24px 60px rgba(15,23,42,.22); }
+        body.light .fb-chip { background:#f8fafc; color:#1e293b; border-color:#cbd5e1; }
+        body.light .fb-chip.active { background:#ccfbf1; border-color:#0f766e; color:#0f766e; }
+        body.light .fb-input { background:#f8fafc; color:#0f172a; border-color:#cbd5e1; }
+        body.light .fb-submit { background:#0f766e; color:#fff; }
+        @media(max-width:640px) {
+            .feedback-link { margin-left:0; width:100%; text-align:center; }
+            .fb-backdrop { align-items:flex-end; padding:0; }
+            .fb-sheet { width:100%; border-radius:18px 18px 0 0; padding:18px 16px 24px; }
+            .fb-chip { min-height:40px; font-size:.8rem; }
+            .fb-submit, .fb-cancel { min-height:44px; flex:1 1 auto; }
+        }
+
     </style>
 </head>
 <body>
@@ -785,10 +847,32 @@
                     <button type="button" id="prevSection">← Previous</button>
                     <button type="button" id="completeSection" class="complete-btn">Mark complete</button>
                     <button type="button" id="nextSection">Next →</button>
+                    <button type="button" id="openFeedbackBtn" class="feedback-link">Spot an issue?</button>
                 </div>
             </div>
         </div>
     </main>
+    <div class="fb-backdrop" id="feedbackBackdrop" role="dialog" aria-modal="true" aria-labelledby="fbTitle">
+        <div class="fb-sheet">
+            <div class="fb-head">
+                <h2 id="fbTitle">Spot an issue?</h2>
+                <button type="button" class="fb-close" id="fbCloseBtn" aria-label="Close feedback modal">×</button>
+            </div>
+            <p class="fb-context" id="fbContext">Opens a pre-filled note on GitHub Issues.</p>
+            <div class="fb-chips" role="group" aria-label="Feedback category">
+                <button type="button" class="fb-chip active" data-cat="Unclear explanation">Unclear explanation</button>
+                <button type="button" class="fb-chip" data-cat="Code / Output mismatch">Code / Output mismatch</button>
+                <button type="button" class="fb-chip" data-cat="Typo / Missing step">Typo / Missing step</button>
+                <button type="button" class="fb-chip" data-cat="Other note">Other note</button>
+            </div>
+            <input type="text" id="fbNoteInput" class="fb-input" placeholder="Optional 1-line note (e.g., line 12 needs WITH USER_MODE)…" maxlength="240" autocomplete="off">
+            <div class="fb-actions">
+                <button type="button" class="fb-cancel" id="fbCancelBtn">Cancel</button>
+                <button type="button" class="fb-submit" id="fbSubmitBtn">Create GitHub Note ↗</button>
+            </div>
+        </div>
+    </div>
+
     <div class="search-backdrop" id="searchBackdrop" role="dialog" aria-modal="true" aria-label="Search study guide">
         <div class="search-modal">
             <div class="search-input-row">
@@ -951,7 +1035,7 @@
 
         async function renderTopicMenu() {
             try {
-                const response = await fetch('guide-config.json?v=20261225-v35');
+                const response = await fetch('guide-config.json?v=20261225-v36');
                 if (!response.ok) return;
                 const config = await response.json();
                 document.getElementById('headerMenu').replaceChildren();
@@ -1065,7 +1149,7 @@
         async function loadTopic() {
             const id = safeTopic(topic);
             if (!id) throw new Error('Unknown topic.');
-            const response = await fetch(`content/topics/${id}.json?v=20261225-v35`);
+            const response = await fetch(`content/topics/${id}.json?v=20261225-v36`);
             if (!response.ok) throw new Error(`Could not load ${id} content.`);
             return response.json();
         }
@@ -1743,6 +1827,12 @@
                 completeButton.disabled = false;
                 renderIndex();
                 updateMenuActive();
+                window.__studyGuideCtx = {
+                    topicId: topic,
+                    topicTitle: config.title || topic,
+                    sectionId: sections[index]?.id || `section-${index}`,
+                    sectionTitle: sectionTitle(sections[index], index)
+                };
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             }
 
@@ -1899,7 +1989,7 @@
             async function ensureIndex() {
                 if (indexData) return indexData;
                 try {
-                    const res = await fetch('search-index.json?v=20261225-v35');
+                    const res = await fetch('search-index.json?v=20261225-v36');
                     if (res.ok) indexData = await res.json();
                 } catch (e) {}
                 return indexData;
@@ -1984,6 +2074,60 @@
                     if (backdrop.classList.contains('open')) closeSearch();
                     else openSearch();
                 }
+            });
+        })();
+
+        (function initFeedbackModal() {
+            const openBtn = document.getElementById('openFeedbackBtn');
+            const backdrop = document.getElementById('feedbackBackdrop');
+            const closeBtn = document.getElementById('fbCloseBtn');
+            const cancelBtn = document.getElementById('fbCancelBtn');
+            const submitBtn = document.getElementById('fbSubmitBtn');
+            const noteInput = document.getElementById('fbNoteInput');
+            const contextEl = document.getElementById('fbContext');
+            const chips = [...document.querySelectorAll('.fb-chip')];
+            if (!openBtn || !backdrop) return;
+            let selectedCat = 'Unclear explanation';
+
+            function openModal() {
+                const ctx = window.__studyGuideCtx || { topicId: topic, topicTitle: document.title, sectionId: '', sectionTitle: '' };
+                contextEl.textContent = `${ctx.topicTitle}${ctx.sectionTitle ? ' — ' + ctx.sectionTitle : ''} · Opens a pre-filled GitHub Issue.`;
+                backdrop.classList.add('open');
+                noteInput.focus();
+            }
+            function closeModal() {
+                backdrop.classList.remove('open');
+            }
+
+            chips.forEach(chip => {
+                chip.addEventListener('click', () => {
+                    chips.forEach(c => c.classList.remove('active'));
+                    chip.classList.add('active');
+                    selectedCat = chip.dataset.cat || 'Other note';
+                });
+            });
+            openBtn.addEventListener('click', openModal);
+            closeBtn?.addEventListener('click', closeModal);
+            cancelBtn?.addEventListener('click', closeModal);
+            backdrop.addEventListener('click', e => { if (e.target === backdrop) closeModal(); });
+            document.addEventListener('keydown', e => { if (e.key === 'Escape' && backdrop.classList.contains('open')) closeModal(); });
+            submitBtn?.addEventListener('click', () => {
+                const ctx = window.__studyGuideCtx || { topicId: topic, topicTitle: topic, sectionId: '', sectionTitle: '' };
+                const userNote = noteInput.value.trim();
+                const issueTitle = `[${selectedCat}] ${ctx.topicTitle}${ctx.sectionTitle ? ' — ' + ctx.sectionTitle : ''}`;
+                const lines = [
+                    `**Category:** ${selectedCat}`,
+                    `**Topic ID:** \`${ctx.topicId}\``,
+                    `**Section ID:** \`${ctx.sectionId || 'n/a'}\``,
+                    `**Page URL:** ${location.href}`,
+                    '',
+                    `**Note:** ${userNote || '(add details here)'}`
+                ];
+                const url = 'https://github.com/Srinishetty/salesforce-study-guide/issues/new'
+                    + `?labels=feedback&title=${encodeURIComponent(issueTitle)}&body=${encodeURIComponent(lines.join('\n'))}`;
+                window.open(url, '_blank', 'noopener,noreferrer');
+                noteInput.value = '';
+                closeModal();
             });
         })();
     </script>
