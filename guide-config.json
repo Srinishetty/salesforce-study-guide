@@ -94,18 +94,53 @@
       "url": "index.html"
     },
     {
-      "label": "Platform & Security",
+      "label": "LWC",
       "items": [
         {
-          "label": "Platform & Security Fundamentals",
-          "description": "Data model, relationships, sharing, permissions, and execution.",
-          "url": "topic.html?id=platform-security"
+          "label": "LWC Step-by-Step (Phases 1–8)",
+          "description": "33 bite-sized micro-lessons with full HTML/JS, plain-English terms & Questions.",
+          "url": "topic.html?id=lwc-step-by-step"
+        },
+        {
+          "label": "Project Scenarios & Cookbook",
+          "description": "12 modern recipes: Datatable inline edit/sort, Picklists, Pagination & Modals.",
+          "url": "topic.html?id=lwc-scenarios"
+        },
+        {
+          "label": "LWC Reference & Q&A",
+          "description": "80-section enterprise patterns and deep-dive Q&A bank.",
+          "url": "topic.html?id=lwc"
+        },
+        {
+          "label": "Web Fundamentals",
+          "description": "HTML tags, CSS selectors, JS/ES6+, and browser basics.",
+          "url": "topic.html?id=lwc-web-fundamentals"
         }
       ]
     },
     {
-      "label": "Sales & Service",
+      "label": "Apex",
+      "type": "link",
+      "url": "topic.html?id=apex-step-by-step"
+    },
+    {
+      "label": "Integration",
+      "type": "link",
+      "url": "topic.html?id=integration-step-by-step"
+    },
+    {
+      "label": "Platform",
       "items": [
+        {
+          "label": "Platform & Security",
+          "description": "Data model, relationships, sharing, permissions, and Apex Schema.",
+          "url": "topic.html?id=platform-security"
+        },
+        {
+          "label": "Salesforce Flow",
+          "description": "Declarative automation and guided experiences.",
+          "url": "topic.html?id=flow"
+        },
         {
           "label": "Sales Cloud",
           "description": "Leads, opportunities, products, forecasting, and sales process.",
@@ -115,46 +150,6 @@
           "label": "Service Cloud",
           "description": "Cases, knowledge, console, routing, and support operations.",
           "url": "topic.html?id=service-cloud"
-        }
-      ]
-    },
-    {
-      "label": "Development Guides",
-      "items": [
-        {
-          "label": "Apex Step-by-Step Micro-Lessons",
-          "description": "Start here: Collections, SOQL, DML, Triggers, Async Apex, Testing & 5 hands-on scenarios.",
-          "url": "topic.html?id=apex-step-by-step"
-        },
-        {
-          "label": "Apex & SOQL",
-          "description": "Server-side logic, queries, triggers, limits, and testing.",
-          "url": "topic.html?id=apex"
-        },
-        {
-          "label": "Salesforce Flow",
-          "description": "Declarative automation and guided experiences.",
-          "url": "topic.html?id=flow"
-        },
-        {
-          "label": "LWC Step-by-Step Lessons",
-          "description": "Start here: ES6+, LWC basics, @wire/LDS, Thumb Rules, and 5 hands-on scenarios.",
-          "url": "topic.html?id=lwc-step-by-step"
-        },
-        {
-          "label": "LWC Project Scenarios & Cookbook",
-          "description": "12 modern recipes: Dynamic rows, Datatable inline edit/sort, Dependent picklists, Pagination, Modals & Chart.js.",
-          "url": "topic.html?id=lwc-scenarios"
-        },
-        {
-          "label": "LWC Reference & Interview Q&A",
-          "description": "Deep-dive enterprise patterns, Custom DataTable, GraphQL, Jest, and 80-section Q&A bank.",
-          "url": "topic.html?id=lwc"
-        },
-        {
-          "label": "Web Fundamentals",
-          "description": "HTML tags, CSS selectors, DOM diffing, and browser concepts.",
-          "url": "topic.html?id=lwc-web-fundamentals"
         },
         {
           "label": "Agentforce",
@@ -164,36 +159,11 @@
       ]
     },
     {
-      "label": "Integrations & Legacy",
+      "label": "Interview Prep",
       "items": [
-        {
-          "label": "Integration Step-by-Step Micro-Lessons",
-          "description": "Start here: REST/JSON, OAuth & Named Credentials, Callouts, @RestResource, Platform Events & Patterns.",
-          "url": "topic.html?id=integration-step-by-step"
-        },
-        {
-          "label": "Integration",
-          "description": "APIs, events, callouts, credentials, and external systems.",
-          "url": "topic.html?id=integration"
-        },
-        {
-          "label": "Visualforce",
-          "description": "Legacy page architecture and maintenance.",
-          "url": "topic.html?id=visualforce"
-        }
-      ]
-    },
-    {
-      "label": "Interview Preparation",
-      "items": [
-        {
-          "label": "Interview Prep Hub",
-          "description": "Choose a complete interview practice path.",
-          "url": "topic.html?id=interview-prep"
-        },
         {
           "label": "Deloitte Interview Preparation",
-          "description": "5-part Deloitte readiness checklist, Async Apex table, and hands-on org builds.",
+          "description": "5-part Deloitte readiness checklist, Async Apex table & hands-on builds.",
           "url": "topic.html?id=deloitte-interview-prep"
         },
         {
@@ -207,19 +177,9 @@
           "url": "topic.html?id=senior-interview"
         },
         {
-          "label": "Senior Cheat Sheet",
-          "description": "Quick review for experienced developers.",
-          "url": "topic.html?id=interview-experience#senior-cheat-sheet"
-        },
-        {
-          "label": "TCS Interview Experience",
-          "description": "Company-specific questions and notes.",
-          "url": "topic.html?id=interview-experience#tcs-experience"
-        },
-        {
-          "label": "Capgemini L1 Experience",
-          "description": "Fundamentals and scenario interview questions.",
-          "url": "topic.html?id=interview-experience#capgemini-experience"
+          "label": "Experiences & Cheat Sheet",
+          "description": "Senior cheat sheet, TCS & Capgemini L1 interview experiences.",
+          "url": "topic.html?id=interview-experience"
         }
       ]
     }

@@ -1,5 +1,5 @@
 {
-  "title": "Apex Step-by-Step Micro-Lessons",
+  "title": "Apex & SOQL",
   "sourcePage": "apex-step-by-step",
   "sections": [
     {
@@ -762,13 +762,233 @@
       ]
     },
     {
+      "id": "apex-design-patterns",
+      "title": "9.1 Enterprise Apex Design Patterns",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "9.1 Enterprise Apex Design Patterns"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Real-world Salesforce projects use layered architecture. These patterns make code maintainable, testable, and scalable."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Service Layer Pattern"
+        },
+        {
+          "kind": "code",
+          "code": "// Service class: business logic lives HERE\npublic with sharing class OpportunityService {\n\n    public static void closeWonOpportunities(Set<Id> oppIds) {\n        // 1. Validate\n        if (oppIds == null || oppIds.isEmpty()) return;\n\n        // 2. Query (use Selector)\n        List<Opportunity> opps = OpportunitySelector.getByIds(oppIds);\n\n        // 3. Business logic\n        List<Opportunity> toUpdate = new List<Opportunity>();\n        for (Opportunity opp : opps) {\n            if (opp.Amount > 0 && opp.HasProducts__c) {\n                opp.StageName = 'Closed Won';\n                opp.CloseDate = Date.today();\n                toUpdate.add(opp);\n            }\n        }\n\n        // 4. DML (use Unit of Work pattern for complex)\n        if (!toUpdate.isEmpty()) {\n            update toUpdate;\n        }\n    }\n}\n\n// Called from: Trigger, LWC Controller, Batch, Flow"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Selector Pattern"
+        },
+        {
+          "kind": "code",
+          "code": "// Centralize ALL queries for an object\npublic with sharing class OpportunitySelector {\n\n    public static List<Opportunity> getByIds(Set<Id> ids) {\n        return [SELECT Id, Name, StageName, Amount,\n                       CloseDate, HasProducts__c,\n                       Account.Name\n                FROM Opportunity\n                WHERE Id IN :ids];\n    }\n\n    public static List<Opportunity> getOpenByAccount(Id accountId) {\n        return [SELECT Id, Name, Amount, StageName\n                FROM Opportunity\n                WHERE AccountId = :accountId\n                AND IsClosed = false\n                ORDER BY CloseDate ASC];\n    }\n}"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Architecture Layers"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Layer",
+            "Responsibility",
+            "Example"
+          ],
+          "rows": [
+            [
+              "Trigger",
+              "Route events only",
+              "AccountTrigger"
+            ],
+            [
+              "Handler",
+              "Filter changed records",
+              "AccountTriggerHandler"
+            ],
+            [
+              "Service",
+              "Business logic",
+              "AccountService"
+            ],
+            [
+              "Selector",
+              "SOQL queries",
+              "AccountSelector"
+            ],
+            [
+              "Domain",
+              "Record validation",
+              "Accounts (plural)"
+            ],
+            [
+              "Controller",
+              "LWC @AuraEnabled bridge",
+              "AccountController"
+            ]
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "Each layer only talks to adjacent layers. Controller → Service → Selector. Never Controller → SOQL directly."
+        }
+      ]
+    },
+    {
+      "id": "modern-apex-features",
+      "title": "9.2 Modern Apex Features (2023–2026)",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "9.2 Modern Apex Features (2023–2026)"
+        },
+        {
+          "kind": "paragraph",
+          "text": "These features are now GA and widely used in production. Interviewers expect you to know them."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Safe Navigation Operator (?.)"
+        },
+        {
+          "kind": "code",
+          "code": "// BEFORE: Null checks everywhere\nString name = null;\nif (acc != null && acc.Owner != null) {\n    name = acc.Owner.Name;\n}\n\n// AFTER: Safe navigation (Spring '21+)\nString name = acc?.Owner?.Name;\n// Returns null if ANY part is null — no NullPointerException!\n\n// Works with methods too:\nInteger len = myString?.length();\n// Returns null (not exception) if myString is null\n\n// Works with collections:\nString first = myList?.get(0)?.Name;\n\n// Works after query in Apex expressions:\nContact firstContact = [SELECT Account.Name FROM Contact LIMIT 1];\nString accountName = firstContact.Account?.Name;\n\n// Common patterns:\nString msg = error?.body?.message ?? 'Unknown error';\nBoolean isActive = record?.IsActive__c == true;"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Null Coalescing Operator (??)"
+        },
+        {
+          "kind": "code",
+          "code": "// Returns left side if not null, otherwise right side\nString name = inputName ?? 'Default Name';\n// Equivalent to: inputName != null ? inputName : 'Default'\n\n// Chain multiple fallbacks:\nString label = customLabel ?? fieldLabel ?? 'Untitled';\n\n// With safe navigation:\nString city = account?.BillingCity ?? 'No City';\n\n// In assignments:\nInteger count = existingCount ?? 0;"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Switch Statement"
+        },
+        {
+          "kind": "code",
+          "code": "// Clean alternative to long if/else chains\nswitch on stage {\n    when 'Prospecting', 'Qualification' {\n        priority = 'Low';\n    }\n    when 'Proposal', 'Negotiation' {\n        priority = 'Medium';\n    }\n    when 'Closed Won' {\n        priority = 'Completed';\n    }\n    when else {\n        priority = 'Unknown';\n    }\n}\n\n// Switch on SObject type:\nswitch on record {\n    when Account acc {\n        System.debug('Account: ' + acc.Name);\n    }\n    when Contact con {\n        System.debug('Contact: ' + con.Email);\n    }\n    when null {\n        System.debug('Null record');\n    }\n    when else {\n        System.debug('Other type');\n    }\n}\n\n// Switch on Enum:\nswitch on season {\n    when WINTER { return 'Cold'; }\n    when SUMMER { return 'Hot'; }\n    when else { return 'Moderate'; }\n}"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "User Mode Database Operations"
+        },
+        {
+          "kind": "code",
+          "code": "// Explicit user-mode query (available since Spring '23)\nList<Account> accts = [\n    SELECT Name, Phone, Secret_Field__c\n    FROM Account\n    WITH USER_MODE  // Enforces sharing, CRUD, and FLS; access violations can fail the query\n];\n\n// Database class with AccessLevel:\nList<Account> results = Database.query(\n    'SELECT Name FROM Account',\n    AccessLevel.USER_MODE  // Enforces all security\n);\n\n// DML with User Mode:\nDatabase.insert(records, AccessLevel.USER_MODE);\nDatabase.update(records, AccessLevel.USER_MODE);\n\n// Explicit system mode bypasses user CRUD/FLS checks.\n// Record sharing still depends on the class sharing declaration.\nDatabase.query(q, AccessLevel.SYSTEM_MODE);\n\n// Graceful field/object sanitization when stripping is preferred:\nSObjectAccessDecision decision = Security.stripInaccessible(\n    AccessType.READABLE, records\n);\nList<Account> sanitized = decision.getRecords();\n// Fields user lacks FLS for are removed"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Version note: API 67.0+ defaults Apex database operations to user mode and enforces record sharing by default. API 66.0 and earlier default database operations to system mode. Explicitly set access mode and sharing behavior for clarity. Use stripInaccessible() when graceful removal of inaccessible fields is required."
+        }
+      ]
+    },
+    {
+      "id": "custom-metadata-labels-perms",
+      "title": "9.3 Custom Metadata, Labels & Custom Permissions",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "9.3 Custom Metadata, Labels & Custom Permissions"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Configuration-driven development — change behavior without code changes."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Custom Permissions"
+        },
+        {
+          "kind": "code",
+          "code": "// Check if current user has a Custom Permission\nBoolean canApprove = FeatureManagement.checkPermission(\n    'Can_Approve_Large_Deals'\n);\n\nif (canApprove) {\n    // User has this permission (via Permission Set)\n    approveRecord(recordId);\n} else {\n    throw new AuraHandledException('Insufficient permissions');\n}\n\n// In LWC — check from client side:\nimport hasPermission from '@salesforce/customPermission/Can_Approve_Large_Deals';\n\n// In template:\n// <template lwc:if={hasPermission}>\n//     <lightning-button label=\"Approve\"></lightning-button>\n// </template>\n\n// Use cases:\n// - Feature flags (enable/disable features per user group)\n// - Role-based UI (show/hide buttons)\n// - Tiered access (Basic vs Premium users)"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Custom Metadata Types in Apex"
+        },
+        {
+          "kind": "code",
+          "code": "// Query CMT records (NO SOQL governor limit cost!)\nList<Validation_Rule__mdt> rules =\n    Validation_Rule__mdt.getAll().values();\n\n// Or query specific records:\nList<Validation_Rule__mdt> rules = [\n    SELECT Field_Name__c, Error_Message__c,\n           Expression__c, Is_Active__c\n    FROM Validation_Rule__mdt\n    WHERE Is_Active__c = true\n    AND Object_Name__c = 'Account'\n];\n// ↑ This does NOT count against 100 SOQL limit!\n\n// Use for:\n// - Configuration (field mappings, validation rules)\n// - Feature toggles (enable/disable per org)\n// - Integration endpoints (URLs per environment)\n// - App settings (no hardcoded values)\n\n// Custom Labels in Apex:\nString msg = System.Label.Error_Required_Field;\n// Automatically translated per user's language"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Apex Features & Version Notes"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Feature",
+            "Version",
+            "Description"
+          ],
+          "rows": [
+            [
+              "?. operator",
+              "Spring '21",
+              "Safe navigation — no NullPointerException"
+            ],
+            [
+              "?? operator",
+              "Winter '24",
+              "Null coalescing — default values"
+            ],
+            [
+              "USER_MODE",
+              "Spring '23",
+              "Enforce FLS/CRUD/Sharing in queries"
+            ],
+            [
+              "User-mode defaults",
+              "API 67.0+",
+              "Database operations and class sharing default to user enforcement; older API versions differ"
+            ],
+            [
+              "Assert class",
+              "Spring '23",
+              "Assert.areEqual() adds a dedicated assertion API; System.assertEquals() remains supported"
+            ],
+            [
+              "Set literals",
+              "Spring '24",
+              "Set<String> s = {'a', 'b', 'c'};"
+            ],
+            [
+              "Multi-currency SOQL",
+              "Summer '24",
+              "convertCurrency() in SOQL"
+            ]
+          ]
+        }
+      ]
+    },
+    {
       "id": "ch9-practice-scenarios",
-      "title": "Chapter 9: 5 Real-Time Apex Practice Scenarios",
+      "title": "Chapter 10: 5 Real-Time Apex Practice Scenarios",
       "blocks": [
         {
           "kind": "heading",
           "level": 1,
-          "text": "Chapter 9: 5 Real-Time Apex Hands-On Scenarios"
+          "text": "Chapter 10: 5 Real-Time Apex Hands-On Scenarios"
         },
         {
           "kind": "paragraph",

@@ -714,36 +714,30 @@
         const mount = document.getElementById('content');
 
         const fallbackGroups = [
-            { label: 'Platform & Security', items: [
-                ['Platform & Security Fundamentals', 'topic.html?id=platform-security']
+            { label: 'LWC', items: [
+                ['LWC Step-by-Step (Phases 1–8)', 'topic.html?id=lwc-step-by-step'],
+                ['Project Scenarios & Cookbook', 'topic.html?id=lwc-scenarios'],
+                ['LWC Reference & Q&A', 'topic.html?id=lwc'],
+                ['Web Fundamentals', 'topic.html?id=lwc-web-fundamentals']
             ] },
-            { label: 'Sales & Service', items: [
-                ['Sales Cloud', 'topic.html?id=sales-cloud'],
-                ['Service Cloud', 'topic.html?id=service-cloud']
+            { label: 'Apex', items: [
+                ['Apex & SOQL (Complete Guide)', 'topic.html?id=apex-step-by-step']
             ] },
-            { label: 'Development Guides', items: [
-                ['Apex Step-by-Step Micro-Lessons', 'topic.html?id=apex-step-by-step'],
-                ['Apex & SOQL', 'topic.html?id=apex'],
+            { label: 'Integration', items: [
+                ['Integration (Step 1–10 Complete Guide)', 'topic.html?id=integration-step-by-step']
+            ] },
+            { label: 'Platform', items: [
+                ['Platform & Security', 'topic.html?id=platform-security'],
                 ['Salesforce Flow', 'topic.html?id=flow'],
-                ['LWC Step-by-Step Lessons', 'topic.html?id=lwc-step-by-step'],
-                ['LWC Project Scenarios & Cookbook', 'topic.html?id=lwc-scenarios'],
-                ['LWC Reference & Interview Q&A', 'topic.html?id=lwc'],
-                ['Web Fundamentals', 'topic.html?id=lwc-web-fundamentals'],
+                ['Sales Cloud', 'topic.html?id=sales-cloud'],
+                ['Service Cloud', 'topic.html?id=service-cloud'],
                 ['Agentforce', 'topic.html?id=agentforce']
             ] },
-            { label: 'Integrations & Legacy', items: [
-                ['Integration Step-by-Step Micro-Lessons', 'topic.html?id=integration-step-by-step'],
-                ['Integration', 'topic.html?id=integration'],
-                ['Visualforce', 'topic.html?id=visualforce']
-            ] },
-            { label: 'Interview Preparation', items: [
-                ['Interview Prep Hub', 'topic.html?id=interview-prep'],
+            { label: 'Interview Prep', items: [
                 ['Deloitte Interview Preparation', 'topic.html?id=deloitte-interview-prep'],
                 ['Mock Interview', 'topic.html?id=mock-interview'],
                 ['Senior Scenarios', 'topic.html?id=senior-interview'],
-                ['Senior Cheat Sheet', 'topic.html?id=interview-experience#senior-cheat-sheet'],
-                ['TCS Interview Experience', 'topic.html?id=interview-experience#tcs-experience'],
-                ['Capgemini L1 Experience', 'topic.html?id=interview-experience#capgemini-experience']
+                ['Experiences & Cheat Sheet', 'topic.html?id=interview-experience']
             ] }
         ];
 
@@ -818,7 +812,7 @@
 
         async function renderTopicMenu() {
             try {
-                const response = await fetch('guide-config.json?v=20261225-v17');
+                const response = await fetch('guide-config.json?v=20261225-v22');
                 if (!response.ok) return;
                 const config = await response.json();
                 document.getElementById('headerMenu').replaceChildren();
@@ -827,7 +821,16 @@
                 const menu = document.getElementById('topicMenu');
                 menu.replaceChildren();
                 (config.navigation || []).forEach(group => {
-                    if (group.type === 'link') return;
+                    if (group.type === 'link') {
+                        if (group.url === 'index.html') return;
+                        const directLink = document.createElement('a');
+                        directLink.href = group.url;
+                        directLink.textContent = group.label;
+                        directLink.style.fontWeight = '700';
+                        directLink.classList.toggle('active', group.url.includes(`id=${topic}`));
+                        menu.appendChild(directLink);
+                        return;
+                    }
                     const heading = document.createElement('strong');
                     heading.textContent = group.label;
                     menu.appendChild(heading);
@@ -923,7 +926,7 @@
         async function loadTopic() {
             const id = safeTopic(topic);
             if (!id) throw new Error('Unknown topic.');
-            const response = await fetch(`content/topics/${id}.json?v=20261225-v17`);
+            const response = await fetch(`content/topics/${id}.json?v=20261225-v22`);
             if (!response.ok) throw new Error(`Could not load ${id} content.`);
             return response.json();
         }
@@ -1317,7 +1320,7 @@
             async function ensureIndex() {
                 if (indexData) return indexData;
                 try {
-                    const res = await fetch('search-index.json?v=20261225-v17');
+                    const res = await fetch('search-index.json?v=20261225-v22');
                     if (res.ok) indexData = await res.json();
                 } catch (e) {}
                 return indexData;
