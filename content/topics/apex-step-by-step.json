@@ -131,6 +131,14 @@
           "code": "// 1. List: Ordered, allows duplicates, index-based\nList<String> stages = new List<String>{ 'Prospecting', 'Negotiation', 'Closed Won' };\nstages.add('Prospecting'); // allowed (size = 4)\n\n// 2. Set: Unordered, unique only (great for SOQL IN :setIds)\nSet<String> uniqueStages = new Set<String>(stages); // size = 3\n\n// 3. Map: Key -> Value lookup (instant O(1), kills nested loops!)\nMap<Id, Account> accById = new Map<Id, Account>(\n    [SELECT Id, Name, Rating FROM Account LIMIT 5]\n);\n\nfor (Id accId : accById.keySet()) {\n    Account a = accById.get(accId);\n    System.debug(a.Name + ' => ' + a.Rating);\n}"
         },
         {
+          "kind": "image",
+          "src": "images/outputs/apex/02-collections-output.png",
+          "alt": "Execute Anonymous debug output for List, Set, and Map",
+          "label": "Output:",
+          "caption": "Live List, Set, and Map<Id, Account> debug log from Trailhead Playground.",
+          "maxWidth": 680
+        },
+        {
           "kind": "callout",
           "text": "Important Point: Passing a SOQL query directly into new Map<Id, sObject>([SELECT ...]) is one of the highest-ROI shortcuts in Apex—Salesforce automatically maps each record's Id as the key."
         },
