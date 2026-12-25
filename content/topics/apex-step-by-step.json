@@ -1005,6 +1005,14 @@
           "code": "// Explicit user-mode query (available since Spring '23)\nList<Account> accts = [\n    SELECT Name, Phone, Secret_Field__c\n    FROM Account\n    WITH USER_MODE  // Enforces sharing, CRUD, and FLS; access violations can fail the query\n];\n\n// Database class with AccessLevel:\nList<Account> results = Database.query(\n    'SELECT Name FROM Account',\n    AccessLevel.USER_MODE  // Enforces all security\n);\n\n// DML with User Mode:\nDatabase.insert(records, AccessLevel.USER_MODE);\nDatabase.update(records, AccessLevel.USER_MODE);\n\n// Explicit system mode bypasses user CRUD/FLS checks.\n// Record sharing still depends on the class sharing declaration.\nDatabase.query(q, AccessLevel.SYSTEM_MODE);\n\n// Graceful field/object sanitization when stripping is preferred:\nSObjectAccessDecision decision = Security.stripInaccessible(\n    AccessType.READABLE, records\n);\nList<Account> sanitized = decision.getRecords();\n// Fields user lacks FLS for are removed"
         },
         {
+          "kind": "image",
+          "src": "images/outputs/apex/13-modern-apex-output.png",
+          "alt": "Modern Apex safe navigation, null coalescing, switch on SObject, and stripInaccessible output",
+          "label": "Output:",
+          "caption": "Live output for ?., ??, switch on SObject, and Security.stripInaccessible.",
+          "maxWidth": 680
+        },
+        {
           "kind": "paragraph",
           "text": "Version note: API 67.0+ defaults Apex database operations to user mode and enforces record sharing by default. API 66.0 and earlier default database operations to system mode. Explicitly set access mode and sharing behavior for clarity. Use stripInaccessible() when graceful removal of inaccessible fields is required."
         }
