@@ -6,4 +6,16 @@
         <tab>User_Greeting_Demo</tab>
         <visibility>Visible</visibility>
     </tabSettings>
+    <tabSettings>
+        <tab>Status_Banner_Demo</tab>
+        <visibility>Visible</visibility>
+    </tabSettings>
+    <tabSettings>
+        <tab>Parent_Child_Demo</tab>
+        <visibility>Visible</visibility>
+    </tabSettings>
+    <tabSettings>
+        <tab>LMS_Demo</tab>
+        <visibility>Visible</visibility>
+    </tabSettings>
 </PermissionSet>
