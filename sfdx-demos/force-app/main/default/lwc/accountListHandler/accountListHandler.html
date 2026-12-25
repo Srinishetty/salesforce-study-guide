@@ -1,0 +1,18 @@
+<template>
+    <lightning-card title="Click a Row (data-id + currentTarget)" icon-name="standard:account">
+        <ul class="slds-p-around_medium">
+            <template for:each={accounts} for:item="acc">
+                <li key={acc.id} class="slds-m-bottom_x-small">
+                    <button class="slds-button slds-button_neutral"
+                            data-id={acc.id}
+                            data-name={acc.name}
+                            onclick={handleRowClick}>
+                        <lightning-icon icon-name="utility:company" size="xx-small" class="slds-m-right_x-small"></lightning-icon>
+                        <span>{acc.name}</span>
+                    </button>
+                </li>
+            </template>
+        </ul>
+        <p class="slds-p-horizontal_medium slds-p-bottom_medium">Selected: <strong>{selectedText}</strong></p>
+    </lightning-card>
+</template>

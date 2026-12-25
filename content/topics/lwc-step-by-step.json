@@ -1571,6 +1571,14 @@
           "code": "<!-- accountListHandler.html -->\n<template>\n    <lightning-card title=\"Click a Row (data-id + currentTarget)\">\n        <ul class=\"slds-p-around_medium\">\n            <template for:each={accounts} for:item=\"acc\">\n                <li key={acc.id} class=\"slds-m-bottom_x-small\">\n                    <!-- Attach data-id & data-name on the button -->\n                    <button class=\"slds-button slds-button_neutral\"\n                            data-id={acc.id}\n                            data-name={acc.name}\n                            onclick={handleRowClick}>\n                        <lightning-icon icon-name=\"utility:company\" size=\"xx-small\" class=\"slds-m-right_x-small\"></lightning-icon>\n                        <span>{acc.name}</span>\n                    </button>\n                </li>\n            </template>\n        </ul>\n        <p class=\"slds-p-horizontal_medium\">Selected: <strong>{selectedText}</strong></p>\n    </lightning-card>\n</template>\n\n// accountListHandler.js\nimport { LightningElement } from 'lwc';\n\nexport default class AccountListHandler extends LightningElement {\n    accounts = [\n        { id: '001A', name: 'Acme Corp' },\n        { id: '001B', name: 'Global Tech' }\n    ];\n    selectedText = 'None';\n\n    handleRowClick(event) {\n        // ALWAYS use currentTarget (the <button> with onclick),\n        // NOT target (which might be the inner <span> or <lightning-icon> without data-id!)\n        const { id, name } = event.currentTarget.dataset;\n        this.selectedText = `${name} (${id})`;\n    }\n}"
         },
         {
+          "kind": "image",
+          "src": "images/outputs/lwc/17-account-list-handler.gif",
+          "alt": "accountListHandler reading data-id and data-name via currentTarget",
+          "label": "Live Demo Output:",
+          "caption": "Clicking icon or text reads dataset safely from event.currentTarget.",
+          "maxWidth": 520
+        },
+        {
           "kind": "paragraph",
           "text": "Declarative vs Programmatic: 95% of the time, bind events declaratively (directly inside HTML markup) in HTML (onclick={handleClick} or onselect={handleSelect}). Use programmatic (written in JavaScript code) listeners (this.template.addEventListener('select', this.handleSelect.bind(this))) only when listening dynamically in JS or for bubbling events from slotted/grandchild elements."
         },
