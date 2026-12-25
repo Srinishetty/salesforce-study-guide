@@ -394,6 +394,86 @@
             .dropdown { position: fixed; left: 12px !important; right: 12px; width: auto; transform: translateY(8px) !important; }
             .nav-menu:hover .dropdown, .nav-menu:focus-within .dropdown, .nav-menu.open .dropdown { transform: translateY(0) !important; }
         }
+        /* === Master Salesforce Developer Roadmap (Non-Clickable Visual Checklist) === */
+        .roadmap-card {
+            margin: 34px 0 0;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            background: rgba(13,26,45,.86);
+            overflow: hidden;
+        }
+        .roadmap-card > summary {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 18px 22px;
+            cursor: pointer;
+            font-weight: 750;
+            font-size: 1.08rem;
+            color: var(--text);
+            user-select: none;
+        }
+        .roadmap-card > summary::-webkit-details-marker { display: none; }
+        .roadmap-card > summary:hover { background: rgba(104,183,255,.07); }
+        .roadmap-summary-left { display: flex; flex-direction: column; gap: 3px; }
+        .roadmap-summary-left span { font-size: .78rem; font-weight: 600; color: var(--muted); }
+        .roadmap-toggle-pill {
+            font-size: .75rem;
+            font-weight: 700;
+            padding: 5px 11px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            color: var(--cyan);
+            background: rgba(77,217,203,.08);
+            white-space: nowrap;
+        }
+        .roadmap-card[open] .roadmap-toggle-pill::after { content: "Hide ▲"; }
+        .roadmap-card:not([open]) .roadmap-toggle-pill::after { content: "Show ▼"; }
+        .roadmap-swipe-hint {
+            margin: 0;
+            padding: 0 22px 10px;
+            font-size: .78rem;
+            color: var(--cyan);
+            font-weight: 600;
+            display: none;
+        }
+        .roadmap-scroll {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: 4px 18px 20px;
+        }
+        .roadmap-svg {
+            display: block;
+            width: 100%;
+            min-width: 1100px;
+            height: auto;
+            pointer-events: none;
+            user-select: none;
+            cursor: default;
+        }
+        /* Theme-aware SVG surfaces (Dark Mode default) */
+        .roadmap-svg .rm-bg { fill: #0a1526; }
+        .roadmap-svg .rm-pill { fill: #132238; }
+        .roadmap-svg .rm-text { fill: #e6f0fb; }
+        .roadmap-svg .rm-hub { fill: #0f2036; }
+        .roadmap-svg .rm-hub-title { fill: #f8fafc; }
+        .roadmap-svg .rm-hub-sub { fill: #9fb0c5; }
+        /* Light Mode SVG surfaces */
+        body.light .roadmap-card { background: #fff; box-shadow: 0 12px 30px rgba(15,23,42,.07); }
+        body.light .roadmap-card > summary:hover { background: rgba(59,130,246,.05); }
+        body.light .roadmap-toggle-pill { color: #0f766e; background: rgba(20,184,166,.10); border-color: rgba(15,118,110,.25); }
+        body.light .roadmap-svg .rm-bg { fill: #f8fafc; }
+        body.light .roadmap-svg .rm-pill { fill: #ffffff; }
+        body.light .roadmap-svg .rm-text { fill: #1e293b; }
+        body.light .roadmap-svg .rm-hub { fill: #ffffff; }
+        body.light .roadmap-svg .rm-hub-title { fill: #0f172a; }
+        body.light .roadmap-svg .rm-hub-sub { fill: #475569; }
+        @media (max-width: 1180px) {
+            .roadmap-swipe-hint { display: block; }
+        }
     </style>
 </head>
 <body>
@@ -431,7 +511,7 @@
 
     <script>
         async function loadGuideConfig() {
-            const response = await fetch('guide-config.json?v=20261225-v30');
+            const response = await fetch('guide-config.json?v=20261225-v34');
             if (!response.ok) throw new Error('Unable to load guide-config.json');
             return response.json();
         }
@@ -500,6 +580,280 @@
                 usage.appendChild(article);
             });
             home.appendChild(usage);
+
+
+            const roadmapDetails = document.createElement('details');
+            roadmapDetails.className = 'roadmap-card';
+            roadmapDetails.id = 'masterRoadmapCard';
+            roadmapDetails.open = true;
+            roadmapDetails.innerHTML = `<summary><div class="roadmap-summary-left"><strong>Salesforce Master Roadmap — Swipe to Explore</strong><span>Visual checklist · 8 core pillars · 73 topics · Non-clickable overview (light &amp; dark theme)</span></div><span class="roadmap-toggle-pill" aria-hidden="true"></span></summary><p class="roadmap-swipe-hint">← Swipe horizontally to view full map →</p><div class="roadmap-scroll"><svg class="roadmap-svg" viewBox="0 0 1320 1470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Salesforce Master Developer Roadmap Mind Map" font-family="Inter,Segoe UI,system-ui,-apple-system,sans-serif">
+  <rect x="0" y="0" width="1320" height="1470" rx="16" class="rm-bg"/>
+  <path d="M562.0,640.6 C520.0,640.6 538.0,61.0 496.0,61.0" fill="none" stroke="#3b82f6" stroke-width="2.6" stroke-linecap="round" opacity="0.88"/>
+  <line x1="482" y1="78.0" x2="482" y2="325.0" stroke="#3b82f6" stroke-width="1.8" opacity="0.45"/>
+  <path d="M562.0,685.4 C520.0,685.4 538.0,381.0 496.0,381.0" fill="none" stroke="#f59e0b" stroke-width="2.6" stroke-linecap="round" opacity="0.88"/>
+  <line x1="482" y1="398.0" x2="482" y2="677.0" stroke="#f59e0b" stroke-width="1.8" opacity="0.45"/>
+  <path d="M562.0,734.7 C520.0,734.7 538.0,733.0 496.0,733.0" fill="none" stroke="#10b981" stroke-width="2.6" stroke-linecap="round" opacity="0.88"/>
+  <line x1="482" y1="750.0" x2="482" y2="1029.0" stroke="#10b981" stroke-width="1.8" opacity="0.45"/>
+  <path d="M562.0,784.0 C520.0,784.0 538.0,1085.0 496.0,1085.0" fill="none" stroke="#8b5cf6" stroke-width="2.6" stroke-linecap="round" opacity="0.88"/>
+  <line x1="482" y1="1102.0" x2="482" y2="1413.0" stroke="#8b5cf6" stroke-width="1.8" opacity="0.45"/>
+  <path d="M758.0,638.4 C800.0,638.4 782.0,45.0 824.0,45.0" fill="none" stroke="#06b6d4" stroke-width="2.6" stroke-linecap="round" opacity="0.88"/>
+  <line x1="838" y1="62.0" x2="838" y2="341.0" stroke="#06b6d4" stroke-width="1.8" opacity="0.45"/>
+  <path d="M758.0,687.7 C800.0,687.7 782.0,397.0 824.0,397.0" fill="none" stroke="#f43f5e" stroke-width="2.6" stroke-linecap="round" opacity="0.88"/>
+  <line x1="838" y1="414.0" x2="838" y2="757.0" stroke="#f43f5e" stroke-width="1.8" opacity="0.45"/>
+  <path d="M758.0,745.9 C800.0,745.9 782.0,813.0 824.0,813.0" fill="none" stroke="#6366f1" stroke-width="2.6" stroke-linecap="round" opacity="0.88"/>
+  <line x1="838" y1="830.0" x2="838" y2="1077.0" stroke="#6366f1" stroke-width="1.8" opacity="0.45"/>
+  <path d="M758.0,790.7 C800.0,790.7 782.0,1133.0 824.0,1133.0" fill="none" stroke="#14b8a6" stroke-width="2.6" stroke-linecap="round" opacity="0.88"/>
+  <line x1="838" y1="1150.0" x2="838" y2="1429.0" stroke="#14b8a6" stroke-width="1.8" opacity="0.45"/>
+  <rect x="24" y="44.0" width="472" height="34" rx="9" fill="#3b82f6"/>
+  <text x="40" y="66.0" fill="#ffffff" font-size="13.5" font-weight="800" letter-spacing="0.02em">Data Model &amp; Core Admin</text>
+  <text x="482" y="65.0" fill="rgba(255,255,255,0.88)" font-size="11" font-weight="700" text-anchor="end">8 topics</text>
+  <rect x="24" y="88.0" width="448" height="26" rx="7" class="rm-pill" stroke="#3b82f6" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="482" cy="101.0" r="3" fill="#3b82f6"/>
+  <text x="36" y="105.2" class="rm-text" font-size="11.7" font-weight="600">Standard &amp; Custom Objects</text>
+  <rect x="24" y="120.0" width="448" height="26" rx="7" class="rm-pill" stroke="#3b82f6" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="482" cy="133.0" r="3" fill="#3b82f6"/>
+  <text x="36" y="137.2" class="rm-text" font-size="11.7" font-weight="600">Lookup vs Master-Detail</text>
+  <rect x="24" y="152.0" width="448" height="26" rx="7" class="rm-pill" stroke="#3b82f6" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="482" cy="165.0" r="3" fill="#3b82f6"/>
+  <text x="36" y="169.2" class="rm-text" font-size="11.7" font-weight="600">Junction Objects</text>
+  <rect x="24" y="184.0" width="448" height="26" rx="7" class="rm-pill" stroke="#3b82f6" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="482" cy="197.0" r="3" fill="#3b82f6"/>
+  <text x="36" y="201.2" class="rm-text" font-size="11.7" font-weight="600">Formula &amp; Roll-Up Fields</text>
+  <rect x="24" y="216.0" width="448" height="26" rx="7" class="rm-pill" stroke="#3b82f6" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="482" cy="229.0" r="3" fill="#3b82f6"/>
+  <text x="36" y="233.2" class="rm-text" font-size="11.7" font-weight="600">Schema Builder</text>
+  <rect x="24" y="248.0" width="448" height="26" rx="7" class="rm-pill" stroke="#3b82f6" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="482" cy="261.0" r="3" fill="#3b82f6"/>
+  <text x="36" y="265.2" class="rm-text" font-size="11.7" font-weight="600">Record Types &amp; Page Layouts</text>
+  <rect x="24" y="280.0" width="448" height="26" rx="7" class="rm-pill" stroke="#3b82f6" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="482" cy="293.0" r="3" fill="#3b82f6"/>
+  <text x="36" y="297.2" class="rm-text" font-size="11.7" font-weight="600">List Views &amp; Global Picklists</text>
+  <rect x="24" y="312.0" width="448" height="26" rx="7" class="rm-pill" stroke="#3b82f6" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="482" cy="325.0" r="3" fill="#3b82f6"/>
+  <text x="36" y="329.2" class="rm-text" font-size="11.7" font-weight="600">Reports &amp; Dashboards</text>
+  <rect x="24" y="364.0" width="472" height="34" rx="9" fill="#f59e0b"/>
+  <text x="40" y="386.0" fill="#ffffff" font-size="13.5" font-weight="800" letter-spacing="0.02em">Declarative Automation</text>
+  <text x="482" y="385.0" fill="rgba(255,255,255,0.88)" font-size="11" font-weight="700" text-anchor="end">9 topics</text>
+  <rect x="24" y="408.0" width="448" height="26" rx="7" class="rm-pill" stroke="#f59e0b" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="482" cy="421.0" r="3" fill="#f59e0b"/>
+  <text x="36" y="425.2" class="rm-text" font-size="10.6" font-weight="600">Record-Triggered / Screen / Autolaunched / Scheduled Flows</text>
+  <rect x="24" y="440.0" width="448" height="26" rx="7" class="rm-pill" stroke="#f59e0b" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="482" cy="453.0" r="3" fill="#f59e0b"/>
+  <text x="36" y="457.2" class="rm-text" font-size="11.7" font-weight="600">Subflows &amp; Flow Orchestrator</text>
+  <rect x="24" y="472.0" width="448" height="26" rx="7" class="rm-pill" stroke="#f59e0b" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="482" cy="485.0" r="3" fill="#f59e0b"/>
+  <text x="36" y="489.2" class="rm-text" font-size="11.7" font-weight="600">Fault Paths &amp; Custom Error</text>
+  <rect x="24" y="504.0" width="448" height="26" rx="7" class="rm-pill" stroke="#f59e0b" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="482" cy="517.0" r="3" fill="#f59e0b"/>
+  <text x="36" y="521.2" class="rm-text" font-size="11.7" font-weight="600">Approval Processes</text>
+  <rect x="24" y="536.0" width="448" height="26" rx="7" class="rm-pill" stroke="#f59e0b" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="482" cy="549.0" r="3" fill="#f59e0b"/>
+  <text x="36" y="553.2" class="rm-text" font-size="11.7" font-weight="600">Assignment / Escalation / Auto-Response Rules</text>
+  <rect x="24" y="568.0" width="448" height="26" rx="7" class="rm-pill" stroke="#f59e0b" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="482" cy="581.0" r="3" fill="#f59e0b"/>
+  <text x="36" y="585.2" class="rm-text" font-size="11.7" font-weight="600">Queues &amp; Public Groups</text>
+  <rect x="24" y="600.0" width="448" height="26" rx="7" class="rm-pill" stroke="#f59e0b" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="482" cy="613.0" r="3" fill="#f59e0b"/>
+  <text x="36" y="617.2" class="rm-text" font-size="11.7" font-weight="600">Validation Rules</text>
+  <rect x="24" y="632.0" width="448" height="26" rx="7" class="rm-pill" stroke="#f59e0b" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="482" cy="645.0" r="3" fill="#f59e0b"/>
+  <text x="36" y="649.2" class="rm-text" font-size="11.7" font-weight="600">Dynamic Forms</text>
+  <rect x="24" y="664.0" width="448" height="26" rx="7" class="rm-pill" stroke="#f59e0b" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="482" cy="677.0" r="3" fill="#f59e0b"/>
+  <text x="36" y="681.2" class="rm-text" font-size="11.7" font-weight="600">Legacy Workflow &amp; Process Builder Migration</text>
+  <rect x="24" y="716.0" width="472" height="34" rx="9" fill="#10b981"/>
+  <text x="40" y="738.0" fill="#ffffff" font-size="13.5" font-weight="800" letter-spacing="0.02em">Security &amp; Access</text>
+  <text x="482" y="737.0" fill="rgba(255,255,255,0.88)" font-size="11" font-weight="700" text-anchor="end">9 topics</text>
+  <rect x="24" y="760.0" width="448" height="26" rx="7" class="rm-pill" stroke="#10b981" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="482" cy="773.0" r="3" fill="#10b981"/>
+  <text x="36" y="777.2" class="rm-text" font-size="11.7" font-weight="600">Licenses, Profiles, Permission Sets &amp; Groups</text>
+  <rect x="24" y="792.0" width="448" height="26" rx="7" class="rm-pill" stroke="#10b981" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="482" cy="805.0" r="3" fill="#10b981"/>
+  <text x="36" y="809.2" class="rm-text" font-size="11.7" font-weight="600">OWD (Org-Wide Defaults)</text>
+  <rect x="24" y="824.0" width="448" height="26" rx="7" class="rm-pill" stroke="#10b981" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="482" cy="837.0" r="3" fill="#10b981"/>
+  <text x="36" y="841.2" class="rm-text" font-size="11.7" font-weight="600">Role Hierarchy</text>
+  <rect x="24" y="856.0" width="448" height="26" rx="7" class="rm-pill" stroke="#10b981" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="482" cy="869.0" r="3" fill="#10b981"/>
+  <text x="36" y="873.2" class="rm-text" font-size="11.7" font-weight="600">Sharing Rules (Owner / Criteria)</text>
+  <rect x="24" y="888.0" width="448" height="26" rx="7" class="rm-pill" stroke="#10b981" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="482" cy="901.0" r="3" fill="#10b981"/>
+  <text x="36" y="905.2" class="rm-text" font-size="11.7" font-weight="600">Manual &amp; Teams Sharing</text>
+  <rect x="24" y="920.0" width="448" height="26" rx="7" class="rm-pill" stroke="#10b981" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="482" cy="933.0" r="3" fill="#10b981"/>
+  <text x="36" y="937.2" class="rm-text" font-size="11.7" font-weight="600">Apex Managed Sharing (__Share, RowCause)</text>
+  <rect x="24" y="952.0" width="448" height="26" rx="7" class="rm-pill" stroke="#10b981" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="482" cy="965.0" r="3" fill="#10b981"/>
+  <text x="36" y="969.2" class="rm-text" font-size="11.7" font-weight="600">CRUD &amp; FLS (WITH USER_MODE, stripInaccessible)</text>
+  <rect x="24" y="984.0" width="448" height="26" rx="7" class="rm-pill" stroke="#10b981" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="482" cy="997.0" r="3" fill="#10b981"/>
+  <text x="36" y="1001.2" class="rm-text" font-size="11.7" font-weight="600">Field History &amp; Audit Trail</text>
+  <rect x="24" y="1016.0" width="448" height="26" rx="7" class="rm-pill" stroke="#10b981" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="482" cy="1029.0" r="3" fill="#10b981"/>
+  <text x="36" y="1033.2" class="rm-text" font-size="11.7" font-weight="600">Shield / Platform Encryption</text>
+  <rect x="24" y="1068.0" width="472" height="34" rx="9" fill="#8b5cf6"/>
+  <text x="40" y="1090.0" fill="#ffffff" font-size="13.5" font-weight="800" letter-spacing="0.02em">Backend (Apex)</text>
+  <text x="482" y="1089.0" fill="rgba(255,255,255,0.88)" font-size="11" font-weight="700" text-anchor="end">10 topics</text>
+  <rect x="24" y="1112.0" width="448" height="26" rx="7" class="rm-pill" stroke="#8b5cf6" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="482" cy="1125.0" r="3" fill="#8b5cf6"/>
+  <text x="36" y="1129.2" class="rm-text" font-size="11.7" font-weight="600">OOP &amp; Collections (List / Set / Map)</text>
+  <rect x="24" y="1144.0" width="448" height="26" rx="7" class="rm-pill" stroke="#8b5cf6" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="482" cy="1157.0" r="3" fill="#8b5cf6"/>
+  <text x="36" y="1161.2" class="rm-text" font-size="11.7" font-weight="600">Triggers &amp; Trigger Handler Frameworks</text>
+  <rect x="24" y="1176.0" width="448" height="26" rx="7" class="rm-pill" stroke="#8b5cf6" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="482" cy="1189.0" r="3" fill="#8b5cf6"/>
+  <text x="36" y="1193.2" class="rm-text" font-size="11.7" font-weight="600">Order of Execution</text>
+  <rect x="24" y="1208.0" width="448" height="26" rx="7" class="rm-pill" stroke="#8b5cf6" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="482" cy="1221.0" r="3" fill="#8b5cf6"/>
+  <text x="36" y="1225.2" class="rm-text" font-size="11.7" font-weight="600">SOQL / SOSL &amp; Selective Queries</text>
+  <rect x="24" y="1240.0" width="448" height="26" rx="7" class="rm-pill" stroke="#8b5cf6" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="482" cy="1253.0" r="3" fill="#8b5cf6"/>
+  <text x="36" y="1257.2" class="rm-text" font-size="11.7" font-weight="600">LDV, Indexing &amp; Skinny Tables</text>
+  <rect x="24" y="1272.0" width="448" height="26" rx="7" class="rm-pill" stroke="#8b5cf6" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="482" cy="1285.0" r="3" fill="#8b5cf6"/>
+  <text x="36" y="1289.2" class="rm-text" font-size="11.7" font-weight="600">Governor Limits &amp; Bulkification</text>
+  <rect x="24" y="1304.0" width="448" height="26" rx="7" class="rm-pill" stroke="#8b5cf6" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="482" cy="1317.0" r="3" fill="#8b5cf6"/>
+  <text x="36" y="1321.2" class="rm-text" font-size="11.2" font-weight="600">Async Apex (Future, Queueable, Batch, Scheduled)</text>
+  <rect x="24" y="1336.0" width="448" height="26" rx="7" class="rm-pill" stroke="#8b5cf6" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="482" cy="1349.0" r="3" fill="#8b5cf6"/>
+  <text x="36" y="1353.2" class="rm-text" font-size="11.7" font-weight="600">Platform Cache</text>
+  <rect x="24" y="1368.0" width="448" height="26" rx="7" class="rm-pill" stroke="#8b5cf6" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="482" cy="1381.0" r="3" fill="#8b5cf6"/>
+  <text x="36" y="1385.2" class="rm-text" font-size="11.7" font-weight="600">Custom Metadata &amp; Custom Settings</text>
+  <rect x="24" y="1400.0" width="448" height="26" rx="7" class="rm-pill" stroke="#8b5cf6" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="482" cy="1413.0" r="3" fill="#8b5cf6"/>
+  <text x="36" y="1417.2" class="rm-text" font-size="11.7" font-weight="600">Test Classes (Assert.*, Test.startTest, Mocks)</text>
+  <rect x="824" y="28.0" width="472" height="34" rx="9" fill="#06b6d4"/>
+  <text x="840" y="50.0" fill="#ffffff" font-size="13.5" font-weight="800" letter-spacing="0.02em">Frontend (UI)</text>
+  <text x="1282" y="49.0" fill="rgba(255,255,255,0.88)" font-size="11" font-weight="700" text-anchor="end">9 topics</text>
+  <rect x="848" y="72.0" width="448" height="26" rx="7" class="rm-pill" stroke="#06b6d4" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="838" cy="85.0" r="3" fill="#06b6d4"/>
+  <text x="860" y="89.2" class="rm-text" font-size="11.7" font-weight="600">ES6+ JavaScript</text>
+  <rect x="848" y="104.0" width="448" height="26" rx="7" class="rm-pill" stroke="#06b6d4" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="838" cy="117.0" r="3" fill="#06b6d4"/>
+  <text x="860" y="121.2" class="rm-text" font-size="11.7" font-weight="600">LWC Bundle &amp; Lifecycle Hooks</text>
+  <rect x="848" y="136.0" width="448" height="26" rx="7" class="rm-pill" stroke="#06b6d4" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="838" cy="149.0" r="3" fill="#06b6d4"/>
+  <text x="860" y="153.2" class="rm-text" font-size="11.7" font-weight="600">Reactivity (@api, @track, getters)</text>
+  <rect x="848" y="168.0" width="448" height="26" rx="7" class="rm-pill" stroke="#06b6d4" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="838" cy="181.0" r="3" fill="#06b6d4"/>
+  <text x="860" y="185.2" class="rm-text" font-size="11.7" font-weight="600">Slots &amp; Shadow DOM</text>
+  <rect x="848" y="200.0" width="448" height="26" rx="7" class="rm-pill" stroke="#06b6d4" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="838" cy="213.0" r="3" fill="#06b6d4"/>
+  <text x="860" y="217.2" class="rm-text" font-size="11.7" font-weight="600">Communication (CustomEvent, LMS)</text>
+  <rect x="848" y="232.0" width="448" height="26" rx="7" class="rm-pill" stroke="#06b6d4" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="838" cy="245.0" r="3" fill="#06b6d4"/>
+  <text x="860" y="249.2" class="rm-text" font-size="11.2" font-weight="600">Data Access (@wire, LDS, Imperative, refreshApex)</text>
+  <rect x="848" y="264.0" width="448" height="26" rx="7" class="rm-pill" stroke="#06b6d4" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="838" cy="277.0" r="3" fill="#06b6d4"/>
+  <text x="860" y="281.2" class="rm-text" font-size="11.7" font-weight="600">Lightning Design System (SLDS)</text>
+  <rect x="848" y="296.0" width="448" height="26" rx="7" class="rm-pill" stroke="#06b6d4" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="838" cy="309.0" r="3" fill="#06b6d4"/>
+  <text x="860" y="313.2" class="rm-text" font-size="11.7" font-weight="600">Accessibility &amp; Performance</text>
+  <rect x="848" y="328.0" width="448" height="26" rx="7" class="rm-pill" stroke="#06b6d4" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="838" cy="341.0" r="3" fill="#06b6d4"/>
+  <text x="860" y="345.2" class="rm-text" font-size="11.7" font-weight="600">Aura &amp; Visualforce (Legacy)</text>
+  <rect x="824" y="380.0" width="472" height="34" rx="9" fill="#f43f5e"/>
+  <text x="840" y="402.0" fill="#ffffff" font-size="13.5" font-weight="800" letter-spacing="0.02em">Integration &amp; Events</text>
+  <text x="1282" y="401.0" fill="rgba(255,255,255,0.88)" font-size="11" font-weight="700" text-anchor="end">11 topics</text>
+  <rect x="848" y="424.0" width="448" height="26" rx="7" class="rm-pill" stroke="#f43f5e" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="838" cy="437.0" r="3" fill="#f43f5e"/>
+  <text x="860" y="441.2" class="rm-text" font-size="11.7" font-weight="600">REST &amp; SOAP APIs</text>
+  <rect x="848" y="456.0" width="448" height="26" rx="7" class="rm-pill" stroke="#f43f5e" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="838" cy="469.0" r="3" fill="#f43f5e"/>
+  <text x="860" y="473.2" class="rm-text" font-size="11.7" font-weight="600">HTTP Callouts &amp; JSON / XML</text>
+  <rect x="848" y="488.0" width="448" height="26" rx="7" class="rm-pill" stroke="#f43f5e" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="838" cy="501.0" r="3" fill="#f43f5e"/>
+  <text x="860" y="505.2" class="rm-text" font-size="11.7" font-weight="600">Named &amp; External Credentials</text>
+  <rect x="848" y="520.0" width="448" height="26" rx="7" class="rm-pill" stroke="#f43f5e" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="838" cy="533.0" r="3" fill="#f43f5e"/>
+  <text x="860" y="537.2" class="rm-text" font-size="11.7" font-weight="600">OAuth 2.0 Flows</text>
+  <rect x="848" y="552.0" width="448" height="26" rx="7" class="rm-pill" stroke="#f43f5e" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="838" cy="565.0" r="3" fill="#f43f5e"/>
+  <text x="860" y="569.2" class="rm-text" font-size="11.7" font-weight="600">Connected / External Client Apps</text>
+  <rect x="848" y="584.0" width="448" height="26" rx="7" class="rm-pill" stroke="#f43f5e" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="838" cy="597.0" r="3" fill="#f43f5e"/>
+  <text x="860" y="601.2" class="rm-text" font-size="11.7" font-weight="600">Bulk API 2.0</text>
+  <rect x="848" y="616.0" width="448" height="26" rx="7" class="rm-pill" stroke="#f43f5e" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="838" cy="629.0" r="3" fill="#f43f5e"/>
+  <text x="860" y="633.2" class="rm-text" font-size="11.7" font-weight="600">MuleSoft (API-Led Connectivity)</text>
+  <rect x="848" y="648.0" width="448" height="26" rx="7" class="rm-pill" stroke="#f43f5e" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="838" cy="661.0" r="3" fill="#f43f5e"/>
+  <text x="860" y="665.2" class="rm-text" font-size="11.7" font-weight="600">Platform Events</text>
+  <rect x="848" y="680.0" width="448" height="26" rx="7" class="rm-pill" stroke="#f43f5e" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="838" cy="693.0" r="3" fill="#f43f5e"/>
+  <text x="860" y="697.2" class="rm-text" font-size="11.7" font-weight="600">Change Data Capture (CDC)</text>
+  <rect x="848" y="712.0" width="448" height="26" rx="7" class="rm-pill" stroke="#f43f5e" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="838" cy="725.0" r="3" fill="#f43f5e"/>
+  <text x="860" y="729.2" class="rm-text" font-size="11.7" font-weight="600">Outbound Messages &amp; Webhooks</text>
+  <rect x="848" y="744.0" width="448" height="26" rx="7" class="rm-pill" stroke="#f43f5e" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="838" cy="757.0" r="3" fill="#f43f5e"/>
+  <text x="860" y="761.2" class="rm-text" font-size="11.7" font-weight="600">Retry &amp; Error Handling</text>
+  <rect x="824" y="796.0" width="472" height="34" rx="9" fill="#6366f1"/>
+  <text x="840" y="818.0" fill="#ffffff" font-size="13.5" font-weight="800" letter-spacing="0.02em">Clouds, Packages &amp; AI</text>
+  <text x="1282" y="817.0" fill="rgba(255,255,255,0.88)" font-size="11" font-weight="700" text-anchor="end">8 topics</text>
+  <rect x="848" y="840.0" width="448" height="26" rx="7" class="rm-pill" stroke="#6366f1" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="838" cy="853.0" r="3" fill="#6366f1"/>
+  <text x="860" y="857.2" class="rm-text" font-size="11.7" font-weight="600">Sales Cloud (Leads, Opps, Quotes, Forecasts)</text>
+  <rect x="848" y="872.0" width="448" height="26" rx="7" class="rm-pill" stroke="#6366f1" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="838" cy="885.0" r="3" fill="#6366f1"/>
+  <text x="860" y="889.2" class="rm-text" font-size="10.6" font-weight="600">Service Cloud (Cases, Entitlements, Knowledge, Omni-Channel)</text>
+  <rect x="848" y="904.0" width="448" height="26" rx="7" class="rm-pill" stroke="#6366f1" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="838" cy="917.0" r="3" fill="#6366f1"/>
+  <text x="860" y="921.2" class="rm-text" font-size="11.7" font-weight="600">Experience Cloud</text>
+  <rect x="848" y="936.0" width="448" height="26" rx="7" class="rm-pill" stroke="#6366f1" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="838" cy="949.0" r="3" fill="#6366f1"/>
+  <text x="860" y="953.2" class="rm-text" font-size="11.7" font-weight="600">Salesforce Field Service</text>
+  <rect x="848" y="968.0" width="448" height="26" rx="7" class="rm-pill" stroke="#6366f1" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="838" cy="981.0" r="3" fill="#6366f1"/>
+  <text x="860" y="985.2" class="rm-text" font-size="10.6" font-weight="600">ServiceMax Core (SVMXC__, SFM, Wizards, Dispatch, PM, Timesheets)</text>
+  <rect x="848" y="1000.0" width="448" height="26" rx="7" class="rm-pill" stroke="#6366f1" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="838" cy="1013.0" r="3" fill="#6366f1"/>
+  <text x="860" y="1017.2" class="rm-text" font-size="11.7" font-weight="600">ServiceMax Asset 360 (SVMXA360__)</text>
+  <rect x="848" y="1032.0" width="448" height="26" rx="7" class="rm-pill" stroke="#6366f1" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="838" cy="1045.0" r="3" fill="#6366f1"/>
+  <text x="860" y="1049.2" class="rm-text" font-size="11.7" font-weight="600">Data Cloud Basics</text>
+  <rect x="848" y="1064.0" width="448" height="26" rx="7" class="rm-pill" stroke="#6366f1" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="838" cy="1077.0" r="3" fill="#6366f1"/>
+  <text x="860" y="1081.2" class="rm-text" font-size="11.7" font-weight="600">Agentforce / Einstein AI &amp; Prompt Builder</text>
+  <rect x="824" y="1116.0" width="472" height="34" rx="9" fill="#14b8a6"/>
+  <text x="840" y="1138.0" fill="#ffffff" font-size="13.5" font-weight="800" letter-spacing="0.02em">DevOps, Tools &amp; Architecture</text>
+  <text x="1282" y="1137.0" fill="rgba(255,255,255,0.88)" font-size="11" font-weight="700" text-anchor="end">9 topics</text>
+  <rect x="848" y="1160.0" width="448" height="26" rx="7" class="rm-pill" stroke="#14b8a6" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="838" cy="1173.0" r="3" fill="#14b8a6"/>
+  <text x="860" y="1177.2" class="rm-text" font-size="11.7" font-weight="600">SFDX / Salesforce CLI &amp; VS Code</text>
+  <rect x="848" y="1192.0" width="448" height="26" rx="7" class="rm-pill" stroke="#14b8a6" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="838" cy="1205.0" r="3" fill="#14b8a6"/>
+  <text x="860" y="1209.2" class="rm-text" font-size="11.7" font-weight="600">Git, Branching &amp; GitLab CI/CD</text>
+  <rect x="848" y="1224.0" width="448" height="26" rx="7" class="rm-pill" stroke="#14b8a6" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="838" cy="1237.0" r="3" fill="#14b8a6"/>
+  <text x="860" y="1241.2" class="rm-text" font-size="11.7" font-weight="600">Change Sets vs Unlocked Packages</text>
+  <rect x="848" y="1256.0" width="448" height="26" rx="7" class="rm-pill" stroke="#14b8a6" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="838" cy="1269.0" r="3" fill="#14b8a6"/>
+  <text x="860" y="1273.2" class="rm-text" font-size="11.7" font-weight="600">Sandboxes &amp; Scratch Orgs</text>
+  <rect x="848" y="1288.0" width="448" height="26" rx="7" class="rm-pill" stroke="#14b8a6" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="838" cy="1301.0" r="3" fill="#14b8a6"/>
+  <text x="860" y="1305.2" class="rm-text" font-size="11.7" font-weight="600">Data Loader &amp; Workbench</text>
+  <rect x="848" y="1320.0" width="448" height="26" rx="7" class="rm-pill" stroke="#14b8a6" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="838" cy="1333.0" r="3" fill="#14b8a6"/>
+  <text x="860" y="1337.2" class="rm-text" font-size="11.7" font-weight="600">Postman</text>
+  <rect x="848" y="1352.0" width="448" height="26" rx="7" class="rm-pill" stroke="#14b8a6" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="838" cy="1365.0" r="3" fill="#14b8a6"/>
+  <text x="860" y="1369.2" class="rm-text" font-size="11.7" font-weight="600">Debug Logs &amp; Checkpoints</text>
+  <rect x="848" y="1384.0" width="448" height="26" rx="7" class="rm-pill" stroke="#14b8a6" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="838" cy="1397.0" r="3" fill="#14b8a6"/>
+  <text x="860" y="1401.2" class="rm-text" font-size="11.7" font-weight="600">Code Reviews &amp; Design Patterns</text>
+  <rect x="848" y="1416.0" width="448" height="26" rx="7" class="rm-pill" stroke="#14b8a6" stroke-opacity="0.48" stroke-width="1.25"/>
+  <circle cx="838" cy="1429.0" r="3" fill="#14b8a6"/>
+  <text x="860" y="1433.2" class="rm-text" font-size="11.7" font-weight="600">Multi-Tenant Architecture &amp; Limits</text>
+  <rect x="562.0" y="679.0" width="196" height="112" rx="20" class="rm-hub" stroke="#4dd9cb" stroke-width="2.5"/>
+  <text x="660.0" y="717.0" fill="#4dd9cb" font-size="11" font-weight="800" text-anchor="middle" letter-spacing="0.14em">MASTER ROADMAP</text>
+  <text x="660.0" y="743.0" class="rm-hub-title" font-size="18.5" font-weight="900" text-anchor="middle" letter-spacing="0.04em">SALESFORCE</text>
+  <text x="660.0" y="764.0" class="rm-hub-title" font-size="18.5" font-weight="900" text-anchor="middle" letter-spacing="0.04em">PLATFORM</text>
+  <text x="660.0" y="781.0" class="rm-hub-sub" font-size="9.8" font-weight="600" text-anchor="middle">8 Pillars · 73 Core Topics</text>
+</svg></div>`;
+            home.appendChild(roadmapDetails);
 
             if (config.home.learningPath) {
                 const lp = config.home.learningPath;
@@ -630,7 +984,7 @@
 
         async function hydrateHomeProgress() {
             try {
-                const res = await fetch('search-index.json?v=20261225-v30');
+                const res = await fetch('search-index.json?v=20261225-v34');
                 if (!res.ok) return;
                 const data = await res.json();
                 const counts = data.topicCounts || {};
@@ -674,7 +1028,7 @@
             async function ensureIndex() {
                 if (indexData) return indexData;
                 try {
-                    const res = await fetch('search-index.json?v=20261225-v30');
+                    const res = await fetch('search-index.json?v=20261225-v34');
                     if (res.ok) indexData = await res.json();
                 } catch (e) {}
                 return indexData;
