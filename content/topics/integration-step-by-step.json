@@ -424,6 +424,14 @@
           "code": "global with sharing class AccountSoapService {\n    webService static Id createPartnerAccount(String accName) {\n        Account a = new Account(Name = accName, Type = 'Partner');\n        insert as user a;\n        return a.Id;\n    }\n}"
         },
         {
+          "kind": "image",
+          "src": "images/outputs/integration/06-soap-service-output.png",
+          "alt": "AccountSoapService returning newly created Partner Account Id",
+          "label": "Output:",
+          "caption": "Live SOAP webService static execution creating and returning Partner Account Id.",
+          "maxWidth": 680
+        },
+        {
           "kind": "table",
           "headers": [
             "Feature",
