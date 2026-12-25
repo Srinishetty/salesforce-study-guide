@@ -1660,6 +1660,14 @@
           "code": "<!-- 1. Child HTML: childItem.html -->\n<template>\n    <lightning-button label=\"Notify Grandparent\" onclick={handleNotify}></lightning-button>\n</template>\n\n// 1. Child JS: childItem.js\nimport { LightningElement } from 'lwc';\nexport default class ChildItem extends LightningElement {\n    handleNotify() {\n        this.dispatchEvent(new CustomEvent('itemnotify', {\n            detail: { code: 'SKU-42' },\n            bubbles: true,\n            composed: true // Allows crossing Parent's Shadow DOM up to Grandparent\n        }));\n    }\n}\n\n<!-- 2. Parent HTML: parentWrapper.html (Does NOT need to listen or re-fire!) -->\n<template>\n    <c-child-item></c-child-item>\n</template>\n\n<!-- 3. Grandparent HTML: grandParent.html -->\n<template>\n    <div onitemnotify={handleGrandparentNotify}>\n        <c-parent-wrapper></c-parent-wrapper>\n        <p>Grandparent heard: <strong>{receivedCode}</strong></p>\n    </div>\n</template>\n\n// 3. Grandparent JS: grandParent.js\nimport { LightningElement } from 'lwc';\nexport default class GrandParent extends LightningElement {\n    receivedCode = 'Waiting...';\n    handleGrandparentNotify(event) {\n        this.receivedCode = event.detail.code; // 'SKU-42'\n    }\n}"
         },
         {
+          "kind": "image",
+          "src": "images/outputs/lwc/18-event-bubbling.gif",
+          "alt": "CustomEvent bubbling across Shadow DOM from child to grandparent",
+          "label": "Live Demo Output:",
+          "caption": "CustomEvent with bubbles:true, composed:true crossing Shadow DOM to Grandparent.",
+          "maxWidth": 520
+        },
+        {
           "kind": "callout",
           "text": "Thumb Rule: Keep bubbles: false, composed: false by default. Only enable bubbles: true, composed: true when you intentionally need an event to cross Shadow DOM boundaries to a Grandparent—and for unrelated components, use LMS (Lesson 3.3) instead!"
         },
