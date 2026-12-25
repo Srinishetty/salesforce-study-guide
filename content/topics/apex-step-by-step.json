@@ -776,6 +776,22 @@
           "code": "public class ArchiveStaleLeadsBatch implements Database.Batchable<SObject>, Database.Stateful, Schedulable {\n    private Integer archivedCount = 0; // Persists across chunks because of Database.Stateful\n\n    public Database.QueryLocator start(Database.BatchableContext bc) {\n        return Database.getQueryLocator('SELECT Id, Status FROM Lead WHERE LastModifiedDate < LAST_N_DAYS:180');\n    }\n    public void execute(Database.BatchableContext bc, List<Lead> scope) {\n        for (Lead l : scope) { l.Status = 'Archived'; }\n        update scope;\n        archivedCount += scope.size();\n    }\n    public void finish(Database.BatchableContext bc) {\n        System.debug('Total archived leads: ' + archivedCount);\n    }\n    // Schedulable entry point (run nightly via CRON: '0 0 2 * * ?')\n    public void execute(SchedulableContext sc) {\n        Database.executeBatch(new ArchiveStaleLeadsBatch(), 200);\n    }\n}"
         },
         {
+          "kind": "image",
+          "src": "images/outputs/apex/10-batch-before.png",
+          "alt": "Batch Apex job submitted with initial Holding/Queued status",
+          "label": "Before:",
+          "caption": "ArchiveStaleLeadsBatch submitted with scope size 200.",
+          "maxWidth": 680
+        },
+        {
+          "kind": "image",
+          "src": "images/outputs/apex/10-batch-after.png",
+          "alt": "AsyncApexJob showing Batch Apex Completed with zero errors",
+          "label": "After:",
+          "caption": "Live AsyncApexJob confirming Batch Apex completion and items processed.",
+          "maxWidth": 720
+        },
+        {
           "kind": "callout",
           "text": "Thumb Rule: Use Database.Stateful ONLY when you genuinely need counters/totals across batches—it serializes instance variables between chunks and slows down large batches."
         },
