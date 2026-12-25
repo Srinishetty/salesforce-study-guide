@@ -1230,7 +1230,11 @@
         },
         {
           "kind": "code",
-          "code": "// accountViewer.js (Both @wire and Imperative Apex side by side)\nimport { LightningElement, wire } from 'lwc';\nimport getAccounts from '@salesforce/apex/AccountController.getAccounts';   // @AuraEnabled(cacheable=true)\nimport updateRating from '@salesforce/apex/AccountController.updateRating'; // @AuraEnabled (DML)\n\nexport default class AccountViewer extends LightningElement {\n    searchKey = 'Acme';\n    @wire(getAccounts, { keyword: '$searchKey' }) accounts;\n\n    async handlePromote(event) {\n        try {\n            await updateRating({ accId: event.currentTarget.dataset.id, rating: 'Hot' });\n        } catch (error) {\n            console.error(error?.body?.message);\n        }\n    }\n}"
+          "code": "<!-- accountViewer.html — Matches accountViewer.js below -->\n<template>\n    <lightning-card title=\"@wire & Imperative Apex Demo\" icon-name=\"standard:account\">\n        <div class=\"slds-p-around_medium\">\n            <!-- Step 1: Updating searchKey re-runs @wire(getAccounts, { keyword: '$searchKey' }) automatically -->\n            <lightning-input label=\"Search Accounts\" value={searchKey} onchange={handleSearch}></lightning-input>\n            <template lwc:if={accounts.data}>\n                <ul class=\"slds-m-top_small slds-has-dividers_bottom-space\">\n                    <!-- Step 2: Loop through @wire data and attach data-id for imperative DML -->\n                    <template for:each={accounts.data} for:item=\"acc\">\n                        <li key={acc.Id} class=\"slds-item slds-grid slds-grid_align-spread slds-grid_vertical-align-center\">\n                            <span><strong>{acc.Name}</strong> · Rating: {acc.Rating}</span>\n                            <lightning-button label=\"Promote Hot\" data-id={acc.Id} onclick={handlePromote}></lightning-button>\n                        </li>\n                    </template>\n                </ul>\n            </template>\n            <template lwc:elseif={accounts.error}>\n                <p class=\"slds-text-color_error slds-m-top_small\">Could not load accounts.</p>\n            </template>\n        </div>\n    </lightning-card>\n</template>"
+        },
+        {
+          "kind": "code",
+          "code": "// accountViewer.js (Both @wire and Imperative Apex side by side)\nimport { LightningElement, wire } from 'lwc';\nimport getAccounts from '@salesforce/apex/AccountController.getAccounts';   // @AuraEnabled(cacheable=true)\nimport updateRating from '@salesforce/apex/AccountController.updateRating'; // @AuraEnabled (DML)\n\nexport default class AccountViewer extends LightningElement {\n    searchKey = 'Acme';\n    @wire(getAccounts, { keyword: '$searchKey' }) accounts;\n\n    handleSearch(event) { this.searchKey = event.target.value; }\n\n    async handlePromote(event) {\n        try {\n            await updateRating({ accId: event.currentTarget.dataset.id, rating: 'Hot' });\n        } catch (error) {\n            console.error(error?.body?.message);\n        }\n    }\n}"
         },
         {
           "kind": "image",
@@ -1474,6 +1478,30 @@
         {
           "kind": "callout",
           "text": "Important Point: Slotted DOM still belongs to the Parent's Shadow DOM (a private, isolated HTML/CSS boundary around each component)—so CSS styles for those <p> tags come from the Parent's CSS file, not the Child's!"
+        },
+        {
+          "kind": "callout",
+          "text": "Picture Frame Rule: Think of the Child component (<c-info-card>) as an empty picture frame and the Parent's slotted HTML as the photo you place inside it. Even though the button appears visually inside the frame, it still belongs to the Parent's DOM — so onclick={handleViewDetails} runs directly in the Parent with NO CustomEvent needed, and the Parent's CSS styles it."
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Pattern",
+            "Where the Button Lives",
+            "How Parent Handles Click"
+          ],
+          "rows": [
+            [
+              "Without Slot (Child owns button)",
+              "Inside Child's Shadow DOM",
+              "Child must dispatch CustomEvent('select', { detail }) and Parent listens with onselect={handler}."
+            ],
+            [
+              "With Slot (Parent injects button)",
+              "Inside Parent's DOM (projected into <slot>)",
+              "Parent attaches onclick={handleViewDetails} directly — NO CustomEvent required."
+            ]
+          ]
         },
         {
           "kind": "heading",
@@ -2512,7 +2540,7 @@
         },
         {
           "kind": "code",
-          "code": "<!-- Accessible icon-only button + lazy-loaded tab -->\n<template>\n    <!-- Step 1: Provide alternative-text and title so screen readers announce this icon-only button accessibly -->\n    <lightning-button-icon\n        icon-name=\"utility:delete\"\n        alternative-text=\"Delete Account\"\n        aria-label=\"Delete Account\">\n    </lightning-button-icon>\n</template>"
+          "code": "<!-- Accessible icon-only button + matching JS handler -->\n<template>\n    <!-- Step 1: Provide alternative-text and title so screen readers announce this icon-only button accessibly -->\n    <lightning-button-icon\n        icon-name=\"utility:delete\"\n        alternative-text=\"Delete Account\"\n        title=\"Delete Account\"\n        aria-label=\"Delete Account\"\n        onclick={handleDelete}>\n    </lightning-button-icon>\n</template>\n\n// accessibleActions.js\nimport { LightningElement } from 'lwc';\nexport default class AccessibleActions extends LightningElement {\n    // Step 2: Handle the native button click safely with keyboard Enter/Space support built in\n    handleDelete() {\n        console.log('Delete action triggered accessibly');\n    }\n}"
         },
         {
           "kind": "callout",
