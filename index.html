@@ -515,6 +515,24 @@
         @media (max-width: 1180px) {
             .roadmap-swipe-hint { display: block; }
         }
+        .site-footer {
+            padding: 0 0 36px;
+            display: flex;
+            justify-content: flex-end;
+        }
+        .footer-feedback-link {
+            font-size: .82rem;
+            color: var(--muted);
+            text-decoration: none;
+            padding: 6px 10px;
+            border-radius: 8px;
+        }
+        .footer-feedback-link:hover, .footer-feedback-link:focus-visible {
+            color: var(--cyan);
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+        body.light .footer-feedback-link:hover { color: #0f766e; }
     </style>
 </head>
 <body>
@@ -538,6 +556,10 @@
         <section class="hero" id="homeContent"></section>
     </main>
 
+    <footer class="shell site-footer">
+        <a id="feedbackQueueLink" class="footer-feedback-link" href="https://github.com/Srinishetty/salesforce-study-guide/issues?q=is%3Aopen+label%3Afeedback" target="_blank" rel="noopener noreferrer">Open Feedback Notes</a>
+    </footer>
+
     <div class="search-backdrop" id="searchBackdrop" role="dialog" aria-modal="true" aria-label="Search study guide">
         <div class="search-modal">
             <div class="search-input-row">
@@ -552,7 +574,7 @@
 
     <script>
         async function loadGuideConfig() {
-            const response = await fetch('guide-config.json?v=20261225-v35');
+            const response = await fetch('guide-config.json?v=20261225-v36');
             if (!response.ok) throw new Error('Unable to load guide-config.json');
             return response.json();
         }
@@ -952,7 +974,7 @@
 
         async function hydrateHomeProgress() {
             try {
-                const res = await fetch('search-index.json?v=20261225-v35');
+                const res = await fetch('search-index.json?v=20261225-v36');
                 if (!res.ok) return;
                 const data = await res.json();
                 const counts = data.topicCounts || {};
@@ -996,7 +1018,7 @@
             async function ensureIndex() {
                 if (indexData) return indexData;
                 try {
-                    const res = await fetch('search-index.json?v=20261225-v35');
+                    const res = await fetch('search-index.json?v=20261225-v36');
                     if (res.ok) indexData = await res.json();
                 } catch (e) {}
                 return indexData;
@@ -1082,6 +1104,19 @@
                     else openSearch();
                 }
             });
+        })();
+
+        (async function loadFeedbackCount() {
+            const link = document.getElementById('feedbackQueueLink');
+            if (!link) return;
+            try {
+                const res = await fetch('https://api.github.com/search/issues?q=repo:Srinishetty/salesforce-study-guide+is:issue+is:open+label:feedback');
+                if (!res.ok) return;
+                const data = await res.json();
+                if (typeof data.total_count === 'number') {
+                    link.textContent = `Open Feedback Notes (${data.total_count})`;
+                }
+            } catch (e) {}
         })();
     </script>
 </body>
