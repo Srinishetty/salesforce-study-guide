@@ -1037,7 +1037,7 @@
 
         async function renderTopicMenu() {
             try {
-                const response = await fetch('guide-config.json?v=20261226-v41');
+                const response = await fetch('guide-config.json?v=20261226-v42');
                 if (!response.ok) return;
                 const config = await response.json();
                 document.getElementById('headerMenu').replaceChildren();
@@ -1151,7 +1151,7 @@
         async function loadTopic() {
             const id = safeTopic(topic);
             if (!id) throw new Error('Unknown topic.');
-            const response = await fetch(`content/topics/${id}.json?v=20261226-v41`);
+            const response = await fetch(`content/topics/${id}.json?v=20261226-v42`);
             if (!response.ok) throw new Error(`Could not load ${id} content.`);
             return response.json();
         }
@@ -1301,9 +1301,11 @@
                     // Ignore raw fenced code blocks in speech (never touch visible DOM)
                     .replace(/```[\s\S]*?```/g, ' See the code example on screen. ')
                     .replace(/`([^`]*)`/g, '$1')
-                    // Remove decorative quotes around words so TTS never pauses awkwardly on "this"
+                    // Speak quoted primitives clearly BEFORE stripping decorative quotes
+                    .replace(/["'“”‘’](true|false|null|undefined|\d+(?:\.\d+)?)["'“”‘’]/gi, ' string $1 ')
+                    // Remove remaining decorative quotes so TTS never stalls around "this"
                     .replace(/[“”"'‘’]+/g, '')
-                    // Clean Salesforce & ServiceMax API suffixes FIRST
+                    // Clean Salesforce & ServiceMax API prefixes & suffixes FIRST
                     .replace(/SVMXC__/g, 'ServiceMax ')
                     .replace(/SVMXA360__/g, 'Asset 360 ')
                     .replace(/__(?:c|r|e|mdt|b|x|Share|History|Feed)\b/gi, '')
@@ -1319,40 +1321,47 @@
                     // Decorators (@api, @wire, @track, @AuraEnabled, @future, @IsTest, etc.)
                     .replace(/@api\b/gi, 'at A P I')
                     .replace(/@([A-Za-z_][A-Za-z0-9_]*)/g, 'at $1')
-                    // Leading-dot JS/Apex methods (.then, .catch, .map, .filter, .data, etc.)
-                    .replace(/(^|[\s(])\.([a-z][A-Za-z0-9_]*)\s*\(\)/g, '$1dot $2')
-                    .replace(/(^|[\s(])\.([a-z][A-Za-z0-9_]*)\b/g, '$1dot $2')
-                    // Dot-chains like event.target.value or this.recordId (keeps decimals & sentence periods intact!)
-                    .replace(/\b([A-Za-z][A-Za-z0-9_]*)\.([a-z][A-Za-z0-9_]*)\b/g, '$1 dot $2')
-                    .replace(/\b([A-Za-z][A-Za-z0-9_]*)\.([a-z][A-Za-z0-9_]*)\b/g, '$1 dot $2')
-                    // Strip empty parentheses () after method names
-                    .replace(/\(\)/g, '')
-                    // Split underscores into spaces BEFORE all-caps & Id rules
-                    .replace(/_/g, ' ')
-                    // Read generic types naturally: List<Account> -> List of Account
-                    .replace(/\b(List|Set|Map)\s*<\s*([^>]+?)\s*>/gi, '$1 of $2')
-                    // Operators & arrows
-                    .replace(/→|->/g, ' to ')
-                    .replace(/=>/g, ' arrow ')
-                    .replace(/!==|!=/g, ' not equal to ')
-                    .replace(/===|==/g, ' equals ')
-                    .replace(/([A-Za-z0-9])\s*=\s*(true|false|null|[A-Za-z0-9]+)/gi, '$1 equals $2')
-                    .replace(/&&/g, ' and ')
-                    .replace(/\|\|/g, ' or ')
-                    // Keep natural comma pauses for semicolons & em-dashes
-                    .replace(/;/g, ', ')
-                    .replace(/\s*[—–]\s*/g, ', ')
-                    // Common prose abbreviations
-                    .replace(/\bvs\.?(?=\s|$)/gi, 'versus')
+                    // Protect VS Code and prose abbreviations BEFORE dot-chain expansion
+                    .replace(/\bVS\s+Code\b/g, 'V S Code')
                     .replace(/\be\.g\.,?/gi, 'for example,')
                     .replace(/\bi\.e\.,?/gi, 'that is,')
                     .replace(/\betc\./gi, 'etcetera')
+                    .replace(/\b(?:vs\.?|VS\.)(?=\s|$)/g, 'versus')
+                    // Leading-dot JS/Apex methods (.then, .catch, .map, .filter, .data, etc.)
+                    .replace(/(^|[\s(])\.([a-z][A-Za-z0-9_]*)\s*\(\)/g, '$1dot $2')
+                    .replace(/(^|[\s(])\.([a-z][A-Za-z0-9_]*)\b/g, '$1dot $2');
+                // Dot-chains like event.target.value or this.recordId (preserves 2.0 / v62.0 & sentence periods)
+                for (let p = 0; p < 6; p++) {
+                    const next = text.replace(/\b([A-Za-z][A-Za-z0-9_]*)\.([a-z][A-Za-z0-9_]*)\b/g, '$1 dot $2');
+                    if (next === text) break;
+                    text = next;
+                }
+                text = text
+                    // Strip empty parentheses () after method names
+                    .replace(/\(\)/g, '')
+                    // Replace underscores with spaces BEFORE all-caps & Id rules
+                    .replace(/_/g, ' ')
+                    // Read generic types naturally: List<Account> -> List of Account
+                    .replace(/\b(List|Set|Map)\s*<\s*([^>]+?)\s*>/gi, '$1 of $2')
+                    // Distinct equality & comparison operators (strictest first)
+                    .replace(/!==/g, ' strict not equals ')
+                    .replace(/!=/g, ' not equals ')
+                    .replace(/===/g, ' triple equals ')
+                    .replace(/==/g, ' double equals ')
+                    .replace(/=>/g, ' arrow ')
+                    .replace(/→|->/g, ' to ')
+                    .replace(/([A-Za-z0-9])\s*=\s*(true|false|null|undefined|[A-Za-z0-9]+)/gi, '$1 equals $2')
+                    .replace(/&&/g, ' and ')
+                    .replace(/\|\|/g, ' or ')
+                    // Keep natural comma pauses for semicolons & em/en-dashes
+                    .replace(/;/g, ', ')
+                    .replace(/\s*[—–]\s*/g, ', ')
                     // Split camelCase identifiers cleanly (e.g. dispatchEvent -> dispatch Event)
                     .replace(/([a-z])([A-Z])/g, '$1 $2')
                     // Fix "Id" / "id" / "ID" (prevents TTS from saying "ed")
                     .replace(/\b(?:Id|ID|id)\b/g, 'I D')
-                    // Pronounceable all-caps words -> lowercase so TTS never spells B-A-S-E
-                    .replace(/\b(BASE|CASE|REST|SOAP|CRUD|APEX|FLOW|TRUE|FALSE|LIST|MAP|SET|GET|POST|PUT|PATCH|DELETE|NULL|SYNC|ASYNC|BATCH|QUEUE|CORE|ROLE|USER|MODE|EDIT|VIEW|SAVE|SEND|READ|OPEN|TASK|NAME|TYPE|DATA|CODE|TEST|RULE|STEP|FORM|WIRE|SLOT|PROP|TEXT|HTML|FILE|PAGE|ICON|WARN|INFO|DONE|NOTE|AUTO|BULK|LOCK|KEYS|TIME|DATE|YEAR|SIZE|COST|PLAN|WORK|LINE|ITEM|CARD|SHOW|HIDE|SKIP|WAIT|PASS|FAIL|LOOP|EXIT|STOP|WITH|SECURITY|ENFORCED|RECORD|PARENT|CHILD|SHARE|EVENT|ORDER)\b/g, w => w.toLowerCase())
+                    // Pronounceable ALL-CAPS & emphasis words -> lowercase so TTS never spells B-A-S-E or B-O-T-H
+                    .replace(/\b(BASE|CASE|REST|SOAP|CRUD|APEX|FLOW|BOTH|AND|NOT|OR|ALL|MUST|NEVER|ALWAYS|TRUE|FALSE|LIST|MAP|SET|GET|POST|PUT|PATCH|DELETE|NULL|SYNC|ASYNC|BATCH|QUEUE|CORE|ROLE|USER|MODE|EDIT|VIEW|SAVE|SEND|READ|OPEN|TASK|NAME|TYPE|DATA|CODE|TEST|RULE|STEP|FORM|WIRE|SLOT|PROP|TEXT|HTML|FILE|PAGE|ICON|WARN|INFO|DONE|NOTE|AUTO|BULK|LOCK|KEYS|TIME|DATE|YEAR|SIZE|COST|PLAN|WORK|LINE|ITEM|CARD|SHOW|HIDE|SKIP|WAIT|PASS|FAIL|LOOP|EXIT|STOP|WITH|SECURITY|ENFORCED|RECORD|PARENT|CHILD|SHARE|EVENT|ORDER)\b/g, w => w.toLowerCase())
                     // Tech & Salesforce acronyms
                     .replace(/\bJSON\b/gi, 'Jay-son')
                     .replace(/\bOAuth\b/gi, 'O-Auth')
@@ -1388,7 +1397,7 @@
                     .replace(/\bWO\b/g, 'Work Order')
                     .replace(/\bUI\b/g, 'U I')
                     .replace(/\bUX\b/g, 'U X')
-                    // Strip noisy brackets & fix spaces before punctuation
+                    // Strip stray brackets & fix whitespace before punctuation
                     .replace(/[{}\[\]<>|~^\\]/g, ' ')
                     .replace(/\s+([.,!?;:])/g, '$1')
                     .replace(/([.,!?]){2,}/g, '$1')
@@ -2099,7 +2108,7 @@
             async function ensureIndex() {
                 if (indexData) return indexData;
                 try {
-                    const res = await fetch('search-index.json?v=20261226-v41');
+                    const res = await fetch('search-index.json?v=20261226-v42');
                     if (res.ok) indexData = await res.json();
                 } catch (e) {}
                 return indexData;
