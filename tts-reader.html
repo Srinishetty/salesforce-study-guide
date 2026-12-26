@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Mobile Voice Reader — Salesforce Study Helper</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0f766e;
+      --primary-hover: #0d9488;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --accent-soft: #f0fdfa;
+      --highlight: #fef08a;
+      --radius: 18px;
+      --shadow: 0 8px 28px rgba(15, 23, 42, 0.06);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1220;
+        --card: #111b2e;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --border: #23324a;
+        --primary: #14b8a6;
+        --primary-hover: #2dd4bf;
+        --danger: #f87171;
+        --danger-soft: rgba(248, 113, 113, 0.14);
+        --accent-soft: rgba(20, 184, 166, 0.12);
+        --highlight: rgba(250, 204, 21, 0.28);
+        --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px 14px 32px;
+      line-height: 1.55;
+    }
+
+    .app {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    header {
+      padding: 4px 2px 2px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    label.field-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 160px;
+      resize: vertical;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font: inherit;
+      font-size: 0.98rem;
+      line-height: 1.6;
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .voice-row {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .select-wrap {
+      min-width: 0;
+    }
+
+    select {
+      width: 100%;
+      min-height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      padding: 8px 10px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .speed-group {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 3px;
+      gap: 2px;
+      height: 44px;
+      align-items: center;
+    }
+
+    .speed-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.85rem;
+      padding: 0 10px;
+      height: 36px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .speed-btn.active {
+      background: var(--card);
+      color: var(--primary);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+    }
+
+    .toggle-row {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .toggle-row input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .controls {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 10px;
+    }
+
+    button.ctrl {
+      min-height: 54px;
+      border-radius: 14px;
+      border: 1px solid transparent;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.08s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    button.ctrl:active {
+      transform: scale(0.98);
+    }
+
+    button.ctrl:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    #playPauseBtn {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    #playPauseBtn:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    #stopBtn {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: rgba(220, 38, 38, 0.25);
+    }
+
+    .status-bar {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .progress-track {
+      margin-top: 10px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.2s ease;
+    }
+
+    .now-speaking {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .now-speaking-title {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .sentence-preview {
+      font-size: 0.96rem;
+      line-height: 1.65;
+      color: var(--text);
+    }
+
+    .sentence-chip {
+      border-radius: 6px;
+      padding: 1px 2px;
+      transition: background 0.15s ease;
+    }
+
+    .sentence-chip.speaking {
+      background: var(--highlight);
+    }
+
+    .unsupported {
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    @media (max-width: 520px) {
+      .voice-row {
+        grid-template-columns: 1fr;
+      }
+      .speed-group {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .speed-btn {
+        flex: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <h1>Mobile Voice Reader</h1>
+      <p>Built-in Web Speech API &middot; Zero external APIs &middot; Sentence-safe for Android &amp; iOS</p>
+    </header>
+
+    <section class="card">
+      <div id="unsupportedBanner" class="unsupported" hidden>
+        Your browser does not support window.speechSynthesis. Please try Chrome, Safari, or Microsoft Edge.
+      </div>
+
+      <label class="field-label" for="inputText">
+        <span>Text to Read</span>
+        <span id="charCount">0 chars</span>
+      </label>
+      <textarea id="inputText" spellcheck="false">Use BASE SOQL to filter by Id and AccountId where SVMXC__Service_Order__c != null. Always enforce record-level security with sharing and user mode so users only see records they are allowed to access. When a parent owns a slotted button, it handles the click directly with no CustomEvent needed. REST API integrations should use Named Credentials and OAuth 2.0 with clean JSON error handling.</textarea>
+
+      <div class="voice-row">
+        <div class="select-wrap">
+          <label class="field-label" for="voiceSelect">Voice (auto-ranks natural)</label>
+          <select id="voiceSelect" aria-label="Select reading voice">
+            <option value="">Default English voice</option>
+          </select>
+        </div>
+
+        <div>
+          <span class="field-label" style="margin-bottom:8px;display:block;">Speed</span>
+          <div class="speed-group" role="group" aria-label="Playback speed">
+            <button type="button" class="speed-btn active" data-rate="1">1&times;</button>
+            <button type="button" class="speed-btn" data-rate="1.25">1.25&times;</button>
+            <button type="button" class="speed-btn" data-rate="1.5">1.5&times;</button>
+          </div>
+        </div>
+      </div>
+
+      <label class="toggle-row" for="cleanSfTerms">
+        <input type="checkbox" id="cleanSfTerms" checked />
+        <span>Smart Salesforce pronunciation (<code>BASE</code> &rarr; base, <code>Id</code> &rarr; I D, <code>SVMXC__</code>)</span>
+      </label>
+
+      <div class="controls">
+        <button type="button" id="playPauseBtn" class="ctrl">&#9654; Play</button>
+        <button type="button" id="stopBtn" class="ctrl" disabled>&#9632; Stop</button>
+      </div>
+
+      <div class="status-bar">
+        <span id="statusText">Ready &middot; Tap Play to start</span>
+        <span id="sentenceCounter">0 / 0</span>
+      </div>
+      <div class="progress-track" aria-hidden="true">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+
+      <div class="now-speaking" id="previewSection" hidden>
+        <div class="now-speaking-title">Reading Preview</div>
+        <div id="sentencePreview" class="sentence-preview"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const synth = window.speechSynthesis;
+      const inputText = document.getElementById('inputText');
+      const charCount = document.getElementById('charCount');
+      const voiceSelect = document.getElementById('voiceSelect');
+      const cleanSfTerms = document.getElementById('cleanSfTerms');
+      const playPauseBtn = document.getElementById('playPauseBtn');
+      const stopBtn = document.getElementById('stopBtn');
+      const statusText = document.getElementById('statusText');
+      const sentenceCounter = document.getElementById('sentenceCounter');
+      const progressFill = document.getElementById('progressFill');
+      const previewSection = document.getElementById('previewSection');
+      const sentencePreview = document.getElementById('sentencePreview');
+      const unsupportedBanner = document.getElementById('unsupportedBanner');
+      const speedBtns = Array.from(document.querySelectorAll('.speed-btn'));
+
+      if (!synth || typeof SpeechSynthesisUtterance === 'undefined') {
+        unsupportedBanner.hidden = false;
+        playPauseBtn.disabled = true;
+        stopBtn.disabled = true;
+        return;
+      }
+
+      let voices = [];
+      let sentences = [];
+      let currentIndex = 0;
+      let rate = 1;
+      let state = 'idle'; // 'idle' | 'playing' | 'paused'
+      let sessionToken = 0;
+      let pauseTimer = null;
+
+      const VOICE_KEY = 'mobileTtsVoiceName';
+      const RATE_KEY = 'mobileTtsRate';
+
+      // Restore saved speed safely
+      try {
+        const savedRate = Number(localStorage.getItem(RATE_KEY));
+        if ([1, 1.25, 1.5].includes(savedRate)) {
+          rate = savedRate;
+        }
+      } catch (e) {}
+
+      function syncSpeedUI() {
+        speedBtns.forEach(btn => {
+          btn.classList.toggle('active', Number(btn.dataset.rate) === rate);
+        });
+      }
+      syncSpeedUI();
+
+      function updateCharCount() {
+        charCount.textContent = `${inputText.value.length} chars`;
+      }
+      updateCharCount();
+      inputText.addEventListener('input', updateCharCount);
+
+      // Rank natural mobile & desktop English voices highest
+      function scoreVoice(v) {
+        const name = (v.name || '').toLowerCase();
+        const lang = (v.lang || '').toLowerCase();
+        if (!/^en\b/.test(lang)) return -1000;
+
+        let score = 10;
+        if (lang === 'en-in') score += 25;
+        else if (lang === 'en-us') score += 23;
+        else if (lang === 'en-gb') score += 20;
+
+        if (/online\s*\(natural\)/.test(name)) score += 70;
+        else if (/\b(natural|neural)\b/.test(name)) score += 60;
+        else if (/\bgoogle\b/.test(name)) score += 45;
+        else if (/\b(samantha|siri|enhanced|premium|neerja|prabhat|aria|jenny|andrew|rishi|daniel)\b/.test(name)) score += 35;
+
+        if (v.default) score += 4;
+        if (/\b(espeak|festival|compact)\b/.test(name)) score -= 40;
+        return score;
+      }
+
+      function populateVoices() {
+        const raw = synth.getVoices() || [];
+        voices = raw
+          .filter(v => /^en\b/i.test(v.lang || ''))
+          .sort((a, b) => scoreVoice(b) - scoreVoice(a));
+
+        let savedName = '';
+        try { savedName = localStorage.getItem(VOICE_KEY) || ''; } catch (e) {}
+
+        voiceSelect.replaceChildren();
+        if (!voices.length) {
+          const opt = document.createElement('option');
+          opt.value = '';
+          opt.textContent = 'Default English voice';
+          voiceSelect.appendChild(opt);
+          return;
+        }
+
+        voices.forEach((v, i) => {
+          const opt = document.createElement('option');
+          opt.value = v.name;
+          const badge = /online \(natural\)|natural|neural/i.test(v.name)
+            ? '★ '
+            : (/google|samantha|siri/i.test(v.name) ? '● ' : '');
+          opt.textContent = `${badge}${v.name} (${v.lang})`;
+          if ((savedName && v.name === savedName) || (!savedName && i === 0)) {
+            opt.selected = true;
+          }
+          voiceSelect.appendChild(opt);
+        });
+      }
+
+      populateVoices();
+      if (typeof synth.addEventListener === 'function') {
+        synth.addEventListener('voiceschanged', populateVoices);
+      } else {
+        synth.onvoiceschanged = populateVoices;
+      }
+
+      function getChosenVoice() {
+        if (!voices.length) populateVoices();
+        const picked = voiceSelect.value;
+        return voices.find(v => v.name === picked) || voices[0] || null;
+      }
+
+      // In-memory speech normalization (never modifies textarea text)
+      function normalizeForSpeech(raw) {
+        if (!cleanSfTerms.checked) return raw;
+        return raw
+          .replace(/```[\s\S]*?```/g, ' See the code example on screen. ')
+          .replace(/SVMXC__/g, 'ServiceMax ')
+          .replace(/SVMXA360__/g, 'Asset 360 ')
+          .replace(/__(?:c|r|e|mdt|b|x|Share|History|Feed)\b/gi, '')
+          .replace(/→|->/g, ' to ')
+          .replace(/=>/g, ' arrow ')
+          .replace(/!==|!=/g, ' not equal to ')
+          .replace(/===|==/g, ' equals ')
+          .replace(/\b(?:Id|ID|id)\b/g, 'I D')
+          .replace(/([a-z])Id\b/g, '$1 I D')
+          .replace(/\b(BASE|CASE|REST|SOAP|CRUD|APEX|FLOW|TRUE|FALSE|LIST|MAP|SET|GET|POST|PUT|PATCH|DELETE|NULL|SYNC|ASYNC|BATCH|QUEUE|CORE|ROLE|USER|MODE)\b/g, w => w.toLowerCase())
+          .replace(/\bJSON\b/gi, 'Jay-son')
+          .replace(/\bOAuth\b/gi, 'O-Auth')
+          .replace(/\bSOQL\b/g, 'S O Q L')
+          .replace(/\bSOSL\b/g, 'S O S L')
+          .replace(/\bLWC\b/g, 'L W C')
+          .replace(/\bLMS\b/g, 'L M S')
+          .replace(/\bLDS\b/g, 'L D S')
+          .replace(/\bDML\b/g, 'D M L')
+          .replace(/\bFLS\b/g, 'F L S')
+          .replace(/\bOWD\b/g, 'O W D')
+          .replace(/\bSLDS\b/g, 'S L D S')
+          .replace(/\bSFDX\b/g, 'S F D X')
+          .replace(/\bSFM\b/g, 'S F M')
+          .replace(/\bCDC\b/g, 'C D C')
+          .replace(/\bAPI\b/g, 'A P I')
+          .replace(/\bURL\b/g, 'U R L')
+          .replace(/\bCI\/CD\b/g, 'C I C D')
+          .replace(/_/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      // Split into short sentence chunks so Android/iOS never time out mid-speech
+      const BASE_RATE = 0.95;
+
+      function getPauseMs(text, isEndOfParagraph) {
+        if (isEndOfParagraph) return 520;
+        const trimmed = (text || '').trim();
+        if (/[.!?]$/.test(trimmed)) return 320;
+        if (/[,;:]$/.test(trimmed)) return 180;
+        return 260;
+      }
+
+      function splitIntoSentences(text) {
+        const cleaned = (text || '').replace(/\r\n/g, '\n').trim();
+        if (!cleaned) return [];
+        const rawBlocks = cleaned.split(/\n+/).map(b => b.trim()).filter(Boolean);
+        const chunks = [];
+
+        rawBlocks.forEach((block, bIdx) => {
+          const isLastBlock = bIdx === rawBlocks.length - 1;
+          const parts = block.split(/(?<=[.!?])\s+/).map(p => p.trim()).filter(Boolean);
+          parts.forEach((part, pIdx) => {
+            const isEndOfPara = !isLastBlock && pIdx === parts.length - 1;
+            if (part.length <= 220) {
+              chunks.push({ text: part, pauseMs: getPauseMs(part, isEndOfPara) });
+            } else {
+              const sub = part.split(/(?<=[,;:])\s+/);
+              let buf = '';
+              sub.forEach(s => {
+                if ((buf + ' ' + s).trim().length > 200 && buf) {
+                  chunks.push({ text: buf.trim(), pauseMs: getPauseMs(buf.trim(), false) });
+                  buf = s;
+                } else {
+                  buf = (buf + ' ' + s).trim();
+                }
+              });
+              if (buf) {
+                chunks.push({ text: buf.trim(), pauseMs: getPauseMs(buf.trim(), isEndOfPara) });
+              }
+            }
+          });
+        });
+
+        return chunks;
+      }
+
+      function renderPreview() {
+        if (!sentences.length) {
+          previewSection.hidden = true;
+          sentencePreview.replaceChildren();
+          return;
+        }
+        previewSection.hidden = false;
+        sentencePreview.replaceChildren();
+        sentences.forEach((s, idx) => {
+          const span = document.createElement('span');
+          span.className = 'sentence-chip' + (idx === currentIndex && state !== 'idle' ? ' speaking' : '');
+          span.textContent = s.text + ' ';
+          sentencePreview.appendChild(span);
+        });
+      }
+
+      function updateUI() {
+        const total = sentences.length;
+        const shown = state === 'idle' ? 0 : Math.min(currentIndex + 1, total);
+        sentenceCounter.textContent = `${shown} / ${total}`;
+        progressFill.style.width = total ? `${Math.round((shown / total) * 100)}%` : '0%';
+
+        if (state === 'playing') {
+          playPauseBtn.innerHTML = '&#10074;&#10074; Pause';
+          stopBtn.disabled = false;
+          statusText.textContent = `Speaking at ${rate}×`;
+        } else if (state === 'paused') {
+          playPauseBtn.innerHTML = '&#9654; Resume';
+          stopBtn.disabled = false;
+          statusText.textContent = 'Paused · Tap Resume';
+        } else {
+          playPauseBtn.innerHTML = '&#9654; Play';
+          stopBtn.disabled = true;
+          statusText.textContent = 'Ready · Tap Play to start';
+        }
+        renderPreview();
+      }
+
+      function clearTimers() {
+        if (pauseTimer) {
+          clearTimeout(pauseTimer);
+          pauseTimer = null;
+        }
+      }
+
+      function stopAll() {
+        sessionToken++;
+        clearTimers();
+        try { synth.cancel(); } catch (e) {}
+        state = 'idle';
+        currentIndex = 0;
+        updateUI();
+      }
+
+      function speakCurrentSentence() {
+        if (state !== 'playing') return;
+        if (currentIndex >= sentences.length) {
+          state = 'idle';
+          currentIndex = 0;
+          statusText.textContent = 'Finished reading';
+          updateUI();
+          return;
+        }
+
+        const myToken = sessionToken;
+        const currentItem = sentences[currentIndex];
+        const spokenText = normalizeForSpeech(currentItem.text);
+        const utter = new SpeechSynthesisUtterance(spokenText);
+        const voice = getChosenVoice();
+        if (voice) {
+          utter.voice = voice;
+          utter.lang = voice.lang;
+        } else {
+          utter.lang = 'en-US';
+        }
+        utter.rate = Math.round(BASE_RATE * rate * 100) / 100;
+        utter.pitch = 1.0;
+
+        utter.onend = () => {
+          if (myToken !== sessionToken || state !== 'playing') return;
+          currentIndex++;
+          updateUI();
+          const delay = Math.max(120, Math.round((currentItem.pauseMs || 320) / rate));
+          pauseTimer = setTimeout(speakCurrentSentence, delay);
+        };
+
+        utter.onerror = (ev) => {
+          if (myToken !== sessionToken) return;
+          // Ignore intentional cancels
+          if (ev.error === 'canceled' || ev.error === 'interrupted') return;
+          state = 'idle';
+          statusText.textContent = 'Playback stopped (browser error)';
+          updateUI();
+        };
+
+        updateUI();
+        synth.speak(utter);
+      }
+
+      // Strictly triggered by user tap (mobile autoplay safe)
+      playPauseBtn.addEventListener('click', () => {
+        if (state === 'playing') {
+          // Sentence-safe pause works reliably across Android & iOS
+          sessionToken++;
+          clearTimers();
+          try { synth.cancel(); } catch (e) {}
+          state = 'paused';
+          updateUI();
+          return;
+        }
+
+        if (state === 'paused') {
+          state = 'playing';
+          sessionToken++;
+          speakCurrentSentence();
+          return;
+        }
+
+        // Fresh start from textarea
+        const raw = inputText.value.trim();
+        if (!raw) {
+          statusText.textContent = 'Please enter some text first';
+          return;
+        }
+        sentences = splitIntoSentences(raw);
+        currentIndex = 0;
+        state = 'playing';
+        sessionToken++;
+        clearTimers();
+        try { synth.cancel(); } catch (e) {}
+        speakCurrentSentence();
+      });
+
+      stopBtn.addEventListener('click', stopAll);
+
+      speedBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          rate = Number(btn.dataset.rate);
+          try { localStorage.setItem(RATE_KEY, String(rate)); } catch (e) {}
+          syncSpeedUI();
+          if (state === 'playing') {
+            sessionToken++;
+            clearTimers();
+            try { synth.cancel(); } catch (e) {}
+            speakCurrentSentence();
+          } else {
+            updateUI();
+          }
+        });
+      });
+
+      voiceSelect.addEventListener('change', () => {
+        try { localStorage.setItem(VOICE_KEY, voiceSelect.value); } catch (e) {}
+        if (state === 'playing') {
+          sessionToken++;
+          clearTimers();
+          try { synth.cancel(); } catch (e) {}
+          speakCurrentSentence();
+        }
+      });
+
+      window.addEventListener('beforeunload', () => {
+        try { synth.cancel(); } catch (e) {}
+      });
+    })();
+  </script>
+</body>
+</html>
