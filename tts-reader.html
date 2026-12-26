@@ -508,8 +508,10 @@
           .replace(/`([^`]*)`/g, '$1')
           // Speak quoted primitives clearly BEFORE stripping decorative quotes
           .replace(/["'“”‘’](true|false|null|undefined|\d+(?:\.\d+)?)["'“”‘’]/gi, ' string $1 ')
-          // Remove remaining decorative quotes so TTS never stalls around "this"
-          .replace(/[“”"'‘’]+/g, '')
+          // Preserve word-internal apostrophes (can't, user's, Class B's) while removing decorative quotes
+          .replace(/([A-Za-z])’([A-Za-z])/g, "$1'$2")
+          .replace(/[“”"‘’]+/g, '')
+          .replace(/(?<![A-Za-z])'|'(?![A-Za-z])/g, '')
           // Clean Salesforce & ServiceMax API prefixes & suffixes FIRST
           .replace(/SVMXC__/g, 'ServiceMax ')
           .replace(/SVMXA360__/g, 'Asset 360 ')
@@ -534,16 +536,16 @@
           .replace(/\b(?:vs\.?|VS\.)(?=\s|$)/g, 'versus')
           // Leading-dot JS/Apex methods (.then, .catch, .map, .filter, .data, etc.)
           .replace(/(^|[\s(])\.([a-z][A-Za-z0-9_]*)\s*\(\)/g, '$1dot $2')
-          .replace(/(^|[\s(])\.([a-z][A-Za-z0-9_]*)\b/g, '$1dot $2');
-        // Dot-chains like event.target.value or this.recordId (preserves 2.0 / v62.0 & sentence periods)
+          .replace(/(^|[\s(])\.([a-z][A-Za-z0-9_]*)\b/g, '$1dot $2')
+          .replace(/_/g, ' ');
+        // Dot-chains like event.target.value, this.recordId, AccessLevel.USER MODE (preserves 2.0 / v62.0 & sentence periods)
         for (let p = 0; p < 6; p++) {
-          const next = text.replace(/\b([A-Za-z][A-Za-z0-9_]*)\.([a-z][A-Za-z0-9_]*)\b/g, '$1 dot $2');
+          const next = text.replace(/\b([A-Za-z][A-Za-z0-9]*)\.([A-Za-z][A-Za-z0-9]*)\b/g, '$1 dot $2');
           if (next === text) break;
           text = next;
         }
         return text
           .replace(/\(\)/g, '')
-          .replace(/_/g, ' ')
           .replace(/\b(List|Set|Map)\s*<\s*([^>]+?)\s*>/gi, '$1 of $2')
           .replace(/!==/g, ' strict not equals ')
           .replace(/!=/g, ' not equals ')
@@ -558,7 +560,12 @@
           .replace(/\s*[—–]\s*/g, ', ')
           .replace(/([a-z])([A-Z])/g, '$1 $2')
           .replace(/\b(?:Id|ID|id)\b/g, 'I D')
-          .replace(/\b(BASE|CASE|REST|SOAP|CRUD|APEX|FLOW|BOTH|AND|NOT|OR|ALL|MUST|NEVER|ALWAYS|TRUE|FALSE|LIST|MAP|SET|GET|POST|PUT|PATCH|DELETE|NULL|SYNC|ASYNC|BATCH|QUEUE|CORE|ROLE|USER|MODE|EDIT|VIEW|SAVE|SEND|READ|OPEN|TASK|NAME|TYPE|DATA|CODE|TEST|RULE|STEP|FORM|WIRE|SLOT|PROP|TEXT|HTML|FILE|PAGE|ICON|WARN|INFO|DONE|NOTE|AUTO|BULK|LOCK|KEYS|TIME|DATE|YEAR|SIZE|COST|PLAN|WORK|LINE|ITEM|CARD|SHOW|HIDE|SKIP|WAIT|PASS|FAIL|LOOP|EXIT|STOP|WITH|SECURITY|ENFORCED|RECORD|PARENT|CHILD|SHARE|EVENT|ORDER)\b/g, w => w.toLowerCase())
+          .replace(/\b(BASE|CASE|REST|SOAP|CRUD|APEX|FLOW|BOTH|AND|NOT|OR|ALL|MUST|NEVER|ALWAYS|TRUE|FALSE|LIST|MAP|SET|GET|POST|PUT|PATCH|DELETE|NULL|SYNC|ASYNC|BATCH|QUEUE|CORE|ROLE|USER|MODE|EDIT|VIEW|SAVE|SEND|READ|OPEN|TASK|NAME|TYPE|DATA|CODE|TEST|RULE|STEP|FORM|WIRE|SLOT|PROP|TEXT|HTML|FILE|PAGE|ICON|WARN|INFO|DONE|NOTE|AUTO|BULK|LOCK|KEYS|TIME|DATE|YEAR|SIZE|COST|PLAN|WORK|LINE|ITEM|CARD|SHOW|HIDE|SKIP|WAIT|PASS|FAIL|LOOP|EXIT|STOP|WITH|SECURITY|ENFORCED|RECORD|PARENT|CHILD|SHARE|EVENT|ORDER|ONLY|SELECT|WHERE|CANNOT|FROM|BEFORE|EVERY|DEBUG|WITHOUT|SAME|ZERO|DOWN|APPLICATION|SCOPE|PROGRESS|AFTER|OTHER|CLOSED|CRITICAL|INTERVIEW|TRAP|ACTUALLY|MULTIPLE|NEITHER|SKIPS|EVEN|MIXED|OPERATION|IDEMPOTENT|INTO|ENTIRE|OFFSET|DESC|LIMIT|DISPLAY|ACTIVE|FULL|WHICH|DUMB|WRITE|WILL|ARIA|STAR)\b/g, w => w.toLowerCase())
+          .replace(/\bVF\b/g, 'Visualforce')
+          .replace(/\bSVMXC?\b/g, 'Service Max')
+          .replace(/\bCMDT\b/g, 'C M D T')
+          .replace(/\bCORS\b/g, 'C O R S')
+          .replace(/\bWCAG\b/g, 'W C A G')
           .replace(/\bJSON\b/gi, 'Jay-son')
           .replace(/\bOAuth\b/gi, 'O-Auth')
           .replace(/\bLWC\b/g, 'L W C')

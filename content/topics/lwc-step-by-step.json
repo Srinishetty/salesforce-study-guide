@@ -1250,7 +1250,7 @@
         },
         {
           "kind": "callout",
-          "text": "Demo Org Note: The live deployed example inside sfdx-demos/ uses AccountDemoController (same pattern: @AuraEnabled(cacheable=true) getAccounts with WITH USER_MODE plus non-cacheable updateRating)."
+          "text": "Demo Org Note: The live deployed example inside sfdx-demos/ uses AccountDemoController (same pattern: @AuraEnabled(cacheable=true) getAccounts using WITH USER_MODE plus non-cacheable updateRating)."
         },
         {
           "kind": "callout",
