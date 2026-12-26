@@ -1037,7 +1037,7 @@
 
         async function renderTopicMenu() {
             try {
-                const response = await fetch('guide-config.json?v=20261225-v38');
+                const response = await fetch('guide-config.json?v=20261226-v39');
                 if (!response.ok) return;
                 const config = await response.json();
                 document.getElementById('headerMenu').replaceChildren();
@@ -1151,7 +1151,7 @@
         async function loadTopic() {
             const id = safeTopic(topic);
             if (!id) throw new Error('Unknown topic.');
-            const response = await fetch(`content/topics/${id}.json?v=20261225-v38`);
+            const response = await fetch(`content/topics/${id}.json?v=20261226-v39`);
             if (!response.ok) throw new Error(`Could not load ${id} content.`);
             return response.json();
         }
@@ -1260,6 +1260,7 @@
                 else if (/\b(natural|neural)\b/i.test(name)) score += 50;
                 else if (/\bgoogle\b/i.test(name)) score += 35;
                 else if (/\b(enhanced|premium|siri)\b/i.test(name)) score += 30;
+                if (/\b(neerja|prabhat|aria|jenny|andrew|samantha|rishi|daniel)\b/i.test(name)) score += 10;
                 if (/\b(david|zira|mark)\b/i.test(name) && !/natural|online/i.test(name)) score -= 50;
                 return score;
             }
@@ -1295,17 +1296,36 @@
                 try { window.speechSynthesis.addEventListener('voiceschanged', loadEnglishVoices); }
                 catch (e) { window.speechSynthesis.onvoiceschanged = loadEnglishVoices; }
             }
-            function prepareSpeechSentences(raw) {
-                const cleaned = (raw || '')
-                    .replace(/```[\s\S]*?```/g, ' ')
+            function normalizeForSpeech(raw) {
+                let text = (raw || '')
+                    // Ignore raw fenced code blocks in speech (never touch visible DOM)
+                    .replace(/```[\s\S]*?```/g, ' See the code example on screen. ')
                     .replace(/`([^`]*)`/g, '$1')
+                    // Clean Salesforce & ServiceMax API suffixes before stripping underscores
+                    .replace(/SVMXC__/g, 'ServiceMax ')
+                    .replace(/SVMXA360__/g, 'Asset 360 ')
+                    .replace(/__(?:c|r|e|mdt|b|x|Share|History|Feed)\b/gi, '')
                     .replace(/\*\*|__|[*#]/g, '')
+                    // Operators & arrows
                     .replace(/→|->/g, ' to ')
-                    .replace(/=>/g, ' returns ')
+                    .replace(/=>/g, ' arrow ')
+                    .replace(/!==|!=/g, ' not equal to ')
+                    .replace(/===|==/g, ' equals ')
+                    .replace(/&&/g, ' and ')
+                    .replace(/\|\|/g, ' or ')
+                    // Common prose abbreviations
                     .replace(/\bvs\.?(?=\s|$)/gi, 'versus')
                     .replace(/\be\.g\.,?/gi, 'for example,')
                     .replace(/\bi\.e\.,?/gi, 'that is,')
                     .replace(/\betc\./gi, 'etcetera')
+                    // Fix "Id" / "id" / "ID" (prevents TTS from saying "ed")
+                    .replace(/\b(?:Id|ID|id)\b/g, 'I D')
+                    .replace(/([a-z])Id\b/g, '$1 I D')
+                    // Pronounceable all-caps words -> lowercase so TTS never spells B-A-S-E
+                    .replace(/\b(BASE|CASE|REST|SOAP|CRUD|APEX|FLOW|TRUE|FALSE|LIST|MAP|SET|GET|POST|PUT|PATCH|DELETE|NULL|SYNC|ASYNC|BATCH|QUEUE|CORE|ROLE|USER|MODE|EDIT|VIEW|SAVE|SEND|READ|OPEN|TASK|NAME|TYPE|DATA|CODE|TEST|RULE|STEP|FORM|WIRE|SLOT|PROP|TEXT|HTML|FILE|PAGE|ICON|WARN|INFO|DONE|NOTE|AUTO|BULK|LOCK|KEYS|TIME|DATE|YEAR|SIZE|COST|PLAN|WORK|LINE|ITEM|CARD|SHOW|HIDE|SKIP|WAIT|PASS|FAIL|LOOP|EXIT|STOP)\b/g, w => w.toLowerCase())
+                    // Tech & Salesforce acronyms
+                    .replace(/\bJSON\b/gi, 'Jay-son')
+                    .replace(/\bOAuth\b/gi, 'O-Auth')
                     .replace(/\bLWC\b/g, 'L W C')
                     .replace(/\bSOQL\b/g, 'S O Q L')
                     .replace(/\bSOSL\b/g, 'S O S L')
@@ -1315,11 +1335,38 @@
                     .replace(/\bFLS\b/g, 'F L S')
                     .replace(/\bOWD\b/g, 'O W D')
                     .replace(/\bSLDS\b/g, 'S L D S')
+                    .replace(/\bSFDX\b/g, 'S F D X')
+                    .replace(/\bSFM\b/g, 'S F M')
+                    .replace(/\bAPI\b/g, 'A P I')
+                    .replace(/\bURL\b/g, 'U R L')
+                    .replace(/\bERP\b/g, 'E R P')
+                    .replace(/\bDOM\b/g, 'dom')
+                    .replace(/\bCSS\b/g, 'C S S')
+                    .replace(/\bXML\b/g, 'X M L')
+                    .replace(/\bHTTP\b/g, 'H T T P')
+                    .replace(/\bHTTPS\b/g, 'H T T P S')
+                    .replace(/\bSLA\b/g, 'S L A')
+                    .replace(/\bMTTR\b/g, 'M T T R')
+                    .replace(/\bCI\/CD\b/g, 'C I C D')
+                    .replace(/\bRBAC\b/g, 'R B A C')
+                    .replace(/\bLDV\b/g, 'L D V')
+                    .replace(/\bSSO\b/g, 'S S O')
+                    .replace(/\bJWT\b/g, 'J W T')
+                    .replace(/\bWSDL\b/g, 'W S D L')
                     .replace(/\bgRPC\b/g, 'G R P C')
                     .replace(/\bCDC\b/g, 'C D C')
+                    .replace(/\bWO\b/g, 'Work Order')
+                    .replace(/\bUI\b/g, 'U I')
+                    .replace(/\bUX\b/g, 'U X')
+                    // Clean remaining noisy punctuation & underscores between words
+                    .replace(/_/g, ' ')
                     .replace(/[{}\[\];<>|=~^\\]/g, ' ')
                     .replace(/\s+/g, ' ')
                     .trim();
+                return text;
+            }
+            function prepareSpeechSentences(raw) {
+                const cleaned = normalizeForSpeech(raw);
                 if (!cleaned) return [];
                 return cleaned
                     .split(/(?<=[.!?])\s+/)
@@ -1997,7 +2044,7 @@
             async function ensureIndex() {
                 if (indexData) return indexData;
                 try {
-                    const res = await fetch('search-index.json?v=20261225-v38');
+                    const res = await fetch('search-index.json?v=20261226-v39');
                     if (res.ok) indexData = await res.json();
                 } catch (e) {}
                 return indexData;
