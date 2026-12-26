@@ -64,7 +64,7 @@
         },
         {
           "kind": "callout",
-          "text": "Key InsightconnectedCallback fires parent→child (top-down), renderedCallback fires child→parent (bottom-up). This matters for DOM access timing."
+          "text": "Key Insight: connectedCallback fires parent→child (top-down), renderedCallback fires child→parent (bottom-up). This matters for DOM access timing."
         },
         {
           "kind": "heading",
@@ -273,7 +273,7 @@
         },
         {
           "kind": "callout",
-          "text": "Interview FavoriteThey WILL ask \"what happens if you put SOQL in a for loop?\" Answer: If trigger handles 200 records, you'd fire 200 queries and hit the 100-query limit immediately."
+          "text": "Interview Favorite: They WILL ask \"what happens if you put SOQL in a for loop?\" Answer: If trigger handles 200 records, you'd fire 200 queries and hit the 100-query limit immediately."
         },
         {
           "kind": "heading",
@@ -314,7 +314,7 @@
         },
         {
           "kind": "callout",
-          "text": "Key InsightBefore triggers are more efficient for same-record changes (no DML). After triggers are needed for cross-object updates and when you need the auto-generated ID."
+          "text": "Key Insight: Before triggers are more efficient for same-record changes (no DML). After triggers are needed for cross-object updates and when you need the auto-generated ID."
         },
         {
           "kind": "heading",
@@ -337,7 +337,7 @@
         },
         {
           "kind": "callout",
-          "text": "Decision TreeSimple one-off → Queueable. Large data (10K+) → Batch. Needs scheduling → Schedulable + Batch. Fire-and-forget callout from trigger → @future(callout=true). Event-driven → Platform Events."
+          "text": "Decision Tree: Simple one-off → Queueable. Large data (10K+) → Batch. Needs scheduling → Schedulable + Batch. Fire-and-forget callout from trigger → @future(callout=true). Event-driven → Platform Events."
         },
         {
           "kind": "heading",
@@ -377,7 +377,7 @@
         },
         {
           "kind": "callout",
-          "text": "Common MistakeTesting for coverage, not behavior. Every test should have meaningful Assert statements that verify business logic, not just \"it didn't throw an error.\""
+          "text": "Common Mistake: Testing for coverage, not behavior. Every test should have meaningful Assert statements that verify business logic, not just \"it didn't throw an error.\""
         },
         {
           "kind": "heading",
@@ -418,7 +418,7 @@
         },
         {
           "kind": "callout",
-          "text": "Version NoteStarting with API 67.0, Apex database operations and class sharing default to user enforcement. API 66.0 and earlier default database operations to system mode. Set access behavior explicitly when maintaining code across API versions."
+          "text": "Version Note: Starting with API 67.0, Apex database operations and class sharing default to user enforcement. API 66.0 and earlier default database operations to system mode. Set access behavior explicitly when maintaining code across API versions."
         }
       ]
     },
@@ -493,7 +493,7 @@
         },
         {
           "kind": "callout",
-          "text": "Performance TipPrefer before-save for same-record field updates when its available actions meet the requirement; it avoids a separate DML operation. Use after-save when you need the saved record ID, need to change related records, or need an after-save-only action."
+          "text": "Performance Tip: Prefer before-save for same-record field updates when its available actions meet the requirement; it avoids a separate DML operation. Use after-save when you need the saved record ID, need to change related records, or need an after-save-only action."
         },
         {
           "kind": "heading",
@@ -589,7 +589,7 @@
         },
         {
           "kind": "callout",
-          "text": "Security RuleNever hardcode API keys, tokens, or passwords in Apex. Named Credentials with External Credentials are Salesforce's preferred mechanism for Apex callouts; use an approved secure credential store for other integration architectures."
+          "text": "Security Rule: Never hardcode API keys, tokens, or passwords in Apex. Named Credentials with External Credentials are Salesforce's preferred mechanism for Apex callouts; use an approved secure credential store for other integration architectures."
         },
         {
           "kind": "heading",
@@ -644,7 +644,7 @@
         },
         {
           "kind": "callout",
-          "text": "DecisionDefault to REST for new integrations. Use SOAP only if the external system requires it. Use Bulk API for data migration (50K+ records). Use Pub/Sub API for event-driven real-time integrations."
+          "text": "Decision: Default to REST for new integrations. Use SOAP only if the external system requires it. Use Bulk API for data migration (50K+ records). Use Pub/Sub API for event-driven real-time integrations."
         },
         {
           "kind": "heading",

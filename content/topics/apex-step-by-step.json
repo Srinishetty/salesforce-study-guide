@@ -300,7 +300,7 @@
           "src": "images/outputs/apex/04-soql-query-output.png",
           "alt": "SOQL query result showing Contacts with Account.Name and Account.Industry",
           "label": "Output:",
-          "caption": "Read-only SOQL query with WITH USER_MODE executed on trailhead-org.",
+          "caption": "Read-only SOQL query using WITH USER_MODE executed on trailhead-org.",
           "maxWidth": 720
         },
         {
@@ -892,7 +892,7 @@
           "src": "images/outputs/apex/12-design-patterns-output.png",
           "alt": "OpportunitySelector returning open Opportunities for an Account",
           "label": "Output:",
-          "caption": "Centralized Selector pattern returning open Opportunities with WITH USER_MODE.",
+          "caption": "Centralized Selector pattern returning open Opportunities using WITH USER_MODE.",
           "maxWidth": 680
         },
         {
