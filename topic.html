@@ -809,6 +809,47 @@
             .fb-submit, .fb-cancel { min-height:44px; flex:1 1 auto; }
         }
 
+        /* === Mobile Scroll-Triggered Prev/Next Pill (hidden by default & at bottom) === */
+        .mobile-scroll-nav { display:none; }
+        @media(max-width:760px) {
+            .mobile-scroll-nav {
+                position:fixed; left:50%; bottom:calc(16px + env(safe-area-inset-bottom, 0px));
+                z-index:250; display:flex; align-items:center; gap:6px;
+                padding:6px 8px; border-radius:999px;
+                border:1px solid rgba(148,163,184,.28);
+                background:rgba(13,26,45,.92); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+                box-shadow:0 12px 30px rgba(0,0,0,.42);
+                opacity:0; pointer-events:none;
+                transform:translate(-50%, 16px);
+                transition:opacity .22s ease, transform .22s ease;
+                max-width:calc(100vw - 24px);
+            }
+            .mobile-scroll-nav.visible {
+                opacity:1; pointer-events:auto; transform:translate(-50%, 0);
+            }
+            .mobile-scroll-nav button {
+                min-height:40px; padding:0 14px; border-radius:999px;
+                border:1px solid rgba(104,183,255,.35);
+                background:rgba(104,183,255,.16); color:var(--text);
+                font:inherit; font-size:.86rem; font-weight:700;
+                white-space:nowrap; cursor:pointer;
+            }
+            .mobile-scroll-nav button:active { transform:scale(.97); }
+            .mobile-scroll-nav button:disabled { opacity:.38; cursor:not-allowed; }
+            .mobile-scroll-nav .msn-count {
+                font-size:.76rem; font-weight:700; color:var(--muted);
+                padding:0 6px; white-space:nowrap; font-variant-numeric:tabular-nums;
+            }
+            body.light .mobile-scroll-nav {
+                background:rgba(255,255,255,.94); border-color:rgba(15,23,42,.18);
+                box-shadow:0 12px 28px rgba(15,23,42,.18);
+            }
+            body.light .mobile-scroll-nav button {
+                background:rgba(37,99,235,.10); border-color:rgba(37,99,235,.32); color:#1e3a8a;
+            }
+            body.light .mobile-scroll-nav .msn-count { color:#475569; }
+        }
+
     </style>
 </head>
 <body>
@@ -852,6 +893,11 @@
             </div>
         </div>
     </main>
+    <nav class="mobile-scroll-nav" id="mobileScrollNav" aria-label="Quick lesson navigation">
+        <button type="button" id="mobileFloatPrev" aria-label="Previous lesson">← Prev</button>
+        <span class="msn-count" id="mobileFloatCount">1 / 1</span>
+        <button type="button" id="mobileFloatNext" aria-label="Next lesson">Next →</button>
+    </nav>
     <div class="fb-backdrop" id="feedbackBackdrop" role="dialog" aria-modal="true" aria-labelledby="fbTitle">
         <div class="fb-sheet">
             <div class="fb-head">
@@ -1037,7 +1083,7 @@
 
         async function renderTopicMenu() {
             try {
-                const response = await fetch('guide-config.json?v=20261226-v42');
+                const response = await fetch('guide-config.json?v=20261226-v43');
                 if (!response.ok) return;
                 const config = await response.json();
                 document.getElementById('headerMenu').replaceChildren();
@@ -1151,7 +1197,7 @@
         async function loadTopic() {
             const id = safeTopic(topic);
             if (!id) throw new Error('Unknown topic.');
-            const response = await fetch(`content/topics/${id}.json?v=20261226-v42`);
+            const response = await fetch(`content/topics/${id}.json?v=20261226-v43`);
             if (!response.ok) throw new Error(`Could not load ${id} content.`);
             return response.json();
         }
@@ -1935,6 +1981,13 @@
                     `${sections.length ? ((index + 1) / sections.length) * 100 : 0}%`;
                 document.getElementById('prevSection').disabled = index === 0;
                 document.getElementById('nextSection').disabled = index === sections.length - 1;
+                const mfPrev = document.getElementById('mobileFloatPrev');
+                const mfNext = document.getElementById('mobileFloatNext');
+                const mfCount = document.getElementById('mobileFloatCount');
+                if (mfPrev) mfPrev.disabled = index === 0;
+                if (mfNext) mfNext.disabled = index === sections.length - 1;
+                if (mfCount) mfCount.textContent = `${index + 1} / ${sections.length}`;
+                document.getElementById('mobileScrollNav')?.classList.remove('visible');
                 const completeButton = document.getElementById('completeSection');
                 completeButton.textContent = completed.has(index) ? 'Mark incomplete' : 'Mark complete';
                 completeButton.disabled = false;
@@ -1951,6 +2004,36 @@
 
             document.getElementById('prevSection').addEventListener('click', () => showSection(current - 1));
             document.getElementById('nextSection').addEventListener('click', () => showSection(current + 1));
+            document.getElementById('mobileFloatPrev')?.addEventListener('click', () => showSection(current - 1));
+            document.getElementById('mobileFloatNext')?.addEventListener('click', () => showSection(current + 1));
+            // Show floating mobile Prev/Next briefly on scroll; auto-hide after 2.2s and whenever bottom actions are visible
+            (function initMobileScrollNav() {
+                const bar = document.getElementById('mobileScrollNav');
+                const inlineActions = document.querySelector('.lesson-actions');
+                if (!bar || !inlineActions) return;
+                let hideTimer = null;
+                function isBottomVisible() {
+                    const rect = inlineActions.getBoundingClientRect();
+                    return rect.top <= window.innerHeight - 16;
+                }
+                function isOverlayOpen() {
+                    return document.getElementById('feedbackBackdrop')?.classList.contains('open')
+                        || document.getElementById('searchBackdrop')?.classList.contains('open');
+                }
+                function hideBar() {
+                    bar.classList.remove('visible');
+                }
+                window.addEventListener('scroll', () => {
+                    if (window.innerWidth > 760) return;
+                    if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+                    if (isBottomVisible() || isOverlayOpen()) {
+                        hideBar();
+                        return;
+                    }
+                    bar.classList.add('visible');
+                    hideTimer = setTimeout(hideBar, 2200);
+                }, { passive: true });
+            })();
             document.getElementById('completeSection').addEventListener('click', () => {
                 if (completed.has(current)) completed.delete(current);
                 else completed.add(current);
@@ -2108,7 +2191,7 @@
             async function ensureIndex() {
                 if (indexData) return indexData;
                 try {
-                    const res = await fetch('search-index.json?v=20261226-v42');
+                    const res = await fetch('search-index.json?v=20261226-v43');
                     if (res.ok) indexData = await res.json();
                 } catch (e) {}
                 return indexData;
