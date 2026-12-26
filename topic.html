@@ -1037,7 +1037,7 @@
 
         async function renderTopicMenu() {
             try {
-                const response = await fetch('guide-config.json?v=20261226-v39');
+                const response = await fetch('guide-config.json?v=20261226-v41');
                 if (!response.ok) return;
                 const config = await response.json();
                 document.getElementById('headerMenu').replaceChildren();
@@ -1151,7 +1151,7 @@
         async function loadTopic() {
             const id = safeTopic(topic);
             if (!id) throw new Error('Unknown topic.');
-            const response = await fetch(`content/topics/${id}.json?v=20261226-v39`);
+            const response = await fetch(`content/topics/${id}.json?v=20261226-v41`);
             if (!response.ok) throw new Error(`Could not load ${id} content.`);
             return response.json();
         }
@@ -1301,28 +1301,58 @@
                     // Ignore raw fenced code blocks in speech (never touch visible DOM)
                     .replace(/```[\s\S]*?```/g, ' See the code example on screen. ')
                     .replace(/`([^`]*)`/g, '$1')
-                    // Clean Salesforce & ServiceMax API suffixes before stripping underscores
+                    // Remove decorative quotes around words so TTS never pauses awkwardly on "this"
+                    .replace(/[“”"'‘’]+/g, '')
+                    // Clean Salesforce & ServiceMax API suffixes FIRST
                     .replace(/SVMXC__/g, 'ServiceMax ')
                     .replace(/SVMXA360__/g, 'Asset 360 ')
                     .replace(/__(?:c|r|e|mdt|b|x|Share|History|Feed)\b/gi, '')
                     .replace(/\*\*|__|[*#]/g, '')
+                    // File extensions spoken cleanly
+                    .replace(/-meta\.xml\b/gi, ' dash meta dot X M L')
+                    .replace(/\.js\b/gi, ' dot J S')
+                    .replace(/\.html\b/gi, ' dot H T M L')
+                    .replace(/\.css\b/gi, ' dot C S S')
+                    .replace(/\.xml\b/gi, ' dot X M L')
+                    .replace(/\.cls\b/gi, ' dot class')
+                    .replace(/\.json\b/gi, ' dot Jay-son')
+                    // Decorators (@api, @wire, @track, @AuraEnabled, @future, @IsTest, etc.)
+                    .replace(/@api\b/gi, 'at A P I')
+                    .replace(/@([A-Za-z_][A-Za-z0-9_]*)/g, 'at $1')
+                    // Leading-dot JS/Apex methods (.then, .catch, .map, .filter, .data, etc.)
+                    .replace(/(^|[\s(])\.([a-z][A-Za-z0-9_]*)\s*\(\)/g, '$1dot $2')
+                    .replace(/(^|[\s(])\.([a-z][A-Za-z0-9_]*)\b/g, '$1dot $2')
+                    // Dot-chains like event.target.value or this.recordId (keeps decimals & sentence periods intact!)
+                    .replace(/\b([A-Za-z][A-Za-z0-9_]*)\.([a-z][A-Za-z0-9_]*)\b/g, '$1 dot $2')
+                    .replace(/\b([A-Za-z][A-Za-z0-9_]*)\.([a-z][A-Za-z0-9_]*)\b/g, '$1 dot $2')
+                    // Strip empty parentheses () after method names
+                    .replace(/\(\)/g, '')
+                    // Split underscores into spaces BEFORE all-caps & Id rules
+                    .replace(/_/g, ' ')
+                    // Read generic types naturally: List<Account> -> List of Account
+                    .replace(/\b(List|Set|Map)\s*<\s*([^>]+?)\s*>/gi, '$1 of $2')
                     // Operators & arrows
                     .replace(/→|->/g, ' to ')
                     .replace(/=>/g, ' arrow ')
                     .replace(/!==|!=/g, ' not equal to ')
                     .replace(/===|==/g, ' equals ')
+                    .replace(/([A-Za-z0-9])\s*=\s*(true|false|null|[A-Za-z0-9]+)/gi, '$1 equals $2')
                     .replace(/&&/g, ' and ')
                     .replace(/\|\|/g, ' or ')
+                    // Keep natural comma pauses for semicolons & em-dashes
+                    .replace(/;/g, ', ')
+                    .replace(/\s*[—–]\s*/g, ', ')
                     // Common prose abbreviations
                     .replace(/\bvs\.?(?=\s|$)/gi, 'versus')
                     .replace(/\be\.g\.,?/gi, 'for example,')
                     .replace(/\bi\.e\.,?/gi, 'that is,')
                     .replace(/\betc\./gi, 'etcetera')
+                    // Split camelCase identifiers cleanly (e.g. dispatchEvent -> dispatch Event)
+                    .replace(/([a-z])([A-Z])/g, '$1 $2')
                     // Fix "Id" / "id" / "ID" (prevents TTS from saying "ed")
                     .replace(/\b(?:Id|ID|id)\b/g, 'I D')
-                    .replace(/([a-z])Id\b/g, '$1 I D')
                     // Pronounceable all-caps words -> lowercase so TTS never spells B-A-S-E
-                    .replace(/\b(BASE|CASE|REST|SOAP|CRUD|APEX|FLOW|TRUE|FALSE|LIST|MAP|SET|GET|POST|PUT|PATCH|DELETE|NULL|SYNC|ASYNC|BATCH|QUEUE|CORE|ROLE|USER|MODE|EDIT|VIEW|SAVE|SEND|READ|OPEN|TASK|NAME|TYPE|DATA|CODE|TEST|RULE|STEP|FORM|WIRE|SLOT|PROP|TEXT|HTML|FILE|PAGE|ICON|WARN|INFO|DONE|NOTE|AUTO|BULK|LOCK|KEYS|TIME|DATE|YEAR|SIZE|COST|PLAN|WORK|LINE|ITEM|CARD|SHOW|HIDE|SKIP|WAIT|PASS|FAIL|LOOP|EXIT|STOP)\b/g, w => w.toLowerCase())
+                    .replace(/\b(BASE|CASE|REST|SOAP|CRUD|APEX|FLOW|TRUE|FALSE|LIST|MAP|SET|GET|POST|PUT|PATCH|DELETE|NULL|SYNC|ASYNC|BATCH|QUEUE|CORE|ROLE|USER|MODE|EDIT|VIEW|SAVE|SEND|READ|OPEN|TASK|NAME|TYPE|DATA|CODE|TEST|RULE|STEP|FORM|WIRE|SLOT|PROP|TEXT|HTML|FILE|PAGE|ICON|WARN|INFO|DONE|NOTE|AUTO|BULK|LOCK|KEYS|TIME|DATE|YEAR|SIZE|COST|PLAN|WORK|LINE|ITEM|CARD|SHOW|HIDE|SKIP|WAIT|PASS|FAIL|LOOP|EXIT|STOP|WITH|SECURITY|ENFORCED|RECORD|PARENT|CHILD|SHARE|EVENT|ORDER)\b/g, w => w.toLowerCase())
                     // Tech & Salesforce acronyms
                     .replace(/\bJSON\b/gi, 'Jay-son')
                     .replace(/\bOAuth\b/gi, 'O-Auth')
@@ -1358,9 +1388,10 @@
                     .replace(/\bWO\b/g, 'Work Order')
                     .replace(/\bUI\b/g, 'U I')
                     .replace(/\bUX\b/g, 'U X')
-                    // Clean remaining noisy punctuation & underscores between words
-                    .replace(/_/g, ' ')
-                    .replace(/[{}\[\];<>|=~^\\]/g, ' ')
+                    // Strip noisy brackets & fix spaces before punctuation
+                    .replace(/[{}\[\]<>|~^\\]/g, ' ')
+                    .replace(/\s+([.,!?;:])/g, '$1')
+                    .replace(/([.,!?]){2,}/g, '$1')
                     .replace(/\s+/g, ' ')
                     .trim();
                 return text;
@@ -1368,10 +1399,25 @@
             function prepareSpeechSentences(raw) {
                 const cleaned = normalizeForSpeech(raw);
                 if (!cleaned) return [];
-                return cleaned
-                    .split(/(?<=[.!?])\s+/)
+                // Keep numbered list markers ("1.", "2.") attached to their sentence!
+                const rawParts = cleaned
+                    // First split cleanly before numbered items like " 2. "
+                    .replace(/([.!?])\s+(?=\d+\.\s)/g, '$1\n')
+                    .split(/\n+|(?<=[.!?])\s+(?!\s)/)
                     .map(s => s.trim())
                     .filter(Boolean);
+                const merged = [];
+                for (let i = 0; i < rawParts.length; i++) {
+                    const cur = rawParts[i];
+                    // If a chunk is only "1." or "Step 1.", glue it to the next sentence
+                    if (/^(?:\d+\.|Step\s+\d+[.:])$/i.test(cur) && i + 1 < rawParts.length) {
+                        merged.push(cur + ' ' + rawParts[i + 1]);
+                        i++;
+                    } else {
+                        merged.push(cur);
+                    }
+                }
+                return merged;
             }
 
             function stopVoicePractice() {
@@ -1582,8 +1628,17 @@
                         function buildProseText() {
                             const clone = wrap.cloneNode(true);
                             clone.querySelectorAll('.code-wrap, pre, figure, .diagram-card, .table-swipe-hint').forEach(n => n.remove());
+                            // Insert clean sentence pauses after block elements so headings & bullets never glue together
+                            clone.querySelectorAll('h1, h2, h3, h4, h5, h6, p, li, tr, div').forEach(el => {
+                                const t = (el.textContent || '').trim();
+                                if (t && !/[.!?:\n]$/.test(t)) {
+                                    el.appendChild(document.createTextNode('. '));
+                                } else {
+                                    el.appendChild(document.createTextNode(' '));
+                                }
+                            });
                             return (clone.textContent || '')
-                                .replace(/[`{}[\];<>|=*~^\\]/g, ' ')
+                                .replace(/[`{}[\]|*~^\\]/g, ' ')
                                 .replace(/\s+/g, ' ')
                                 .trim();
                         }
@@ -1726,7 +1781,7 @@
                                     utter.pitch = 1.0;
                                     utter.onend = () => {
                                         if (mySession !== ttsSessionId) return;
-                                        ttsPauseTimer = setTimeout(speakNext, 180);
+                                        ttsPauseTimer = setTimeout(speakNext, 300);
                                     };
                                     utter.onerror = () => {
                                         if (mySession === ttsSessionId) stopVoicePractice();
@@ -2044,7 +2099,7 @@
             async function ensureIndex() {
                 if (indexData) return indexData;
                 try {
-                    const res = await fetch('search-index.json?v=20261226-v39');
+                    const res = await fetch('search-index.json?v=20261226-v41');
                     if (res.ok) indexData = await res.json();
                 } catch (e) {}
                 return indexData;
