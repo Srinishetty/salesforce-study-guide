@@ -336,7 +336,7 @@
         },
         {
           "kind": "code",
-          "code": "// siblingA.js — dispatches event up\n// Step 1: Dispatch a lowercase CustomEvent upward with payload inside detail\nthis.dispatchEvent(new CustomEvent('recordselect', { detail: { id: recordId } }));\n\n// parentMediator.html — passes selectedId down to Sibling B\n// <c-sibling-a onrecordselect={handleSelect}></c-sibling-a>\n// <c-sibling-b selected-id={selectedId}></c-sibling-b>"
+          "code": "// siblingA.js — dispatches event up\n// Step 1: Dispatch a lowercase CustomEvent upward with payload inside detail\nthis.dispatchEvent(new CustomEvent('recordselect', { detail: { id: recordId } }));\n\n// parentMediator.html — passes selectedId down to Sibling B\n// <c-sibling-a onrecordselect={handleSelect}></c-sibling-a>\n// <c-sibling-b selected-id={selectedId}></c-sibling-b>\n\n// parentMediator.js\nhandleSelect(event) {\n    this.selectedId = event.detail.id;\n}"
         },
         {
           "kind": "heading",
