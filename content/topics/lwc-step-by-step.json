@@ -285,7 +285,15 @@
         },
         {
           "kind": "code",
-          "code": "// Step 1: Mark method async so server calls can run cleanly with await\nasync handleCreateAndFetch() {\n    try {\n        // Step 2: Wait for the Promise to resolve before continuing to the next step\n        const accountId = await createAccount({ name: this.accountName });\n        const contacts = await getRelatedContacts({ accId: accountId });\n        this.contacts = contacts;\n    // Step 3: Handle failures gracefully and surface a clear, user-friendly error\n    } catch (error) {\n        this.errorMessage = error.body.message;\n    }\n}"
+          "code": "import { LightningElement } from 'lwc';\nimport createAccount from '@salesforce/apex/AccountDemoController.createAccount';\nimport getRelatedContacts from '@salesforce/apex/AccountDemoController.getRelatedContacts';\n\nexport default class AsyncAwaitDemo extends LightningElement {\n    accountName = '';\n    contacts = [];\n    errorMessage = '';\n\n    // Step 1: Mark method async so server calls can run cleanly with await\n    async handleCreateAndFetch() {\n        try {\n            // Step 2: Wait for the Promise to resolve before continuing to the next step\n            const accountId = await createAccount({ name: this.accountName });\n            const contacts = await getRelatedContacts({ accId: accountId });\n            this.contacts = contacts;\n            this.errorMessage = '';\n        // Step 3: Handle failures gracefully and surface a clear, user-friendly error\n        } catch (error) {\n            this.errorMessage = error?.body?.message || error?.message || 'Unexpected error';\n        }\n    }\n}"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Matching Apex Controller (defines createAccount & getRelatedContacts):"
+        },
+        {
+          "kind": "code",
+          "code": "// Step 1: Enforce record-level sharing with 'with sharing'\npublic with sharing class AccountDemoController {\n    // Step 2: Non-cacheable @AuraEnabled method for DML (insert)\n    @AuraEnabled\n    public static Id createAccount(String name) {\n        Account acc = new Account(Name = name);\n        Database.insert(acc, AccessLevel.USER_MODE);\n        return acc.Id;\n    }\n\n    // Step 3: Cacheable @AuraEnabled method for read-only SOQL\n    @AuraEnabled(cacheable=true)\n    public static List<Contact> getRelatedContacts(Id accId) {\n        return [\n            SELECT Id, Name, Email\n            FROM Contact\n            WHERE AccountId = :accId\n            WITH USER_MODE\n        ];\n    }\n}"
         },
         {
           "kind": "paragraph",
