@@ -1,0 +1,288 @@
+{
+  "title": "DevOps, Git & Salesforce CLI",
+  "sourcePage": "devops-cli",
+  "sections": [
+    {
+      "id": "devops-overview",
+      "title": "1. Point-and-Click Tools vs Real CLI Commands",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "DevOps, Git & Salesforce CLI — Command-First Guide"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Why this guide exists: In real projects, many teams click buttons inside Gearset, Copado, AutoRABIT, or Change Sets—so when an AI screening or senior interviewer says \"give me the exact command to validate and deploy without re-running tests,\" it's easy to freeze. Every point-and-click button simply runs a standard Salesforce CLI (sf) or Git command underneath."
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "What You Click (Gearset / Copado / Change Sets)",
+            "Exact Command Underneath (Modern sf v2 / Git)",
+            "Why Interviewers Ask This"
+          ],
+          "rows": [
+            [
+              "Connect / Authorize Sandbox",
+              "sf org login web --alias dev-org --instance-url https://test.salesforce.com",
+              "Verifies you know login URL (test vs login) & aliases"
+            ],
+            [
+              "Pull metadata into VS Code",
+              "sf project retrieve start --metadata ApexClass:AccountService",
+              "Modern replacement for legacy sfdx force:source:retrieve"
+            ],
+            [
+              "Check-Only / Validate Deployment",
+              "sf project deploy validate --source-dir force-app --test-level RunLocalTests --target-org prod",
+              "Catches errors & pre-runs tests without changing prod"
+            ],
+            [
+              "Quick Deploy (skip re-running tests)",
+              "sf project deploy quick --job-id 0AfXX --target-org prod",
+              "Saves 20–40 min on release night (valid for 10 days!)"
+            ],
+            [
+              "Create Feature Branch & Push",
+              "git checkout -b feat/opp-trigger && git push -u origin feat/opp-trigger",
+              "Shows clean PR/CI workflow vs editing straight on main"
+            ],
+            [
+              "Run Unit Tests & See Coverage",
+              "sf apex run test --tests AccountServiceTest --code-coverage --result-format human",
+              "Checks pass/fail + 75% code coverage gate"
+            ],
+            [
+              "Rollback a Bad Release",
+              "git revert <commit-sha> (then re-validate & deploy)",
+              "Safe audit trail—never force-push or delete main history"
+            ]
+          ]
+        },
+        {
+          "kind": "callout",
+          "text": "Interview Bonus — Mention Modern `sf` vs Legacy `sfdx`: Salesforce unified `sfdx force:...` into the shorter `sf` v2 CLI. Knowing both wins instant trust: `sfdx force:source:deploy` → `sf project deploy start`, `sfdx force:auth:web:login` → `sf org login web`, `sfdx force:apex:test:run` → `sf apex run test`."
+        }
+      ]
+    },
+    {
+      "id": "sf-cli-commands",
+      "title": "2. Modern sf CLI Cheat Sheet (Copy-Paste)",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "Modern Salesforce CLI (sf v2) Cheat Sheet"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Memorize these 5 groups—Auth, Retrieve/Deploy, Validate/Quick Deploy, Tests, and Data/Apex—and you can answer any CLI command question calmly."
+        },
+        {
+          "kind": "code",
+          "code": "# ── 1. AUTH & ORG MANAGEMENT ──\n# Step 1: Log in to a Sandbox (use login.salesforce.com for Prod/Dev/Trailhead)\nsf org login web --alias uat --instance-url https://test.salesforce.com\n# Step 2: Headless CI/CD auth (uses JWT or SFDX Auth URL secret — never a password!)\nsf org login sfdx-url --sfdx-url-file authfile.txt --alias prod --set-default\nsf org list                          # List all connected orgs & status\nsf org open --target-org uat        # Open org in browser\n\n# ── 2. RETRIEVE & DEPLOY METADATA ──\n# Retrieve one component or a package.xml manifest\nsf project retrieve start --metadata ApexClass:AccountService --target-org dev\nsf project retrieve start --manifest manifest/package.xml --target-org dev\n\n# Deploy specific folder with targeted tests (faster in Sandboxes/PRs)\nsf project deploy start --source-dir force-app --test-level RunSpecifiedTests \\\n  --tests AccountServiceTest,AccountTriggerTest --target-org uat\n\n# ── 3. VALIDATE (CHECK-ONLY) & QUICK DEPLOY (PRODUCTION GOLD STANDARD) ──\n# Step 3: Validate first — saves a jobId valid for Quick Deploy for 10 days\nsf project deploy validate --source-dir force-app --test-level RunLocalTests --target-org prod\n# Step 4: Ship instantly without re-running tests using the validated jobId\nsf project deploy quick --job-id 0Afg50000012345CAA --target-org prod\n# Preview/dry-run without committing\nsf project deploy preview --target-org uat\n\n# ── 4. RUN APEX, TESTS & SOQL ──\nsf apex run test --test-level RunLocalTests --code-coverage --result-format human --wait 10\nsf apex run --file scripts/apex/smokeTest.apex --target-org dev\nsf data query --query \"SELECT Id, Name, Rating FROM Account LIMIT 10\" --target-org dev\n\n# ── 5. DELETE METADATA (DESTRUCTIVE CHANGES) ──\nsf project deploy start --manifest package.xml --post-destructive-changes destructiveChanges.xml --target-org uat"
+        },
+        {
+          "kind": "callout",
+          "text": "Test-Level Cheat Card:  NoTestRun = dev/sandbox only (NOT allowed in Prod for Apex)  |  RunSpecifiedTests = fastest for Prod releases (every class in payload needs >=75% coverage!)  |  RunLocalTests = runs all org tests excluding managed packages (safest default for Prod)  |  RunAllTestsInOrg = includes managed-package tests (slowest, rarely needed)."
+        }
+      ]
+    },
+    {
+      "id": "git-branching-cicd",
+      "title": "3. Git Commands & CI/CD Pipeline (GitLab / GitHub)",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "Git Commands & Enterprise CI/CD Pipeline"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Why Git sits in the middle: Without Git, two developers editing the same class overwrite each other inside a shared sandbox. With Git, every change lives on a feature branch, passes an automated PR check-only deploy, gets peer-reviewed, and merges cleanly through QA → UAT → Production."
+        },
+        {
+          "kind": "code",
+          "code": "# ── DAILY GIT WORKFLOW ──\n# Step 1: Always start a new task from latest main/develop\ngit checkout main && git pull origin main\ngit checkout -b feat/case-escalation-fix\n\n# Step 2: Check, stage, commit, and push your branch\ngit status\ngit add force-app/main/default/classes/CaseService.cls\ngit commit -m \"Add escalation guard in CaseService\"\ngit push -u origin feat/case-escalation-fix\n\n# Step 3: Resolve merge conflict / stay synced with main\ngit fetch origin\ngit rebase origin/main        # Or: git merge origin/main\n\n# Step 4: Safe rollback after a merged PR (creates a new undo commit — keeps history!)\ngit revert <bad-commit-sha>\ngit push origin main\n\n# ── BONUS: DEPLOY ONLY CHANGED FILES (DELTA DEPLOY) ──\n# Instead of re-deploying 2,000 unchanged files on every PR, sfdx-git-delta compares commits:\nsf sgd source delta --to HEAD --from HEAD~1 --output changed-sources --generate-delta\nsf project deploy validate --manifest changed-sources/package/package.xml \\\n  --post-destructive-changes changed-sources/destructiveChanges/destructiveChanges.xml --target-org uat"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Minimal .gitlab-ci.yml Pipeline (Same Pattern for GitHub Actions / Jenkins)"
+        },
+        {
+          "kind": "code",
+          "code": "# Step 1: Pipeline stages mirror manual release steps automatically\nstages:\n  - validate\n  - deploy\n\n# Step 2: Runs on Merge Request — check-only validation against UAT/Prod\nvalidate_pr:\n  stage: validate\n  image: salesforce/cli:latest-slim\n  script:\n    - echo \"$SF_AUTH_URL\" > auth.txt\n    - sf org login sfdx-url --sfdx-url-file auth.txt --alias target-org --set-default\n    - sf project deploy validate --source-dir force-app --test-level RunLocalTests --target-org target-org\n  only:\n    - merge_requests\n\n# Step 3: Runs after merge to main — deploys validated code\ndeploy_prod:\n  stage: deploy\n  image: salesforce/cli:latest-slim\n  script:\n    - echo \"$SF_AUTH_URL_PROD\" > auth.txt\n    - sf org login sfdx-url --sfdx-url-file auth.txt --alias prod --set-default\n    - sf project deploy start --source-dir force-app --test-level RunLocalTests --target-org prod\n  only:\n    - main\n  when: manual   # Safety gate for Production release approval"
+        }
+      ]
+    },
+    {
+      "id": "packages-sandboxes",
+      "title": "4. Change Sets vs Unlocked Packages & Sandboxes",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "Change Sets vs Unlocked Packages & Org Types"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Deployment Approach",
+            "Pros",
+            "Cons / Best Use Case"
+          ],
+          "rows": [
+            [
+              "Change Sets (UI)",
+              "Zero tooling setup; built into Salesforce",
+              "Slow, manual click-selection, NO Git history, NO deletes (destructive changes), cannot deploy to unrelated orgs. OK for tiny admin tweaks."
+            ],
+            [
+              "Source-Based CI/CD (Git + sf CLI)",
+              "Full Git audit trail, PR review, delta deploys, automated tests, works across any org",
+              "Industry standard for enterprise teams (GitLab CI/CD, GitHub Actions, Jenkins, Gearset/Copado)."
+            ],
+            [
+              "Unlocked Packages (2GP)",
+              "Versioned modular apps (v1.0 → v1.1), clean uninstall/upgrades, clear dependency boundaries",
+              "Best for large multi-team orgs separating domains (Sales, Service, Billing). Created via sf package create / version create / install."
+            ]
+          ]
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Org Type",
+            "Data Copied?",
+            "Refresh Interval & Typical Use"
+          ],
+          "rows": [
+            [
+              "Developer Sandbox",
+              "Metadata only (200 MB)",
+              "1 day — individual coding & unit testing"
+            ],
+            [
+              "Developer Pro Sandbox",
+              "Metadata only (1 GB)",
+              "1 day — integration/QA with larger synthetic datasets"
+            ],
+            [
+              "Partial Copy Sandbox",
+              "Metadata + sample data (5 GB, template)",
+              "5 days — QA & testing with realistic data sample"
+            ],
+            [
+              "Full Copy Sandbox",
+              "Exact Prod clone (metadata + ALL data)",
+              "29 days — final UAT, load/performance testing & release dress rehearsal"
+            ],
+            [
+              "Scratch Org (Source-Tracked)",
+              "Empty ephemeral org from JSON config",
+              "1–30 days max — isolated feature dev & automated CI/CD builds (sf org create scratch)"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tools-debugging",
+      "title": "5. Data Loader, Workbench, Postman & Debug Logs",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "Data Loader, Workbench, Postman & Debug Logs"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Tool",
+            "When to Pick It",
+            "Key Command / Tip"
+          ],
+          "rows": [
+            [
+              "Data Loader (GUI / CLI)",
+              "Bulk insert/update/upsert/delete of CSVs (up to 5M rows via Bulk API 2.0)",
+              "sf data import bulk --sobject Account --file accounts.csv --target-org uat  |  Use External ID for upsert!"
+            ],
+            [
+              "Workbench (Web)",
+              "Quick SOQL, REST Explorer, Describe Metadata, quick zip deploy",
+              "Great for fast ad-hoc queries & testing @RestResource endpoints without installing Postman"
+            ],
+            [
+              "Postman",
+              "Testing OAuth 2.0 flows, REST/SOAP payloads, sharing API collections with ERP teams",
+              "Save Instance URL + Bearer token in Postman Environment variables (never commit real secrets!)"
+            ],
+            [
+              "Debug Logs & Replay Debugger",
+              "Tracing CPU spikes, SOQL-in-loop, Flow errors, trigger recursion",
+              "sf apex tail log --color (live stream!) or sf apex get log --number 1; use VS Code Checkpoints for step-through Replay Debugging"
+            ]
+          ]
+        },
+        {
+          "kind": "code",
+          "code": "# ── LIVE DEBUG LOGS & BULK DATA VIA CLI ──\n# Stream live Salesforce debug logs straight into your terminal\nsf apex tail log --color --target-org dev\n\n# Fetch the latest debug log & inspect governor limit usage\nsf apex list log --target-org dev\nsf apex get log --log-id 07LXX --target-org dev\n\n# Export & bulk upsert CSV data (modern Data Loader CLI equivalent)\nsf data export bulk --query \"SELECT Id, Name, External_Id__c FROM Account\" --output-file accs.csv --target-org dev\nsf data upsert bulk --sobject Account --file accs.csv --external-id External_Id__c --target-org uat --wait 10"
+        },
+        {
+          "kind": "callout",
+          "text": "Production Trap — Debug Log Limits: TraceFlags expire automatically and Salesforce stops logging when total logs exceed 1,000 MB! Delete old ApexLog records or tighten log levels (Apex Code = DEBUG, Profiling = FINEST only briefly) when troubleshooting Production."
+        }
+      ]
+    },
+    {
+      "id": "devops-questions",
+      "title": "Questions",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Questions"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. Walk me through deploying a feature from local VS Code to Production using Git and sf CLI (no Change Sets)."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Create a feature branch from main (git checkout -b feat/my-change), retrieve/write metadata in VS Code, run local tests, commit and push. Open a Pull/Merge Request that triggers an automated CI pipeline authenticating via stored JWT or SFDX Auth URL (never a password) and running sf project deploy validate (check-only) with RunLocalTests or RunSpecifiedTests—optionally using sfdx-git-delta to deploy only changed files. After peer review and UAT sign-off, validate against Production and execute sf project deploy quick --job-id <validatedId> so tests don't have to re-run (valid for 10 days). On failure, rollback safely via git revert and re-deploy."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q2. What is the difference between sf project deploy validate, deploy start, and deploy quick?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "deploy validate is check-only: it compiles metadata, runs Apex tests, and confirms zero errors WITHOUT saving changes to the target org, returning a Job ID valid for 10 days. deploy quick ships that exact pre-validated Job ID immediately without re-running tests (saves 20–40 minutes during tight Production release windows). deploy start both validates, runs tests, and commits changes in one step (commonly used in Dev/QA sandboxes)."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q3. You only used Gearset/Copado before—how do you answer an interview asking how delta deployment and rollbacks work?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Explain what the GUI does under the hood: delta deployment compares two Git commits (using tools like sfdx-git-delta) to generate a minimal package.xml + destructiveChanges.xml containing only changed or deleted components—cutting deploy time drastically. Rollbacks in Git/CI are done with git revert <sha> (which creates a new inverse commit preserving audit history) followed by re-validation and deploy, rather than force-pushing or deleting history."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q4. Which test level should you use in a Production deployment, and why?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Use RunLocalTests (all org tests excluding managed packages) as the safest Production default, or RunSpecifiedTests for fast hotfixes/targeted releases (note: EVERY Apex class and trigger in the deployed package must still achieve at least 75% code coverage, and no test in the specified list may fail). Never rely on NoTestRun in Production when Apex is included—Salesforce rejects it."
+        }
+      ]
+    }
+  ]
+}
