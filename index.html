@@ -564,7 +564,7 @@
         <div class="search-modal">
             <div class="search-input-row">
                 <span aria-hidden="true">🔍</span>
-                <input type="search" id="globalSearchInput" placeholder="Search all 21 guides (e.g., refreshApex, ServiceMax, Dynamic Forms, OWD)…" autocomplete="off">
+                <input type="search" id="globalSearchInput" placeholder="Search all 22 guides (e.g., refreshApex, ServiceMax, Dynamic Forms, OWD)…" autocomplete="off">
                 <button type="button" id="closeSearchBtn" class="search-trigger" aria-label="Close search">Esc</button>
             </div>
             <div class="search-results" id="globalSearchResults"></div>
@@ -574,7 +574,7 @@
 
     <script>
         async function loadGuideConfig() {
-            const response = await fetch('guide-config.json?v=20261227-v48');
+            const response = await fetch('guide-config.json?v=20261227-v49');
             if (!response.ok) throw new Error('Unable to load guide-config.json');
             return response.json();
         }
@@ -623,8 +623,8 @@
             heroSearch.type = 'button';
             heroSearch.id = 'openSearchBtn';
             heroSearch.className = 'hero-search-bar';
-            heroSearch.setAttribute('aria-label', 'Search all 21 study guides');
-            heroSearch.innerHTML = '<span class="hero-search-left"><span aria-hidden="true">🔍</span><span>Search all 21 guides (Apex, LWC, Flow, ServiceMax, OWD…)</span></span><kbd>Ctrl + K</kbd>';
+            heroSearch.setAttribute('aria-label', 'Search all 22 study guides');
+            heroSearch.innerHTML = '<span class="hero-search-left"><span aria-hidden="true">🔍</span><span>Search all 22 guides (Apex, LWC, Flow, ServiceMax, OWD…)</span></span><kbd>Ctrl + K</kbd>';
             heroSearch.addEventListener('click', () => window.__openGlobalSearch?.());
             home.replaceChildren(
                 renderElement('span', 'eyebrow', config.home.eyebrow),
@@ -649,7 +649,7 @@
             roadmapDetails.className = 'roadmap-card';
             roadmapDetails.id = 'masterRoadmapCard';
             roadmapDetails.open = true;
-            roadmapDetails.innerHTML = `<summary><div class="roadmap-summary-left"><strong>Salesforce Master Roadmap — Swipe to Explore</strong><span>8 core pillars · 56 clickable guides · 17 track-only topics (light &amp; dark theme)</span></div><span class="roadmap-toggle-pill" aria-hidden="true"></span></summary><div class="roadmap-legend"><span class="roadmap-legend-item"><span class="rm-swatch-live"></span><strong>Solid border</strong> = Click to open guide</span><span class="roadmap-legend-item"><span class="rm-swatch-muted"></span><strong>Dashed muted</strong> = Track only (not on site yet)</span></div><p class="roadmap-swipe-hint">← Swipe horizontally to view full map →</p><div class="roadmap-scroll"><svg class="roadmap-svg" viewBox="0 0 1320 1470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Salesforce Master Developer Roadmap Mind Map" font-family="Inter,Segoe UI,system-ui,-apple-system,sans-serif">
+            roadmapDetails.innerHTML = `<summary><div class="roadmap-summary-left"><strong>Salesforce Master Roadmap — Swipe to Explore</strong><span>8 core pillars · 61 clickable guides · 12 track-only topics (light &amp; dark theme)</span></div><span class="roadmap-toggle-pill" aria-hidden="true"></span></summary><div class="roadmap-legend"><span class="roadmap-legend-item"><span class="rm-swatch-live"></span><strong>Solid border</strong> = Click to open guide</span><span class="roadmap-legend-item"><span class="rm-swatch-muted"></span><strong>Dashed muted</strong> = Track only (not on site yet)</span></div><p class="roadmap-swipe-hint">← Swipe horizontally to view full map →</p><div class="roadmap-scroll"><svg class="roadmap-svg" viewBox="0 0 1320 1470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Salesforce Master Developer Roadmap Mind Map" font-family="Inter,Segoe UI,system-ui,-apple-system,sans-serif">
   <rect x="0" y="0" width="1320" height="1470" rx="16" class="rm-bg"/>
   <path d="M562.0,640.6 C520.0,640.6 538.0,61.0 496.0,61.0" fill="none" stroke="#3b82f6" stroke-width="2.6" stroke-linecap="round" opacity="0.88"/>
   <line x1="482" y1="78.0" x2="482" y2="325.0" stroke="#3b82f6" stroke-width="1.8" opacity="0.45"/>
@@ -818,21 +818,21 @@
   <a href="topic.html?id=agentforce#section-2" class="rm-link" aria-label="Open guide: Agentforce / Einstein AI &amp; Prompt Builder"><rect x="848" y="1064.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#6366f1" stroke-opacity="0.82" stroke-width="1.5"/><text x="860" y="1081.2" class="rm-text" font-size="11.5" font-weight="600">Agentforce / Einstein AI &amp; Prompt Builder</text><text x="1285" y="1081.0" fill="#6366f1" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
   <rect x="824" y="1116.0" width="472" height="34" rx="9" fill="#14b8a6"/>
   <text x="840" y="1138.0" fill="#ffffff" font-size="13.5" font-weight="800" letter-spacing="0.02em">DevOps, Tools &amp; Architecture</text>
-  <text x="1282" y="1137.0" fill="rgba(255,255,255,0.9)" font-size="10.8" font-weight="700" text-anchor="end">4/9 on site</text>
+  <text x="1282" y="1137.0" fill="rgba(255,255,255,0.9)" font-size="10.8" font-weight="700" text-anchor="end">9/9 on site</text>
   <circle cx="838" cy="1173.0" r="3.2" fill="#14b8a6"/>
-  <a href="topic.html?id=deloitte-interview-prep#devops-cicd" class="rm-link" aria-label="Open guide: SFDX / Salesforce CLI &amp; VS Code"><rect x="848" y="1160.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#14b8a6" stroke-opacity="0.82" stroke-width="1.5"/><text x="860" y="1177.2" class="rm-text" font-size="11.5" font-weight="600">SFDX / Salesforce CLI &amp; VS Code</text><text x="1285" y="1177.0" fill="#14b8a6" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <a href="topic.html?id=devops-cli#sf-cli-commands" class="rm-link" aria-label="Open guide: SFDX / Salesforce CLI &amp; VS Code"><rect x="848" y="1160.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#14b8a6" stroke-opacity="0.82" stroke-width="1.5"/><text x="860" y="1177.2" class="rm-text" font-size="11.5" font-weight="600">SFDX / Salesforce CLI &amp; VS Code</text><text x="1285" y="1177.0" fill="#14b8a6" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
   <circle cx="838" cy="1205.0" r="3.2" fill="#14b8a6"/>
-  <a href="topic.html?id=deloitte-interview-prep#devops-cicd" class="rm-link" aria-label="Open guide: Git, Branching &amp; GitLab CI/CD"><rect x="848" y="1192.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#14b8a6" stroke-opacity="0.82" stroke-width="1.5"/><text x="860" y="1209.2" class="rm-text" font-size="11.5" font-weight="600">Git, Branching &amp; GitLab CI/CD</text><text x="1285" y="1209.0" fill="#14b8a6" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
-  <circle cx="838" cy="1237.0" r="2.6" class="rm-dot-muted"/>
-  <g class="rm-pill-group-muted"><rect x="848" y="1224.0" width="448" height="26" rx="7" class="rm-pill rm-pill-muted" stroke-dasharray="4,3" stroke-width="1.2"/><text x="860" y="1241.2" class="rm-text-muted" font-size="11.5" font-weight="500">Change Sets vs Unlocked Packages</text></g>
-  <circle cx="838" cy="1269.0" r="2.6" class="rm-dot-muted"/>
-  <g class="rm-pill-group-muted"><rect x="848" y="1256.0" width="448" height="26" rx="7" class="rm-pill rm-pill-muted" stroke-dasharray="4,3" stroke-width="1.2"/><text x="860" y="1273.2" class="rm-text-muted" font-size="11.5" font-weight="500">Sandboxes &amp; Scratch Orgs</text></g>
-  <circle cx="838" cy="1301.0" r="2.6" class="rm-dot-muted"/>
-  <g class="rm-pill-group-muted"><rect x="848" y="1288.0" width="448" height="26" rx="7" class="rm-pill rm-pill-muted" stroke-dasharray="4,3" stroke-width="1.2"/><text x="860" y="1305.2" class="rm-text-muted" font-size="11.5" font-weight="500">Data Loader &amp; Workbench</text></g>
-  <circle cx="838" cy="1333.0" r="2.6" class="rm-dot-muted"/>
-  <g class="rm-pill-group-muted"><rect x="848" y="1320.0" width="448" height="26" rx="7" class="rm-pill rm-pill-muted" stroke-dasharray="4,3" stroke-width="1.2"/><text x="860" y="1337.2" class="rm-text-muted" font-size="11.5" font-weight="500">Postman</text></g>
-  <circle cx="838" cy="1365.0" r="2.6" class="rm-dot-muted"/>
-  <g class="rm-pill-group-muted"><rect x="848" y="1352.0" width="448" height="26" rx="7" class="rm-pill rm-pill-muted" stroke-dasharray="4,3" stroke-width="1.2"/><text x="860" y="1369.2" class="rm-text-muted" font-size="11.5" font-weight="500">Debug Logs &amp; Checkpoints</text></g>
+  <a href="topic.html?id=devops-cli#git-branching-cicd" class="rm-link" aria-label="Open guide: Git, Branching &amp; GitLab CI/CD"><rect x="848" y="1192.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#14b8a6" stroke-opacity="0.82" stroke-width="1.5"/><text x="860" y="1209.2" class="rm-text" font-size="11.5" font-weight="600">Git, Branching &amp; GitLab CI/CD</text><text x="1285" y="1209.0" fill="#14b8a6" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <circle cx="838" cy="1237.0" r="3.2" fill="#14b8a6"/>
+  <a href="topic.html?id=devops-cli#packages-sandboxes" class="rm-link" aria-label="Open guide: Change Sets vs Unlocked Packages"><rect x="848" y="1224.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#14b8a6" stroke-opacity="0.82" stroke-width="1.5"/><text x="860" y="1241.2" class="rm-text" font-size="11.5" font-weight="600">Change Sets vs Unlocked Packages</text><text x="1285.0" y="1241.0" fill="#14b8a6" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <circle cx="838" cy="1269.0" r="3.2" fill="#14b8a6"/>
+  <a href="topic.html?id=devops-cli#packages-sandboxes" class="rm-link" aria-label="Open guide: Sandboxes &amp; Scratch Orgs"><rect x="848" y="1256.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#14b8a6" stroke-opacity="0.82" stroke-width="1.5"/><text x="860" y="1273.2" class="rm-text" font-size="11.5" font-weight="600">Sandboxes &amp; Scratch Orgs</text><text x="1285.0" y="1273.0" fill="#14b8a6" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <circle cx="838" cy="1301.0" r="3.2" fill="#14b8a6"/>
+  <a href="topic.html?id=devops-cli#tools-debugging" class="rm-link" aria-label="Open guide: Data Loader &amp; Workbench"><rect x="848" y="1288.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#14b8a6" stroke-opacity="0.82" stroke-width="1.5"/><text x="860" y="1305.2" class="rm-text" font-size="11.5" font-weight="600">Data Loader &amp; Workbench</text><text x="1285.0" y="1305.0" fill="#14b8a6" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <circle cx="838" cy="1333.0" r="3.2" fill="#14b8a6"/>
+  <a href="topic.html?id=devops-cli#tools-debugging" class="rm-link" aria-label="Open guide: Postman"><rect x="848" y="1320.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#14b8a6" stroke-opacity="0.82" stroke-width="1.5"/><text x="860" y="1337.2" class="rm-text" font-size="11.5" font-weight="600">Postman</text><text x="1285.0" y="1337.0" fill="#14b8a6" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <circle cx="838" cy="1365.0" r="3.2" fill="#14b8a6"/>
+  <a href="topic.html?id=devops-cli#tools-debugging" class="rm-link" aria-label="Open guide: Debug Logs &amp; Checkpoints"><rect x="848" y="1352.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#14b8a6" stroke-opacity="0.82" stroke-width="1.5"/><text x="860" y="1369.2" class="rm-text" font-size="11.5" font-weight="600">Debug Logs &amp; Checkpoints</text><text x="1285.0" y="1369.0" fill="#14b8a6" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
   <circle cx="838" cy="1397.0" r="3.2" fill="#14b8a6"/>
   <a href="topic.html?id=apex-step-by-step#apex-design-patterns" class="rm-link" aria-label="Open guide: Code Reviews &amp; Design Patterns"><rect x="848" y="1384.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#14b8a6" stroke-opacity="0.82" stroke-width="1.5"/><text x="860" y="1401.2" class="rm-text" font-size="11.5" font-weight="600">Code Reviews &amp; Design Patterns</text><text x="1285" y="1401.0" fill="#14b8a6" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
   <circle cx="838" cy="1429.0" r="3.2" fill="#14b8a6"/>
@@ -841,7 +841,7 @@
   <text x="660.0" y="715.0" fill="#4dd9cb" font-size="11" font-weight="800" text-anchor="middle" letter-spacing="0.14em">MASTER ROADMAP</text>
   <text x="660.0" y="741.0" class="rm-hub-title" font-size="18.5" font-weight="900" text-anchor="middle" letter-spacing="0.04em">SALESFORCE</text>
   <text x="660.0" y="762.0" class="rm-hub-title" font-size="18.5" font-weight="900" text-anchor="middle" letter-spacing="0.04em">PLATFORM</text>
-  <text x="660.0" y="780.0" class="rm-hub-sub" font-size="9.6" font-weight="600" text-anchor="middle">56 Linked · 17 Track Only</text>
+  <text x="660.0" y="780.0" class="rm-hub-sub" font-size="9.6" font-weight="600" text-anchor="middle">61 Linked · 12 Track Only</text>
 </svg></div>`;
             home.appendChild(roadmapDetails);
 
@@ -974,7 +974,7 @@
 
         async function hydrateHomeProgress() {
             try {
-                const res = await fetch('search-index.json?v=20261227-v48');
+                const res = await fetch('search-index.json?v=20261227-v49');
                 if (!res.ok) return;
                 const data = await res.json();
                 const counts = data.topicCounts || {};
@@ -1018,7 +1018,7 @@
             async function ensureIndex() {
                 if (indexData) return indexData;
                 try {
-                    const res = await fetch('search-index.json?v=20261227-v48');
+                    const res = await fetch('search-index.json?v=20261227-v49');
                     if (res.ok) indexData = await res.json();
                 } catch (e) {}
                 return indexData;

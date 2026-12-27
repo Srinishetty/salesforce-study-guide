@@ -180,6 +180,11 @@
           "label": "Agentforce",
           "description": "Agents, topics, actions, grounding, and trust controls.",
           "url": "topic.html?id=agentforce"
+        },
+        {
+          "label": "DevOps, Git & sf CLI",
+          "description": "Modern sf v2 commands, Git branching, CI/CD, Packages, Sandboxes & Debug Logs.",
+          "url": "topic.html?id=devops-cli"
         }
       ]
     },
