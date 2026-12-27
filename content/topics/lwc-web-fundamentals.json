@@ -191,7 +191,7 @@
         },
         {
           "kind": "code",
-          "code": "<template>\n  <lightning-card title=\"Customer Details\">\n    <p>Name: {contactName}</p>\n    <!-- Step 1: Capture user input and sync back to JS via event handlers -->\n    <lightning-input label=\"Email\" value={email} onchange={handleEmailChange}></lightning-input>\n    <template lwc:if={hasPhone}>\n      <p>Phone: {phoneNumber}</p>\n    </template>\n  </lightning-card>\n</template>"
+          "code": "<template>\n  <lightning-card title=\"Customer Details\">\n    <p>Name: {contactName}</p>\n    <!-- Step 1: Capture user input and sync back to JS via event handlers -->\n    <lightning-input label=\"Email\" value={email} onchange={handleEmailChange}></lightning-input>\n    <template lwc:if={hasPhone}>\n      <p>Phone: {phoneNumber}</p>\n    </template>\n  </lightning-card>\n</template>\n\n// Matching JS handlers\n// handleEmailChange(event) { this.email = event.target.value; }"
         },
         {
           "kind": "heading",
@@ -214,7 +214,7 @@
         },
         {
           "kind": "code",
-          "code": "<template>\n  <!-- Step 1: Capture user input and sync back to JS via event handlers -->\n  <lightning-input\n    class=\"field\"\n    type=\"text\"\n    value={name}\n    onchange={handleNameChange}\n    data-field=\"Name\"\n  ></lightning-input>\n\n  <!-- Step 2: Loop through the list (always give the first child a unique key) -->\n  <template for:each={items} for:item=\"item\">\n    <div key={item.id}>{item.label}</div>\n  </template>\n</template>"
+          "code": "<template>\n  <!-- Step 1: Capture user input and sync back to JS via event handlers -->\n  <lightning-input\n    class=\"field\"\n    type=\"text\"\n    value={name}\n    onchange={handleNameChange}\n    data-field=\"Name\"\n  ></lightning-input>\n\n  <!-- Step 2: Loop through the list (always give the first child a unique key) -->\n  <template for:each={items} for:item=\"item\">\n    <div key={item.id}>{item.label}</div>\n  </template>\n</template>\n\n// Matching JS handler\n// handleNameChange(event) { this.name = event.target.value; }"
         }
       ]
     },
@@ -300,7 +300,7 @@
         },
         {
           "kind": "code",
-          "code": "handleLoad() {\n    this.accounts = [];\n    getAccounts().then((result) => {\n        this.accounts = result;\n    });\n}"
+          "code": "import { LightningElement } from 'lwc';\nimport getAccounts from '@salesforce/apex/AccountController.getAccounts';\n\nexport default class AccountLoader extends LightningElement {\n    accounts = [];\n\n    handleLoad() {\n        this.accounts = [];\n        getAccounts().then((result) => {\n            this.accounts = result;\n        });\n    }\n}"
         },
         {
           "kind": "heading",
@@ -344,6 +344,14 @@
         {
           "kind": "paragraph",
           "text": "Thumb rules: use const by default, let only for reassignment, arrow functions in callbacks, spread to create a new array/object reference for LWC state, and try/catch with async/await for imperative Apex."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Matching Apex Controller (AccountController.cls):"
+        },
+        {
+          "kind": "code",
+          "code": "// Step 1: Enforce record-level sharing\npublic with sharing class AccountController {\n    // Step 2: Cacheable read-only query with CRUD/FLS enforcement\n    @AuraEnabled(cacheable=true)\n    public static List<Account> getAccounts() {\n        return [SELECT Id, Name, Industry FROM Account WITH USER_MODE LIMIT 25];\n    }\n}"
         }
       ]
     },
