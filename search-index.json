@@ -20,7 +20,8 @@
     "service-cloud": 5,
     "servicemax": 8,
     "visualforce": 6,
-    "problem-solving-playbook": 6
+    "problem-solving-playbook": 6,
+    "devops-cli": 6
   },
   "entries": [
     {
@@ -2334,6 +2335,54 @@
       "st": "Questions (Practice Unseen Variations)",
       "sn": "Questions Q1. A client needs to archive 3 million closed Cases every night and email a failure count. Which tool do you choose and why? Pick Schedulable + …",
       "q": "how to solve any salesforce question questions (practice unseen variations) questions q1. a client needs to archive 3 million closed cases every night and email a failure count. which tool do you choose and why? pick schedulable + batch apex (database.querylocator) with database.stateful. reject @future and queueable because 3m records exceed single-transaction governor limits, whereas querylocator supports up to 50m records and runs each chunk (e.g., 200) with fresh limits. use database.update(scope, false, accesslevel.user_mode) so one failing record doesn't roll back its chunk, increment failure counters across chunks via database.stateful, and send the summary ema"
+    },
+    {
+      "t": "devops-cli",
+      "tt": "DevOps, Git & Salesforce CLI",
+      "h": "devops-overview",
+      "st": "1. Point-and-Click Tools vs Real CLI Commands",
+      "sn": "DevOps, Git & Salesforce CLI — Command-First Guide Why this guide exists: In real projects, many teams click buttons inside Gearset, Copado, AutoRABIT, or …",
+      "q": "devops, git & salesforce cli 1. point-and-click tools vs real cli commands devops, git & salesforce cli — command-first guide why this guide exists: in real projects, many teams click buttons inside gearset, copado, autorabit, or change sets—so when an ai screening or senior interviewer says \"give me the exact command to validate and deploy without re-running tests,\" it's easy to freeze. every point-and-click button simply runs a standard salesforce cli (sf) or git command underneath. what you click (gearset / copado / change sets) exact command underneath (modern sf v2 / git) why interviewers ask this connect / authorize sandbox sf org login web --alias dev-org --in"
+    },
+    {
+      "t": "devops-cli",
+      "tt": "DevOps, Git & Salesforce CLI",
+      "h": "sf-cli-commands",
+      "st": "2. Modern sf CLI Cheat Sheet (Copy-Paste)",
+      "sn": "Modern Salesforce CLI (sf v2) Cheat Sheet Memorize these 5 groups—Auth, Retrieve/Deploy, Validate/Quick Deploy, Tests, and Data/Apex—and you can answer any…",
+      "q": "devops, git & salesforce cli 2. modern sf cli cheat sheet (copy-paste) modern salesforce cli (sf v2) cheat sheet memorize these 5 groups—auth, retrieve/deploy, validate/quick deploy, tests, and data/apex—and you can answer any cli command question calmly. # ── 1. auth & org management ── # step 1: log in to a sandbox (use login.salesforce.com for prod/dev/trailhead) sf org login web --alias uat --instance-url https://test.salesforce.com # step 2: headless ci/cd auth (uses jwt or sfdx auth ur test-level cheat card: notestrun = dev/sandbox only (not allowed in prod for apex) | runspecifiedtests = fastest for prod releases (every class in payload needs >=75% coverag"
+    },
+    {
+      "t": "devops-cli",
+      "tt": "DevOps, Git & Salesforce CLI",
+      "h": "git-branching-cicd",
+      "st": "3. Git Commands & CI/CD Pipeline (GitLab / GitHub)",
+      "sn": "Git Commands & Enterprise CI/CD Pipeline Why Git sits in the middle: Without Git, two developers editing the same class overwrite each other inside a share…",
+      "q": "devops, git & salesforce cli 3. git commands & ci/cd pipeline (gitlab / github) git commands & enterprise ci/cd pipeline why git sits in the middle: without git, two developers editing the same class overwrite each other inside a shared sandbox. with git, every change lives on a feature branch, passes an automated pr check-only deploy, gets peer-reviewed, and merges cleanly through qa → uat → production. # ── daily git workflow ── # step 1: always start a new task from latest main/develop git checkout main && git pull origin main git checkout -b feat/case-escalation-fix # step 2: check, stage, commit, and push your branch git status git ad minimal .gitlab-ci.yml pipeline "
+    },
+    {
+      "t": "devops-cli",
+      "tt": "DevOps, Git & Salesforce CLI",
+      "h": "packages-sandboxes",
+      "st": "4. Change Sets vs Unlocked Packages & Sandboxes",
+      "sn": "Change Sets vs Unlocked Packages & Org Types Deployment Approach Pros Cons / Best Use Case Change Sets (UI) Zero tooling setup; built into Salesforce Slow,…",
+      "q": "devops, git & salesforce cli 4. change sets vs unlocked packages & sandboxes change sets vs unlocked packages & org types deployment approach pros cons / best use case change sets (ui) zero tooling setup; built into salesforce slow, manual click-selection, no git history, no deletes (destructive changes), cannot deploy to unrelated orgs. ok for tiny admin tweaks. source-based ci/cd (git + sf cli) full git audit trail, pr review, delta deploys, automated tests, works across any org industry standard for enterprise teams (gitlab ci/cd, github actions, jenkins, gearset/copado). unlocked packages (2gp) versioned modular apps (v1.0 → v1.1), clean uninstall/upgrades, clear d"
+    },
+    {
+      "t": "devops-cli",
+      "tt": "DevOps, Git & Salesforce CLI",
+      "h": "tools-debugging",
+      "st": "5. Data Loader, Workbench, Postman & Debug Logs",
+      "sn": "Data Loader, Workbench, Postman & Debug Logs Tool When to Pick It Key Command / Tip Data Loader (GUI / CLI) Bulk insert/update/upsert/delete of CSVs (up to…",
+      "q": "devops, git & salesforce cli 5. data loader, workbench, postman & debug logs data loader, workbench, postman & debug logs tool when to pick it key command / tip data loader (gui / cli) bulk insert/update/upsert/delete of csvs (up to 5m rows via bulk api 2.0) sf data import bulk --sobject account --file accounts.csv --target-org uat | use external id for upsert! workbench (web) quick soql, rest explorer, describe metadata, quick zip deploy great for fast ad-hoc queries & testing @restresource endpoints without installing postman postman testing oauth 2.0 flows, rest/soap payloads, sharing api collections with erp teams save instance url + bearer token in postman environ"
+    },
+    {
+      "t": "devops-cli",
+      "tt": "DevOps, Git & Salesforce CLI",
+      "h": "devops-questions",
+      "st": "Questions",
+      "sn": "Questions Q1. Walk me through deploying a feature from local VS Code to Production using Git and sf CLI (no Change Sets). Create a feature branch from main…",
+      "q": "devops, git & salesforce cli questions questions q1. walk me through deploying a feature from local vs code to production using git and sf cli (no change sets). create a feature branch from main (git checkout -b feat/my-change), retrieve/write metadata in vs code, run local tests, commit and push. open a pull/merge request that triggers an automated ci pipeline authenticating via stored jwt or sfdx auth url (never a password) and running sf project deploy validate (check-only) with runlocaltests or runspecifiedtests—optionally using sfdx-git-delta to deploy only changed files. after peer review and uat sign-off, validate against pr"
     }
   ]
 }
