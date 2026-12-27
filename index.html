@@ -564,7 +564,7 @@
         <div class="search-modal">
             <div class="search-input-row">
                 <span aria-hidden="true">🔍</span>
-                <input type="search" id="globalSearchInput" placeholder="Search all 20 guides (e.g., refreshApex, ServiceMax, Dynamic Forms, OWD)…" autocomplete="off">
+                <input type="search" id="globalSearchInput" placeholder="Search all 21 guides (e.g., refreshApex, ServiceMax, Dynamic Forms, OWD)…" autocomplete="off">
                 <button type="button" id="closeSearchBtn" class="search-trigger" aria-label="Close search">Esc</button>
             </div>
             <div class="search-results" id="globalSearchResults"></div>
@@ -574,7 +574,7 @@
 
     <script>
         async function loadGuideConfig() {
-            const response = await fetch('guide-config.json?v=20261227-v46');
+            const response = await fetch('guide-config.json?v=20261227-v47');
             if (!response.ok) throw new Error('Unable to load guide-config.json');
             return response.json();
         }
@@ -623,8 +623,8 @@
             heroSearch.type = 'button';
             heroSearch.id = 'openSearchBtn';
             heroSearch.className = 'hero-search-bar';
-            heroSearch.setAttribute('aria-label', 'Search all 20 study guides');
-            heroSearch.innerHTML = '<span class="hero-search-left"><span aria-hidden="true">🔍</span><span>Search all 20 guides (Apex, LWC, Flow, ServiceMax, OWD…)</span></span><kbd>Ctrl + K</kbd>';
+            heroSearch.setAttribute('aria-label', 'Search all 21 study guides');
+            heroSearch.innerHTML = '<span class="hero-search-left"><span aria-hidden="true">🔍</span><span>Search all 21 guides (Apex, LWC, Flow, ServiceMax, OWD…)</span></span><kbd>Ctrl + K</kbd>';
             heroSearch.addEventListener('click', () => window.__openGlobalSearch?.());
             home.replaceChildren(
                 renderElement('span', 'eyebrow', config.home.eyebrow),
@@ -974,7 +974,7 @@
 
         async function hydrateHomeProgress() {
             try {
-                const res = await fetch('search-index.json?v=20261227-v46');
+                const res = await fetch('search-index.json?v=20261227-v47');
                 if (!res.ok) return;
                 const data = await res.json();
                 const counts = data.topicCounts || {};
@@ -1018,7 +1018,7 @@
             async function ensureIndex() {
                 if (indexData) return indexData;
                 try {
-                    const res = await fetch('search-index.json?v=20261227-v46');
+                    const res = await fetch('search-index.json?v=20261227-v47');
                     if (res.ok) indexData = await res.json();
                 } catch (e) {}
                 return indexData;

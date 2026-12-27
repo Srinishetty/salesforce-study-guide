@@ -187,6 +187,16 @@
       "label": "Interview Prep",
       "items": [
         {
+          "label": "How to Solve ANY Question",
+          "description": "4-step formula, 6 decision trees, Security matrix & 4 blank-screen skeletons.",
+          "url": "topic.html?id=problem-solving-playbook"
+        },
+        {
+          "label": "Blank-Screen Drill (Practice)",
+          "description": "Interactive timer + randomized unseen scenarios with progressive hints.",
+          "url": "practice.html"
+        },
+        {
           "label": "Deloitte Interview Preparation",
           "description": "5-part Deloitte readiness checklist, Async Apex table & hands-on builds.",
           "url": "topic.html?id=deloitte-interview-prep"
