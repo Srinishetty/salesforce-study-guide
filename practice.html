@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blank-Screen Drill — Salesforce Study Guide</title>
+  <style>
+    :root {
+      --page: #07111f;
+      --surface: #0d1a2d;
+      --surface-2: #132238;
+      --border: rgba(148,163,184,.2);
+      --text: #eef6ff;
+      --muted: #9fb0c5;
+      --cyan: #4dd9cb;
+      --blue: #68b7ff;
+      --green: #34d399;
+      --amber: #fbbf24;
+    }
+    body.light {
+      --page: #f4f7fb;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: rgba(15,23,42,.14);
+      --text: #0f172a;
+      --muted: #475569;
+      --cyan: #0f766e;
+      --blue: #1d4ed8;
+      --green: #15803d;
+      --amber: #b45309;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--text); background: var(--page);
+      font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 16px; border-bottom: 1px solid var(--border);
+      background: rgba(7,17,31,.94); backdrop-filter: blur(8px);
+    }
+    body.light .topbar { background: rgba(244,247,251,.94); }
+    .topbar a, .icon-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 36px; padding: 0 11px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--surface-2);
+      color: var(--text); text-decoration: none; font: inherit; font-size: .84rem;
+      font-weight: 600; cursor: pointer;
+    }
+    .topbar-title { font-weight: 750; font-size: .95rem; margin-right: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    main { width: min(860px, calc(100% - 28px)); margin: 0 auto; padding: 26px 0 60px; }
+    .eyebrow { color: var(--cyan); font-size: .75rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    h1 { margin: 8px 0 8px; font-size: clamp(1.6rem, 4vw, 2.3rem); letter-spacing: -.03em; }
+    .lead { margin: 0 0 20px; color: var(--muted); line-height: 1.55; font-size: .95rem; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .chip {
+      min-height: 38px; padding: 0 13px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      font: inherit; font-size: .82rem; font-weight: 650; cursor: pointer;
+    }
+    .chip.active { border-color: var(--cyan); color: var(--cyan); background: rgba(77,217,203,.12); }
+    body.light .chip.active { background: #ccfbf1; }
+    .card {
+      border: 1px solid var(--border); border-radius: 16px;
+      background: var(--surface); padding: 20px; margin-bottom: 16px;
+    }
+    .prompt-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .badge {
+      font-size: .74rem; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+      background: rgba(104,183,255,.15); color: var(--blue); letter-spacing: .04em; text-transform: uppercase;
+    }
+    .timer-row { display: inline-flex; align-items: center; gap: 6px; }
+    .timer {
+      font-weight: 800; font-size: .92rem; font-variant-numeric: tabular-nums;
+      padding: 4px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2);
+    }
+    .timer.in-range { border-color: var(--green); color: var(--green); }
+    .timer.over { border-color: var(--amber); color: var(--amber); }
+    .prompt-text { margin: 8px 0 14px; font-size: 1.08rem; font-weight: 650; line-height: 1.5; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .btn {
+      min-height: 42px; padding: 0 14px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      font: inherit; font-size: .86rem; font-weight: 700; cursor: pointer;
+    }
+    .btn-primary {
+      border: 0; background: linear-gradient(135deg,#2f81f7,#34d3c5); color: #06111f;
+    }
+    body.light .btn-primary { background: #0f766e; color: #fff; }
+    .btn.recording { border-color: #fb7185; color: #fb7185; }
+    textarea {
+      width: 100%; min-height: 120px; padding: 12px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      font: 14px/1.5 "JetBrains Mono", Consolas, monospace; resize: vertical;
+    }
+    textarea:focus { outline: 2px solid rgba(77,217,203,.45); border-color: var(--cyan); }
+    .kw-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; font-size: .8rem; color: var(--muted); }
+    .kw-pill {
+      padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface-2); font-size: .75rem; font-weight: 650;
+    }
+    .kw-pill.hit { border-color: var(--green); color: var(--green); background: rgba(52,211,153,.12); }
+    .hint-box {
+      margin-top: 12px; padding: 13px 14px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--surface-2); line-height: 1.55; font-size: .92rem;
+    }
+    .hint-box strong { color: var(--cyan); display: block; margin-bottom: 4px; font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; }
+    pre {
+      margin: 8px 0 0; padding: 12px; border-radius: 10px; overflow-x: auto;
+      background: #060e1a; color: #e2e8f0; font: 13px/1.5 Consolas, "Courier New", monospace;
+    }
+    @media (max-width: 640px) {
+      .btn { flex: 1 1 auto; }
+      .prompt-text { font-size: 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="index.html">← Home</a>
+    <span class="topbar-title">Blank-Screen Drill</span>
+    <a href="topic.html?id=problem-solving-playbook">Playbook</a>
+    <button type="button" class="icon-btn" id="themeBtn" aria-label="Toggle theme">☀</button>
+  </header>
+
+  <main>
+    <span class="eyebrow">Active Recall Trainer</span>
+    <h1>Practice Any Unseen Interview Scenario</h1>
+    <p class="lead">Every drill randomizes the object, volume, trigger, and constraint—so you train the <strong>4-Step Formula</strong> (Pick → Why → Skeleton → Trap) instead of memorizing static answers.</p>
+
+    <div class="chips" id="filterChips" role="group" aria-label="Filter scenario category">
+      <button type="button" class="chip active" data-cat="all">All (6)</button>
+      <button type="button" class="chip" data-cat="async">Apex / LDV</button>
+      <button type="button" class="chip" data-cat="lwc">LWC</button>
+      <button type="button" class="chip" data-cat="integration">Integration</button>
+      <button type="button" class="chip" data-cat="security">Security</button>
+      <button type="button" class="chip" data-cat="flow">Flow vs Apex</button>
+      <button type="button" class="chip" data-cat="trigger">Triggers</button>
+    </div>
+
+    <section class="card" id="drillCard">
+      <div class="prompt-top">
+        <span class="badge" id="catBadge">Apex / LDV</span>
+        <div class="timer-row">
+          <span class="timer" id="timerDisplay">0:00</span>
+          <button type="button" class="btn" id="timerToggleBtn" style="min-height:32px;padding:0 10px;font-size:.78rem;">Start</button>
+          <button type="button" class="btn" id="timerResetBtn" style="min-height:32px;padding:0 10px;font-size:.78rem;">Reset</button>
+        </div>
+      </div>
+
+      <p class="prompt-text" id="promptText">Loading scenario…</p>
+
+      <textarea id="scratchpad" placeholder="Think aloud or sketch your answer here (Pick → Why → Skeleton → Trap)…"></textarea>
+      <div class="kw-bar" id="kwBar"></div>
+
+      <div class="btn-row">
+        <button type="button" class="btn" id="speakBtn" hidden>🎤 Speak Answer</button>
+        <button type="button" class="btn" id="hint1Btn">Hint 1: Tool</button>
+        <button type="button" class="btn" id="hint2Btn">Hint 2: Why &amp; Trap</button>
+        <button type="button" class="btn" id="hint3Btn">Hint 3: Skeleton Code</button>
+        <button type="button" class="btn btn-primary" id="nextDrillBtn">New Unseen Variation ↻</button>
+      </div>
+
+      <div id="hintsArea"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      // Theme sync with main site
+      const themeBtn = document.getElementById('themeBtn');
+      function syncThemeIcon() {
+        themeBtn.textContent = document.body.classList.contains('light') ? '🌙' : '☀';
+      }
+      try { if (localStorage.getItem('homeTheme') === 'light') document.body.classList.add('light'); } catch (e) {}
+      syncThemeIcon();
+      themeBtn.addEventListener('click', () => {
+        document.body.classList.toggle('light');
+        try { localStorage.setItem('homeTheme', document.body.classList.contains('light') ? 'light' : 'dark'); } catch (e) {}
+        syncThemeIcon();
+      });
+
+      const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+
+      // 6 parametric scenario generators (unlimited unseen combinations)
+      const GENERATORS = [
+        () => {
+          const obj = pick(['Case', 'Opportunity', 'Order__c', 'Lead', 'WorkOrder']);
+          const vol = pick(['500K', '2 million', '8 million', '12 million']);
+          const days = pick([90, 180, 365]);
+          const act = pick(['close stale records', 'archive old records', 'flag inactive records for review']);
+          return {
+            cat: 'async', label: 'Apex / LDV',
+            prompt: `Your org has ${vol} ${obj} records older than ${days} days. Write an asynchronous Apex solution to ${act} nightly and log how many succeeded vs failed. Why did you choose that pattern?`,
+            keywords: ['Batchable', 'QueryLocator', 'Stateful', 'allOrNone', 'USER_MODE', 'finish'],
+            hint1: 'Use Schedulable + Batch Apex implementing Database.Batchable<SObject> and Database.Stateful.',
+            hint2: 'Why: QueryLocator supports up to 50M rows with fresh governor limits per chunk (default 200). Reject @future/Queueable/Flow for multi-million record jobs. Trap: Use Database.update(scope, false, AccessLevel.USER_MODE) so 1 bad record never rolls back the whole chunk.',
+            code: `public with sharing class Process${obj.replace(/__c$/, '')}Batch implements Database.Batchable<SObject>, Database.Stateful {\n    private Integer ok = 0, fail = 0;\n    public Database.QueryLocator start(Database.BatchableContext bc) {\n        Date cutoff = Date.today().addDays(-${days});\n        return Database.getQueryLocator([SELECT Id FROM ${obj} WHERE CreatedDate < :cutoff WITH USER_MODE]);\n    }\n    public void execute(Database.BatchableContext bc, List<SObject> scope) {\n        Database.SaveResult[] res = Database.update(scope, false, AccessLevel.USER_MODE);\n        for (Database.SaveResult sr : res) { if (sr.isSuccess()) ok++; else fail++; }\n    }\n    public void finish(Database.BatchableContext bc) {\n        System.debug('OK=' + ok + ' Fail=' + fail);\n    }\n}`
+          };
+        },
+        () => {
+          const obj = pick(['Account', 'Contact', 'Case', 'Opportunity']);
+          const field = pick(['Name', 'Subject', 'StageName', 'Industry']);
+          const trigger = pick(['on page load with live search filter', 'automatically when parent recordId changes']);
+          return {
+            cat: 'lwc', label: 'LWC',
+            prompt: `You need to fetch ${obj} records from Apex and display them in an LWC ${trigger}. Which pattern do you choose, why, and write the minimal Apex + LWC code?`,
+            keywords: ['@wire', 'cacheable=true', 'with sharing', 'WITH USER_MODE', 'Proxy', 'reactive'],
+            hint1: 'Use @wire paired with @AuraEnabled(cacheable=true) and a reactive "$" parameter.',
+            hint2: 'Why: @wire handles client-side LDS caching and auto-re-fires when "$searchKey" changes. Reject imperative Apex on connectedCallback for read-only loads. Trap: @wire data is a read-only Proxy — clone via .map()/spread before mutating.',
+            code: `// Apex\npublic with sharing class ${obj}Controller {\n    @AuraEnabled(cacheable=true)\n    public static List<${obj}> search(String key) {\n        String pat = '%' + (String.isBlank(key) ? '' : key.trim()) + '%';\n        return [SELECT Id, ${field} FROM ${obj} WHERE ${field} LIKE :pat WITH USER_MODE LIMIT 25];\n    }\n}\n\n// LWC JS\nimport { LightningElement, wire } from 'lwc';\nimport search from '@salesforce/apex/${obj}Controller.search';\nexport default class ${obj}List extends LightningElement {\n    key = '';\n    @wire(search, { key: '$key' }) records;\n    handleChange(e) { this.key = e.target.value; }\n}`
+          };
+        },
+        () => {
+          const api = pick(['SAP ERP inventory', 'credit bureau score', 'shipping rate calculator', 'currency exchange rate']);
+          const auth = pick(['OAuth 2.0 Client Credentials', 'API Key via External Credential']);
+          return {
+            cat: 'integration', label: 'Integration',
+            prompt: `When a user clicks a button in LWC, you must fetch live ${api} data from an external REST endpoint secured with ${auth}. How do you architect it, why, and write the skeleton code?`,
+            keywords: ['Named Credential', 'Imperative', 'async', 'await', 'CORS', 'timeout', 'try/catch'],
+            hint1: 'Route LWC → Imperative async/await Apex → External & Named Credential (callout:).',
+            hint2: 'Why: Never call sensitive APIs with browser fetch() — it leaks credentials in DevTools and hits CORS. Imperative Apex is right because it runs on button click, not load. Trap: Set req.setTimeout(10000) to protect the 10-concurrent long-running callout limit.',
+            code: `// Apex\npublic with sharing class ExternalProxyService {\n    @AuraEnabled\n    public static String fetchInfo(String idVal) {\n        HttpRequest req = new HttpRequest();\n        req.setEndpoint('callout:External_API/v1/' + EncodingUtil.urlEncode(idVal, 'UTF-8'));\n        req.setMethod('GET');\n        req.setTimeout(10000);\n        HttpResponse res = new Http().send(req);\n        if (res.getStatusCode() == 200) return res.getBody();\n        throw new AuraHandledException('HTTP ' + res.getStatusCode());\n    }\n}\n\n// LWC JS\nasync handleCheck(idVal) {\n    this.isLoading = true;\n    try { this.result = await fetchInfo({ idVal }); }\n    catch (e) { this.error = e?.body?.message || 'Callout failed'; }\n    finally { this.isLoading = false; }\n}`
+          };
+        },
+        () => {
+          const scenario = pick([
+            {
+              rule: 'Users can Read & Edit their OWN records, but only READ everyone else’s records (even managers must NOT edit subordinates’ records on custom object Deal__c).',
+              kw: ['Public Read Only', 'Grant Access Using Hierarchies', 'Modify All', 'with sharing', 'USER_MODE'],
+              h1: 'OWD = Public Read Only + uncheck Grant Access Using Hierarchies (custom object) + Perm Set Read/Create/Edit.',
+              h2: 'Trap: Never grant Modify All (overrides OWD!). On standard objects Salesforce forces Grant Access Using Hierarchies ON — call out that difference!',
+              code: '// Zero code needed for configuration:\n// 1. Setup -> Sharing Settings -> Deal__c OWD = Public Read Only\n// 2. Uncheck "Grant Access Using Hierarchies"\n// 3. Perm Set: Read, Create, Edit (NO Modify All / View All)\n// 4. Apex: public with sharing class DealService + WITH USER_MODE'
+            },
+            {
+              rule: 'Custom object Project__c is Private. When a dynamic Regional_Lead__c lookup changes, that specific user must gain Edit access and the old user must lose it — surviving Owner changes.',
+              kw: ['__Share', 'RowCause', 'Private', 'Database.insert', 'allOrNone'],
+              h1: 'Use Apex Managed Sharing on Project__Share with a Custom Apex Sharing Reason (RowCause).',
+              h2: 'Why: Static Sharing Rules cannot target a dynamic per-record lookup. Trap: Manual shares get wiped on Owner change — only a Custom RowCause survives and lets you safely delete stale shares.',
+              code: 'Project__Share sh = new Project__Share(\n    ParentId = proj.Id,\n    UserOrGroupId = proj.Regional_Lead__c,\n    AccessLevel = \'Edit\',\n    RowCause = Schema.Project__Share.RowCause.Regional_Lead__c\n);\nDatabase.insert(shares, false);'
+            }
+          ]);
+          return {
+            cat: 'security', label: 'Security',
+            prompt: `Access requirement: ${scenario.rule} How do you implement it and what trap do you avoid?`,
+            keywords: scenario.kw,
+            hint1: scenario.h1,
+            hint2: scenario.h2,
+            code: scenario.code
+          };
+        },
+        () => {
+          const obj = pick(['Opportunity', 'Case', 'Invoice__c']);
+          const task = pick(['stamp a Priority field on the same record before save', 'coordinate parallel Finance + Legal human reviews across 3 days']);
+          const isOrch = task.includes('parallel');
+          return {
+            cat: 'flow', label: 'Flow vs Apex',
+            prompt: `Business asks you to automate ${obj}: "${task}". What tool do you pick, why, and what alternative do you reject?`,
+            keywords: isOrch ? ['Flow Orchestrator', 'Interactive', 'Background', 'Work Guide', 'Stage'] : ['Before-Save', 'Fast Field Updates', 'DML', 'Record-Triggered'],
+            hint1: isOrch ? 'Use Flow Orchestrator (Stages with parallel Interactive Steps + Background Steps).' : 'Use a Record-Triggered Flow optimized for Fast Field Updates (Before-Save).',
+            hint2: isOrch
+              ? 'Why: Single Record-Triggered Flows run in one transaction and cannot pause for multiple human reviews. Trap: Remember to add the "Flow Orchestration Work Guide" component to the Lightning Record Page.'
+              : 'Why: Before-Save Flows run 10× faster with 0 extra DML and no Apex test class needed. Reject After-Save Flow or Apex Trigger for simple same-record field defaults. Trap: Always include Entry Conditions!',
+            code: isOrch
+              ? '// Orchestrator Blueprint:\n// Stage 1 (Parallel): Interactive Step (Finance Queue) + Interactive Step (Legal Queue)\n// Decision: Both approved?\n// Stage 2: Background Step (update Status / publish Platform Event)\n// Setup: Drop "Flow Orchestration Work Guide" on the Record Page'
+              : '// Setup -> Flows -> New Record-Triggered Flow\n// Object: ' + obj + ' | Create & Update | Entry Criteria set\n// Optimize for: Fast Field Updates (Before-Save)\n// Element: Update Triggering Record (0 extra DML)\n// Debug -> Activate'
+          };
+        },
+        () => {
+          const parent = pick(['Account', 'Case', 'Order__c']);
+          const child = pick(['Contact', 'Task', 'Order_Line__c']);
+          return {
+            cat: 'trigger', label: 'Triggers',
+            prompt: `When 200 ${child} records are updated in a single Data Loader batch, update a status/count on their parent ${parent} records without hitting limits or recursion. Outline your handler code and key rules.`,
+            keywords: ['Set', 'Map', 'Trigger Handler', 'recursion', 'DML', 'SOQL'],
+            hint1: 'Keep the Trigger logicless; delegate to a Handler that collects parent Ids in a Set, queries once outside the loop, maps in memory, and runs 1 DML.',
+            hint2: 'Why: Querying/updating inside the for loop hits 100 SOQL / 150 DML governor limits immediately at 200 records. Trap: Add a static Set<Id> recursion guard (not just a Boolean!) so 200-record chunks aren’t skipped.',
+            code: `trigger ${child}Trigger on ${child} (after update) {\n    ${child}Handler.syncParents(Trigger.new, Trigger.oldMap);\n}\n\npublic with sharing class ${child}Handler {\n    private static Set<Id> processed = new Set<Id>();\n    public static void syncParents(List<${child}> news, Map<Id, ${child}> oldMap) {\n        Set<Id> parentIds = new Set<Id>();\n        for (${child} c : news) {\n            if (processed.add(c.Id) && c.ParentId != null) parentIds.add(c.ParentId);\n        }\n        if (parentIds.isEmpty()) return;\n        // 1 SOQL + 1 Map + 1 DML outside loop\n    }\n}`
+          };
+        }
+      ];
+
+      let activeCat = 'all';
+      let currentDrill = null;
+      let timerSec = 0;
+      let timerId = null;
+      let rec = null;
+
+      const catBadge = document.getElementById('catBadge');
+      const promptText = document.getElementById('promptText');
+      const scratchpad = document.getElementById('scratchpad');
+      const kwBar = document.getElementById('kwBar');
+      const hintsArea = document.getElementById('hintsArea');
+      const timerDisplay = document.getElementById('timerDisplay');
+      const timerToggleBtn = document.getElementById('timerToggleBtn');
+      const timerResetBtn = document.getElementById('timerResetBtn');
+      const speakBtn = document.getElementById('speakBtn');
+
+      function fmtTime(s) {
+        return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+      }
+      function stopTimer() {
+        if (timerId) { clearInterval(timerId); timerId = null; }
+        timerToggleBtn.textContent = 'Start';
+      }
+      function resetTimer() {
+        stopTimer();
+        timerSec = 0;
+        timerDisplay.textContent = '0:00';
+        timerDisplay.className = 'timer';
+      }
+      timerToggleBtn.addEventListener('click', () => {
+        if (timerId) { stopTimer(); return; }
+        timerToggleBtn.textContent = 'Pause';
+        timerId = setInterval(() => {
+          timerSec++;
+          timerDisplay.textContent = fmtTime(timerSec);
+          timerDisplay.classList.toggle('in-range', timerSec >= 45 && timerSec <= 90);
+          timerDisplay.classList.toggle('over', timerSec > 90);
+        }, 1000);
+      });
+      timerResetBtn.addEventListener('click', resetTimer);
+
+      function renderKeywords() {
+        if (!currentDrill) return;
+        const text = scratchpad.value.toLowerCase();
+        const hits = currentDrill.keywords.filter(k => text.includes(k.toLowerCase()));
+        kwBar.replaceChildren();
+        const lbl = document.createElement('span');
+        lbl.textContent = `Checklist keywords hit: ${hits.length}/${currentDrill.keywords.length}`;
+        kwBar.appendChild(lbl);
+        currentDrill.keywords.forEach(k => {
+          const pill = document.createElement('span');
+          pill.className = 'kw-pill' + (text.includes(k.toLowerCase()) ? ' hit' : '');
+          pill.textContent = k;
+          kwBar.appendChild(pill);
+        });
+      }
+      scratchpad.addEventListener('input', renderKeywords);
+
+      function addHint(key, title, body, isCode) {
+        if (document.getElementById('hint-' + key)) return;
+        const box = document.createElement('div');
+        box.className = 'hint-box';
+        box.id = 'hint-' + key;
+        const strong = document.createElement('strong');
+        strong.textContent = title;
+        box.appendChild(strong);
+        if (isCode) {
+          const pre = document.createElement('pre');
+          pre.textContent = body;
+          box.appendChild(pre);
+        } else {
+          const span = document.createElement('span');
+          span.textContent = body;
+          box.appendChild(span);
+        }
+        hintsArea.appendChild(box);
+      }
+
+      document.getElementById('hint1Btn').addEventListener('click', () => addHint('1', 'Hint 1 — Tool to Pick', currentDrill.hint1, false));
+      document.getElementById('hint2Btn').addEventListener('click', () => addHint('2', 'Hint 2 — Why & Production Trap', currentDrill.hint2, false));
+      document.getElementById('hint3Btn').addEventListener('click', () => addHint('3', 'Hint 3 — Reference Skeleton Code', currentDrill.code, true));
+
+      function loadNewDrill() {
+        if (rec) { try { rec.stop(); } catch (e) {} rec = null; speakBtn.classList.remove('recording'); speakBtn.textContent = '🎤 Speak Answer'; }
+        const pool = activeCat === 'all'
+          ? GENERATORS
+          : GENERATORS.filter(g => g().cat === activeCat);
+        currentDrill = pick(pool.length ? pool : GENERATORS)();
+        catBadge.textContent = currentDrill.label;
+        promptText.textContent = currentDrill.prompt;
+        scratchpad.value = '';
+        hintsArea.replaceChildren();
+        resetTimer();
+        renderKeywords();
+      }
+
+      document.querySelectorAll('#filterChips .chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#filterChips .chip').forEach(c => c.classList.remove('active'));
+          btn.classList.add('active');
+          activeCat = btn.dataset.cat;
+          loadNewDrill();
+        });
+      });
+      document.getElementById('nextDrillBtn').addEventListener('click', loadNewDrill);
+
+      // Optional built-in Voice Answer (Web Speech API, zero cost, zero keys)
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SpeechRec) {
+        speakBtn.hidden = false;
+        speakBtn.addEventListener('click', () => {
+          if (rec) {
+            try { rec.stop(); } catch (e) {}
+            rec = null;
+            speakBtn.classList.remove('recording');
+            speakBtn.textContent = '🎤 Speak Answer';
+            return;
+          }
+          rec = new SpeechRec();
+          rec.continuous = true;
+          rec.interimResults = true;
+          rec.lang = navigator.language || 'en-US';
+          let finalTxt = scratchpad.value ? scratchpad.value + ' ' : '';
+          rec.onresult = ev => {
+            let interim = '';
+            for (let i = ev.resultIndex; i < ev.results.length; i++) {
+              const seg = ev.results[i][0]?.transcript || '';
+              if (ev.results[i].isFinal) finalTxt += seg + ' ';
+              else interim += seg;
+            }
+            scratchpad.value = (finalTxt + interim).trim();
+            renderKeywords();
+          };
+          rec.onend = () => { rec = null; speakBtn.classList.remove('recording'); speakBtn.textContent = '🎤 Speak Answer'; };
+          rec.onerror = () => { rec = null; speakBtn.classList.remove('recording'); speakBtn.textContent = '🎤 Speak Answer'; };
+          speakBtn.classList.add('recording');
+          speakBtn.textContent = '⏹ Stop Mic';
+          try { rec.start(); } catch (e) {}
+        });
+      }
+
+      loadNewDrill();
+    })();
+  </script>
+</body>
+</html>
