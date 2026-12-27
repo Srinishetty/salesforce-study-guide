@@ -203,7 +203,7 @@
         },
         {
           "kind": "code",
-          "code": "// Step 1: Mark method async so server calls can run cleanly with await\nasync handleSave() {\n    try {\n        // Step 2: Wait for the Promise to resolve before continuing to the next step\n        const result = await saveRecord({ record: this.data });\n        // success\n    // Step 3: Handle failures gracefully and surface a clear, user-friendly error\n    } catch (error) {\n        // handle error\n    }\n}"
+          "code": "import { LightningElement } from 'lwc';\nimport saveRecord from '@salesforce/apex/RecordController.saveRecord';\n\nexport default class SaveDemo extends LightningElement {\n    data = {};\n\n    // Step 1: Mark method async so server calls can run cleanly with await\n    async handleSave() {\n        try {\n            // Step 2: Wait for the Promise to resolve before continuing to the next step\n            const result = await saveRecord({ record: this.data });\n            // success\n        // Step 3: Handle failures gracefully and surface a clear, user-friendly error\n        } catch (error) {\n            // handle error\n        }\n    }\n}"
         },
         {
           "kind": "list",
@@ -217,6 +217,14 @@
         {
           "kind": "callout",
           "text": "Rule of ThumbREAD data = @wire. WRITE data = imperative. If you need to refresh wire data after DML, use refreshApex()."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Matching Apex Controller for LWC Save Demo (RecordController.cls):"
+        },
+        {
+          "kind": "code",
+          "code": "// Step 1: Enforce record-level sharing\npublic with sharing class RecordController {\n    // Step 2: Non-cacheable @AuraEnabled method for DML\n    @AuraEnabled\n    public static Account saveRecord(Account record) {\n        Database.upsert(record, AccessLevel.USER_MODE);\n        return record;\n    }\n}"
         }
       ]
     },
