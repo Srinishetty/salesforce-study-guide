@@ -106,6 +106,38 @@
       border: 1px solid var(--border); background: var(--surface-2); line-height: 1.55; font-size: .92rem;
     }
     .hint-box strong { color: var(--cyan); display: block; margin-bottom: 4px; font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; }
+    .val-card {
+      margin-top: 14px; padding: 14px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--surface-2);
+    }
+    .val-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .val-score { font-size: .88rem; font-weight: 800; padding: 4px 10px; border-radius: 999px; }
+    .val-score.pass { background: rgba(52,211,153,.16); color: var(--green); border: 1px solid var(--green); }
+    .val-score.warn { background: rgba(251,191,36,.15); color: var(--amber); border: 1px solid var(--amber); }
+    .val-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; font-size: .86rem; }
+    .val-item { display: flex; align-items: flex-start; gap: 8px; line-height: 1.45; }
+    .val-item small { display: block; color: var(--muted); font-size: .78rem; }
+    .out-box {
+      margin-top: 12px; padding: 12px 14px; border-radius: 12px;
+      border: 1px solid rgba(52,211,153,.35); background: rgba(16,185,129,.07);
+    }
+    .out-box strong { display: block; font-size: .76rem; text-transform: uppercase; letter-spacing: .07em; color: var(--green); margin-bottom: 6px; }
+    details.th-guide {
+      margin-top: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); overflow: hidden;
+    }
+    details.th-guide summary {
+      padding: 11px 14px; cursor: pointer; font-weight: 700; font-size: .86rem; color: var(--blue); user-select: none;
+    }
+    details.th-guide .th-body { padding: 0 14px 14px; font-size: .84rem; color: var(--muted); line-height: 1.5; }
+    .copy-mini {
+      margin-top: 8px; min-height: 34px; padding: 0 12px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      font: inherit; font-size: .78rem; font-weight: 700; cursor: pointer;
+    }
+    .btn-validate {
+      border: 1px solid var(--green); background: rgba(52,211,153,.14); color: var(--green);
+    }
+    body.light .btn-validate { background: #dcfce7; color: #15803d; border-color: #16a34a; }
     pre {
       margin: 8px 0 0; padding: 12px; border-radius: 10px; overflow-x: auto;
       background: #060e1a; color: #e2e8f0; font: 13px/1.5 Consolas, "Courier New", monospace;
@@ -155,6 +187,7 @@
       <div class="kw-bar" id="kwBar"></div>
 
       <div class="btn-row">
+        <button type="button" class="btn btn-validate" id="validateBtn">✓ Validate My Code</button>
         <button type="button" class="btn" id="speakBtn" hidden>🎤 Speak Answer</button>
         <button type="button" class="btn" id="hint1Btn">Hint 1: Tool</button>
         <button type="button" class="btn" id="hint2Btn">Hint 2: Why &amp; Trap</button>
@@ -162,6 +195,7 @@
         <button type="button" class="btn btn-primary" id="nextDrillBtn">New Unseen Variation ↻</button>
       </div>
 
+      <div id="validationArea"></div>
       <div id="hintsArea"></div>
     </section>
   </main>
@@ -291,6 +325,7 @@
       const promptText = document.getElementById('promptText');
       const scratchpad = document.getElementById('scratchpad');
       const kwBar = document.getElementById('kwBar');
+      const validationArea = document.getElementById('validationArea');
       const hintsArea = document.getElementById('hintsArea');
       const timerDisplay = document.getElementById('timerDisplay');
       const timerToggleBtn = document.getElementById('timerToggleBtn');
@@ -363,6 +398,163 @@
       document.getElementById('hint2Btn').addEventListener('click', () => addHint('2', 'Hint 2 — Why & Production Trap', currentDrill.hint2, false));
       document.getElementById('hint3Btn').addEventListener('click', () => addHint('3', 'Hint 3 — Reference Skeleton Code', currentDrill.code, true));
 
+      // Real-time structural & anti-pattern validator (100% static, zero backend)
+      function getValidatorConfig(drill) {
+        const hasDmlInLoop = /for\s*\([^)]*\)\s*\{[^}]*\b(?:insert|update|delete|upsert|Database\.(?:insert|update|delete|upsert))\b/i.test(scratchpad.value);
+        const hasSoqlInLoop = /for\s*\([^)]*\)\s*\{[^}]*\[\s*SELECT\b/i.test(scratchpad.value);
+        if (drill.cat === 'async') {
+          return {
+            rules: [
+              { label: 'Uses Database.Batchable interface', ok: t => /implements\s+Database\.Batchable\s*</i.test(t), tip: 'Add: implements Database.Batchable<SObject>' },
+              { label: 'Defines start(BatchableContext) returning QueryLocator', ok: t => /QueryLocator\s+start\s*\(/i.test(t) && /getQueryLocator/i.test(t), tip: 'Add: public Database.QueryLocator start(Database.BatchableContext bc)' },
+              { label: 'Defines execute(bc, List<...> scope)', ok: t => /void\s+execute\s*\([^,]+,\s*List\s*</i.test(t), tip: 'Add: public void execute(Database.BatchableContext bc, List<SObject> scope)' },
+              { label: 'Defines finish(BatchableContext)', ok: t => /void\s+finish\s*\(/i.test(t), tip: 'Add: public void finish(Database.BatchableContext bc)' },
+              { label: 'Enforces sharing & USER_MODE security', ok: t => /with\s+sharing/i.test(t) && /USER_MODE/i.test(t), tip: 'Declare "with sharing" and use WITH USER_MODE / AccessLevel.USER_MODE' },
+              { label: 'Partial success (allOrNone = false)', ok: t => /Database\.(?:update|insert|delete)\s*\([^)]*,\s*false/i.test(t), tip: 'Use Database.update(scope, false, AccessLevel.USER_MODE) so 1 bad row won’t fail the chunk' },
+              { label: 'No SOQL or DML inside for loop', ok: () => !hasDmlInLoop && !hasSoqlInLoop, tip: 'Move SOQL/DML outside the loop and operate on the scope List' },
+            ],
+            expectedOutput: 'Setup → Apex Jobs:\n  Status: Completed  |  Total Batches: (Records ÷ 200)  |  Failures: 0\nDebug Only:\n  OK=200 Fail=0   (runs 1 finish() summary after all chunks complete)',
+            cliSteps: '1. Save class in Trailhead Playground → Developer Console (File → New → Apex Class)\n2. Open Execute Anonymous (Ctrl+E) and run:\n   Database.executeBatch(new ProcessBatch(), 200);\n3. Verify in Setup → Quick Find: "Apex Jobs" (wait for Status = Completed).'
+          };
+        }
+        if (drill.cat === 'lwc') {
+          return {
+            rules: [
+              { label: 'Apex uses with sharing + @AuraEnabled(cacheable=true)', ok: t => /with\s+sharing/i.test(t) && /cacheable\s*=\s*true/i.test(t), tip: 'Add with sharing and @AuraEnabled(cacheable=true) for @wire reads' },
+              { label: 'SOQL enforces WITH USER_MODE', ok: t => /WITH\s+USER_MODE/i.test(t), tip: 'Add WITH USER_MODE inside the SOQL query for CRUD + FLS' },
+              { label: 'LWC imports wire & Apex method', ok: t => /@salesforce\/apex\//.test(t) && /\bwire\b/.test(t), tip: "Import { LightningElement, wire } from 'lwc' and method from '@salesforce/apex/Class.method'" },
+              { label: 'Uses reactive "$param" inside @wire', ok: t => /@wire\s*\([^)]*\$[A-Za-z_]/i.test(t), tip: "Pass reactive parameter like { key: '$key' } so @wire re-runs automatically" },
+              { label: 'Explains why (@wire / cache / Proxy)', ok: t => /cache|reactive|proxy|read-only/i.test(t), tip: 'Mention client-side caching & that @wire data is a read-only Proxy' },
+            ],
+            expectedOutput: 'LWC Component:\n  • Loads matching records immediately on render (from client cache on repeat searches)\n  • Typing a new search term re-runs @wire automatically without a manual Refresh button',
+            cliSteps: '1. Deploy Apex + LWC to Trailhead Playground:\n   sf project deploy start --target-org trailhead-org\n2. Add component on a Lightning App Page in App Builder → Save & Activate\n3. Open the page and verify records load and filter live.'
+          };
+        }
+        if (drill.cat === 'integration') {
+          return {
+            rules: [
+              { label: 'Uses Named Credential (callout:)', ok: t => /callout:/i.test(t), tip: 'Use req.setEndpoint(\'callout:External_API/...\') — never hardcode keys/tokens' },
+              { label: 'No hardcoded API key / secret / Bearer token', ok: t => !/(?:api[_-]?key|client_secret|Bearer\s+[A-Za-z0-9._-]{10,})/i.test(t), tip: 'Remove hardcoded credentials; store auth inside External + Named Credentials' },
+              { label: 'Sets HTTP timeout', ok: t => /setTimeout\s*\(/i.test(t), tip: 'Add req.setTimeout(10000) to protect concurrent callout limits' },
+              { label: 'LWC uses async/await + try/catch', ok: t => /\basync\b/i.test(t) && /\bawait\b/i.test(t) && /try\s*\{/i.test(t) && /catch\s*\(/i.test(t), tip: 'Wrap imperative Apex call in async/await + try/catch/finally' },
+              { label: 'Checks HTTP status code (200)', ok: t => /getStatusCode\s*\(\)/i.test(t), tip: 'Check res.getStatusCode() == 200 and throw AuraHandledException on errors' },
+            ],
+            expectedOutput: 'HTTP Response (200 OK):\n  Returns JSON payload safely to LWC without exposing secrets or triggering CORS.\nOn HTTP 500/timeout:\n  Catches AuraHandledException cleanly and displays a user-friendly error message.',
+            cliSteps: '1. Setup → Named Credentials → create External Credential + Named Credential\n2. Deploy Apex service + HttpCalloutMock test class to trailhead-org\n3. Verify with: sf apex run test --tests YourServiceTest --result-format human'
+          };
+        }
+        if (drill.cat === 'security') {
+          return {
+            rules: [
+              { label: 'Specifies OWD baseline (Private / Public Read Only)', ok: t => /private|public\s+read\s+only/i.test(t), tip: 'Start with OWD (Private or Public Read Only) as the baseline' },
+              { label: 'Addresses Sharing/Hierarchy or Custom RowCause', ok: t => /hierarch|rowcause|__share|sharing\s+rule/i.test(t), tip: 'Mention Grant Access Using Hierarchies (or __Share + Custom RowCause for dynamic access)' },
+              { label: 'Mentions Perm Set / CRUD (no Modify All)', ok: t => /perm|crud|modify\s+all|fls/i.test(t), tip: 'Assign Read/Create/Edit via Permission Set — never grant Modify All' },
+              { label: 'Mentions Apex enforcement (with sharing / USER_MODE)', ok: t => /with\s+sharing|user_mode/i.test(t), tip: 'State that Apex must use with sharing + WITH USER_MODE / AccessLevel.USER_MODE' },
+            ],
+            expectedOutput: 'Verified Behavior:\n  • Record Owner: Read & Edit\n  • Other Users: Matches OWD (Read Only or No Access)\n  • Dynamic Lookup / Hierarchy: Matches rule even after Owner changes',
+            cliSteps: '1. Setup → Sharing Settings → configure OWD & verify Grant Access Using Hierarchies\n2. Setup → Permission Sets → grant minimal Read/Create/Edit (NO Modify All)\n3. Test logged in as a non-admin user (never rely on Admin tests alone!).'
+          };
+        }
+        if (drill.cat === 'flow') {
+          return {
+            rules: [
+              { label: 'Names the right Flow type / tool', ok: t => /before[- ]save|fast field|orchestrator/i.test(t), tip: 'Pick Before-Save Flow (same-record defaults) or Flow Orchestrator (multi-user parallel reviews)' },
+              { label: 'Explains WHY vs rejected alternative', ok: t => /because|why|10x|10×|0 extra dml|cannot pause|reject|instead/i.test(t), tip: 'Say why it wins AND name 1 alternative you rejected (e.g., After-Save / Apex Trigger)' },
+              { label: 'Mentions key trap (Entry Criteria / Work Guide)', ok: t => /entry|work guide|condition|limit/i.test(t), tip: 'Call out Entry Conditions (Before-Save) or Flow Orchestration Work Guide (Orchestrator)' },
+            ],
+            expectedOutput: 'Expected Result:\n  • Before-Save: Field stamped instantly on Save with 0 extra DML.\n  • Orchestrator: Reviewers see Interactive Steps inside the Work Guide on the Record Page.',
+            cliSteps: '1. Setup → Quick Find: "Flows" → New Flow\n2. Configure Start criteria, add nodes, Save & click Debug\n3. Confirm green Completed highlight path → Activate.'
+          };
+        }
+        return {
+          rules: [
+            { label: 'Uses logicless Trigger delegating to Handler', ok: t => /trigger\s+\w+\s+on\s+/i.test(t) && /handler/i.test(t), tip: 'Keep the Trigger to 1 line calling HandlerClass.method(Trigger.new, Trigger.oldMap)' },
+            { label: 'Collects IDs in a Set / maps in a Map', ok: t => /Set\s*<\s*Id\s*>/i.test(t) || /Map\s*</i.test(t), tip: 'Use Set<Id> for SOQL IN filtering and Map<Id, SObject> for O(1) lookup' },
+            { label: 'Includes recursion guard (static Set<Id>)', ok: t => /static\s+Set\s*<\s*Id\s*>/i.test(t) || /recursion|processed/i.test(t), tip: 'Use private static Set<Id> processed = new Set<Id>(); (not just a Boolean!)' },
+            { label: 'No SOQL or DML inside for loop', ok: () => !hasDmlInLoop && !hasSoqlInLoop, tip: 'Query once and run 1 DML call outside the for loop' },
+          ],
+          expectedOutput: 'Bulk Test (200 records in 1 transaction):\n  • SOQL Queries used: 1 / 100\n  • DML Statements used: 1 / 150\n  • Recursion stopped cleanly without skipping records in chunk #2',
+          cliSteps: '1. Deploy Trigger + Handler + Bulk Test (200 records) to trailhead-org\n2. Run: sf apex run test --tests YourHandlerTest --result-format human\n3. Confirm green Pass & check Debug Log → LIMIT_USAGE_FOR_NS.'
+        };
+      }
+
+      document.getElementById('validateBtn').addEventListener('click', () => {
+        if (!currentDrill) return;
+        const raw = scratchpad.value.trim();
+        validationArea.replaceChildren();
+        if (!raw) {
+          const empty = document.createElement('div');
+          empty.className = 'val-card';
+          empty.textContent = 'Write your solution or key code/steps in the scratchpad above first, then tap ✓ Validate My Code (or use Hint 1 if you’re stuck).';
+          validationArea.appendChild(empty);
+          return;
+        }
+        const cfg = getValidatorConfig(currentDrill);
+        const results = cfg.rules.map(r => ({ ...r, passed: !!r.ok(raw) }));
+        const passCount = results.filter(r => r.passed).length;
+
+        const card = document.createElement('div');
+        card.className = 'val-card';
+        const head = document.createElement('div');
+        head.className = 'val-head';
+        const title = document.createElement('strong');
+        title.textContent = 'Dynamic Structure & Best-Practice Check (In-Browser)';
+        const score = document.createElement('span');
+        score.className = 'val-score ' + (passCount === results.length ? 'pass' : 'warn');
+        score.textContent = `${passCount} / ${results.length} passed`;
+        head.append(title, score);
+
+        const ul = document.createElement('ul');
+        ul.className = 'val-list';
+        results.forEach(r => {
+          const li = document.createElement('li');
+          li.className = 'val-item';
+          const icon = document.createElement('span');
+          icon.textContent = r.passed ? '✅' : '❌';
+          const body = document.createElement('div');
+          body.textContent = r.label;
+          if (!r.passed) {
+            const sm = document.createElement('small');
+            sm.textContent = 'Fix: ' + r.tip;
+            body.appendChild(sm);
+          }
+          li.append(icon, body);
+          ul.appendChild(li);
+        });
+
+        const outBox = document.createElement('div');
+        outBox.className = 'out-box';
+        const outStrong = document.createElement('strong');
+        outStrong.textContent = 'Expected Output (Once Run in Trailhead Playground)';
+        const outPre = document.createElement('pre');
+        outPre.textContent = cfg.expectedOutput;
+        outBox.append(outStrong, outPre);
+
+        const thDetails = document.createElement('details');
+        thDetails.className = 'th-guide';
+        const thSum = document.createElement('summary');
+        thSum.textContent = '🚀 Verify in Your Own Trailhead Playground (Real Org Steps)';
+        const thBody = document.createElement('div');
+        thBody.className = 'th-body';
+        const thPre = document.createElement('pre');
+        thPre.textContent = cfg.cliSteps;
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'copy-mini';
+        copyBtn.textContent = 'Copy Reference Code';
+        copyBtn.addEventListener('click', () => {
+          navigator.clipboard?.writeText(currentDrill.code).then(() => {
+            copyBtn.textContent = 'Copied!';
+            setTimeout(() => { copyBtn.textContent = 'Copy Reference Code'; }, 1500);
+          }).catch(() => {});
+        });
+        thBody.append(thPre, copyBtn);
+        thDetails.append(thSum, thBody);
+
+        card.append(head, ul, outBox, thDetails);
+        validationArea.appendChild(card);
+      });
+
       function loadNewDrill() {
         if (rec) { try { rec.stop(); } catch (e) {} rec = null; speakBtn.classList.remove('recording'); speakBtn.textContent = '🎤 Speak Answer'; }
         const pool = activeCat === 'all'
@@ -372,6 +564,7 @@
         catBadge.textContent = currentDrill.label;
         promptText.textContent = currentDrill.prompt;
         scratchpad.value = '';
+        validationArea.replaceChildren();
         hintsArea.replaceChildren();
         resetTimer();
         renderKeywords();
