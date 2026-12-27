@@ -19,7 +19,8 @@
     "senior-interview": 4,
     "service-cloud": 5,
     "servicemax": 8,
-    "visualforce": 6
+    "visualforce": 6,
+    "problem-solving-playbook": 6
   },
   "entries": [
     {
@@ -2285,6 +2286,54 @@
       "st": "Visualforce in Lightning Experience",
       "sn": "Visualforce in Lightning Experience VF pages can still run in Lightning but with limitations. Know how to embed them and when to migrate. Embedding VF in L…",
       "q": "visualforce visualforce in lightning experience visualforce in lightning experience vf pages can still run in lightning but with limitations. know how to embed them and when to migrate. embedding vf in lightning <!-- enable slds styling when desired; this doesn't control whether the page runs in lightning --> <apex:page lightningstylesheets=\"true\"> <!-- applies slds styling to this visualforce page --> </apex:page> <!-- 2. place on lightning page via app builder --> <!-- drag \"visualforce\" component -- vf limitations in lightning iframe — vf pages render inside an iframe (limited communication) no $a — aura framework not available in vf jav"
+    },
+    {
+      "t": "problem-solving-playbook",
+      "tt": "How to Solve ANY Salesforce Question",
+      "h": "answer-formula",
+      "st": "The 4-Step Answer Formula",
+      "sn": "How to Solve ANY Unseen Salesforce Question Why this guide exists: AI screening and live interviewers rarely repeat the exact same question twice. They swa…",
+      "q": "how to solve any salesforce question the 4-step answer formula how to solve any unseen salesforce question why this guide exists: ai screening and live interviewers rarely repeat the exact same question twice. they swap objects (opportunity → case → order), numbers (100k → 10m), or access rules—testing whether you can pick the right tool, justify why, write a clean skeleton from a blank screen, and catch one real production trap. the 4-step spoken answer formula (60–90 seconds for any question): 1. pick the tool → 2. say why (+ 1 alternative you rejected) → 3. write minimal bulk-safe / secure skeleton → 4. call out 1 production trap. ready-to-speak 45-sec"
+    },
+    {
+      "t": "problem-solving-playbook",
+      "tt": "How to Solve ANY Salesforce Question",
+      "h": "decision-trees",
+      "st": "6 Symptom-to-Tool Decision Trees",
+      "sn": "6 One-Line Decision Trees (Never Guess the Tool) Whenever a prompt sounds new, ignore the business story first and listen for the technical symptom. Match …",
+      "q": "how to solve any salesforce question 6 symptom-to-tool decision trees 6 one-line decision trees (never guess the tool) whenever a prompt sounds new, ignore the business story first and listen for the technical symptom. match the symptom to the right tool—and immediately name the alternative you rejected. interview symptom / clue pick this tool why (vs. what you reject) trap to mention process 500k–50m records nightly / cleanup batch apex (database.querylocator) fresh governor limits per chunk; querylocator supports 50m rows (reject @future/queueable/flow) use allornone=false + accesslevel.user_mode; avoid stateful unless counting totals async job with chaining, "
+    },
+    {
+      "t": "problem-solving-playbook",
+      "tt": "How to Solve ANY Salesforce Question",
+      "h": "security-translation-matrix",
+      "st": "Plain-English → Security Translation Matrix",
+      "sn": "Plain-English → Security & Access Translation Matrix Security interview questions almost always hide inside one plain-English sentence. Translate the sente…",
+      "q": "how to solve any salesforce question plain-english → security translation matrix plain-english → security & access translation matrix security interview questions almost always hide inside one plain-english sentence. translate the sentence layer by layer: owd (baseline) → role hierarchy (vertical) → sharing rules/apex (horizontal/dynamic) → perm set (crud/fls) → apex keyword (with sharing + user_mode). what the interviewer says owd baseline additional sharing / perm set apex rule / trap \"i can edit my own records, only read others'\" public read only perm set: read, create, edit (no modify all) grant access using hierarchies lets managers still edit! uncheck on custom objec"
+    },
+    {
+      "t": "problem-solving-playbook",
+      "tt": "How to Solve ANY Salesforce Question",
+      "h": "blank-screen-skeletons",
+      "st": "4 Blank-Screen Code Skeletons",
+      "sn": "4 Copy-Paste Blank-Screen Code Skeletons Practice writing these 4 short skeletons from memory until your hands move automatically. Every unseen coding prom…",
+      "q": "how to solve any salesforce question 4 blank-screen code skeletons 4 copy-paste blank-screen code skeletons practice writing these 4 short skeletons from memory until your hands move automatically. every unseen coding prompt is usually one of these 4 shapes with a renamed object. skeleton 1 — batch apex for large data volumes (ldv) // step 1: implement database.batchable (+ stateful only if counting totals across chunks) public with sharing class cleanuprecordsbatch implements database.batchable<sobject>, database.stateful { private integer ok = 0, fail = 0; skeleton 2 — queueable + system.finalizer (callout + retry) // step 1: queueable accepts complex types"
+    },
+    {
+      "t": "problem-solving-playbook",
+      "tt": "How to Solve ANY Salesforce Question",
+      "h": "top-traps",
+      "st": "10 Traps Interviewers Love to Catch",
+      "sn": "10 High-Signal Traps (Drop 1 Into Every Answer) 1. Saying 'with sharing enforces FLS' — False! It only enforces record sharing; add WITH USER_MODE or Acces…",
+      "q": "how to solve any salesforce question 10 traps interviewers love to catch 10 high-signal traps (drop 1 into every answer) 1. saying 'with sharing enforces fls' — false! it only enforces record sharing; add with user_mode or accesslevel.user_mode. 2. putting soql or dml inside a loop (in apex or flow) — always query before the loop, map by id, and do 1 dml after. 3. mutating @wire data directly — throws typeerror (read-only proxy); clone via .map(r => ({ ...r })) or [...data]. 4. passing this.accounts instead of the raw wired result to refreshapex() — refreshapex() requires the full provisioned { data, error } object. 5. marking a dml apex method cacheable=true — thr"
+    },
+    {
+      "t": "problem-solving-playbook",
+      "tt": "How to Solve ANY Salesforce Question",
+      "h": "practice-questions",
+      "st": "Questions (Practice Unseen Variations)",
+      "sn": "Questions Q1. A client needs to archive 3 million closed Cases every night and email a failure count. Which tool do you choose and why? Pick Schedulable + …",
+      "q": "how to solve any salesforce question questions (practice unseen variations) questions q1. a client needs to archive 3 million closed cases every night and email a failure count. which tool do you choose and why? pick schedulable + batch apex (database.querylocator) with database.stateful. reject @future and queueable because 3m records exceed single-transaction governor limits, whereas querylocator supports up to 50m records and runs each chunk (e.g., 200) with fresh limits. use database.update(scope, false, accesslevel.user_mode) so one failing record doesn't roll back its chunk, increment failure counters across chunks via database.stateful, and send the summary ema"
     }
   ]
 }

@@ -923,7 +923,7 @@
         <div class="search-modal">
             <div class="search-input-row">
                 <span aria-hidden="true">🔍</span>
-                <input type="search" id="globalSearchInput" placeholder="Search all 20 guides (e.g., refreshApex, ServiceMax, Dynamic Forms, OWD)…" autocomplete="off">
+                <input type="search" id="globalSearchInput" placeholder="Search all 21 guides (e.g., refreshApex, ServiceMax, Dynamic Forms, OWD)…" autocomplete="off">
                 <button type="button" id="closeSearchBtn" class="search-trigger" aria-label="Close search">Esc</button>
             </div>
             <div class="search-results" id="globalSearchResults"></div>
@@ -975,7 +975,7 @@
         const allowedTopics = new Set([
             'agentforce','apex','flow','integration','lwc','platform-security','sales-cloud','service-cloud',
             'visualforce','interview-prep','mock-interview','senior-interview','interview-experience',
-            'lwc-web-fundamentals','lwc-step-by-step','lwc-scenarios','deloitte-interview-prep','apex-step-by-step','integration-step-by-step','servicemax'
+            'lwc-web-fundamentals','lwc-step-by-step','lwc-scenarios','deloitte-interview-prep','apex-step-by-step','integration-step-by-step','servicemax','problem-solving-playbook'
         ]);
         const params = new URLSearchParams(location.search);
         const topic = params.get('id') || 'apex';
@@ -1005,6 +1005,8 @@
                 ['Agentforce', 'topic.html?id=agentforce']
             ] },
             { label: 'Interview Prep', items: [
+                ['How to Solve ANY Question', 'topic.html?id=problem-solving-playbook'],
+                ['Blank-Screen Drill (Practice)', 'practice.html'],
                 ['Deloitte Interview Preparation', 'topic.html?id=deloitte-interview-prep'],
                 ['Mock Interview', 'topic.html?id=mock-interview'],
                 ['Senior Scenarios', 'topic.html?id=senior-interview'],
@@ -1083,7 +1085,7 @@
 
         async function renderTopicMenu() {
             try {
-                const response = await fetch('guide-config.json?v=20261227-v46');
+                const response = await fetch('guide-config.json?v=20261227-v47');
                 if (!response.ok) return;
                 const config = await response.json();
                 document.getElementById('headerMenu').replaceChildren();
@@ -1197,7 +1199,7 @@
         async function loadTopic() {
             const id = safeTopic(topic);
             if (!id) throw new Error('Unknown topic.');
-            const response = await fetch(`content/topics/${id}.json?v=20261227-v46`);
+            const response = await fetch(`content/topics/${id}.json?v=20261227-v47`);
             if (!response.ok) throw new Error(`Could not load ${id} content.`);
             return response.json();
         }
@@ -2198,7 +2200,7 @@
             async function ensureIndex() {
                 if (indexData) return indexData;
                 try {
-                    const res = await fetch('search-index.json?v=20261227-v46');
+                    const res = await fetch('search-index.json?v=20261227-v47');
                     if (res.ok) indexData = await res.json();
                 } catch (e) {}
                 return indexData;
