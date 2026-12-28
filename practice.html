@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Blank-Screen Drill — Salesforce Study Guide</title>
+  <title>Simple Practice — Salesforce Study Guide</title>
   <style>
     :root {
       --page: #07111f;
@@ -46,124 +46,53 @@
       min-height: 36px; padding: 0 11px; border-radius: 9px;
       border: 1px solid var(--border); background: var(--surface-2);
       color: var(--text); text-decoration: none; font: inherit; font-size: .84rem;
-      font-weight: 600; cursor: pointer;
+      font-weight: 600; cursor: pointer; white-space: nowrap; flex-shrink: 0;
     }
     .topbar-title { font-weight: 750; font-size: .95rem; margin-right: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    main { width: min(860px, calc(100% - 28px)); margin: 0 auto; padding: 26px 0 60px; }
+    main { width: min(860px, calc(100% - 28px)); margin: 0 auto; padding: 24px 0 60px; }
     .eyebrow { color: var(--cyan); font-size: .75rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
-    h1 { margin: 8px 0 8px; font-size: clamp(1.6rem, 4vw, 2.3rem); letter-spacing: -.03em; }
-    .lead { margin: 0 0 20px; color: var(--muted); line-height: 1.55; font-size: .95rem; }
-    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; align-items: center; }
-    .filter-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
-    .filter-bar .chips { margin-bottom: 0; }
-    .topic-pick {
-      min-height: 38px; padding: 0 12px; border-radius: 10px;
-      border: 1px solid var(--border); background: var(--surface); color: var(--text);
-      font: inherit; font-size: .82rem; font-weight: 600; cursor: pointer;
-    }
-    .topic-pick:focus { outline: 2px solid rgba(77,217,203,.45); border-color: var(--cyan); }
+    h1 { margin: 8px 0 8px; font-size: clamp(1.55rem, 4vw, 2.2rem); letter-spacing: -.03em; }
+    .lead { margin: 0 0 18px; color: var(--muted); line-height: 1.55; font-size: .94rem; }
+    .filter-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
     .chip {
-      min-height: 38px; padding: 0 13px; border-radius: 999px;
+      min-height: 36px; padding: 0 12px; border-radius: 999px;
       border: 1px solid var(--border); background: var(--surface); color: var(--text);
-      font: inherit; font-size: .82rem; font-weight: 650; cursor: pointer;
+      font: inherit; font-size: .81rem; font-weight: 650; cursor: pointer;
     }
     .chip.active { border-color: var(--cyan); color: var(--cyan); background: rgba(77,217,203,.12); }
     body.light .chip.active { background: #ccfbf1; }
+    .topic-pick {
+      min-height: 38px; width: 100%; max-width: 100%; padding: 0 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      font: inherit; font-size: .84rem; font-weight: 600; cursor: pointer; margin-bottom: 14px;
+    }
+    .topic-pick:focus { outline: 2px solid rgba(77,217,203,.45); border-color: var(--cyan); }
     .card {
       border: 1px solid var(--border); border-radius: 16px;
       background: var(--surface); padding: 20px; margin-bottom: 16px;
     }
-    .prompt-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .prompt-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
     .badge {
       font-size: .74rem; font-weight: 800; padding: 4px 10px; border-radius: 999px;
-      background: rgba(104,183,255,.15); color: var(--blue); letter-spacing: .04em; text-transform: uppercase;
+      background: rgba(104,183,255,.15); color: var(--blue); letter-spacing: .03em;
     }
-    .timer-row { display: inline-flex; align-items: center; gap: 6px; }
-    .timer {
-      font-weight: 800; font-size: .92rem; font-variant-numeric: tabular-nums;
-      padding: 4px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2);
+    .top-meta-right { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .streak-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: .77rem; font-weight: 800; font-variant-numeric: tabular-nums;
+      padding: 4px 10px; border-radius: 999px;
+      border: 1px solid rgba(52,211,153,.35); background: rgba(52,211,153,.1); color: var(--green);
     }
-    .timer.in-range { border-color: var(--green); color: var(--green); }
-    .timer.over { border-color: var(--amber); color: var(--amber); }
-    .prompt-text { margin: 8px 0 12px; font-size: 1.08rem; font-weight: 650; line-height: 1.5; }
+    body.light .streak-pill { background: #dcfce7; border-color: #86efac; color: #15803d; }
+    .q-counter { font-size: .78rem; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .prompt-text { margin: 8px 0 12px; font-size: 1.1rem; font-weight: 700; line-height: 1.48; }
     .mini-guide {
       margin: 0 0 14px; padding: 11px 13px; border-radius: 12px;
       border: 1px solid var(--border); background: var(--surface-2);
       display: grid; gap: 6px; font-size: .86rem; line-height: 1.45;
     }
     .mg-row strong { color: var(--cyan); font-weight: 750; margin-right: 4px; }
-    .mg-row span { color: var(--text); }
-    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-    .btn {
-      min-height: 42px; padding: 0 14px; border-radius: 10px;
-      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
-      font: inherit; font-size: .86rem; font-weight: 700; cursor: pointer;
-    }
-    .btn-primary {
-      border: 0; background: linear-gradient(135deg,#2f81f7,#34d3c5); color: #06111f;
-    }
-    body.light .btn-primary { background: #0f766e; color: #fff; }
-    .btn.recording { border-color: #fb7185; color: #fb7185; }
-    textarea {
-      width: 100%; min-height: 120px; padding: 12px; border-radius: 12px;
-      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
-      font: 14px/1.5 "JetBrains Mono", Consolas, monospace; resize: vertical;
-    }
-    textarea:focus { outline: 2px solid rgba(77,217,203,.45); border-color: var(--cyan); }
-    .kw-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; font-size: .8rem; color: var(--muted); }
-    .kw-pill {
-      padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border);
-      background: var(--surface-2); font-size: .75rem; font-weight: 650;
-    }
-    .kw-pill.hit { border-color: var(--green); color: var(--green); background: rgba(52,211,153,.12); }
-    .hint-box {
-      margin-top: 12px; padding: 13px 14px; border-radius: 12px;
-      border: 1px solid var(--border); background: var(--surface-2); line-height: 1.55; font-size: .92rem;
-    }
-    .hint-box strong { color: var(--cyan); display: block; margin-bottom: 4px; font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; }
-    .val-card {
-      margin-top: 14px; padding: 14px; border-radius: 12px;
-      border: 1px solid var(--border); background: var(--surface-2);
-    }
-    .val-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
-    .val-score { font-size: .88rem; font-weight: 800; padding: 4px 10px; border-radius: 999px; }
-    .val-score.pass { background: rgba(52,211,153,.16); color: var(--green); border: 1px solid var(--green); }
-    .val-score.warn { background: rgba(251,191,36,.15); color: var(--amber); border: 1px solid var(--amber); }
-    .val-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; font-size: .86rem; }
-    .val-item { display: flex; align-items: flex-start; gap: 8px; line-height: 1.45; }
-    .val-item small { display: block; color: var(--muted); font-size: .78rem; }
-    .out-box {
-      margin-top: 12px; padding: 12px 14px; border-radius: 12px;
-      border: 1px solid rgba(52,211,153,.35); background: rgba(16,185,129,.07);
-    }
-    .out-box strong { display: block; font-size: .76rem; text-transform: uppercase; letter-spacing: .07em; color: var(--green); margin-bottom: 6px; }
-    details.th-guide {
-      margin-top: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); overflow: hidden;
-    }
-    details.th-guide summary {
-      padding: 11px 14px; cursor: pointer; font-weight: 700; font-size: .86rem; color: var(--blue); user-select: none;
-    }
-    details.th-guide .th-body { padding: 0 14px 14px; font-size: .84rem; color: var(--muted); line-height: 1.5; }
-    .copy-mini {
-      margin-top: 8px; min-height: 34px; padding: 0 12px; border-radius: 8px;
-      border: 1px solid var(--border); background: var(--surface); color: var(--text);
-      font: inherit; font-size: .78rem; font-weight: 700; cursor: pointer;
-    }
-    .btn-validate {
-      border: 1px solid var(--green); background: rgba(52,211,153,.14); color: var(--green);
-    }
-    body.light .btn-validate { background: #dcfce7; color: #15803d; border-color: #16a34a; }
-    .btn:disabled {
-      opacity: .55; cursor: not-allowed; filter: grayscale(.25);
-    }
-    .streak-pill {
-      display: inline-flex; align-items: center; gap: 6px;
-      font-size: .78rem; font-weight: 800; font-variant-numeric: tabular-nums;
-      padding: 4px 10px; border-radius: 999px;
-      border: 1px solid rgba(52,211,153,.35); background: rgba(52,211,153,.1); color: var(--green);
-    }
-    body.light .streak-pill { background: #dcfce7; border-color: #86efac; color: #15803d; }
-    .top-meta-right { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .strict-bar {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
       gap: 8px; margin-bottom: 8px; font-size: .8rem; color: var(--muted);
@@ -185,44 +114,73 @@
       font: inherit; font-size: .78rem; font-weight: 700; cursor: pointer;
     }
     body.light .starter-btn { background: #eff6ff; border-color: #60a5fa; color: #1d4ed8; }
-    .timer-toggle-pill {
-      display: inline-flex; align-items: center; gap: 5px;
-      min-height: 30px; padding: 0 10px; border-radius: 999px;
-      border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
-      font: inherit; font-size: .76rem; font-weight: 650; cursor: pointer;
-    }
-    .timer-row[hidden] { display: none; }
     .line-meter { font-variant-numeric: tabular-nums; font-weight: 650; }
     .line-meter.unlocked { color: var(--green); }
+    textarea {
+      width: 100%; min-height: 145px; padding: 12px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      font: 14px/1.55 "JetBrains Mono", Consolas, monospace; resize: vertical;
+    }
+    textarea:focus { outline: 2px solid rgba(77,217,203,.45); border-color: var(--cyan); }
+    textarea.paste-blocked { border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(77,217,203,.22); }
     .strict-notice {
       margin: 6px 0 0; padding: 8px 11px; border-radius: 10px;
       border: 1px solid rgba(77,217,203,.4); background: rgba(77,217,203,.09);
       color: var(--cyan); font-size: .82rem; font-weight: 600;
     }
     body.light .strict-notice { background: #f0fdfa; border-color: #5eead4; color: #0f766e; }
-    textarea.paste-blocked { border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(77,217,203,.22); }
+    .kw-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; font-size: .8rem; color: var(--muted); }
+    .kw-pill {
+      padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface-2); font-size: .75rem; font-weight: 650;
+    }
+    .kw-pill.hit { border-color: var(--green); color: var(--green); background: rgba(52,211,153,.12); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .nav-row { display: flex; justify-content: space-between; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .btn {
+      min-height: 40px; padding: 0 14px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer;
+    }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .btn-primary { border: 0; background: linear-gradient(135deg,#2f81f7,#34d3c5); color: #06111f; }
+    body.light .btn-primary { background: #0f766e; color: #fff; }
+    .btn-validate { border: 1px solid var(--green); background: rgba(52,211,153,.14); color: var(--green); }
+    body.light .btn-validate { background: #dcfce7; color: #15803d; border-color: #16a34a; }
+    .btn.recording { border-color: #fb7185; color: #fb7185; }
+    .hint-box {
+      margin-top: 12px; padding: 13px 14px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--surface-2); line-height: 1.55; font-size: .9rem;
+    }
+    .hint-box strong { color: var(--cyan); display: block; margin-bottom: 4px; font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; }
+    .val-card {
+      margin-top: 14px; padding: 14px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--surface-2);
+    }
+    .val-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .val-score { font-size: .84rem; font-weight: 800; padding: 4px 10px; border-radius: 999px; }
+    .val-score.pass { background: rgba(52,211,153,.16); color: var(--green); border: 1px solid var(--green); }
+    .val-score.warn { background: rgba(251,191,36,.15); color: var(--amber); border: 1px solid var(--amber); }
     .earned-badge {
-      display: inline-block; margin-left: 8px; font-size: .75rem; font-weight: 800;
+      display: inline-block; margin-left: 8px; font-size: .74rem; font-weight: 800;
       padding: 2px 8px; border-radius: 999px;
       background: rgba(52,211,153,.18); color: var(--green); border: 1px solid var(--green);
     }
-    .val-subhead { margin: 8px 0 6px; font-size: .78rem; font-weight: 700; color: var(--muted); letter-spacing: .02em; }
+    .val-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; font-size: .85rem; }
+    .val-item { display: flex; align-items: flex-start; gap: 8px; line-height: 1.45; }
+    .val-item small { display: block; color: var(--muted); font-size: .78rem; }
     .pmd-box {
-      margin-top: 12px; padding: 13px 14px; border-radius: 12px;
+      margin-top: 12px; padding: 12px 13px; border-radius: 12px;
       border: 1px solid var(--border); background: var(--surface);
     }
-    .pmd-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
-    .pmd-head strong { font-size: .86rem; }
-    .pmd-pill {
-      font-size: .76rem; font-weight: 800; padding: 3px 9px; border-radius: 999px;
-      border: 1px solid var(--border);
-    }
+    .pmd-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .pmd-head strong { font-size: .84rem; }
+    .pmd-pill { font-size: .75rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); }
     .pmd-pill.clean { color: var(--green); border-color: var(--green); background: rgba(52,211,153,.14); }
-    .pmd-pill.warn { color: var(--amber); border-color: rgba(251,191,36,.6); background: rgba(251,191,36,.12); }
-    .pmd-pill.err { color: var(--amber); border-color: rgba(251,191,36,.75); background: rgba(251,191,36,.14); }
-    body.light .pmd-pill.warn, body.light .pmd-pill.err { color: #92400e; border-color: #f59e0b; background: #fef3c7; }
-    .pmd-cheer { margin: 0 0 8px; font-size: .83rem; color: var(--green); font-weight: 650; }
-    .pmd-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; font-size: .83rem; }
+    .pmd-pill.warn { color: var(--amber); border-color: rgba(251,191,36,.65); background: rgba(251,191,36,.12); }
+    body.light .pmd-pill.warn { color: #92400e; border-color: #f59e0b; background: #fef3c7; }
+    .pmd-cheer { margin: 0 0 6px; font-size: .82rem; color: var(--green); font-weight: 650; }
+    .pmd-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: .82rem; }
     .pmd-item { display: flex; align-items: flex-start; gap: 8px; line-height: 1.45; }
     .pmd-rule {
       display: inline-block; padding: 1px 6px; margin-left: 6px; border-radius: 5px;
@@ -232,13 +190,23 @@
     .pmd-line { color: var(--blue); font-size: .75rem; font-weight: 700; margin-right: 4px; }
     details.pmd-more { margin-top: 8px; font-size: .8rem; color: var(--muted); }
     details.pmd-more summary { cursor: pointer; font-weight: 700; color: var(--blue); padding: 4px 0; user-select: none; }
-    .pmd-note { margin: 8px 0 0; font-size: .76rem; color: var(--muted); }
+    .pmd-note { margin: 8px 0 0; font-size: .75rem; color: var(--muted); }
+    .out-box {
+      margin-top: 12px; padding: 12px 14px; border-radius: 12px;
+      border: 1px solid rgba(52,211,153,.35); background: rgba(16,185,129,.07);
+    }
+    .out-box strong { display: block; font-size: .75rem; text-transform: uppercase; letter-spacing: .07em; color: var(--green); margin-bottom: 6px; }
+    .copy-mini {
+      margin-top: 8px; min-height: 34px; padding: 0 12px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      font: inherit; font-size: .78rem; font-weight: 700; cursor: pointer;
+    }
     pre {
       margin: 8px 0 0; padding: 12px; border-radius: 10px; overflow-x: auto;
       background: #060e1a; color: #e2e8f0; font: 13px/1.5 Consolas, "Courier New", monospace;
     }
     @media (max-width: 640px) {
-      .btn { flex: 1 1 auto; }
+      .btn-row .btn { flex: 1 1 auto; }
       .prompt-text { font-size: 1rem; }
     }
   </style>
@@ -246,65 +214,42 @@
 <body>
   <header class="topbar">
     <a href="index.html">← Home</a>
-    <span class="topbar-title">Guided Practice</span>
+    <span class="topbar-title">Simple Code Practice</span>
     <a href="topic.html?id=problem-solving-playbook">Playbook</a>
     <button type="button" class="icon-btn" id="themeBtn" aria-label="Toggle theme">☀</button>
   </header>
 
   <main>
-    <span class="eyebrow">Low-Pressure Coding Buddy</span>
-    <h1>Practice Coding Step by Step</h1>
-    <p class="lead">No timer stress, no login, and no perfection needed. Even <strong>2–3 rough lines</strong> builds real muscle memory — get the idea down first, polish second.</p>
+    <span class="eyebrow">Simple Workbook · 16 Short Questions</span>
+    <h1>Practice Core Salesforce Code</h1>
+    <p class="lead">1–2 simple questions each for <strong>Batch, @future, Queueable, Triggers, SOQL, Tests, LWC, REST</strong> &amp; more. Short logic, small code, zero pressure.</p>
 
     <div class="filter-bar">
-      <div class="chips" id="filterChips" role="group" aria-label="Filter by area">
-        <button type="button" class="chip active" data-group="all">All (10)</button>
-        <button type="button" class="chip" data-group="apex">Apex (4)</button>
+      <div class="chips" id="filterChips" role="group" aria-label="Filter by topic group">
+        <button type="button" class="chip active" data-group="all">All (16)</button>
+        <button type="button" class="chip" data-group="async">Async (6)</button>
+        <button type="button" class="chip" data-group="core">Core Apex (4)</button>
         <button type="button" class="chip" data-group="lwc">LWC (2)</button>
         <button type="button" class="chip" data-group="integration">Integration (2)</button>
-        <button type="button" class="chip" data-group="admin">Admin &amp; Security (2)</button>
+        <button type="button" class="chip" data-group="admin">Security &amp; Flow (2)</button>
       </div>
-      <select class="topic-pick" id="topicSelect" aria-label="Jump to a specific topic">
-        <option value="random">Topic: Random</option>
-        <optgroup label="Apex">
-          <option value="async">Batch Apex (Large Data)</option>
-          <option value="queueable">Queueable + Retry</option>
-          <option value="trigger">Bulk Trigger Handler</option>
-          <option value="test">Unit Test (200 Records)</option>
-        </optgroup>
-        <optgroup label="LWC">
-          <option value="lwc">Read Data with @wire</option>
-          <option value="lwc-comm">Parent, Child &amp; LMS</option>
-        </optgroup>
-        <optgroup label="Integration">
-          <option value="integration">Outbound Callout</option>
-          <option value="rest">Inbound REST API</option>
-        </optgroup>
-        <optgroup label="Admin &amp; Security">
-          <option value="security">Sharing &amp; Access</option>
-          <option value="flow">Flow vs Apex</option>
-        </optgroup>
-      </select>
     </div>
+
+    <select class="topic-pick" id="topicSelect" aria-label="Pick a specific question"></select>
 
     <section class="card" id="drillCard">
       <div class="prompt-top">
-        <span class="badge" id="catBadge">Apex / LDV</span>
+        <span class="badge" id="catBadge">Batch Apex · Q1</span>
         <div class="top-meta-right">
+          <span class="q-counter" id="qCounter">1 / 16</span>
           <span class="streak-pill" id="streakPill">Solved: 0 · Streak: 0</span>
-          <button type="button" class="timer-toggle-pill" id="timerShowBtn" aria-expanded="false">⏱ Optional timer</button>
-          <div class="timer-row" id="timerWrap" hidden>
-            <span class="timer" id="timerDisplay">0:00</span>
-            <button type="button" class="btn" id="timerToggleBtn" style="min-height:30px;padding:0 10px;font-size:.76rem;">Start</button>
-            <button type="button" class="btn" id="timerResetBtn" style="min-height:30px;padding:0 10px;font-size:.76rem;">Reset</button>
-          </div>
         </div>
       </div>
 
-      <p class="prompt-text" id="promptText">Loading scenario…</p>
+      <p class="prompt-text" id="promptText">Loading question…</p>
 
-      <div class="mini-guide" id="miniGuide">
-        <div class="mg-row"><strong>💡 Hint:</strong> <span id="simpleHintText">Loading…</span></div>
+      <div class="mini-guide">
+        <div class="mg-row"><strong>💡 Simple Hint:</strong> <span id="simpleHintText">Loading…</span></div>
         <div class="mg-row"><strong>🎯 Expected Output:</strong> <span id="simpleOutputText">Loading…</span></div>
       </div>
 
@@ -313,29 +258,32 @@
           <button type="button" class="starter-btn" id="starterBtn">✨ Give Me Line 1</button>
           <button type="button" class="strict-toggle active" id="strictModeToggle" aria-pressed="true">✍️ Typing Practice: ON</button>
         </div>
-        <span class="line-meter" id="lineMeter">Try 3 short lines to unlock the sample solution (0/3)</span>
+        <span class="line-meter" id="lineMeter">Try 3 short lines to unlock the sample answer (0/3)</span>
       </div>
 
-      <textarea id="scratchpad" placeholder="Start with just the idea or 1 line (or tap ✨ Give Me Line 1 above). Rough drafts are totally okay!"></textarea>
-      <div class="strict-notice" id="strictNotice" hidden>Typing builds memory faster! Want to paste saved code instead? Tap “Typing Practice” above to turn it off.</div>
+      <textarea id="scratchpad" placeholder="Write your simple solution here (or tap ✨ Give Me Line 1 to get started)…"></textarea>
+      <div class="strict-notice" id="strictNotice" hidden>Typing builds memory faster! Want to paste saved code? Tap “Typing Practice” above to turn it off.</div>
       <div class="kw-bar" id="kwBar"></div>
 
       <div class="btn-row">
-        <button type="button" class="btn btn-validate" id="validateBtn">✓ Check My Attempt</button>
+        <button type="button" class="btn btn-validate" id="validateBtn">✓ Check My Answer</button>
         <button type="button" class="btn" id="speakBtn" hidden>🎤 Speak Answer</button>
-        <button type="button" class="btn" id="hint2Btn">Why &amp; Common Mistake</button>
-        <button type="button" class="btn" id="hint3Btn" disabled>Sample Solution (0/3)</button>
-        <button type="button" class="btn btn-primary" id="nextDrillBtn">Try Another Scenario ↻</button>
+        <button type="button" class="btn" id="whyBtn">Why &amp; Tip</button>
+        <button type="button" class="btn" id="hint3Btn" disabled>Sample Answer (0/3)</button>
       </div>
 
       <div id="validationArea"></div>
       <div id="hintsArea"></div>
+
+      <div class="nav-row">
+        <button type="button" class="btn" id="prevBtn">← Previous</button>
+        <button type="button" class="btn btn-primary" id="nextBtn">Next Question →</button>
+      </div>
     </section>
   </main>
 
   <script>
     (function () {
-      // Theme sync with main site
       const themeBtn = document.getElementById('themeBtn');
       function syncThemeIcon() {
         themeBtn.textContent = document.body.classList.contains('light') ? '🌙' : '☀';
@@ -348,168 +296,282 @@
         syncThemeIcon();
       });
 
-      const pick = arr => arr[Math.floor(Math.random() * arr.length)];
-
-      // 10 parametric scenario generators (unlimited unseen combinations)
-      const GENERATORS = [
-        () => {
-          const obj = pick(['Case', 'Opportunity', 'Order__c', 'Lead', 'WorkOrder']);
-          const vol = pick(['500K', '2 million', '8 million', '12 million']);
-          const days = pick([90, 180, 365]);
-          const act = pick(['close stale records', 'archive old records', 'flag inactive records for review']);
-          return {
-            cat: 'async', label: 'Apex / LDV',
-            prompt: `Your org has ${vol} ${obj} records older than ${days} days. Write an asynchronous Apex solution to ${act} nightly and log how many succeeded vs failed. Why did you choose that pattern?`,
-            keywords: ['Batchable', 'QueryLocator', 'Stateful', 'allOrNone', 'USER_MODE', 'finish'],
-            hint1: 'Use Schedulable + Batch Apex implementing Database.Batchable<SObject> and Database.Stateful.',
-            hint2: 'Why: QueryLocator supports up to 50M rows with fresh governor limits per chunk (default 200). Reject @future/Queueable/Flow for multi-million record jobs. Trap: Use Database.update(scope, false, AccessLevel.USER_MODE) so 1 bad record never rolls back the whole chunk.',
-            code: `public with sharing class Process${obj.replace(/__c$/, '')}Batch implements Database.Batchable<SObject>, Database.Stateful {\n    private Integer ok = 0, fail = 0;\n    public Database.QueryLocator start(Database.BatchableContext bc) {\n        Date cutoff = Date.today().addDays(-${days});\n        return Database.getQueryLocator([SELECT Id FROM ${obj} WHERE CreatedDate < :cutoff WITH USER_MODE]);\n    }\n    public void execute(Database.BatchableContext bc, List<SObject> scope) {\n        Database.SaveResult[] res = Database.update(scope, false, AccessLevel.USER_MODE);\n        for (Database.SaveResult sr : res) { if (sr.isSuccess()) ok++; else fail++; }\n    }\n    public void finish(Database.BatchableContext bc) {\n        System.debug('OK=' + ok + ' Fail=' + fail);\n    }\n}`
-          };
+      // 16 simple, focused, textbook-clear questions (1-2 per core concept)
+      const DRILLS = [
+        {
+          id: 'q1', num: 'Q1', group: 'async', topic: 'Batch Apex',
+          title: 'Q1 · Batch Apex — Update Account Description',
+          prompt: 'Write a simple Batch Apex class to set Description = "Checked" on all Accounts.',
+          hint: 'Use Database.Batchable<SObject> with 3 methods: start, execute, and finish.',
+          simpleOutput: 'Processes Accounts in chunks of 200 and updates every Description to "Checked".',
+          why: 'Batch Apex splits large data into small chunks (default 200 rows), giving each chunk fresh governor limits. Remember start() returns a QueryLocator, execute() updates scope, and finish() runs once at the end.',
+          keywords: ['Batchable', 'start', 'execute', 'finish', 'QueryLocator', 'USER_MODE'],
+          code: `public with sharing class AccountDescBatch implements Database.Batchable<SObject> {\n    public Database.QueryLocator start(Database.BatchableContext bc) {\n        return Database.getQueryLocator([SELECT Id, Description FROM Account WITH USER_MODE]);\n    }\n    public void execute(Database.BatchableContext bc, List<Account> scope) {\n        for (Account a : scope) {\n            a.Description = 'Checked';\n        }\n        Database.update(scope, AccessLevel.USER_MODE);\n    }\n    public void finish(Database.BatchableContext bc) {\n        System.debug('Batch done!');\n    }\n}`,
+          checks: [
+            { label: 'Implements Database.Batchable<SObject>', ok: t => /implements\s+Database\.Batchable\s*</i.test(t), tip: 'Add implements Database.Batchable<SObject>' },
+            { label: 'Has start() returning QueryLocator', ok: t => /QueryLocator\s+start\s*\(/i.test(t) && /getQueryLocator/i.test(t), tip: 'Add start(Database.BatchableContext bc) with Database.getQueryLocator(...)' },
+            { label: 'Has execute() looping over scope', ok: t => /void\s+execute\s*\(/i.test(t), tip: 'Add execute(Database.BatchableContext bc, List<Account> scope)' },
+            { label: 'Has finish() method', ok: t => /void\s+finish\s*\(/i.test(t), tip: 'Add finish(Database.BatchableContext bc)' },
+            { label: 'Uses with sharing & USER_MODE', ok: t => /with\s+sharing/i.test(t) && /USER_MODE/i.test(t), tip: 'Add with sharing and WITH USER_MODE / AccessLevel.USER_MODE' },
+          ],
+          orgOutput: 'Setup → Apex Jobs: Status = Completed\nAll matching Accounts now have Description = "Checked".\nDebug Log: Batch done!'
         },
-        () => {
-          const obj = pick(['Account', 'Contact', 'Case', 'Opportunity']);
-          const field = pick(['Name', 'Subject', 'StageName', 'Industry']);
-          const trigger = pick(['on page load with live search filter', 'automatically when parent recordId changes']);
-          return {
-            cat: 'lwc', label: 'LWC',
-            prompt: `You need to fetch ${obj} records from Apex and display them in an LWC ${trigger}. Which pattern do you choose, why, and write the minimal Apex + LWC code?`,
-            keywords: ['@wire', 'cacheable=true', 'with sharing', 'WITH USER_MODE', 'Proxy', 'reactive'],
-            hint1: 'Use @wire paired with @AuraEnabled(cacheable=true) and a reactive "$" parameter.',
-            hint2: 'Why: @wire handles client-side LDS caching and auto-re-fires when "$searchKey" changes. Reject imperative Apex on connectedCallback for read-only loads. Trap: @wire data is a read-only Proxy — clone via .map()/spread before mutating.',
-            code: `// Apex\npublic with sharing class ${obj}Controller {\n    @AuraEnabled(cacheable=true)\n    public static List<${obj}> search(String key) {\n        String pat = '%' + (String.isBlank(key) ? '' : key.trim()) + '%';\n        return [SELECT Id, ${field} FROM ${obj} WHERE ${field} LIKE :pat WITH USER_MODE LIMIT 25];\n    }\n}\n\n// LWC JS\nimport { LightningElement, wire } from 'lwc';\nimport search from '@salesforce/apex/${obj}Controller.search';\nexport default class ${obj}List extends LightningElement {\n    key = '';\n    @wire(search, { key: '$key' }) records;\n    handleChange(e) { this.key = e.target.value; }\n}`
-          };
+        {
+          id: 'q2', num: 'Q2', group: 'async', topic: 'Batch Apex',
+          title: 'Q2 · Batch Apex — Count Success vs Failed',
+          prompt: 'Write a Batch Apex class that counts how many Cases succeeded and failed without stopping on 1 bad record.',
+          hint: 'Add Database.Stateful to keep counters across chunks, and pass false in Database.update(scope, false, ...).',
+          simpleOutput: 'Logs final counts like "OK=198 Fail=2" inside finish() after all chunks run.',
+          why: 'Without Database.Stateful, instance variables reset to 0 after every chunk! And allOrNone = false stops one bad record from rolling back the other 199.',
+          keywords: ['Stateful', 'allOrNone', 'SaveResult', 'isSuccess', 'finish'],
+          code: `public with sharing class CaseCountBatch implements Database.Batchable<SObject>, Database.Stateful {\n    private Integer okCount = 0;\n    private Integer failCount = 0;\n    public Database.QueryLocator start(Database.BatchableContext bc) {\n        return Database.getQueryLocator([SELECT Id, Status FROM Case WITH USER_MODE]);\n    }\n    public void execute(Database.BatchableContext bc, List<Case> scope) {\n        Database.SaveResult[] res = Database.update(scope, false, AccessLevel.USER_MODE);\n        for (Database.SaveResult sr : res) {\n            if (sr.isSuccess()) okCount++;\n            else failCount++;\n        }\n    }\n    public void finish(Database.BatchableContext bc) {\n        System.debug('OK=' + okCount + ' Fail=' + failCount);\n    }\n}`,
+          checks: [
+            { label: 'Implements Database.Stateful', ok: t => /Database\.Stateful/i.test(t), tip: 'Add Database.Stateful so counters stay alive across chunks' },
+            { label: 'Uses partial success (allOrNone = false)', ok: t => /Database\.\w+\s*\([^)]*,\s*false/i.test(t), tip: 'Use Database.update(scope, false, AccessLevel.USER_MODE)' },
+            { label: 'Checks SaveResult.isSuccess()', ok: t => /SaveResult/i.test(t) && /isSuccess/i.test(t), tip: 'Loop over Database.SaveResult and check sr.isSuccess()' },
+            { label: 'Logs final count in finish()', ok: t => /void\s+finish\s*\(/i.test(t), tip: 'Print okCount and failCount inside finish()' },
+          ],
+          orgOutput: 'Debug Only:\n  OK=198 Fail=2  (1 bad Case did NOT stop the other 198!)'
         },
-        () => {
-          const api = pick(['SAP ERP inventory', 'credit bureau score', 'shipping rate calculator', 'currency exchange rate']);
-          const auth = pick(['OAuth 2.0 Client Credentials', 'API Key via External Credential']);
-          return {
-            cat: 'integration', label: 'Integration',
-            prompt: `When a user clicks a button in LWC, you must fetch live ${api} data from an external REST endpoint secured with ${auth}. How do you architect it, why, and write the skeleton code?`,
-            keywords: ['Named Credential', 'Imperative', 'async', 'await', 'CORS', 'timeout', 'try/catch'],
-            hint1: 'Route LWC → Imperative async/await Apex → External & Named Credential (callout:).',
-            hint2: 'Why: Never call sensitive APIs with browser fetch() — it leaks credentials in DevTools and hits CORS. Imperative Apex is right because it runs on button click, not load. Trap: Set req.setTimeout(10000) to protect the 10-concurrent long-running callout limit.',
-            code: `// Apex\npublic with sharing class ExternalProxyService {\n    @AuraEnabled\n    public static String fetchInfo(String idVal) {\n        HttpRequest req = new HttpRequest();\n        req.setEndpoint('callout:External_API/v1/' + EncodingUtil.urlEncode(idVal, 'UTF-8'));\n        req.setMethod('GET');\n        req.setTimeout(10000);\n        HttpResponse res = new Http().send(req);\n        if (res.getStatusCode() == 200) return res.getBody();\n        throw new AuraHandledException('HTTP ' + res.getStatusCode());\n    }\n}\n\n// LWC JS\nasync handleCheck(idVal) {\n    this.isLoading = true;\n    try { this.result = await fetchInfo({ idVal }); }\n    catch (e) { this.error = e?.body?.message || 'Callout failed'; }\n    finally { this.isLoading = false; }\n}`
-          };
+        {
+          id: 'q3', num: 'Q3', group: 'async', topic: '@future Method',
+          title: 'Q3 · @future — Simple Async Method',
+          prompt: 'Write a simple @future method that accepts a Set<Id> of Users and updates their IsActive field (to avoid Mixed DML).',
+          hint: 'A @future method must be static, return void, and accept only primitive types (like Set<Id>).',
+          simpleOutput: 'Runs separately in the background so updating User does not hit a Mixed DML error.',
+          why: 'You cannot pass sObjects (like List<User>) into @future — only primitives/collections of primitives (Id, String, Set<Id>). Also updating setup objects (User) and normal objects (Account) in the same transaction causes Mixed DML — @future separates them.',
+          keywords: ['@future', 'static', 'void', 'Set<Id>', 'USER_MODE'],
+          code: `public with sharing class UserAsyncHelper {\n    @future\n    public static void deactivateUsers(Set<Id> userIds) {\n        List<User> users = [SELECT Id, IsActive FROM User WHERE Id IN :userIds WITH USER_MODE];\n        for (User u : users) {\n            u.IsActive = false;\n        }\n        Database.update(users, AccessLevel.USER_MODE);\n    }\n}`,
+          checks: [
+            { label: 'Uses @future annotation', ok: t => /@future\b/i.test(t), tip: 'Add @future right above the method' },
+            { label: 'Method is static void', ok: t => /static\s+void\s+\w+\s*\(/i.test(t), tip: '@future methods must be public static void' },
+            { label: 'Takes Set<Id> (primitive, not sObject)', ok: t => /Set\s*<\s*Id\s*>/i.test(t) || /\(\s*Id\s+/i.test(t), tip: 'Accept Set<Id> instead of List<User>' },
+            { label: 'Queries & updates with USER_MODE', ok: t => /USER_MODE/i.test(t), tip: 'Use WITH USER_MODE and AccessLevel.USER_MODE' },
+          ],
+          orgOutput: 'Setup → Apex Jobs:\n  Job Type: Future  |  Status: Completed  |  No Mixed DML error!'
         },
-        () => {
-          const scenario = pick([
-            {
-              rule: 'Users can Read & Edit their OWN records, but only READ everyone else’s records (even managers must NOT edit subordinates’ records on custom object Deal__c).',
-              kw: ['Public Read Only', 'Grant Access Using Hierarchies', 'Modify All', 'with sharing', 'USER_MODE'],
-              h1: 'OWD = Public Read Only + uncheck Grant Access Using Hierarchies (custom object) + Perm Set Read/Create/Edit.',
-              h2: 'Trap: Never grant Modify All (overrides OWD!). On standard objects Salesforce forces Grant Access Using Hierarchies ON — call out that difference!',
-              code: '// Zero code needed for configuration:\n// 1. Setup -> Sharing Settings -> Deal__c OWD = Public Read Only\n// 2. Uncheck "Grant Access Using Hierarchies"\n// 3. Perm Set: Read, Create, Edit (NO Modify All / View All)\n// 4. Apex: public with sharing class DealService + WITH USER_MODE'
-            },
-            {
-              rule: 'Custom object Project__c is Private. When a dynamic Regional_Lead__c lookup changes, that specific user must gain Edit access and the old user must lose it — surviving Owner changes.',
-              kw: ['__Share', 'RowCause', 'Private', 'Database.insert', 'allOrNone'],
-              h1: 'Use Apex Managed Sharing on Project__Share with a Custom Apex Sharing Reason (RowCause).',
-              h2: 'Why: Static Sharing Rules cannot target a dynamic per-record lookup. Trap: Manual shares get wiped on Owner change — only a Custom RowCause survives and lets you safely delete stale shares.',
-              code: 'Project__Share sh = new Project__Share(\n    ParentId = proj.Id,\n    UserOrGroupId = proj.Regional_Lead__c,\n    AccessLevel = \'Edit\',\n    RowCause = Schema.Project__Share.RowCause.Regional_Lead__c\n);\nDatabase.insert(shares, false);'
-            }
-          ]);
-          return {
-            cat: 'security', label: 'Security',
-            prompt: `Access requirement: ${scenario.rule} How do you implement it and what trap do you avoid?`,
-            keywords: scenario.kw,
-            hint1: scenario.h1,
-            hint2: scenario.h2,
-            code: scenario.code
-          };
+        {
+          id: 'q4', num: 'Q4', group: 'async', topic: '@future Method',
+          title: 'Q4 · @future(callout=true) — Simple API Call',
+          prompt: 'Write a @future(callout=true) method that sends an HTTP GET request for one record Id.',
+          hint: 'Use @future(callout=true) with HttpRequest + Named Credential (callout:).',
+          simpleOutput: 'Calls the external API asynchronously and logs the HTTP status code (200).',
+          why: 'Plain @future cannot make HTTP callouts — you must add (callout=true). Use Queueable instead if you need chaining, sObject parameters, or a job Id back.',
+          keywords: ['@future', 'callout=true', 'HttpRequest', 'callout:', 'setTimeout'],
+          code: `public with sharing class FutureCalloutHelper {\n    @future(callout=true)\n    public static void sendRecord(Id recordId) {\n        HttpRequest req = new HttpRequest();\n        req.setEndpoint('callout:External_API/items/' + recordId);\n        req.setMethod('GET');\n        req.setTimeout(10000);\n        HttpResponse res = new Http().send(req);\n        System.debug('Status: ' + res.getStatusCode());\n    }\n}`,
+          checks: [
+            { label: 'Uses @future(callout=true)', ok: t => /@future\s*\(\s*callout\s*=\s*true\s*\)/i.test(t), tip: 'Write @future(callout=true)' },
+            { label: 'Takes Id parameter (primitive)', ok: t => /static\s+void\s+\w+\s*\(\s*(?:Id|String|Set<Id>)/i.test(t), tip: 'Pass Id recordId (not an sObject)' },
+            { label: 'Uses Named Credential (callout:)', ok: t => /callout:/i.test(t), tip: "Use req.setEndpoint('callout:External_API/...')" },
+            { label: 'Sets timeout', ok: t => /setTimeout\s*\(/i.test(t), tip: 'Add req.setTimeout(10000)' },
+          ],
+          orgOutput: 'Setup → Apex Jobs: Status = Completed\nDebug Log: Status: 200'
         },
-        () => {
-          const obj = pick(['Opportunity', 'Case', 'Invoice__c']);
-          const task = pick(['stamp a Priority field on the same record before save', 'coordinate parallel Finance + Legal human reviews across 3 days']);
-          const isOrch = task.includes('parallel');
-          return {
-            cat: 'flow', label: 'Flow vs Apex',
-            prompt: `Business asks you to automate ${obj}: "${task}". What tool do you pick, why, and what alternative do you reject?`,
-            keywords: isOrch ? ['Flow Orchestrator', 'Interactive', 'Background', 'Work Guide', 'Stage'] : ['Before-Save', 'Fast Field Updates', 'DML', 'Record-Triggered'],
-            hint1: isOrch ? 'Use Flow Orchestrator (Stages with parallel Interactive Steps + Background Steps).' : 'Use a Record-Triggered Flow optimized for Fast Field Updates (Before-Save).',
-            hint2: isOrch
-              ? 'Why: Single Record-Triggered Flows run in one transaction and cannot pause for multiple human reviews. Trap: Remember to add the "Flow Orchestration Work Guide" component to the Lightning Record Page.'
-              : 'Why: Before-Save Flows run 10× faster with 0 extra DML and no Apex test class needed. Reject After-Save Flow or Apex Trigger for simple same-record field defaults. Trap: Always include Entry Conditions!',
-            code: isOrch
-              ? '// Orchestrator Blueprint:\n// Stage 1 (Parallel): Interactive Step (Finance Queue) + Interactive Step (Legal Queue)\n// Decision: Both approved?\n// Stage 2: Background Step (update Status / publish Platform Event)\n// Setup: Drop "Flow Orchestration Work Guide" on the Record Page'
-              : '// Setup -> Flows -> New Record-Triggered Flow\n// Object: ' + obj + ' | Create & Update | Entry Criteria set\n// Optimize for: Fast Field Updates (Before-Save)\n// Element: Update Triggering Record (0 extra DML)\n// Debug -> Activate'
-          };
+        {
+          id: 'q5', num: 'Q5', group: 'async', topic: 'Queueable Apex',
+          title: 'Q5 · Queueable — Simple List Update',
+          prompt: 'Write a simple Queueable class that takes a List<Account> and sets Rating = "Hot".',
+          hint: 'Implement Queueable with a constructor to store the list and an execute(QueueableContext qc) method.',
+          simpleOutput: 'Enqueue returns a Job Id, runs in the background, and updates Rating to "Hot".',
+          why: 'Unlike @future, Queueable accepts non-primitive types (like List<Account>), returns a Job Id when you call System.enqueueJob(...), and lets you chain another job!',
+          keywords: ['Queueable', 'QueueableContext', 'execute', 'List<Account>', 'USER_MODE'],
+          code: `public with sharing class AccountHotQueueable implements Queueable {\n    private List<Account> accounts;\n    public AccountHotQueueable(List<Account> accounts) {\n        this.accounts = accounts;\n    }\n    public void execute(QueueableContext qc) {\n        for (Account a : accounts) {\n            a.Rating = 'Hot';\n        }\n        Database.update(accounts, AccessLevel.USER_MODE);\n    }\n}`,
+          checks: [
+            { label: 'Implements Queueable', ok: t => /implements\s+Queueable/i.test(t), tip: 'Add implements Queueable' },
+            { label: 'Constructor accepts List<Account>', ok: t => /List\s*<\s*Account\s*>/i.test(t), tip: 'Store List<Account> in a constructor' },
+            { label: 'Has execute(QueueableContext qc)', ok: t => /void\s+execute\s*\(\s*QueueableContext/i.test(t), tip: 'Define public void execute(QueueableContext qc)' },
+            { label: 'Updates with USER_MODE', ok: t => /USER_MODE/i.test(t), tip: 'Use Database.update(accounts, AccessLevel.USER_MODE)' },
+          ],
+          orgOutput: 'Id jobId = System.enqueueJob(new AccountHotQueueable(accts));\nSetup → Apex Jobs: Status = Completed | Rating updated to "Hot".'
         },
-        () => {
-          const parent = pick(['Account', 'Case', 'Order__c']);
-          const child = pick(['Contact', 'Task', 'Order_Line__c']);
-          return {
-            cat: 'trigger', label: 'Triggers',
-            prompt: `When 200 ${child} records are updated in a single Data Loader batch, update a status/count on their parent ${parent} records without hitting limits or recursion. Outline your handler code and key rules.`,
-            keywords: ['Set', 'Map', 'Trigger Handler', 'recursion', 'DML', 'SOQL'],
-            hint1: 'Keep the Trigger logicless; delegate to a Handler that collects parent Ids in a Set, queries once outside the loop, maps in memory, and runs 1 DML.',
-            hint2: 'Why: Querying/updating inside the for loop hits 100 SOQL / 150 DML governor limits immediately at 200 records. Trap: Add a static Set<Id> recursion guard (not just a Boolean!) so 200-record chunks aren’t skipped.',
-            code: `trigger ${child}Trigger on ${child} (after update) {\n    ${child}Handler.syncParents(Trigger.new, Trigger.oldMap);\n}\n\npublic with sharing class ${child}Handler {\n    private static Set<Id> processed = new Set<Id>();\n    public static void syncParents(List<${child}> news, Map<Id, ${child}> oldMap) {\n        Set<Id> parentIds = new Set<Id>();\n        for (${child} c : news) {\n            if (processed.add(c.Id) && c.ParentId != null) parentIds.add(c.ParentId);\n        }\n        if (parentIds.isEmpty()) return;\n        // 1 SOQL + 1 Map + 1 DML outside loop\n    }\n}`
-          };
+        {
+          id: 'q6', num: 'Q6', group: 'async', topic: 'Queueable Apex',
+          title: 'Q6 · Queueable + Finalizer — Auto Retry',
+          prompt: 'Write a Queueable class that attaches a Finalizer and retries once if an unhandled exception happens.',
+          hint: 'Implement Queueable and System.Finalizer, call System.attachFinalizer(this), and check UNHANDLED_EXCEPTION.',
+          simpleOutput: 'If the job fails unexpectedly, the Finalizer immediately runs and enqueues 1 retry.',
+          why: 'Finalizers give you guaranteed cleanup or retry logic even when the parent Queueable crashes (like a governor limit or callout failure). Always check attempt < max to stop infinite loops!',
+          keywords: ['Queueable', 'Finalizer', 'attachFinalizer', 'UNHANDLED_EXCEPTION', 'enqueueJob'],
+          code: `public with sharing class RetryQueueable implements Queueable, System.Finalizer {\n    private Integer attempt;\n    public RetryQueueable(Integer attempt) {\n        this.attempt = attempt;\n    }\n    public void execute(QueueableContext qc) {\n        System.attachFinalizer(this);\n        System.debug('Running attempt ' + attempt);\n    }\n    public void execute(FinalizerContext fc) {\n        if (fc.getResult() == ParentJobResult.UNHANDLED_EXCEPTION && attempt < 2) {\n            System.enqueueJob(new RetryQueueable(attempt + 1));\n        }\n    }\n}`,
+          checks: [
+            { label: 'Implements System.Finalizer', ok: t => /Finalizer/i.test(t), tip: 'Implement Queueable, System.Finalizer' },
+            { label: 'Calls System.attachFinalizer(this)', ok: t => /attachFinalizer\s*\(/i.test(t), tip: 'Call System.attachFinalizer(this) inside execute(QueueableContext)' },
+            { label: 'Checks UNHANDLED_EXCEPTION', ok: t => /UNHANDLED_EXCEPTION/i.test(t), tip: 'Check fc.getResult() == ParentJobResult.UNHANDLED_EXCEPTION' },
+            { label: 'Guards retry with attempt counter', ok: t => /attempt|retry|count/i.test(t) && /enqueueJob\s*\(/i.test(t), tip: 'Only call System.enqueueJob(...) if attempt < 2' },
+          ],
+          orgOutput: 'Attempt 1 fails → Finalizer runs → Enqueues Attempt 2 → Status = Completed.'
         },
-        () => {
-          const obj = pick(['Order__c', 'Invoice__c', 'Account', 'Case']);
-          const article = /^[AEIOU]/i.test(obj) ? 'an' : 'a';
-          const target = pick(['ERP billing sync', 'shipping carrier webhook', 'KYC verification API']);
-          const maxRetries = pick([2, 3]);
-          return {
-            cat: 'queueable', label: 'Queueable',
-            prompt: `After ${article} ${obj} is approved, you must asynchronously send it to an external ${target} and automatically retry (up to ${maxRetries} attempts) if the callout throws an unhandled exception. Write the Queueable + Finalizer class from memory.`,
-            keywords: ['Queueable', 'AllowsCallouts', 'Finalizer', 'attachFinalizer', 'UNHANDLED_EXCEPTION', 'enqueueJob'],
-            hint1: 'Implement Queueable, Database.AllowsCallouts, and System.Finalizer in one class (or pair), attaching it with System.attachFinalizer(this).',
-            hint2: 'Why: @future cannot chain objects or attach a Finalizer for guaranteed recovery. Trap: Always check fc.getResult() == ParentJobResult.UNHANDLED_EXCEPTION and guard retries (attempt < ' + maxRetries + ') so you never create an infinite loop.',
-            code: `public with sharing class ${obj.replace(/__c$/, '')}SyncQueueable implements Queueable, Database.AllowsCallouts, System.Finalizer {\n    private Id recordId;\n    private Integer attempt;\n    public ${obj.replace(/__c$/, '')}SyncQueueable(Id recordId, Integer attempt) {\n        this.recordId = recordId;\n        this.attempt = attempt;\n    }\n    public void execute(QueueableContext qc) {\n        System.attachFinalizer(this);\n        HttpRequest req = new HttpRequest();\n        req.setEndpoint('callout:External_API/sync/' + recordId);\n        req.setMethod('POST');\n        req.setTimeout(10000);\n        new Http().send(req);\n    }\n    public void execute(FinalizerContext fc) {\n        if (fc.getResult() == ParentJobResult.UNHANDLED_EXCEPTION && attempt < ${maxRetries}) {\n            System.enqueueJob(new ${obj.replace(/__c$/, '')}SyncQueueable(recordId, attempt + 1));\n        }\n    }\n}`
-          };
+        {
+          id: 'q7', num: 'Q7', group: 'core', topic: 'Triggers',
+          title: 'Q7 · Trigger — Simple before insert Default',
+          prompt: 'Write a simple before insert Trigger on Account to set Description = "New Account" if it is blank.',
+          hint: 'Use before insert and loop Trigger.new — NO DML statement is needed!',
+          simpleOutput: 'Sets Description automatically right as the Account saves, with 0 extra DML.',
+          why: 'In a before trigger, Salesforce has not saved the record yet — changing a field on Trigger.new saves automatically with zero extra DML statements!',
+          keywords: ['before insert', 'Trigger.new', 'isBlank', 'Description'],
+          code: `trigger AccountTrigger on Account (before insert) {\n    for (Account a : Trigger.new) {\n        if (String.isBlank(a.Description)) {\n            a.Description = 'New Account';\n        }\n    }\n}`,
+          checks: [
+            { label: 'Uses before insert on Account', ok: t => /trigger\s+\w+\s+on\s+Account\s*\(\s*before\s+insert/i.test(t), tip: 'Write: trigger AccountTrigger on Account (before insert)' },
+            { label: 'Loops through Trigger.new', ok: t => /Trigger\.new/i.test(t), tip: 'Loop: for (Account a : Trigger.new)' },
+            { label: 'Checks blank before setting value', ok: t => /isBlank|==\s*null/i.test(t), tip: 'Check String.isBlank(a.Description) so you don’t overwrite existing text' },
+            { label: 'Does NOT run DML inside before trigger', ok: t => !/\b(?:insert|update|upsert|delete)\s+/i.test(t), tip: 'Remove DML — before triggers auto-save Trigger.new!' },
+          ],
+          orgOutput: 'Insert Account with blank Description → Saved Description is "New Account" (0 extra DML).'
         },
-        () => {
-          const obj = pick(['Account', 'Case', 'Opportunity', 'Contact']);
-          const service = pick(['AccountHandler', 'CaseService', 'OpportunityHelper']);
-          const persona = pick(['Standard User', 'Sales Rep']);
-          return {
-            cat: 'test', label: 'Unit Tests',
-            prompt: `Write a production-grade Apex Unit Test for ${service} handling 200 ${obj} records as a ${persona}. Use modern assertions, isolated test data, and fresh governor limits (no SeeAllData).`,
-            keywords: ['@IsTest', '@TestSetup', 'startTest', 'stopTest', 'Assert.', 'runAs', '200'],
-            hint1: 'Use @IsTest (never SeeAllData=true), @TestSetup for shared test records, System.runAs(u), Test.startTest()/stopTest(), and modern Assert.* methods.',
-            hint2: 'Why: @TestSetup runs once per class and resets state between tests. Test.startTest()/stopTest() gives fresh limits and forces async jobs to finish. Trap: Avoid legacy System.assert — use Assert.areEqual(expected, actual, msg) and bulk test 200 records.',
-            code: `@IsTest\nprivate class ${service}Test {\n    @TestSetup\n    static void makeData() {\n        List<${obj}> rows = new List<${obj}>();\n        for (Integer i = 0; i < 200; i++) {\n            rows.add(new ${obj}(Name = 'Test ' + i));\n        }\n        insert rows;\n    }\n    @IsTest\n    static void handlesBulkAsUser() {\n        User u = [SELECT Id FROM User WHERE Profile.Name = '${persona}' AND IsActive = true LIMIT 1];\n        List<${obj}> scope = [SELECT Id FROM ${obj}];\n        System.runAs(u) {\n            Test.startTest();\n            ${service}.process(scope);\n            Test.stopTest();\n        }\n        Assert.areEqual(200, scope.size(), 'All 200 records should be processed');\n    }\n}`
-          };
+        {
+          id: 'q8', num: 'Q8', group: 'core', topic: 'Triggers',
+          title: 'Q8 · Trigger + Handler — Bulkified after update',
+          prompt: 'When Contacts update, update their parent Account’s Description in bulk (1 SOQL + 1 DML, no loop limits).',
+          hint: 'Keep the Trigger 1 line calling a Handler. Collect AccountIds in a Set<Id>, query once, update once.',
+          simpleOutput: 'Updates all 200 parent Accounts cleanly using only 1 SOQL query and 1 DML call.',
+          why: 'Putting SOQL or DML inside a for loop crashes at 101/151 records. A Set<Id> + 1 query + 1 update handles 200 records safely!',
+          keywords: ['Handler', 'Set<Id>', 'after update', 'USER_MODE'],
+          code: `trigger ContactTrigger on Contact (after update) {\n    ContactHandler.updateParents(Trigger.new);\n}\n\npublic with sharing class ContactHandler {\n    public static void updateParents(List<Contact> contacts) {\n        Set<Id> accIds = new Set<Id>();\n        for (Contact c : contacts) {\n            if (c.AccountId != null) accIds.add(c.AccountId);\n        }\n        if (accIds.isEmpty()) return;\n        List<Account> accts = [SELECT Id, Description FROM Account WHERE Id IN :accIds WITH USER_MODE];\n        for (Account a : accts) {\n            a.Description = 'Contact updated';\n        }\n        Database.update(accts, AccessLevel.USER_MODE);\n    }\n}`,
+          checks: [
+            { label: 'Logicless trigger calls a Handler class', ok: t => /trigger\s+\w+\s+on\s+Contact/i.test(t) && /Handler/i.test(t), tip: 'Call ContactHandler.updateParents(Trigger.new); from the trigger' },
+            { label: 'Collects AccountIds in Set<Id>', ok: t => /Set\s*<\s*Id\s*>/i.test(t), tip: 'Use Set<Id> accIds = new Set<Id>();' },
+            { label: 'Uses WITH USER_MODE & AccessLevel.USER_MODE', ok: t => /USER_MODE/i.test(t), tip: 'Enforce CRUD/FLS with USER_MODE' },
+          ],
+          orgOutput: 'Bulk 200 Contacts updated → SOQL Queries: 1/100 | DML Statements: 1/150.'
         },
-        () => {
-          const obj = pick(['Order__c', 'Account', 'Asset']);
-          const path = obj === 'Order__c' ? '/orders/*' : obj === 'Account' ? '/accounts/*' : '/assets/*';
-          const extId = pick(['External_Id__c', 'ERP_Key__c', 'Legacy_Id__c']);
-          return {
-            cat: 'rest', label: 'Apex REST',
-            prompt: `Expose an inbound Apex REST POST endpoint at /services/apexrest${path} that accepts a JSON payload, upserts ${obj} by ${extId}, and returns HTTP 201 on success or 400 on bad input. Write the class from memory.`,
-            keywords: ['@RestResource', '@HttpPost', 'RestContext', 'upsert', '201', '400', extId],
-            hint1: 'Annotate a global with sharing class with @RestResource(urlMapping=\'' + path + '\') and an @HttpPost method reading RestContext.request and setting RestContext.response.statusCode.',
-            hint2: 'Why: Upserting by External ID (' + extId + ') makes retries idempotent so duplicate POSTs never create duplicate records. Trap: Always wrap JSON parsing/DML in try/catch and return 400 instead of leaking a 500 stack trace.',
-            code: `@RestResource(urlMapping='${path}')\nglobal with sharing class ${obj.replace(/__c$/, '')}RestService {\n    @HttpPost\n    global static String upsertRecord() {\n        RestResponse res = RestContext.response;\n        try {\n            ${obj} rec = (${obj}) JSON.deserialize(RestContext.request.requestBody.toString(), ${obj}.class);\n            if (String.isBlank(rec.${extId})) {\n                res.statusCode = 400;\n                return '{"error":"Missing ${extId}"}';\n            }\n            Database.upsert(rec, ${obj}.${extId}, true, AccessLevel.USER_MODE);\n            res.statusCode = 201;\n            return '{"id":"' + rec.Id + '"}';\n        } catch (Exception e) {\n            res.statusCode = 400;\n            return '{"error":"' + e.getMessage() + '"}';\n        }\n    }\n}`
-          };
+        {
+          id: 'q9', num: 'Q9', group: 'core', topic: 'SOQL & DML',
+          title: 'Q9 · SOQL & DML — Safe Query + Update',
+          prompt: 'Query up to 10 Accounts where Name starts with "Acme" and update their Industry to "Technology" safely.',
+          hint: 'Use LIKE \'Acme%\' with LIMIT 10, WITH USER_MODE, and Database.update(..., AccessLevel.USER_MODE).',
+          simpleOutput: 'Finds matching "Acme..." Accounts and updates Industry safely respecting FLS/CRUD.',
+          why: 'In modern Apex (API v57+), WITH USER_MODE on SOQL and AccessLevel.USER_MODE on DML automatically enforce both object (CRUD) and field (FLS) security.',
+          keywords: ['SELECT', 'LIKE', 'LIMIT', 'WITH USER_MODE', 'AccessLevel.USER_MODE'],
+          code: `public with sharing class AccountUpdateService {\n    public static void updateAcme() {\n        List<Account> accts = [\n            SELECT Id, Name, Industry\n            FROM Account\n            WHERE Name LIKE 'Acme%'\n            WITH USER_MODE\n            LIMIT 10\n        ];\n        for (Account a : accts) {\n            a.Industry = 'Technology';\n        }\n        Database.update(accts, AccessLevel.USER_MODE);\n    }\n}`,
+          checks: [
+            { label: 'Uses LIKE \'Acme%\' and LIMIT 10', ok: t => /LIKE\s+['"]Acme%/i.test(t) && /LIMIT\s+10/i.test(t), tip: "Add WHERE Name LIKE 'Acme%' LIMIT 10" },
+            { label: 'Enforces WITH USER_MODE in SOQL', ok: t => /WITH\s+USER_MODE/i.test(t), tip: 'Add WITH USER_MODE to the query' },
+            { label: 'Enforces AccessLevel.USER_MODE in DML', ok: t => /AccessLevel\.USER_MODE/i.test(t), tip: 'Use Database.update(accts, AccessLevel.USER_MODE)' },
+          ],
+          orgOutput: 'Up to 10 Accounts starting with "Acme" now have Industry = "Technology".'
         },
-        () => {
-          const ev = pick(['recordselected', 'itemchosen', 'filterchanged']);
-          const ch = pick(['AccountSelected__c', 'CaseSelected__c', 'OrderSelected__c']);
-          const idProp = pick(['recordId', 'accountId', 'orderId']);
-          return {
-            cat: 'lwc-comm', label: 'LWC Comm',
-            prompt: `Build LWC communication where a child card sends "${ev}" (${idProp}) to its parent without leaking across the DOM, AND a sibling component subscribes safely to Lightning Message Channel ${ch} with proper cleanup.`,
-            keywords: ['@api', 'CustomEvent', 'bubbles: false', 'MessageContext', 'subscribe', 'unsubscribe', 'disconnectedCallback'],
-            hint1: 'Parent→Child uses @api; Child→Parent uses lowercase CustomEvent with bubbles: false; sibling components use LMS subscribe() + unsubscribe() inside disconnectedCallback().',
-            hint2: 'Why: Lowercase event names follow the W3C DOM standard and bubbles: false keeps Shadow DOM encapsulation intact. Trap: Forgetting unsubscribe(this.subscription) in disconnectedCallback() leaks memory on every page navigation.',
-            code: `// Child LWC\nimport { LightningElement, api } from 'lwc';\nexport default class ItemCard extends LightningElement {\n    @api ${idProp};\n    handleSelect() {\n        this.dispatchEvent(new CustomEvent('${ev}', {\n            detail: { ${idProp}: this.${idProp} },\n            bubbles: false,\n            composed: false\n        }));\n    }\n}\n\n// Sibling Subscriber LWC (LMS)\nimport { LightningElement, wire } from 'lwc';\nimport { subscribe, unsubscribe, MessageContext } from 'lightning/messageService';\nimport CHANNEL from '@salesforce/messageChannel/${ch}';\nexport default class SiblingPanel extends LightningElement {\n    subscription = null;\n    @wire(MessageContext) messageContext;\n    connectedCallback() {\n        if (!this.subscription) {\n            this.subscription = subscribe(this.messageContext, CHANNEL, msg => { this.selectedId = msg.${idProp}; });\n        }\n    }\n    disconnectedCallback() {\n        unsubscribe(this.subscription);\n        this.subscription = null;\n    }\n}`
-          };
+        {
+          id: 'q10', num: 'Q10', group: 'core', topic: 'Unit Tests',
+          title: 'Q10 · Unit Test — Simple @IsTest + Assert',
+          prompt: 'Write a simple @IsTest class using @TestSetup, Test.startTest()/stopTest(), and modern Assert.areEqual().',
+          hint: 'Never use SeeAllData=true or old System.assertEquals(). Build test data inside @TestSetup.',
+          simpleOutput: 'Runs cleanly in isolation and passes with 100% pass rate using modern Assert.*.',
+          why: '@TestSetup creates fresh data once per class so every @IsTest method stays fast and independent. Test.startTest()/stopTest() gives a fresh set of governor limits.',
+          keywords: ['@IsTest', '@TestSetup', 'startTest', 'stopTest', 'Assert.areEqual'],
+          code: `@IsTest\nprivate class AccountServiceTest {\n    @TestSetup\n    static void makeData() {\n        insert new Account(Name = 'Acme Demo');\n    }\n    @IsTest\n    static void checksAccountName() {\n        Test.startTest();\n        Account acc = [SELECT Id, Name FROM Account LIMIT 1];\n        Test.stopTest();\n        Assert.areEqual('Acme Demo', acc.Name, 'Account name should match');\n    }\n}`,
+          checks: [
+            { label: 'Uses @IsTest (no SeeAllData=true)', ok: t => /@IsTest/i.test(t) && !/SeeAllData\s*=\s*true/i.test(t), tip: 'Add @IsTest without SeeAllData=true' },
+            { label: 'Uses @TestSetup for test data', ok: t => /@TestSetup/i.test(t), tip: 'Add a @TestSetup static method' },
+            { label: 'Wraps run in Test.startTest() / stopTest()', ok: t => /Test\.startTest\s*\(/i.test(t) && /Test\.stopTest\s*\(/i.test(t), tip: 'Call Test.startTest() and Test.stopTest()' },
+            { label: 'Uses modern Assert.areEqual()', ok: t => /Assert\.areEqual\s*\(/i.test(t), tip: 'Use Assert.areEqual(expected, actual, msg)' },
+          ],
+          orgOutput: 'sf apex run test → Outcome: Passed (1/1, 100%)'
+        },
+        {
+          id: 'q11', num: 'Q11', group: 'lwc', topic: 'LWC',
+          title: 'Q11 · LWC — Read Data with @wire',
+          prompt: 'Load a list of Accounts from Apex into an LWC automatically when the component opens.',
+          hint: 'Use @AuraEnabled(cacheable=true) in Apex and @wire(getAccounts) in LWC JS.',
+          simpleOutput: 'Accounts load immediately on render and stay cached on the client.',
+          why: '@wire works only with cacheable=true methods and automatically caches read-only data in Lightning Data Service.',
+          keywords: ['with sharing', 'cacheable=true', 'WITH USER_MODE', '@wire'],
+          code: `// Apex\npublic with sharing class AccountController {\n    @AuraEnabled(cacheable=true)\n    public static List<Account> getAccounts() {\n        return [SELECT Id, Name FROM Account WITH USER_MODE LIMIT 10];\n    }\n}\n\n// LWC JS\nimport { LightningElement, wire } from 'lwc';\nimport getAccounts from '@salesforce/apex/AccountController.getAccounts';\nexport default class AccountList extends LightningElement {\n    @wire(getAccounts) accounts;\n}`,
+          checks: [
+            { label: 'Apex uses with sharing + cacheable=true', ok: t => /with\s+sharing/i.test(t) && /cacheable\s*=\s*true/i.test(t), tip: 'Add with sharing and @AuraEnabled(cacheable=true)' },
+            { label: 'SOQL uses WITH USER_MODE', ok: t => /WITH\s+USER_MODE/i.test(t), tip: 'Add WITH USER_MODE to the query' },
+            { label: 'LWC imports method & uses @wire', ok: t => /@salesforce\/apex\//.test(t) && /@wire\b/.test(t), tip: 'Import from @salesforce/apex/... and decorate with @wire' },
+          ],
+          orgOutput: 'Component renders up to 10 Account names automatically with client-side caching.'
+        },
+        {
+          id: 'q12', num: 'Q12', group: 'lwc', topic: 'LWC',
+          title: 'Q12 · LWC — Child to Parent CustomEvent',
+          prompt: 'Send a recordId from a Child LWC to its Parent LWC when a user clicks a button.',
+          hint: 'Use @api recordId and dispatch a lowercase CustomEvent with bubbles: false.',
+          simpleOutput: 'Parent receives event.detail.recordId cleanly without leaking to unrelated components.',
+          why: 'CustomEvent names should be all-lowercase (W3C standard) and bubbles: false keeps Shadow DOM encapsulation safe.',
+          keywords: ['@api', 'CustomEvent', 'detail', 'bubbles: false'],
+          code: `import { LightningElement, api } from 'lwc';\nexport default class AccountCard extends LightningElement {\n    @api recordId;\n    handleClick() {\n        this.dispatchEvent(new CustomEvent('selected', {\n            detail: { recordId: this.recordId },\n            bubbles: false,\n            composed: false\n        }));\n    }\n}`,
+          checks: [
+            { label: 'Uses @api recordId', ok: t => /@api\b/.test(t), tip: 'Decorate recordId with @api' },
+            { label: 'Dispatches lowercase CustomEvent', ok: t => { const m = t.match(/new\s+CustomEvent\s*\(\s*['"]([^'"]+)['"]/); return !!m && m[1] === m[1].toLowerCase(); }, tip: "Use all-lowercase name e.g. new CustomEvent('selected', ...)" },
+            { label: 'Sets bubbles: false', ok: t => /bubbles\s*:\s*false/i.test(t), tip: 'Keep bubbles: false, composed: false' },
+          ],
+          orgOutput: 'Parent catches onselected={handleSelect} and reads event.detail.recordId.'
+        },
+        {
+          id: 'q13', num: 'Q13', group: 'integration', topic: 'Integration & REST',
+          title: 'Q13 · Callout — Simple HTTP GET',
+          prompt: 'Write an Apex method that makes an HTTP GET callout using a Named Credential and returns the response body on 200.',
+          hint: 'Use HttpRequest, callout:My_API, setTimeout(10000), and check res.getStatusCode() == 200.',
+          simpleOutput: 'Returns JSON text on HTTP 200 without hardcoding URLs or passwords.',
+          why: 'Named Credentials keep endpoints and auth tokens securely outside your Apex code, making sandbox/prod deployments effortless.',
+          keywords: ['HttpRequest', 'callout:', 'setTimeout', 'getStatusCode'],
+          code: `public with sharing class ApiCalloutService {\n    public static String getStatus() {\n        HttpRequest req = new HttpRequest();\n        req.setEndpoint('callout:My_API/status');\n        req.setMethod('GET');\n        req.setTimeout(10000);\n        HttpResponse res = new Http().send(req);\n        if (res.getStatusCode() == 200) {\n            return res.getBody();\n        }\n        throw new CalloutException('HTTP ' + res.getStatusCode());\n    }\n}`,
+          checks: [
+            { label: 'Uses Named Credential (callout:)', ok: t => /callout:/i.test(t), tip: "Use req.setEndpoint('callout:My_API/...')" },
+            { label: 'Sets GET method & timeout', ok: t => /setMethod\s*\(\s*['"]GET['"]/i.test(t) && /setTimeout\s*\(/i.test(t), tip: "Set req.setMethod('GET') and req.setTimeout(10000)" },
+            { label: 'Checks HTTP status 200', ok: t => /getStatusCode\s*\(\)/i.test(t), tip: 'Check res.getStatusCode() == 200' },
+          ],
+          orgOutput: 'HTTP 200 OK → returns JSON body safely; non-200 throws clear CalloutException.'
+        },
+        {
+          id: 'q14', num: 'Q14', group: 'integration', topic: 'Integration & REST',
+          title: 'Q14 · Inbound REST — Simple @HttpPost',
+          prompt: 'Expose a simple Apex REST POST endpoint that upserts an Account by External_Id__c and returns 201 (or 400 on error).',
+          hint: 'Use @RestResource(urlMapping=...), @HttpPost, RestContext.response, and try/catch.',
+          simpleOutput: 'Valid JSON POST returns HTTP 201 with the record Id; bad input returns HTTP 400.',
+          why: 'Upserting by an External ID makes retries safe (no duplicate Accounts created!). Returning 400 stops messy 500 stack traces from leaking out.',
+          keywords: ['@RestResource', '@HttpPost', 'RestContext', '201', '400', 'upsert'],
+          code: `@RestResource(urlMapping='/accounts/*')\nglobal with sharing class AccountRestService {\n    @HttpPost\n    global static String upsertAccount() {\n        RestResponse res = RestContext.response;\n        try {\n            Account acc = (Account) JSON.deserialize(RestContext.request.requestBody.toString(), Account.class);\n            Database.upsert(acc, Account.External_Id__c, true, AccessLevel.USER_MODE);\n            res.statusCode = 201;\n            return '{"id":"' + acc.Id + '"}';\n        } catch (Exception e) {\n            res.statusCode = 400;\n            return '{"error":"' + e.getMessage() + '"}';\n        }\n    }\n}`,
+          checks: [
+            { label: 'Uses @RestResource & @HttpPost', ok: t => /@RestResource/i.test(t) && /@HttpPost/i.test(t), tip: "Add @RestResource(urlMapping='/accounts/*') and @HttpPost" },
+            { label: 'Sets status codes 201 and 400', ok: t => /\b201\b/.test(t) && /\b400\b/.test(t), tip: 'Set res.statusCode = 201 on success, 400 in catch' },
+            { label: 'Upserts by External ID safely', ok: t => /upsert/i.test(t) && /USER_MODE/i.test(t), tip: 'Use Database.upsert(acc, Account.External_Id__c, true, AccessLevel.USER_MODE)' },
+          ],
+          orgOutput: 'POST /services/apexrest/accounts/ → HTTP 201 {"id":"001..."} (or 400 on bad JSON).'
+        },
+        {
+          id: 'q15', num: 'Q15', group: 'admin', topic: 'Security',
+          title: 'Q15 · Security — Apex Managed Sharing',
+          prompt: 'Give a user Edit access to a Private custom object Project__c in Apex using a custom Sharing Reason.',
+          hint: 'Create a Project__Share record with ParentId, UserOrGroupId, AccessLevel = \'Edit\', and RowCause.',
+          simpleOutput: 'Grants Edit access to that specific user — and survives Owner changes.',
+          why: 'Manual shares get wiped when the record Owner changes. A custom Apex Sharing Reason (RowCause) persists safely across ownership transfers!',
+          keywords: ['__Share', 'ParentId', 'UserOrGroupId', 'AccessLevel', 'RowCause'],
+          code: `public with sharing class ProjectShareService {\n    public static void shareWithLead(Id projectId, Id userId) {\n        Project__Share sh = new Project__Share(\n            ParentId = projectId,\n            UserOrGroupId = userId,\n            AccessLevel = 'Edit',\n            RowCause = Schema.Project__Share.RowCause.Regional_Lead__c\n        );\n        Database.insert(new List<Project__Share>{ sh }, false);\n    }\n}`,
+          checks: [
+            { label: 'Creates Project__Share object', ok: t => /__Share\b/i.test(t), tip: 'Instantiate Project__Share' },
+            { label: 'Sets ParentId, UserOrGroupId & AccessLevel', ok: t => /ParentId/i.test(t) && /UserOrGroupId/i.test(t) && /AccessLevel/i.test(t), tip: 'Set ParentId, UserOrGroupId, and AccessLevel = \'Edit\'' },
+            { label: 'Uses custom RowCause', ok: t => /RowCause/i.test(t), tip: 'Set RowCause = Schema.Project__Share.RowCause.Regional_Lead__c' },
+          ],
+          orgOutput: 'Target user now has Edit access on Project__c — survives Owner changes.'
+        },
+        {
+          id: 'q16', num: 'Q16', group: 'admin', topic: 'Flow vs Apex',
+          title: 'Q16 · Flow vs Apex — Which One?',
+          prompt: 'In 2–3 short lines, when do you pick a Before-Save Flow, an After-Save Flow, or an Apex Trigger?',
+          hint: 'Think: same record before save → related records / emails → complex bulk logic.',
+          simpleOutput: 'Clear rule of thumb showing you pick the simplest tool first.',
+          why: 'Before-Save Flows are 10× faster than After-Save with 0 extra DML. Only jump to Apex Triggers when declarative Flows become hard to test, hit limits, or need complex loops/maps.',
+          keywords: ['Before-Save', 'After-Save', 'Apex', 'DML'],
+          code: `// Simple Rule of Thumb:\n// 1. Before-Save Flow (Fast Field Updates) -> default fields on the SAME record (0 extra DML)\n// 2. After-Save Flow -> update related records, send emails, or call simple subflows\n// 3. Apex Trigger -> complex bulk logic, Maps, recursion control, or millions of records`,
+          checks: [
+            { label: 'Mentions Before-Save for same-record updates', ok: t => /before[- ]save/i.test(t), tip: 'Say Before-Save Flow = update same record before save (0 extra DML)' },
+            { label: 'Mentions After-Save for related records / actions', ok: t => /after[- ]save/i.test(t), tip: 'Say After-Save Flow = related records, emails, or actions' },
+            { label: 'Mentions Apex for complex/bulk logic', ok: t => /apex/i.test(t), tip: 'Say Apex Trigger = complex logic, Maps, or heavy bulk processing' },
+          ],
+          orgOutput: 'Interview summary: Always start declarative (Before-Save → After-Save) and use Apex only when needed.'
         }
       ];
 
       const SOLUTION_MIN_LINES = 3;
-      let activeCat = 'all';
-      let currentDrill = null;
-      let timerSec = 0;
-      let timerId = null;
-      let rec = null;
+      let activeGroup = 'all';
+      let currentDrill = DRILLS[0];
       let currentDrillSolved = false;
       let hint3UnlockedByPass = false;
       let noticeTimer = null;
+      let rec = null;
 
       let strictMode = true;
       let solvedCount = 0;
@@ -521,39 +583,41 @@
         streakCount = Math.max(0, parseInt(localStorage.getItem('practiceStreak') || '0', 10) || 0);
       } catch (e) {}
 
+      const topicSelect = document.getElementById('topicSelect');
       const catBadge = document.getElementById('catBadge');
+      const qCounter = document.getElementById('qCounter');
       const promptText = document.getElementById('promptText');
       const simpleHintText = document.getElementById('simpleHintText');
       const simpleOutputText = document.getElementById('simpleOutputText');
       const scratchpad = document.getElementById('scratchpad');
-
-      const SIMPLE_OUTPUT = {
-        async: 'Processes records in 200-row chunks and logs OK vs Fail counts when done.',
-        queueable: 'Calls the API in the background and auto-retries cleanly if it fails.',
-        trigger: 'Updates all 200 parent records in 1 SOQL + 1 DML with no infinite loop.',
-        test: 'Runs 200 fake records as a Standard User and passes 100% with Assert.*.',
-        rest: 'Valid POST returns HTTP 201 (upserts by External ID); bad input returns 400.',
-        lwc: 'Shows records on load and auto-refreshes from cache when you type.',
-        'lwc-comm': 'Child notifies parent cleanly; sibling receives LMS updates with zero leaks.',
-        integration: 'Fetches live API data via Named Credential with clean error handling.',
-        security: 'Owners edit their own records; others follow OWD (no Modify All!).',
-        flow: 'Fast same-record update (0 extra DML) or parallel human review steps.'
-      };
       const kwBar = document.getElementById('kwBar');
       const validationArea = document.getElementById('validationArea');
       const hintsArea = document.getElementById('hintsArea');
-      const timerDisplay = document.getElementById('timerDisplay');
-      const timerToggleBtn = document.getElementById('timerToggleBtn');
-      const timerResetBtn = document.getElementById('timerResetBtn');
-      const timerShowBtn = document.getElementById('timerShowBtn');
-      const timerWrap = document.getElementById('timerWrap');
-      const starterBtn = document.getElementById('starterBtn');
       const speakBtn = document.getElementById('speakBtn');
       const hint3Btn = document.getElementById('hint3Btn');
+      const starterBtn = document.getElementById('starterBtn');
       const strictModeToggle = document.getElementById('strictModeToggle');
       const strictNotice = document.getElementById('strictNotice');
       const lineMeter = document.getElementById('lineMeter');
       const streakPill = document.getElementById('streakPill');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+
+      function getFilteredDrills() {
+        return activeGroup === 'all' ? DRILLS : DRILLS.filter(d => d.group === activeGroup);
+      }
+
+      function populateDropdown() {
+        topicSelect.replaceChildren();
+        const list = getFilteredDrills();
+        list.forEach(d => {
+          const opt = document.createElement('option');
+          opt.value = d.id;
+          opt.textContent = d.title;
+          topicSelect.appendChild(opt);
+        });
+        topicSelect.value = currentDrill.id;
+      }
 
       function renderStreak() {
         streakPill.textContent = `Solved: ${solvedCount} · Streak: ${streakCount}`;
@@ -561,9 +625,7 @@
       function renderStrictToggle() {
         strictModeToggle.classList.toggle('active', strictMode);
         strictModeToggle.setAttribute('aria-pressed', strictMode ? 'true' : 'false');
-        strictModeToggle.textContent = strictMode
-          ? '✍️ Typing Practice: ON'
-          : '📋 Paste Allowed';
+        strictModeToggle.textContent = strictMode ? '✍️ Typing Practice: ON' : '📋 Paste Allowed';
         if (!strictMode) {
           strictNotice.hidden = true;
           scratchpad.classList.remove('paste-blocked');
@@ -589,9 +651,7 @@
             line = line.slice(endIdx + 2).trim();
             if (!line) continue;
           }
-          if (line.startsWith('//') || line.startsWith('*') || (line.startsWith('<!--') && line.endsWith('-->'))) {
-            continue;
-          }
+          if (line.startsWith('//') || line.startsWith('*') || (line.startsWith('<!--') && line.endsWith('-->'))) continue;
           count++;
         }
         return count;
@@ -601,97 +661,24 @@
         const unlocked = written >= SOLUTION_MIN_LINES || hint3UnlockedByPass;
         hint3Btn.disabled = !unlocked;
         if (unlocked) {
-          hint3Btn.textContent = '👀 View Sample Solution';
-          lineMeter.textContent = hint3UnlockedByPass && written < SOLUTION_MIN_LINES
-            ? '🎉 Sample solution unlocked — nice job!'
-            : '🎉 Sample solution unlocked — compare when ready!';
+          hint3Btn.textContent = '👀 View Sample Answer';
+          lineMeter.textContent = '🎉 Sample answer unlocked — compare when ready!';
           lineMeter.classList.add('unlocked');
         } else {
           const left = SOLUTION_MIN_LINES - written;
-          hint3Btn.textContent = `Sample Solution (${written}/${SOLUTION_MIN_LINES})`;
+          hint3Btn.textContent = `Sample Answer (${written}/${SOLUTION_MIN_LINES})`;
           lineMeter.textContent = written === 0
-            ? `Try ${SOLUTION_MIN_LINES} short lines to unlock the sample solution (0/${SOLUTION_MIN_LINES})`
-            : `Nice start! Just ${left} more line${left === 1 ? '' : 's'} to unlock the sample solution`;
+            ? `Try ${SOLUTION_MIN_LINES} short lines to unlock the sample answer (0/${SOLUTION_MIN_LINES})`
+            : `Nice start! Just ${left} more line${left === 1 ? '' : 's'} to unlock the sample answer`;
           lineMeter.classList.remove('unlocked');
         }
       }
-
-      starterBtn.addEventListener('click', () => {
-        if (!currentDrill) return;
-        const firstCodeLine = currentDrill.code
-          .split(/\r?\n/)
-          .map(l => l.trimEnd())
-          .find(l => l.trim() && !l.trim().startsWith('//'));
-        const line = firstCodeLine || currentDrill.code.split(/\r?\n/)[0] || '';
-        if (!scratchpad.value.trim()) {
-          scratchpad.value = line + '\n';
-        } else if (!scratchpad.value.includes(line.trim())) {
-          scratchpad.value = line + '\n' + scratchpad.value;
-        }
-        scratchpad.focus();
-        renderKeywords();
-        updateSolutionLock();
-      });
-
-      timerShowBtn.addEventListener('click', () => {
-        const open = timerWrap.hidden;
-        timerWrap.hidden = !open;
-        timerShowBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-        timerShowBtn.textContent = open ? 'Hide timer' : '⏱ Optional timer';
-      });
-
-      strictModeToggle.addEventListener('click', () => {
-        strictMode = !strictMode;
-        try { localStorage.setItem('practiceStrictMode', String(strictMode)); } catch (e) {}
-        renderStrictToggle();
-      });
-
-      scratchpad.addEventListener('paste', e => {
-        if (!strictMode) return;
-        e.preventDefault();
-        strictNotice.hidden = false;
-        scratchpad.classList.add('paste-blocked');
-        if (noticeTimer) clearTimeout(noticeTimer);
-        noticeTimer = setTimeout(() => {
-          scratchpad.classList.remove('paste-blocked');
-        }, 1200);
-      });
-
-      renderStreak();
-      renderStrictToggle();
-
-      function fmtTime(s) {
-        return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-      }
-      function stopTimer() {
-        if (timerId) { clearInterval(timerId); timerId = null; }
-        timerToggleBtn.textContent = 'Start';
-      }
-      function resetTimer() {
-        stopTimer();
-        timerSec = 0;
-        timerDisplay.textContent = '0:00';
-        timerDisplay.className = 'timer';
-      }
-      timerToggleBtn.addEventListener('click', () => {
-        if (timerId) { stopTimer(); return; }
-        timerToggleBtn.textContent = 'Pause';
-        timerId = setInterval(() => {
-          timerSec++;
-          timerDisplay.textContent = fmtTime(timerSec);
-          timerDisplay.classList.toggle('in-range', timerSec >= 45 && timerSec <= 90);
-          timerDisplay.classList.toggle('over', timerSec > 90);
-        }, 1000);
-      });
-      timerResetBtn.addEventListener('click', resetTimer);
-
       function renderKeywords() {
-        if (!currentDrill) return;
         const text = scratchpad.value.toLowerCase();
         const hits = currentDrill.keywords.filter(k => text.includes(k.toLowerCase()));
         kwBar.replaceChildren();
         const lbl = document.createElement('span');
-        lbl.textContent = `Checklist keywords hit: ${hits.length}/${currentDrill.keywords.length}`;
+        lbl.textContent = `Key words spotted: ${hits.length}/${currentDrill.keywords.length}`;
         kwBar.appendChild(lbl);
         currentDrill.keywords.forEach(k => {
           const pill = document.createElement('span');
@@ -700,12 +687,55 @@
           kwBar.appendChild(pill);
         });
       }
+      function loadDrill(drill) {
+        if (rec) { try { rec.stop(); } catch (e) {} rec = null; speakBtn.classList.remove('recording'); speakBtn.textContent = '🎤 Speak Answer'; }
+        currentDrill = drill;
+        currentDrillSolved = false;
+        hint3UnlockedByPass = false;
+        const list = getFilteredDrills();
+        const idx = list.findIndex(d => d.id === drill.id);
+        catBadge.textContent = `${drill.topic} · ${drill.num}`;
+        qCounter.textContent = `${idx + 1} / ${list.length}`;
+        promptText.textContent = drill.prompt;
+        simpleHintText.textContent = drill.hint;
+        simpleOutputText.textContent = drill.simpleOutput;
+        scratchpad.value = '';
+        strictNotice.hidden = true;
+        scratchpad.classList.remove('paste-blocked');
+        validationArea.replaceChildren();
+        hintsArea.replaceChildren();
+        prevBtn.disabled = idx <= 0;
+        nextBtn.disabled = idx >= list.length - 1;
+        populateDropdown();
+        renderKeywords();
+        updateSolutionLock();
+      }
+
+      strictModeToggle.addEventListener('click', () => {
+        strictMode = !strictMode;
+        try { localStorage.setItem('practiceStrictMode', String(strictMode)); } catch (e) {}
+        renderStrictToggle();
+      });
+      scratchpad.addEventListener('paste', e => {
+        if (!strictMode) return;
+        e.preventDefault();
+        strictNotice.hidden = false;
+        scratchpad.classList.add('paste-blocked');
+        if (noticeTimer) clearTimeout(noticeTimer);
+        noticeTimer = setTimeout(() => scratchpad.classList.remove('paste-blocked'), 1200);
+      });
       scratchpad.addEventListener('input', () => {
         renderKeywords();
         updateSolutionLock();
-        if (scratchpad.value && !strictNotice.hidden) {
-          strictNotice.hidden = true;
-        }
+        if (scratchpad.value && !strictNotice.hidden) strictNotice.hidden = true;
+      });
+      starterBtn.addEventListener('click', () => {
+        const firstLine = currentDrill.code.split(/\r?\n/).find(l => l.trim() && !l.trim().startsWith('//')) || '';
+        if (!scratchpad.value.trim()) scratchpad.value = firstLine + '\n';
+        else if (!scratchpad.value.includes(firstLine.trim())) scratchpad.value = firstLine + '\n' + scratchpad.value;
+        scratchpad.focus();
+        renderKeywords();
+        updateSolutionLock();
       });
 
       function addHint(key, title, body, isCode) {
@@ -728,157 +758,20 @@
         hintsArea.appendChild(box);
       }
 
-      document.getElementById('hint2Btn').addEventListener('click', () => addHint('2', 'Why This Works & Common Mistake', currentDrill.hint2, false));
+      document.getElementById('whyBtn').addEventListener('click', () => addHint('2', 'Why This Works & Common Tip', currentDrill.why, false));
       hint3Btn.addEventListener('click', () => {
         if (hint3Btn.disabled) return;
-        addHint('3', 'Hint 3 — Reference Skeleton Code', currentDrill.code, true);
+        addHint('3', 'Sample Answer (Short & Clean)', currentDrill.code, true);
       });
 
-      // Real-time structural & anti-pattern validator (100% static, zero backend)
-      function getValidatorConfig(drill) {
-        const hasDmlInLoop = /for\s*\([^)]*\)\s*\{[^}]*\b(?:insert|update|delete|upsert|Database\.(?:insert|update|delete|upsert))\b/i.test(scratchpad.value);
-        const hasSoqlInLoop = /for\s*\([^)]*\)\s*\{[^}]*\[\s*SELECT\b/i.test(scratchpad.value);
-        if (drill.cat === 'async') {
-          return {
-            rules: [
-              { label: 'Uses Database.Batchable interface', ok: t => /implements\s+Database\.Batchable\s*</i.test(t), tip: 'Add: implements Database.Batchable<SObject>' },
-              { label: 'Defines start(BatchableContext) returning QueryLocator', ok: t => /QueryLocator\s+start\s*\(/i.test(t) && /getQueryLocator/i.test(t), tip: 'Add: public Database.QueryLocator start(Database.BatchableContext bc)' },
-              { label: 'Defines execute(bc, List<...> scope)', ok: t => /void\s+execute\s*\([^,]+,\s*List\s*</i.test(t), tip: 'Add: public void execute(Database.BatchableContext bc, List<SObject> scope)' },
-              { label: 'Defines finish(BatchableContext)', ok: t => /void\s+finish\s*\(/i.test(t), tip: 'Add: public void finish(Database.BatchableContext bc)' },
-              { label: 'Enforces sharing & USER_MODE security', ok: t => /with\s+sharing/i.test(t) && /USER_MODE/i.test(t), tip: 'Declare "with sharing" and use WITH USER_MODE / AccessLevel.USER_MODE' },
-              { label: 'Partial success (allOrNone = false)', ok: t => /Database\.(?:update|insert|delete)\s*\([^)]*,\s*false/i.test(t), tip: 'Use Database.update(scope, false, AccessLevel.USER_MODE) so 1 bad row won’t fail the chunk' },
-              { label: 'No SOQL or DML inside for loop', ok: () => !hasDmlInLoop && !hasSoqlInLoop, tip: 'Move SOQL/DML outside the loop and operate on the scope List' },
-            ],
-            expectedOutput: 'Setup → Apex Jobs:\n  Status: Completed  |  Total Batches: (Records ÷ 200)  |  Failures: 0\nDebug Only:\n  OK=200 Fail=0   (runs 1 finish() summary after all chunks complete)',
-            cliSteps: '1. Save class in Trailhead Playground → Developer Console (File → New → Apex Class)\n2. Open Execute Anonymous (Ctrl+E) and run:\n   Database.executeBatch(new ProcessBatch(), 200);\n3. Verify in Setup → Quick Find: "Apex Jobs" (wait for Status = Completed).'
-          };
-        }
-        if (drill.cat === 'lwc') {
-          return {
-            rules: [
-              { label: 'Apex uses with sharing + @AuraEnabled(cacheable=true)', ok: t => /with\s+sharing/i.test(t) && /cacheable\s*=\s*true/i.test(t), tip: 'Add with sharing and @AuraEnabled(cacheable=true) for @wire reads' },
-              { label: 'SOQL enforces WITH USER_MODE', ok: t => /WITH\s+USER_MODE/i.test(t), tip: 'Add WITH USER_MODE inside the SOQL query for CRUD + FLS' },
-              { label: 'LWC imports wire & Apex method', ok: t => /@salesforce\/apex\//.test(t) && /\bwire\b/.test(t), tip: "Import { LightningElement, wire } from 'lwc' and method from '@salesforce/apex/Class.method'" },
-              { label: 'Uses reactive "$param" inside @wire', ok: t => /@wire\s*\([^)]*\$[A-Za-z_]/i.test(t), tip: "Pass reactive parameter like { key: '$key' } so @wire re-runs automatically" },
-              { label: 'Explains why (@wire / cache / Proxy)', ok: t => /cache|reactive|proxy|read-only/i.test(t), tip: 'Mention client-side caching & that @wire data is a read-only Proxy' },
-            ],
-            expectedOutput: 'LWC Component:\n  • Loads matching records immediately on render (from client cache on repeat searches)\n  • Typing a new search term re-runs @wire automatically without a manual Refresh button',
-            cliSteps: '1. Deploy Apex + LWC to Trailhead Playground:\n   sf project deploy start --target-org trailhead-org\n2. Add component on a Lightning App Page in App Builder → Save & Activate\n3. Open the page and verify records load and filter live.'
-          };
-        }
-        if (drill.cat === 'integration') {
-          return {
-            rules: [
-              { label: 'Uses Named Credential (callout:)', ok: t => /callout:/i.test(t), tip: 'Use req.setEndpoint(\'callout:External_API/...\') — never hardcode keys/tokens' },
-              { label: 'No hardcoded API key / secret / Bearer token', ok: t => !/(?:api[_-]?key|client_secret|Bearer\s+[A-Za-z0-9._-]{10,})/i.test(t), tip: 'Remove hardcoded credentials; store auth inside External + Named Credentials' },
-              { label: 'Sets HTTP timeout', ok: t => /setTimeout\s*\(/i.test(t), tip: 'Add req.setTimeout(10000) to protect concurrent callout limits' },
-              { label: 'LWC uses async/await + try/catch', ok: t => /\basync\b/i.test(t) && /\bawait\b/i.test(t) && /try\s*\{/i.test(t) && /catch\s*\(/i.test(t), tip: 'Wrap imperative Apex call in async/await + try/catch/finally' },
-              { label: 'Checks HTTP status code (200)', ok: t => /getStatusCode\s*\(\)/i.test(t), tip: 'Check res.getStatusCode() == 200 and throw AuraHandledException on errors' },
-            ],
-            expectedOutput: 'HTTP Response (200 OK):\n  Returns JSON payload safely to LWC without exposing secrets or triggering CORS.\nOn HTTP 500/timeout:\n  Catches AuraHandledException cleanly and displays a user-friendly error message.',
-            cliSteps: '1. Setup → Named Credentials → create External Credential + Named Credential\n2. Deploy Apex service + HttpCalloutMock test class to trailhead-org\n3. Verify with: sf apex run test --tests YourServiceTest --result-format human'
-          };
-        }
-        if (drill.cat === 'security') {
-          return {
-            rules: [
-              { label: 'Specifies OWD baseline (Private / Public Read Only)', ok: t => /private|public\s+read\s+only/i.test(t), tip: 'Start with OWD (Private or Public Read Only) as the baseline' },
-              { label: 'Addresses Sharing/Hierarchy or Custom RowCause', ok: t => /hierarch|rowcause|__share|sharing\s+rule/i.test(t), tip: 'Mention Grant Access Using Hierarchies (or __Share + Custom RowCause for dynamic access)' },
-              { label: 'Mentions Perm Set / CRUD (no Modify All)', ok: t => /perm|crud|modify\s+all|fls/i.test(t), tip: 'Assign Read/Create/Edit via Permission Set — never grant Modify All' },
-              { label: 'Mentions Apex enforcement (with sharing / USER_MODE)', ok: t => /with\s+sharing|user_mode/i.test(t), tip: 'State that Apex must use with sharing + WITH USER_MODE / AccessLevel.USER_MODE' },
-            ],
-            expectedOutput: 'Verified Behavior:\n  • Record Owner: Read & Edit\n  • Other Users: Matches OWD (Read Only or No Access)\n  • Dynamic Lookup / Hierarchy: Matches rule even after Owner changes',
-            cliSteps: '1. Setup → Sharing Settings → configure OWD & verify Grant Access Using Hierarchies\n2. Setup → Permission Sets → grant minimal Read/Create/Edit (NO Modify All)\n3. Test logged in as a non-admin user (never rely on Admin tests alone!).'
-          };
-        }
-        if (drill.cat === 'queueable') {
-          return {
-            rules: [
-              { label: 'Implements Queueable & Database.AllowsCallouts', ok: t => /Queueable/i.test(t) && /AllowsCallouts/i.test(t), tip: 'Add: implements Queueable, Database.AllowsCallouts, System.Finalizer' },
-              { label: 'Attaches a System.Finalizer', ok: t => /attachFinalizer\s*\(/i.test(t) && /Finalizer/i.test(t), tip: 'Call System.attachFinalizer(this) inside execute(QueueableContext)' },
-              { label: 'Implements execute(FinalizerContext)', ok: t => /execute\s*\(\s*FinalizerContext/i.test(t), tip: 'Define: public void execute(FinalizerContext fc)' },
-              { label: 'Checks ParentJobResult.UNHANDLED_EXCEPTION', ok: t => /UNHANDLED_EXCEPTION/i.test(t), tip: 'Check fc.getResult() == ParentJobResult.UNHANDLED_EXCEPTION before retrying' },
-              { label: 'Guarded retry via System.enqueueJob', ok: t => /enqueueJob\s*\(/i.test(t) && /attempt|retry|limit|count|max/i.test(t), tip: 'Retry with System.enqueueJob(...) guarded by an attempt counter to avoid infinite loops' },
-              { label: 'Uses with sharing', ok: t => /with\s+sharing/i.test(t), tip: 'Declare the Queueable class with sharing' },
-            ],
-            expectedOutput: 'Setup → Apex Jobs:\n  • First job fails → Finalizer runs immediately in a fresh transaction\n  • Retry job enqueued (attempt = 2) → Status: Completed',
-            cliSteps: '1. Save Queueable + Finalizer class in Trailhead Playground\n2. Add a Named Credential (External_API) and HttpCalloutMock test\n3. Enqueue in Execute Anonymous: System.enqueueJob(new YourSyncQueueable(recId, 1));\n4. Check Setup → Apex Jobs for both Parent and Finalizer executions.'
-          };
-        }
-        if (drill.cat === 'test') {
-          return {
-            rules: [
-              { label: 'Uses @IsTest (NO SeeAllData=true)', ok: t => /@IsTest/i.test(t) && !/SeeAllData\s*=\s*true/i.test(t), tip: 'Add @IsTest and never set SeeAllData=true' },
-              { label: 'Uses @TestSetup for isolated data', ok: t => /@TestSetup/i.test(t), tip: 'Create shared test records in a static @TestSetup method' },
-              { label: 'Wraps test execution in Test.startTest() / stopTest()', ok: t => /Test\.startTest\s*\(/i.test(t) && /Test\.stopTest\s*\(/i.test(t), tip: 'Wrap the code under test with Test.startTest() and Test.stopTest()' },
-              { label: 'Uses modern Assert.* (not legacy System.assert)', ok: t => /\bAssert\.(?:areEqual|isTrue|isFalse|isNotNull|isNull|fail)\s*\(/i.test(t) && !/System\.assert/i.test(t), tip: 'Replace System.assert* with modern Assert.areEqual(expected, actual, msg)' },
-              { label: 'Tests bulk volume (200 records)', ok: t => /\b200\b/.test(t), tip: 'Insert and process 200 records in one batch to catch governor-limit bugs' },
-              { label: 'Tests persona with System.runAs()', ok: t => /System\.runAs\s*\(/i.test(t), tip: 'Wrap execution inside System.runAs(standardUser) to verify FLS/sharing' },
-            ],
-            expectedOutput: 'sf apex run test:\n  Outcome: Passed  |  Tests Ran: 1  |  Pass Rate: 100%\n  Bulk check: 200 records processed within limits as Standard User',
-            cliSteps: '1. Save test class in Trailhead Playground → Developer Console\n2. Run: sf apex run test --tests YourServiceTest --code-coverage --result-format human\n3. Verify 100% pass rate & ≥ 85% coverage in Setup → Apex Test Execution.'
-          };
-        }
-        if (drill.cat === 'rest') {
-          return {
-            rules: [
-              { label: 'Uses @RestResource(urlMapping=...)', ok: t => /@RestResource\s*\(\s*urlMapping\s*=/i.test(t), tip: "Add: @RestResource(urlMapping='/orders/*')" },
-              { label: 'Defines @HttpPost (or HTTP verb) method', ok: t => /@Http(?:Post|Get|Put|Patch|Delete)/i.test(t), tip: 'Annotate a global static method with @HttpPost' },
-              { label: 'Reads/writes via RestContext', ok: t => /RestContext\./i.test(t), tip: 'Use RestContext.request and RestContext.response' },
-              { label: 'Returns HTTP 201 and 400 status codes', ok: t => /\b201\b/.test(t) && /\b400\b/.test(t), tip: 'Set res.statusCode = 201 on success and 400 on bad input/exceptions' },
-              { label: 'Upserts idempotently with External ID', ok: t => /upsert/i.test(t) && /__c/i.test(t), tip: 'Use Database.upsert(rec, Obj.External_Id__c, true, AccessLevel.USER_MODE)' },
-              { label: 'Handles exceptions with try/catch', ok: t => /try\s*\{/i.test(t) && /catch\s*\(/i.test(t), tip: 'Wrap deserialization & DML in try/catch to return a clean 400 JSON error' },
-            ],
-            expectedOutput: 'POST /services/apexrest/...:\n  • Valid payload → HTTP 201 Created  {"id":"a01..."}\n  • Duplicate External ID → updates existing record (idempotent)\n  • Missing External ID / invalid JSON → HTTP 400 Bad Request',
-            cliSteps: '1. Deploy @RestResource class + unit test (setting RestContext.request/response) to trailhead-org\n2. Or test live via Workbench → Utilities → REST Explorer → POST /services/apexrest/...\n3. Confirm 201 on valid body and 400 on invalid body.'
-          };
-        }
-        if (drill.cat === 'lwc-comm') {
-          return {
-            rules: [
-              { label: 'Uses @api for parent-to-child property', ok: t => /@api\b/.test(t), tip: 'Decorate the public property with @api' },
-              { label: 'Dispatches lowercase CustomEvent', ok: t => { const m = t.match(/new\s+CustomEvent\s*\(\s*['"]([^'"]+)['"]/); return !!m && m[1] === m[1].toLowerCase(); }, tip: "Use all-lowercase event name e.g. new CustomEvent('recordselected', { detail: ... })" },
-              { label: 'Prevents DOM leak (bubbles: false)', ok: t => /bubbles\s*:\s*false/i.test(t), tip: 'Explicitly set bubbles: false, composed: false to preserve Shadow DOM encapsulation' },
-              { label: 'Subscribes via LMS MessageContext', ok: t => /MessageContext/.test(t) && /subscribe\s*\(/.test(t), tip: 'Wire @wire(MessageContext) and call subscribe(this.messageContext, CHANNEL, handler)' },
-              { label: 'Unsubscribes inside disconnectedCallback()', ok: t => /disconnectedCallback\s*\(/.test(t) && /unsubscribe\s*\(/.test(t), tip: 'Call unsubscribe(this.subscription) inside disconnectedCallback() to prevent memory leaks' },
-            ],
-            expectedOutput: 'Live LWC Interaction:\n  • Clicking Child emits lowercase CustomEvent captured ONLY by its direct Parent\n  • Sibling receives LMS payload via MessageContext\n  • Navigating away runs disconnectedCallback() → subscription cleaned up',
-            cliSteps: '1. Create MessageChannel metadata under force-app/main/default/messageChannels/\n2. Deploy Child + Parent + Sibling LWCs to trailhead-org\n3. Place both on a Lightning App Page and verify event flow with browser DevTools.'
-          };
-        }
-        if (drill.cat === 'flow') {
-          return {
-            rules: [
-              { label: 'Names the right Flow type / tool', ok: t => /before[- ]save|fast field|orchestrator/i.test(t), tip: 'Pick Before-Save Flow (same-record defaults) or Flow Orchestrator (multi-user parallel reviews)' },
-              { label: 'Explains WHY vs rejected alternative', ok: t => /because|why|10x|10×|0 extra dml|cannot pause|reject|instead/i.test(t), tip: 'Say why it wins AND name 1 alternative you rejected (e.g., After-Save / Apex Trigger)' },
-              { label: 'Mentions key trap (Entry Criteria / Work Guide)', ok: t => /entry|work guide|condition|limit/i.test(t), tip: 'Call out Entry Conditions (Before-Save) or Flow Orchestration Work Guide (Orchestrator)' },
-            ],
-            expectedOutput: 'Expected Result:\n  • Before-Save: Field stamped instantly on Save with 0 extra DML.\n  • Orchestrator: Reviewers see Interactive Steps inside the Work Guide on the Record Page.',
-            cliSteps: '1. Setup → Quick Find: "Flows" → New Flow\n2. Configure Start criteria, add nodes, Save & click Debug\n3. Confirm green Completed highlight path → Activate.'
-          };
-        }
-        return {
-          rules: [
-            { label: 'Uses logicless Trigger delegating to Handler', ok: t => /trigger\s+\w+\s+on\s+/i.test(t) && /handler/i.test(t), tip: 'Keep the Trigger to 1 line calling HandlerClass.method(Trigger.new, Trigger.oldMap)' },
-            { label: 'Collects IDs in a Set / maps in a Map', ok: t => /Set\s*<\s*Id\s*>/i.test(t) || /Map\s*</i.test(t), tip: 'Use Set<Id> for SOQL IN filtering and Map<Id, SObject> for O(1) lookup' },
-            { label: 'Includes recursion guard (static Set<Id>)', ok: t => /static\s+Set\s*<\s*Id\s*>/i.test(t) || /recursion|processed/i.test(t), tip: 'Use private static Set<Id> processed = new Set<Id>(); (not just a Boolean!)' },
-            { label: 'No SOQL or DML inside for loop', ok: () => !hasDmlInLoop && !hasSoqlInLoop, tip: 'Query once and run 1 DML call outside the for loop' },
-          ],
-          expectedOutput: 'Bulk Test (200 records in 1 transaction):\n  • SOQL Queries used: 1 / 100\n  • DML Statements used: 1 / 150\n  • Recursion stopped cleanly without skipping records in chunk #2',
-          cliSteps: '1. Deploy Trigger + Handler + Bulk Test (200 records) to trailhead-org\n2. Run: sf apex run test --tests YourHandlerTest --result-format human\n3. Confirm green Pass & check Debug Log → LIMIT_USAGE_FOR_NS.'
-        };
-      }
-
-      // In-browser PMD-style syntax & Salesforce pattern analyzer (100% static, zero JVM/backend)
+      // Calm in-browser PMD-style syntax & pattern check
       function runPmdStyleChecks(raw, drill) {
         const findings = [];
         const add = (sev, rule, line, msg) => findings.push({ sev, rule, line, msg });
         const looksLikeCode = /[{}();]|^\s*(?:public|private|global|trigger|import|export|@\w+)/im.test(raw);
-        if (!looksLikeCode && (drill.cat === 'security' || drill.cat === 'flow')) {
+        if (!looksLikeCode && drill.id === 'q16') {
           return { skipped: true, findings: [], errors: 0, warnings: 0 };
         }
-
-        // Character scanner: strips comments/strings (preserving newlines), checks quotes, comments & brackets
         const lines = raw.split(/\r?\n/);
         let inBlock = false;
         let blockStartLine = 1;
@@ -886,19 +779,16 @@
         const stack = [];
         const matchOpen = { ')': '(', '}': '{', ']': '[' };
         const unclosedStrings = [];
-
         for (let li = 0; li < lines.length; li++) {
           const lineStr = lines[li];
           const lineNo = li + 1;
           let inStr = null;
-          let strStart = lineNo;
           let outLine = '';
           for (let i = 0; i < lineStr.length; i++) {
             const ch = lineStr[i];
             const next = lineStr[i + 1];
             if (inBlock) {
-              if (ch === '*' && next === '/') { inBlock = false; outLine += '  '; i++; }
-              else outLine += ' ';
+              if (ch === '*' && next === '/') { inBlock = false; outLine += '  '; i++; } else outLine += ' ';
               continue;
             }
             if (inStr) {
@@ -909,58 +799,37 @@
             }
             if (ch === '/' && next === '*') { inBlock = true; blockStartLine = lineNo; outLine += '  '; i++; continue; }
             if (ch === '/' && next === '/') { outLine += ' '.repeat(lineStr.length - i); break; }
-            if (ch === "'" || ch === '"') { inStr = ch; strStart = lineNo; outLine += ' '; continue; }
+            if (ch === "'" || ch === '"') { inStr = ch; outLine += ' '; continue; }
             outLine += ch;
-            if (ch === '(' || ch === '{' || ch === '[') {
-              stack.push({ ch, line: lineNo });
-            } else if (ch === ')' || ch === '}' || ch === ']') {
+            if (ch === '(' || ch === '{' || ch === '[') stack.push({ ch, line: lineNo });
+            else if (ch === ')' || ch === '}' || ch === ']') {
               const top = stack[stack.length - 1];
-              if (top && top.ch === matchOpen[ch]) {
-                stack.pop();
-              } else {
-                add('error', 'ApexSyntax', lineNo, `Unexpected "${ch}" — check matching "${matchOpen[ch]}".`);
-              }
+              if (top && top.ch === matchOpen[ch]) stack.pop();
+              else add('error', 'ApexSyntax', lineNo, `Unexpected "${ch}" — check matching "${matchOpen[ch]}".`);
             }
           }
-          if (inStr) unclosedStrings.push({ q: inStr, line: strStart });
+          if (inStr) unclosedStrings.push(lineNo);
           stripped += outLine + '\n';
         }
-        if (inBlock) add('error', 'ApexSyntax', blockStartLine, 'Unclosed block comment "/*" — add closing "*/".');
-        unclosedStrings.forEach(s => add('error', 'ApexSyntax', s.line, `Unclosed string literal (${s.q}...${s.q}).`));
-        stack.forEach(item => add('error', 'ApexSyntax', item.line, `Unclosed "${item.ch}" — missing its matching closing bracket.`));
+        if (inBlock) add('error', 'ApexSyntax', blockStartLine, 'Unclosed block comment "/*".');
+        unclosedStrings.forEach(ln => add('error', 'ApexSyntax', ln, 'Unclosed quote — check matching \' or ".'));
+        stack.forEach(item => add('error', 'ApexSyntax', item.line, `Unclosed "${item.ch}" — missing closing bracket.`));
 
-        // Conservative missing-semicolon check for standalone Apex statements
-        const strippedLines = stripped.split('\n');
-        const apexStmtRe = /^(?:System\.debug|return|insert|update|upsert|delete|throw\s+new|Database\.(?:insert|update|upsert|delete|executeBatch)|req\.set(?:Endpoint|Method|Timeout|Header|Body)|res\.statusCode|Assert\.\w+)\b/;
-        for (let i = 0; i < strippedLines.length; i++) {
-          const t = strippedLines[i].trim();
-          if (!t || t.endsWith(';') || /[{}(),:.?+&=]$/.test(t)) continue;
-          if (!apexStmtRe.test(t)) continue;
-          // Skip multi-line return/expression continued on next line starting with operator or quote/select
-          const nextT = (strippedLines[i + 1] || '').trim();
+        const sLines = stripped.split('\n');
+        const stmtRe = /^(?:System\.debug|return|insert|update|upsert|delete|throw\s+new|Database\.(?:insert|update|upsert|delete|executeBatch)|req\.set(?:Endpoint|Method|Timeout|Header|Body)|res\.statusCode|Assert\.\w+)\b/;
+        for (let i = 0; i < sLines.length; i++) {
+          const t = sLines[i].trim();
+          if (!t || t.endsWith(';') || /[{}(),:.?+&=]$/.test(t) || !stmtRe.test(t)) continue;
+          const nextT = (sLines[i + 1] || '').trim();
           if (/^[+?.]/.test(nextT)) continue;
-          if (/^return\b/.test(t) && /^\[/.test(raw.split(/\r?\n/)[i + 1]?.trim() || '')) continue;
-          add('warning', 'MissingSemicolon', i + 1, 'Line looks like an Apex statement missing a trailing ";".');
+          add('warning', 'MissingSemicolon', i + 1, 'Try adding a ";" at the end of this line.');
         }
 
-        // Assignment inside if (...) check (if (a = b))
-        const ifAssignRe = /\bif\s*\(([^()]*)\)/g;
-        let ifm;
-        while ((ifm = ifAssignRe.exec(stripped)) !== null) {
-          const cond = ifm[1];
-          if (/(?<![=!<>])=(?![=])/.test(cond)) {
-            const ln = stripped.slice(0, ifm.index).split('\n').length;
-            add('warning', 'AvoidAssignmentInIf', ln, 'Single "=" inside if(...) — did you mean "==" for comparison?');
-          }
-        }
-
-        // Loop SOQL / DML check with real brace-depth matching
         const loopRe = /\b(?:for|while)\s*\([^)]*\)\s*\{/g;
         let lm;
         while ((lm = loopRe.exec(stripped)) !== null) {
           const openIdx = lm.index + lm[0].length - 1;
-          let depth = 1;
-          let idx = openIdx + 1;
+          let depth = 1, idx = openIdx + 1;
           while (idx < stripped.length && depth > 0) {
             if (stripped[idx] === '{') depth++;
             else if (stripped[idx] === '}') depth--;
@@ -968,58 +837,35 @@
           }
           const body = stripped.slice(openIdx + 1, idx - 1);
           const ln = stripped.slice(0, lm.index).split('\n').length;
-          if (/\[\s*SELECT\b/i.test(body)) {
-            add('error', 'OperationWithLimitsInLoop', ln, 'SOQL query inside loop — move it outside and use a Set/Map.');
-          }
+          if (/\[\s*SELECT\b/i.test(body)) add('error', 'OperationWithLimitsInLoop', ln, 'Move SOQL query outside the loop.');
           if (/\b(?:insert|update|upsert|delete)\s+[A-Za-z_]/i.test(body) || /\bDatabase\.(?:insert|update|upsert|delete)\s*\(/i.test(body)) {
-            add('error', 'OperationWithLimitsInLoop', ln, 'DML inside loop — collect records in a List and run 1 DML outside.');
+            add('error', 'OperationWithLimitsInLoop', ln, 'Move DML outside the loop (collect in a List first).');
           }
         }
 
-        const isTestClass = /@IsTest\b/i.test(raw);
-        const hasApexClass = /\b(?:public|private|global)\s+(?:virtual\s+|abstract\s+)?class\s+\w+/i.test(stripped);
-        if (hasApexClass && !isTestClass && !/\b(?:with|inherited)\s+sharing\b/i.test(stripped)) {
-          add('warning', 'ApexSharingViolations', null, 'Apex class is missing "with sharing" (or "inherited sharing").');
+        const isTest = /@IsTest\b/i.test(raw);
+        if (/\b(?:public|private|global)\s+class\s+\w+/i.test(stripped) && !isTest && !/\b(?:with|inherited)\s+sharing\b/i.test(stripped)) {
+          add('warning', 'ApexSharingViolations', null, 'Add "with sharing" to your Apex class.');
         }
-        if (!isTestClass) {
-          const isShareObj = drill.cat === 'security' && /__Share\b/i.test(raw);
+        if (!isTest) {
+          const isShareObj = drill.id === 'q15' && /__Share\b/i.test(raw);
           if (/\[\s*SELECT\b/i.test(stripped) && !/\bWITH\s+(?:USER_MODE|SECURITY_ENFORCED)\b/i.test(stripped)) {
-            add('warning', 'ApexCRUDViolation', null, 'SOQL query missing WITH USER_MODE (enforces CRUD & FLS).');
+            add('warning', 'ApexCRUDViolation', null, 'Add WITH USER_MODE to your SOQL query.');
           }
           const hasDml = /\b(?:insert|update|upsert|delete)\s+[A-Za-z_]/i.test(stripped) || /\bDatabase\.(?:insert|update|upsert|delete)\s*\(/i.test(stripped);
           if (hasDml && !isShareObj && !/\bUSER_MODE\b/i.test(stripped)) {
-            add('warning', 'ApexCRUDViolation', null, 'DML missing AccessLevel.USER_MODE (or AS USER).');
+            add('warning', 'ApexCRUDViolation', null, 'Add AccessLevel.USER_MODE to your DML call.');
           }
         }
-        if (/\bDatabase\.query\s*\([^)]*\+/i.test(stripped)) {
-          add('error', 'AvoidSoqlInjection', null, 'Dynamic Database.query() uses "+" concatenation — use bind variables (:var) or escapeSingleQuotes().');
-        }
-        const idMatches = raw.match(/['"](?:00[1356D]|500|00e|012|01p|a0[0-9A-Za-z])[a-zA-Z0-9]{12}(?:[a-zA-Z0-9]{3})?['"]/g);
-        if (idMatches && idMatches.length) {
-          add('warning', 'AvoidHardcodingId', null, `Hardcoded Salesforce ID (${idMatches[0]}) — query dynamically or use Custom Metadata.`);
-        }
-        if (/\bcatch\s*\([^)]*\)\s*\{\s*\}/.test(stripped)) {
-          add('warning', 'EmptyCatchBlock', null, 'Empty catch block swallows errors — log it or throw AuraHandledException.');
-        }
-        if (/\bSystem\.assert(?:Equals|NotEquals)?\s*\(/i.test(stripped)) {
-          add('warning', 'UseModernAssert', null, 'Prefer modern Assert.areEqual() / Assert.isTrue() over legacy System.assert*.');
-        }
-        if (/(?:api[_-]?key|client_secret|Bearer\s+[A-Za-z0-9._-]{10,})/i.test(raw)) {
-          add('error', 'NoHardcodedCredentials', null, 'Possible hardcoded secret/token — store auth in External + Named Credentials.');
-        }
+        if (/\bSystem\.assert(?:Equals|NotEquals)?\s*\(/i.test(stripped)) add('warning', 'UseModernAssert', null, 'Prefer Assert.areEqual() over legacy System.assert*.');
+        if (/\bcatch\s*\([^)]*\)\s*\{\s*\}/.test(stripped)) add('warning', 'EmptyCatchBlock', null, 'Don’t leave catch { } empty — log or return an error.');
         const evRe = /new\s+CustomEvent\s*\(\s*['"]([^'"]+)['"]/g;
         let evm;
         while ((evm = evRe.exec(raw)) !== null) {
-          if (evm[1] !== evm[1].toLowerCase()) {
-            add('warning', 'AvoidUpperCaseEventName', null, `CustomEvent "${evm[1]}" should be all-lowercase for standard DOM compatibility.`);
-          }
+          if (evm[1] !== evm[1].toLowerCase()) add('warning', 'AvoidUpperCaseEventName', null, `Use lowercase event name instead of "${evm[1]}".`);
         }
-        if (/\bbubbles\s*:\s*true\b/i.test(stripped)) {
-          add('warning', 'AvoidBubblesTrue', null, 'bubbles: true can leak past your parent — prefer bubbles: false, composed: false.');
-        }
-        if (/\bSystem\.debug\s*\(/i.test(stripped)) {
-          add('info', 'AvoidDebugStatements', null, 'Fine for drills & testing; in production, swap System.debug() for a Logger framework.');
-        }
+        if (/\bbubbles\s*:\s*true\b/i.test(stripped)) add('warning', 'AvoidBubblesTrue', null, 'Prefer bubbles: false, composed: false.');
+        if (/\bSystem\.debug\s*\(/i.test(stripped)) add('info', 'AvoidDebugStatements', null, 'Fine for practice; use a Logger framework in production.');
 
         const errors = findings.filter(f => f.sev === 'error').length;
         const warnings = findings.filter(f => f.sev === 'warning').length;
@@ -1027,22 +873,19 @@
       }
 
       document.getElementById('validateBtn').addEventListener('click', () => {
-        if (!currentDrill) return;
         const raw = scratchpad.value.trim();
         validationArea.replaceChildren();
         if (!raw) {
           const empty = document.createElement('div');
           empty.className = 'val-card';
-          empty.textContent = 'No worries! Start with just 1 line (or tap ✨ Give Me Line 1 above), then tap Check My Attempt.';
+          empty.textContent = 'Start with just 1 line (or tap ✨ Give Me Line 1 above), then tap Check My Answer.';
           validationArea.appendChild(empty);
           return;
         }
-        const cfg = getValidatorConfig(currentDrill);
-        const results = cfg.rules.map(r => ({ ...r, passed: !!r.ok(raw) }));
-        const passedItems = results.filter(r => r.passed);
-        const missingItems = results.filter(r => !r.passed);
-        const passCount = passedItems.length;
-        const pct = passCount / results.length;
+        const results = currentDrill.checks.map(r => ({ ...r, passed: !!r.ok(raw) }));
+        const passed = results.filter(r => r.passed);
+        const missing = results.filter(r => !r.passed);
+        const pct = passed.length / results.length;
         let justSolved = false;
         if (pct >= 0.8) {
           hint3UnlockedByPass = true;
@@ -1066,10 +909,10 @@
         head.className = 'val-head';
         const title = document.createElement('strong');
         title.textContent = pct >= 0.8
-          ? 'Awesome work! You nailed the core pattern'
-          : passCount > 0
+          ? 'Awesome! You nailed this question'
+          : passed.length > 0
             ? 'Nice start! Here’s what you got right'
-            : 'Good first try! Let’s build it one piece at a time';
+            : 'Good first try! Add these pieces one by one';
         if (justSolved) {
           const earned = document.createElement('span');
           earned.className = 'earned-badge';
@@ -1078,14 +921,12 @@
         }
         const score = document.createElement('span');
         score.className = 'val-score ' + (pct >= 0.8 ? 'pass' : 'warn');
-        score.textContent = pct >= 0.8
-          ? `${passCount} of ${results.length} spotted · Ready!`
-          : `${passCount} of ${results.length} spotted · Keep going!`;
+        score.textContent = `${passed.length} of ${results.length} spotted`;
         head.append(title, score);
 
         const ul = document.createElement('ul');
         ul.className = 'val-list';
-        [...passedItems, ...missingItems].forEach(r => {
+        [...passed, ...missing].forEach(r => {
           const li = document.createElement('li');
           li.className = 'val-item';
           const icon = document.createElement('span');
@@ -1101,10 +942,11 @@
           ul.appendChild(li);
         });
 
+        card.append(head, ul);
+
         const pmd = runPmdStyleChecks(raw, currentDrill);
-        let pmdBox = null;
         if (!pmd.skipped) {
-          pmdBox = document.createElement('div');
+          const pmdBox = document.createElement('div');
           pmdBox.className = 'pmd-box';
           const pHead = document.createElement('div');
           pHead.className = 'pmd-head';
@@ -1112,25 +954,18 @@
           pTitle.textContent = 'Quick Syntax & Style Check';
           const totalIssues = pmd.errors + pmd.warnings;
           const pPill = document.createElement('span');
-          if (totalIssues === 0) {
-            pPill.className = 'pmd-pill clean';
-            pPill.textContent = 'Looks clean!';
-          } else {
-            pPill.className = 'pmd-pill warn';
-            pPill.textContent = `${totalIssues} quick tip${totalIssues > 1 ? 's' : ''}`;
-          }
+          pPill.className = 'pmd-pill ' + (totalIssues === 0 ? 'clean' : 'warn');
+          pPill.textContent = totalIssues === 0 ? 'Looks clean!' : `${totalIssues} quick tip${totalIssues > 1 ? 's' : ''}`;
           pHead.append(pTitle, pPill);
           pmdBox.appendChild(pHead);
-
           if (totalIssues === 0) {
             const cheer = document.createElement('p');
             cheer.className = 'pmd-cheer';
-            cheer.textContent = '✅ Nice and clean! Your syntax and Salesforce patterns look solid.';
+            cheer.textContent = '✅ Syntax & Salesforce patterns look solid!';
             pmdBox.appendChild(cheer);
           }
-
           if (pmd.findings.length) {
-            const makePmdItem = f => {
+            const makeItem = f => {
               const li = document.createElement('li');
               li.className = 'pmd-item';
               const icon = document.createElement('span');
@@ -1150,160 +985,79 @@
               li.append(icon, body);
               return li;
             };
-
-            const TOP_LIMIT = 3;
             const pUl = document.createElement('ul');
             pUl.className = 'pmd-list';
-            pmd.findings.slice(0, TOP_LIMIT).forEach(f => pUl.appendChild(makePmdItem(f)));
+            pmd.findings.slice(0, 3).forEach(f => pUl.appendChild(makeItem(f)));
             pmdBox.appendChild(pUl);
-
-            if (pmd.findings.length > TOP_LIMIT) {
+            if (pmd.findings.length > 3) {
               const more = document.createElement('details');
               more.className = 'pmd-more';
               const sum = document.createElement('summary');
-              const extraCount = pmd.findings.length - TOP_LIMIT;
-              sum.textContent = `Show ${extraCount} more small tip${extraCount > 1 ? 's' : ''}`;
-              const extraUl = document.createElement('ul');
-              extraUl.className = 'pmd-list';
-              extraUl.style.marginTop = '6px';
-              pmd.findings.slice(TOP_LIMIT).forEach(f => extraUl.appendChild(makePmdItem(f)));
-              more.append(sum, extraUl);
+              sum.textContent = `Show ${pmd.findings.length - 3} more small tip${pmd.findings.length - 3 > 1 ? 's' : ''}`;
+              const ex = document.createElement('ul');
+              ex.className = 'pmd-list';
+              ex.style.marginTop = '6px';
+              pmd.findings.slice(3).forEach(f => ex.appendChild(makeItem(f)));
+              more.append(sum, ex);
               pmdBox.appendChild(more);
             }
           }
-
           const note = document.createElement('p');
           note.className = 'pmd-note';
-          note.textContent = 'Just a friendly browser check — no org needed. Focus on the idea first!';
+          note.textContent = 'Friendly browser check — optional real CLI: sf code-analyzer run --target YourClass.cls';
           pmdBox.appendChild(note);
+          card.appendChild(pmdBox);
         }
 
         const outBox = document.createElement('div');
         outBox.className = 'out-box';
         const outStrong = document.createElement('strong');
-        outStrong.textContent = 'Expected Output (Once Run in Trailhead Playground)';
+        outStrong.textContent = 'Expected Output in Salesforce';
         const outPre = document.createElement('pre');
-        outPre.textContent = cfg.expectedOutput;
-        outBox.append(outStrong, outPre);
-
-        const thDetails = document.createElement('details');
-        thDetails.className = 'th-guide';
-        const thSum = document.createElement('summary');
-        thSum.textContent = '🚀 Verify in Your Own Trailhead Playground / Real PMD CLI';
-        const thBody = document.createElement('div');
-        thBody.className = 'th-body';
-        const thPre = document.createElement('pre');
-        thPre.textContent = cfg.cliSteps + '\n\nOptional real Salesforce PMD check (local CLI):\n  sf code-analyzer run --target YourClass.cls';
+        outPre.textContent = currentDrill.orgOutput;
         const copyBtn = document.createElement('button');
         copyBtn.type = 'button';
         copyBtn.className = 'copy-mini';
-        copyBtn.textContent = 'Copy Reference Code';
+        copyBtn.textContent = 'Copy Sample Answer';
         copyBtn.addEventListener('click', () => {
           navigator.clipboard?.writeText(currentDrill.code).then(() => {
             copyBtn.textContent = 'Copied!';
-            setTimeout(() => { copyBtn.textContent = 'Copy Reference Code'; }, 1500);
+            setTimeout(() => { copyBtn.textContent = 'Copy Sample Answer'; }, 1400);
           }).catch(() => {});
         });
-        thBody.append(thPre, copyBtn);
-        thDetails.append(thSum, thBody);
-
-        if (pmdBox) card.append(head, ul, pmdBox, outBox, thDetails);
-        else card.append(head, ul, outBox, thDetails);
+        outBox.append(outStrong, outPre, copyBtn);
+        card.appendChild(outBox);
         validationArea.appendChild(card);
       });
 
-      const GROUP_MAP = {
-        all: ['async', 'queueable', 'trigger', 'test', 'lwc', 'lwc-comm', 'integration', 'rest', 'security', 'flow'],
-        apex: ['async', 'queueable', 'trigger', 'test'],
-        lwc: ['lwc', 'lwc-comm'],
-        integration: ['integration', 'rest'],
-        admin: ['security', 'flow']
-      };
-      const TOPIC_LABELS = {
-        async: 'Apex · Batch Apex (Large Data)',
-        queueable: 'Apex · Queueable + Retry',
-        trigger: 'Apex · Bulk Trigger Handler',
-        test: 'Apex · Unit Test (200 Records)',
-        lwc: 'LWC · Read Data with @wire',
-        'lwc-comm': 'LWC · Parent, Child & LMS',
-        integration: 'Integration · Outbound Callout',
-        rest: 'Integration · Inbound REST API',
-        security: 'Admin & Security · Sharing & Access',
-        flow: 'Admin & Security · Flow vs Apex'
-      };
-      const topicSelect = document.getElementById('topicSelect');
-      let activeGroup = 'all';
-
-      function findGroupForCat(cat) {
-        return Object.keys(GROUP_MAP).find(g => g !== 'all' && GROUP_MAP[g].includes(cat)) || 'all';
-      }
-
-      function syncGroupChips() {
-        document.querySelectorAll('#filterChips .chip').forEach(c => {
-          c.classList.toggle('active', c.dataset.group === activeGroup);
-        });
-      }
-
-      function loadNewDrill() {
-        if (rec) { try { rec.stop(); } catch (e) {} rec = null; speakBtn.classList.remove('recording'); speakBtn.textContent = '🎤 Speak Answer'; }
-        let pool;
-        if (activeCat !== 'all') {
-          pool = GENERATORS.filter(g => g().cat === activeCat);
-        } else {
-          const allowed = GROUP_MAP[activeGroup] || GROUP_MAP.all;
-          pool = GENERATORS.filter(g => allowed.includes(g().cat));
-        }
-        currentDrill = pick(pool.length ? pool : GENERATORS)();
-        currentDrillSolved = false;
-        hint3UnlockedByPass = false;
-        catBadge.textContent = TOPIC_LABELS[currentDrill.cat] || currentDrill.label;
-        promptText.textContent = currentDrill.prompt;
-        simpleHintText.textContent = currentDrill.hint1;
-        simpleOutputText.textContent = SIMPLE_OUTPUT[currentDrill.cat] || 'Runs cleanly within Salesforce governor limits.';
-        scratchpad.value = '';
-        strictNotice.hidden = true;
-        scratchpad.classList.remove('paste-blocked');
-        validationArea.replaceChildren();
-        hintsArea.replaceChildren();
-        resetTimer();
-        renderKeywords();
-        updateSolutionLock();
-      }
-
       document.querySelectorAll('#filterChips .chip').forEach(btn => {
         btn.addEventListener('click', () => {
+          document.querySelectorAll('#filterChips .chip').forEach(c => c.classList.remove('active'));
+          btn.classList.add('active');
           activeGroup = btn.dataset.group;
-          activeCat = 'all';
-          topicSelect.value = 'random';
-          syncGroupChips();
-          loadNewDrill();
+          loadDrill(getFilteredDrills()[0]);
         });
       });
       topicSelect.addEventListener('change', () => {
-        const val = topicSelect.value;
-        if (val === 'random') {
-          activeCat = 'all';
-        } else {
-          activeCat = val;
-          activeGroup = findGroupForCat(val);
-          syncGroupChips();
-        }
-        loadNewDrill();
+        const picked = DRILLS.find(d => d.id === topicSelect.value);
+        if (picked) loadDrill(picked);
       });
-      document.getElementById('nextDrillBtn').addEventListener('click', loadNewDrill);
+      prevBtn.addEventListener('click', () => {
+        const list = getFilteredDrills();
+        const idx = list.findIndex(d => d.id === currentDrill.id);
+        if (idx > 0) loadDrill(list[idx - 1]);
+      });
+      nextBtn.addEventListener('click', () => {
+        const list = getFilteredDrills();
+        const idx = list.findIndex(d => d.id === currentDrill.id);
+        if (idx < list.length - 1) loadDrill(list[idx + 1]);
+      });
 
-      // Optional built-in Voice Answer (Web Speech API, zero cost, zero keys)
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (SpeechRec) {
         speakBtn.hidden = false;
         speakBtn.addEventListener('click', () => {
-          if (rec) {
-            try { rec.stop(); } catch (e) {}
-            rec = null;
-            speakBtn.classList.remove('recording');
-            speakBtn.textContent = '🎤 Speak Answer';
-            return;
-          }
+          if (rec) { try { rec.stop(); } catch (e) {} rec = null; speakBtn.classList.remove('recording'); speakBtn.textContent = '🎤 Speak Answer'; return; }
           rec = new SpeechRec();
           rec.continuous = true;
           rec.interimResults = true;
@@ -1328,7 +1082,9 @@
         });
       }
 
-      loadNewDrill();
+      renderStreak();
+      renderStrictToggle();
+      loadDrill(DRILLS[0]);
     })();
   </script>
 </body>
