@@ -21,7 +21,7 @@
     "servicemax": 8,
     "visualforce": 6,
     "devops-cli": 6,
-    "maxfit-project": 7
+    "maxfit-project": 6
   },
   "entries": [
     {
@@ -2340,57 +2340,49 @@
       "t": "maxfit-project",
       "tt": "MAX FIT — Real Project Guide",
       "h": "maxfit-overview",
-      "st": "Project Story & 2020 → 2026 Upgrades",
-      "sn": "Event Management (MAX FIT) — Real Project Walkthrough Use this guide to explain a real end-to-end Salesforce project confidently in interviews. Every milestone …",
-      "q": "max fit — real project guide project story & 2020 → 2026 upgrades event management (max fit) — real project walkthrough use this guide to explain a real end-to-end salesforce project confidently in interviews. every milestone follows one simple pattern: requirement → answer (what to build) → modern update (how to build it cleanly on latest salesforce instead of outdated 2020 patterns). ready-to-speak 60-second summary: \"i worked on max fit, an end-to-end event management app on salesforce that lets organizers create in-person or virtual events, verify venue addresses via api, manage speakers a"
+      "st": "Roadmap: Build Order (US-01 → US-12)",
+      "sn": "Event Management (MAX FIT) — Step-by-Step Build Guide Every User Story below is ordered strictly from zero dependencies upward — you will NEVER hit a step that …",
+      "q": "max fit — real project guide roadmap: build order (us-01 → us-12) event management (max fit) — step-by-step build guide every user story below is ordered strictly from zero dependencies upward — you will never hit a step that needs something built later. finish us-01, check done when ✅, then move to us-02. us-01 independent objects & log event nothing! all 6 base objects + log_event__e exist in object manager us-02 event__c, junctions & formulas us-01 event__c roll-up & formulas calculate live us-03 validation & duplicate rules us-02 bad dates/locations/duplicates are blocked on save us-04 sec"
     },
     {
       "t": "maxfit-project",
       "tt": "MAX FIT — Real Project Guide",
-      "h": "maxfit-data-model",
-      "st": "Req 1–2: Data Model, Rules & Security",
-      "sn": "Requirement 1 — Data Model, Validation & Duplicate Rules Requirement: Store Events, Organizers, Venues (Locations), Speakers, Attendees, and Error Logs — allowi…",
-      "q": "max fit — real project guide req 1–2: data model, rules & security requirement 1 — data model, validation & duplicate rules requirement: store events, organizers, venues (locations), speakers, attendees, and error logs — allowing one event to have many speakers/attendees and one speaker/attendee to join many events. block bad dates, missing locations, and duplicate records. location__c address book (street, city, state, postal, country, verified__c) uses country global value set (reusable across objects) event_organizer__c organizer contact info + address lookup → location__c event__c event #,"
+      "h": "maxfit-phase-1",
+      "st": "Phase 1: Data Model & Security (US-01 to US-04)",
+      "sn": "US-01 — Create Independent Base Objects First Depends on: Nothing — start right here! Create the Lightning App named MAX FIT and all objects that do NOT depend …",
+      "q": "max fit — real project guide phase 1: data model & security (us-01 to us-04) us-01 — create independent base objects first depends on: nothing — start right here! create the lightning app named max fit and all objects that do not depend on event__c yet. step 1: create global value set country (reusable picklist values). step 2: create location__c (street, city, state, postal code, country using global value set, landmark, verified__c checkbox). step 3: create event_organizer__c (email, alt email, phone, alt phone, lookup → location__c). step 4: create speaker__c (email, phone, company, about m"
     },
     {
       "t": "maxfit-project",
       "tt": "MAX FIT — Real Project Guide",
-      "h": "maxfit-apex-triggers",
-      "st": "Req 3–5: Error Logger & Triggers",
-      "sn": "Requirement 3 — Reusable Error Handling Framework Requirement: Capture any Apex exception or partial DML/email failure into Error_Log__c with Process Name, Stac…",
-      "q": "max fit — real project guide req 3–5: error logger & triggers requirement 3 — reusable error handling framework requirement: capture any apex exception or partial dml/email failure into error_log__c with process name, stack trace/details, and date/time. ✨ modern upgrade note: direct dml insert into error_log__c inside a catch block gets rolled back if the outer transaction throws an unhandled exception! publish a platform event (log_event__e with publish behavior = publish immediately) and subscribe with a trigger/flow to insert error_log__c so logs always survive rollbacks. requirement 4 — pr"
+      "h": "maxfit-phase-2",
+      "st": "Phase 2: Core Apex & Tests (US-05 to US-08)",
+      "sn": "US-05 — Build Reusable Error Logger FIRST (TransactionLogHandler) Depends on: US-01 (Error_Log__c & Log_Event__e). Built BEFORE Triggers/Batch so every later cl…",
+      "q": "max fit — real project guide phase 2: core apex & tests (us-05 to us-08) us-05 — build reusable error logger first (transactionloghandler) depends on: us-01 (error_log__c & log_event__e). built before triggers/batch so every later class can safely call it without getting blocked! done when ✅: calling transactionloghandler.publishlog('test', 'smoketest') in execute anonymous inserts 1 error_log__c row via your log_event__e subscriber trigger/flow. us-06 — prevent speaker double-booking (eventspeakertrigger) depends on: us-02 & us-05. modernizes the 2020 trigger (removed nested loops, added hand"
     },
     {
       "t": "maxfit-project",
       "tt": "MAX FIT — Real Project Guide",
-      "h": "maxfit-batch-integration",
-      "st": "Req 6–7: Batch, Tests, Callout & REST",
-      "sn": "Requirement 6 — Purge Old Events (DeleteEventBatch) & Unit Test Requirement: Delete Live Event__c records whose End Date is more than 2 months old using Batch A…",
-      "q": "max fit — real project guide req 6–7: batch, tests, callout & rest requirement 6 — purge old events (deleteeventbatch) & unit test requirement: delete live event__c records whose end date is more than 2 months old using batch apex, send a completion summary email inside finish(), and cover with a bulk unit test (≥ 200 records). real bug caught in original 2020 deleteeventbatchtest.cls: it inserted 201 records, passed batch size 250, and had zero assert statements — so even if deleteeventbatch deleted nothing, the test still passed green! requirement 7 — address verification callout & inbound r"
-    },
-    {
-      "t": "maxfit-project",
-      "tt": "MAX FIT — Real Project Guide",
-      "h": "maxfit-lwc-cloud",
-      "st": "Req 8–9: LWC, Aura & Experience Cloud",
-      "sn": "Requirement 8 — LWC UI Components (and Why Aura Was Replaced) addEvent Create Event form (no Apex!) Uses LDS createRecord() + NavigationMixin to redirect after …",
-      "q": "max fit — real project guide req 8–9: lwc, aura & experience cloud requirement 8 — lwc ui components (and why aura was replaced) addevent create event form (no apex!) uses lds createrecord() + navigationmixin to redirect after save customlwclookup / lwcsearchcomponent reusable lookup & search bar child emits lowercase customevent; add debouncing (300ms) eventdetails tabbed event view (details, speakers, location, attendees) + new buttons upgrade eventdetailscontroller from with security_enforced → @auraenabled(cacheable=true) + with user_mode; use encodedefaultfieldvalues eventlist / eventtile"
+      "h": "maxfit-phase-3",
+      "st": "Phase 3: Integration, LWC & Portal (US-09 to US-12)",
+      "sn": "US-09 — Address Verification Callout (Queueable + Named Credential) Depends on: US-01 (Location__c) & US-05 (TransactionLogHandler). ✨ Modern Update: Replaces @…",
+      "q": "max fit — real project guide phase 3: integration, lwc & portal (us-09 to us-12) us-09 — address verification callout (queueable + named credential) depends on: us-01 (location__c) & us-05 (transactionloghandler). ✨ modern update: replaces @future(callout=true) and hardcoded api keys with queueable (database.allowscallouts) + external & named credentials (callout:smartystreets/street-address). done when ✅: httpcalloutmock unit test verifies location__c.verified__c updates to true on http 200 and logs errors cleanly on 400/500. us-10 — inbound apex rest api (eventmanager) depends on: us-02 (eve"
     },
     {
       "t": "maxfit-project",
       "tt": "MAX FIT — Real Project Guide",
       "h": "maxfit-enhancements",
-      "st": "Bonus Enhancements to Stand Out",
-      "sn": "6 Simple Enhancements That Showcase Senior Knowledge When an interviewer asks \"What else would you add to MAX FIT?\", pick 2–3 of these realistic features. Each …",
-      "q": "max fit — real project guide bonus enhancements to stand out 6 simple enhancements that showcase senior knowledge when an interviewer asks \"what else would you add to max fit?\", pick 2–3 of these realistic features. each one is small to explain and proves a real enterprise skill: 1. waitlist & auto-promote when remaining seats = 0, save event_attendee__c with status = 'waitlisted'. on cancellation, an after-save flow / queueable promotes the earliest waitlisted row and sends an email. business workflow, flow + async apex, state transitions 2. qr pass & mobile check-in generate a unique pass_co"
+      "st": "Optional Bonus (After US-12): Stand-Out Features",
+      "sn": "6 Optional Enhancements to Impress Interviewers Only touch these AFTER finishing US-01 → US-12. Pick 2–3 to discuss when asked \"What else would you add?\" Waitli…",
+      "q": "max fit — real project guide optional bonus (after us-12): stand-out features 6 optional enhancements to impress interviewers only touch these after finishing us-01 → us-12. pick 2–3 to discuss when asked \"what else would you add?\" waitlist & auto-promote save status = 'waitlisted' when remaining seats = 0; promote earliest waiter on cancellation via flow/queueable state transitions & async automation qr pass & check-in pass_code__c external id + qr card in experience cloud + mobile quick action check-in lwc ux, external ids & mobile recurring event generator read max occurrences from cmdt and"
     },
     {
       "t": "maxfit-project",
       "tt": "MAX FIT — Real Project Guide",
       "h": "maxfit-questions",
       "st": "Questions",
-      "sn": "Questions Q1. How did you prevent a speaker from being double-booked in MAX FIT, and how would you improve the original trigger today? We used a before insert /…",
-      "q": "max fit — real project guide questions questions q1. how did you prevent a speaker from being double-booked in max fit, and how would you improve the original trigger today? we used a before insert / before update trigger on eventspeakers__c. the original 2020 trigger put logic directly in the trigger file, used a nested loop, and only checked exact start_datetime__c equality. today i move logic into a with sharing handler class, group existing bookings into a map<id, list<eventspeakers__c>>, query with with user_mode, and check real time-window overlap (starta < endb && enda > startb) before "
+      "sn": "Questions Q1. Why did you build Error Logging (US-05) before Triggers and Batch? So zero developers get blocked! Both EventAttendeeTriggerHandler (US-07), Delet…",
+      "q": "max fit — real project guide questions questions q1. why did you build error logging (us-05) before triggers and batch? so zero developers get blocked! both eventattendeetriggerhandler (us-07), deleteeventbatch (us-08), and the address verification callout (us-09) reuse transactionloghandler. building it first via platform event (publish immediately) also ensures logs survive dml rollbacks. q2. how did you modernize the 2020 eventspeakertrigger? moved logic out of the trigger into a with sharing handler class, replaced the nested loop with a map, added with user_mode, locked parent speaker__c "
     }
   ]
 }
