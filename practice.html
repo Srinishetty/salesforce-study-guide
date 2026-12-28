@@ -177,6 +177,30 @@
       padding: 2px 8px; border-radius: 999px;
       background: rgba(52,211,153,.18); color: var(--green); border: 1px solid var(--green);
     }
+    .pmd-box {
+      margin-top: 12px; padding: 13px 14px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--surface);
+    }
+    .pmd-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .pmd-head strong { font-size: .86rem; }
+    .pmd-pill {
+      font-size: .76rem; font-weight: 800; padding: 3px 9px; border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+    .pmd-pill.clean { color: var(--green); border-color: var(--green); background: rgba(52,211,153,.14); }
+    .pmd-pill.warn { color: var(--amber); border-color: var(--amber); background: rgba(251,191,36,.14); }
+    .pmd-pill.err { color: #fb7185; border-color: #fb7185; background: rgba(251,113,133,.14); }
+    body.light .pmd-pill.err { color: #be123c; border-color: #e11d48; background: #ffe4e6; }
+    .pmd-cheer { margin: 0 0 8px; font-size: .82rem; color: var(--green); font-weight: 650; }
+    .pmd-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; font-size: .83rem; }
+    .pmd-item { display: flex; align-items: flex-start; gap: 8px; line-height: 1.45; }
+    .pmd-rule {
+      display: inline-block; padding: 1px 6px; margin-right: 5px; border-radius: 5px;
+      font: 700 .72rem/1.4 Consolas, "Courier New", monospace;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--blue);
+    }
+    .pmd-line { color: var(--muted); font-size: .74rem; font-weight: 700; margin-right: 5px; }
+    .pmd-note { margin: 8px 0 0; font-size: .76rem; color: var(--muted); }
     pre {
       margin: 8px 0 0; padding: 12px; border-radius: 10px; overflow-x: auto;
       background: #060e1a; color: #e2e8f0; font: 13px/1.5 Consolas, "Courier New", monospace;
@@ -744,6 +768,163 @@
         };
       }
 
+      // In-browser PMD-style syntax & Salesforce pattern analyzer (100% static, zero JVM/backend)
+      function runPmdStyleChecks(raw, drill) {
+        const findings = [];
+        const add = (sev, rule, line, msg) => findings.push({ sev, rule, line, msg });
+        const looksLikeCode = /[{}();]|^\s*(?:public|private|global|trigger|import|export|@\w+)/im.test(raw);
+        if (!looksLikeCode && (drill.cat === 'security' || drill.cat === 'flow')) {
+          return { skipped: true, findings: [], errors: 0, warnings: 0 };
+        }
+
+        // Character scanner: strips comments/strings (preserving newlines), checks quotes, comments & brackets
+        const lines = raw.split(/\r?\n/);
+        let inBlock = false;
+        let blockStartLine = 1;
+        let stripped = '';
+        const stack = [];
+        const matchOpen = { ')': '(', '}': '{', ']': '[' };
+        const unclosedStrings = [];
+
+        for (let li = 0; li < lines.length; li++) {
+          const lineStr = lines[li];
+          const lineNo = li + 1;
+          let inStr = null;
+          let strStart = lineNo;
+          let outLine = '';
+          for (let i = 0; i < lineStr.length; i++) {
+            const ch = lineStr[i];
+            const next = lineStr[i + 1];
+            if (inBlock) {
+              if (ch === '*' && next === '/') { inBlock = false; outLine += '  '; i++; }
+              else outLine += ' ';
+              continue;
+            }
+            if (inStr) {
+              if (ch === '\\' && i + 1 < lineStr.length) { outLine += '  '; i++; continue; }
+              if (ch === inStr) inStr = null;
+              outLine += ' ';
+              continue;
+            }
+            if (ch === '/' && next === '*') { inBlock = true; blockStartLine = lineNo; outLine += '  '; i++; continue; }
+            if (ch === '/' && next === '/') { outLine += ' '.repeat(lineStr.length - i); break; }
+            if (ch === "'" || ch === '"') { inStr = ch; strStart = lineNo; outLine += ' '; continue; }
+            outLine += ch;
+            if (ch === '(' || ch === '{' || ch === '[') {
+              stack.push({ ch, line: lineNo });
+            } else if (ch === ')' || ch === '}' || ch === ']') {
+              const top = stack[stack.length - 1];
+              if (top && top.ch === matchOpen[ch]) {
+                stack.pop();
+              } else {
+                add('error', 'ApexSyntax', lineNo, `Unexpected "${ch}" — check matching "${matchOpen[ch]}".`);
+              }
+            }
+          }
+          if (inStr) unclosedStrings.push({ q: inStr, line: strStart });
+          stripped += outLine + '\n';
+        }
+        if (inBlock) add('error', 'ApexSyntax', blockStartLine, 'Unclosed block comment "/*" — add closing "*/".');
+        unclosedStrings.forEach(s => add('error', 'ApexSyntax', s.line, `Unclosed string literal (${s.q}...${s.q}).`));
+        stack.forEach(item => add('error', 'ApexSyntax', item.line, `Unclosed "${item.ch}" — missing its matching closing bracket.`));
+
+        // Conservative missing-semicolon check for standalone Apex statements
+        const strippedLines = stripped.split('\n');
+        const apexStmtRe = /^(?:System\.debug|return|insert|update|upsert|delete|throw\s+new|Database\.(?:insert|update|upsert|delete|executeBatch)|req\.set(?:Endpoint|Method|Timeout|Header|Body)|res\.statusCode|Assert\.\w+)\b/;
+        for (let i = 0; i < strippedLines.length; i++) {
+          const t = strippedLines[i].trim();
+          if (!t || t.endsWith(';') || /[{}(),:.?+&=]$/.test(t)) continue;
+          if (!apexStmtRe.test(t)) continue;
+          // Skip multi-line return/expression continued on next line starting with operator or quote/select
+          const nextT = (strippedLines[i + 1] || '').trim();
+          if (/^[+?.]/.test(nextT)) continue;
+          if (/^return\b/.test(t) && /^\[/.test(raw.split(/\r?\n/)[i + 1]?.trim() || '')) continue;
+          add('warning', 'MissingSemicolon', i + 1, 'Line looks like an Apex statement missing a trailing ";".');
+        }
+
+        // Assignment inside if (...) check (if (a = b))
+        const ifAssignRe = /\bif\s*\(([^()]*)\)/g;
+        let ifm;
+        while ((ifm = ifAssignRe.exec(stripped)) !== null) {
+          const cond = ifm[1];
+          if (/(?<![=!<>])=(?![=])/.test(cond)) {
+            const ln = stripped.slice(0, ifm.index).split('\n').length;
+            add('warning', 'AvoidAssignmentInIf', ln, 'Single "=" inside if(...) — did you mean "==" for comparison?');
+          }
+        }
+
+        // Loop SOQL / DML check with real brace-depth matching
+        const loopRe = /\b(?:for|while)\s*\([^)]*\)\s*\{/g;
+        let lm;
+        while ((lm = loopRe.exec(stripped)) !== null) {
+          const openIdx = lm.index + lm[0].length - 1;
+          let depth = 1;
+          let idx = openIdx + 1;
+          while (idx < stripped.length && depth > 0) {
+            if (stripped[idx] === '{') depth++;
+            else if (stripped[idx] === '}') depth--;
+            idx++;
+          }
+          const body = stripped.slice(openIdx + 1, idx - 1);
+          const ln = stripped.slice(0, lm.index).split('\n').length;
+          if (/\[\s*SELECT\b/i.test(body)) {
+            add('error', 'OperationWithLimitsInLoop', ln, 'SOQL query inside loop — move it outside and use a Set/Map.');
+          }
+          if (/\b(?:insert|update|upsert|delete)\s+[A-Za-z_]/i.test(body) || /\bDatabase\.(?:insert|update|upsert|delete)\s*\(/i.test(body)) {
+            add('error', 'OperationWithLimitsInLoop', ln, 'DML inside loop — collect records in a List and run 1 DML outside.');
+          }
+        }
+
+        const isTestClass = /@IsTest\b/i.test(raw);
+        const hasApexClass = /\b(?:public|private|global)\s+(?:virtual\s+|abstract\s+)?class\s+\w+/i.test(stripped);
+        if (hasApexClass && !isTestClass && !/\b(?:with|inherited)\s+sharing\b/i.test(stripped)) {
+          add('warning', 'ApexSharingViolations', null, 'Apex class is missing "with sharing" (or "inherited sharing").');
+        }
+        if (!isTestClass) {
+          const isShareObj = drill.cat === 'security' && /__Share\b/i.test(raw);
+          if (/\[\s*SELECT\b/i.test(stripped) && !/\bWITH\s+(?:USER_MODE|SECURITY_ENFORCED)\b/i.test(stripped)) {
+            add('warning', 'ApexCRUDViolation', null, 'SOQL query missing WITH USER_MODE (enforces CRUD & FLS).');
+          }
+          const hasDml = /\b(?:insert|update|upsert|delete)\s+[A-Za-z_]/i.test(stripped) || /\bDatabase\.(?:insert|update|upsert|delete)\s*\(/i.test(stripped);
+          if (hasDml && !isShareObj && !/\bUSER_MODE\b/i.test(stripped)) {
+            add('warning', 'ApexCRUDViolation', null, 'DML missing AccessLevel.USER_MODE (or AS USER).');
+          }
+        }
+        if (/\bDatabase\.query\s*\([^)]*\+/i.test(stripped)) {
+          add('error', 'AvoidSoqlInjection', null, 'Dynamic Database.query() uses "+" concatenation — use bind variables (:var) or escapeSingleQuotes().');
+        }
+        const idMatches = raw.match(/['"](?:00[1356D]|500|00e|012|01p|a0[0-9A-Za-z])[a-zA-Z0-9]{12}(?:[a-zA-Z0-9]{3})?['"]/g);
+        if (idMatches && idMatches.length) {
+          add('warning', 'AvoidHardcodingId', null, `Hardcoded Salesforce ID (${idMatches[0]}) — query dynamically or use Custom Metadata.`);
+        }
+        if (/\bcatch\s*\([^)]*\)\s*\{\s*\}/.test(stripped)) {
+          add('warning', 'EmptyCatchBlock', null, 'Empty catch block swallows errors — log it or throw AuraHandledException.');
+        }
+        if (/\bSystem\.assert(?:Equals|NotEquals)?\s*\(/i.test(stripped)) {
+          add('warning', 'UseModernAssert', null, 'Prefer modern Assert.areEqual() / Assert.isTrue() over legacy System.assert*.');
+        }
+        if (/(?:api[_-]?key|client_secret|Bearer\s+[A-Za-z0-9._-]{10,})/i.test(raw)) {
+          add('error', 'NoHardcodedCredentials', null, 'Possible hardcoded secret/token — store auth in External + Named Credentials.');
+        }
+        const evRe = /new\s+CustomEvent\s*\(\s*['"]([^'"]+)['"]/g;
+        let evm;
+        while ((evm = evRe.exec(raw)) !== null) {
+          if (evm[1] !== evm[1].toLowerCase()) {
+            add('warning', 'AvoidUpperCaseEventName', null, `CustomEvent "${evm[1]}" should be all-lowercase for standard DOM compatibility.`);
+          }
+        }
+        if (/\bbubbles\s*:\s*true\b/i.test(stripped)) {
+          add('warning', 'AvoidBubblesTrue', null, 'bubbles: true can leak past your parent — prefer bubbles: false, composed: false.');
+        }
+        if (/\bSystem\.debug\s*\(/i.test(stripped)) {
+          add('info', 'AvoidDebugStatements', null, 'Fine for drills & testing; in production, swap System.debug() for a Logger framework.');
+        }
+
+        const errors = findings.filter(f => f.sev === 'error').length;
+        const warnings = findings.filter(f => f.sev === 'warning').length;
+        return { skipped: false, findings, errors, warnings };
+      }
+
       document.getElementById('validateBtn').addEventListener('click', () => {
         if (!currentDrill) return;
         const raw = scratchpad.value.trim();
@@ -811,6 +992,68 @@
           ul.appendChild(li);
         });
 
+        const pmd = runPmdStyleChecks(raw, currentDrill);
+        let pmdBox = null;
+        if (!pmd.skipped) {
+          pmdBox = document.createElement('div');
+          pmdBox.className = 'pmd-box';
+          const pHead = document.createElement('div');
+          pHead.className = 'pmd-head';
+          const pTitle = document.createElement('strong');
+          pTitle.textContent = 'PMD-Style Syntax & Pattern Check (In-Browser)';
+          const pPill = document.createElement('span');
+          if (pmd.errors > 0) {
+            pPill.className = 'pmd-pill err';
+            pPill.textContent = `${pmd.errors} error${pmd.errors > 1 ? 's' : ''}` + (pmd.warnings ? ` · ${pmd.warnings} warn` : '');
+          } else if (pmd.warnings > 0) {
+            pPill.className = 'pmd-pill warn';
+            pPill.textContent = `0 errors · ${pmd.warnings} warning${pmd.warnings > 1 ? 's' : ''}`;
+          } else {
+            pPill.className = 'pmd-pill clean';
+            pPill.textContent = 'Clean — 0 issues';
+          }
+          pHead.append(pTitle, pPill);
+          pmdBox.appendChild(pHead);
+
+          if (pmd.errors === 0 && pmd.warnings === 0) {
+            const cheer = document.createElement('p');
+            cheer.className = 'pmd-cheer';
+            cheer.textContent = '✅ Syntax & Salesforce patterns look solid — nice work!';
+            pmdBox.appendChild(cheer);
+          }
+
+          if (pmd.findings.length) {
+            const pUl = document.createElement('ul');
+            pUl.className = 'pmd-list';
+            pmd.findings.forEach(f => {
+              const li = document.createElement('li');
+              li.className = 'pmd-item';
+              const icon = document.createElement('span');
+              icon.textContent = f.sev === 'error' ? '🔴' : f.sev === 'warning' ? '🟡' : 'ℹ️';
+              const body = document.createElement('div');
+              const rule = document.createElement('span');
+              rule.className = 'pmd-rule';
+              rule.textContent = f.rule;
+              body.appendChild(rule);
+              if (f.line) {
+                const ln = document.createElement('span');
+                ln.className = 'pmd-line';
+                ln.textContent = `L${f.line}`;
+                body.appendChild(ln);
+              }
+              body.appendChild(document.createTextNode(f.msg));
+              li.append(icon, body);
+              pUl.appendChild(li);
+            });
+            pmdBox.appendChild(pUl);
+          }
+
+          const note = document.createElement('p');
+          note.className = 'pmd-note';
+          note.textContent = 'Runs locally in your browser (not a full org compiler). Great for catching typos & interview anti-patterns fast.';
+          pmdBox.appendChild(note);
+        }
+
         const outBox = document.createElement('div');
         outBox.className = 'out-box';
         const outStrong = document.createElement('strong');
@@ -822,11 +1065,11 @@
         const thDetails = document.createElement('details');
         thDetails.className = 'th-guide';
         const thSum = document.createElement('summary');
-        thSum.textContent = '🚀 Verify in Your Own Trailhead Playground (Real Org Steps)';
+        thSum.textContent = '🚀 Verify in Your Own Trailhead Playground / Real PMD CLI';
         const thBody = document.createElement('div');
         thBody.className = 'th-body';
         const thPre = document.createElement('pre');
-        thPre.textContent = cfg.cliSteps;
+        thPre.textContent = cfg.cliSteps + '\n\nOptional real Salesforce PMD check (local CLI):\n  sf code-analyzer run --target YourClass.cls';
         const copyBtn = document.createElement('button');
         copyBtn.type = 'button';
         copyBtn.className = 'copy-mini';
@@ -840,7 +1083,8 @@
         thBody.append(thPre, copyBtn);
         thDetails.append(thSum, thBody);
 
-        card.append(head, ul, outBox, thDetails);
+        if (pmdBox) card.append(head, ul, pmdBox, outBox, thDetails);
+        else card.append(head, ul, outBox, thDetails);
         validationArea.appendChild(card);
       });
 
