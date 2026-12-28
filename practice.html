@@ -53,7 +53,15 @@
     .eyebrow { color: var(--cyan); font-size: .75rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
     h1 { margin: 8px 0 8px; font-size: clamp(1.6rem, 4vw, 2.3rem); letter-spacing: -.03em; }
     .lead { margin: 0 0 20px; color: var(--muted); line-height: 1.55; font-size: .95rem; }
-    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; align-items: center; }
+    .filter-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+    .filter-bar .chips { margin-bottom: 0; }
+    .topic-pick {
+      min-height: 38px; padding: 0 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      font: inherit; font-size: .82rem; font-weight: 600; cursor: pointer;
+    }
+    .topic-pick:focus { outline: 2px solid rgba(77,217,203,.45); border-color: var(--cyan); }
     .chip {
       min-height: 38px; padding: 0 13px; border-radius: 999px;
       border: 1px solid var(--border); background: var(--surface); color: var(--text);
@@ -248,18 +256,35 @@
     <h1>Practice Coding Step by Step</h1>
     <p class="lead">No timer stress, no login, and no perfection needed. Even <strong>2–3 rough lines</strong> builds real muscle memory — get the idea down first, polish second.</p>
 
-    <div class="chips" id="filterChips" role="group" aria-label="Filter scenario category">
-      <button type="button" class="chip active" data-cat="all">All (10)</button>
-      <button type="button" class="chip" data-cat="async">Apex / LDV</button>
-      <button type="button" class="chip" data-cat="queueable">Queueable</button>
-      <button type="button" class="chip" data-cat="trigger">Triggers</button>
-      <button type="button" class="chip" data-cat="test">Unit Tests</button>
-      <button type="button" class="chip" data-cat="rest">Apex REST</button>
-      <button type="button" class="chip" data-cat="lwc">LWC</button>
-      <button type="button" class="chip" data-cat="lwc-comm">LWC Comm</button>
-      <button type="button" class="chip" data-cat="integration">Integration</button>
-      <button type="button" class="chip" data-cat="security">Security</button>
-      <button type="button" class="chip" data-cat="flow">Flow vs Apex</button>
+    <div class="filter-bar">
+      <div class="chips" id="filterChips" role="group" aria-label="Filter by area">
+        <button type="button" class="chip active" data-group="all">All (10)</button>
+        <button type="button" class="chip" data-group="apex">Apex (4)</button>
+        <button type="button" class="chip" data-group="lwc">LWC (2)</button>
+        <button type="button" class="chip" data-group="integration">Integration (2)</button>
+        <button type="button" class="chip" data-group="admin">Admin &amp; Security (2)</button>
+      </div>
+      <select class="topic-pick" id="topicSelect" aria-label="Jump to a specific topic">
+        <option value="random">Topic: Random</option>
+        <optgroup label="Apex">
+          <option value="async">Batch Apex (Large Data)</option>
+          <option value="queueable">Queueable + Retry</option>
+          <option value="trigger">Bulk Trigger Handler</option>
+          <option value="test">Unit Test (200 Records)</option>
+        </optgroup>
+        <optgroup label="LWC">
+          <option value="lwc">Read Data with @wire</option>
+          <option value="lwc-comm">Parent, Child &amp; LMS</option>
+        </optgroup>
+        <optgroup label="Integration">
+          <option value="integration">Outbound Callout</option>
+          <option value="rest">Inbound REST API</option>
+        </optgroup>
+        <optgroup label="Admin &amp; Security">
+          <option value="security">Sharing &amp; Access</option>
+          <option value="flow">Flow vs Apex</option>
+        </optgroup>
+      </select>
     </div>
 
     <section class="card" id="drillCard">
@@ -1187,15 +1212,51 @@
         validationArea.appendChild(card);
       });
 
+      const GROUP_MAP = {
+        all: ['async', 'queueable', 'trigger', 'test', 'lwc', 'lwc-comm', 'integration', 'rest', 'security', 'flow'],
+        apex: ['async', 'queueable', 'trigger', 'test'],
+        lwc: ['lwc', 'lwc-comm'],
+        integration: ['integration', 'rest'],
+        admin: ['security', 'flow']
+      };
+      const TOPIC_LABELS = {
+        async: 'Apex · Batch Apex (Large Data)',
+        queueable: 'Apex · Queueable + Retry',
+        trigger: 'Apex · Bulk Trigger Handler',
+        test: 'Apex · Unit Test (200 Records)',
+        lwc: 'LWC · Read Data with @wire',
+        'lwc-comm': 'LWC · Parent, Child & LMS',
+        integration: 'Integration · Outbound Callout',
+        rest: 'Integration · Inbound REST API',
+        security: 'Admin & Security · Sharing & Access',
+        flow: 'Admin & Security · Flow vs Apex'
+      };
+      const topicSelect = document.getElementById('topicSelect');
+      let activeGroup = 'all';
+
+      function findGroupForCat(cat) {
+        return Object.keys(GROUP_MAP).find(g => g !== 'all' && GROUP_MAP[g].includes(cat)) || 'all';
+      }
+
+      function syncGroupChips() {
+        document.querySelectorAll('#filterChips .chip').forEach(c => {
+          c.classList.toggle('active', c.dataset.group === activeGroup);
+        });
+      }
+
       function loadNewDrill() {
         if (rec) { try { rec.stop(); } catch (e) {} rec = null; speakBtn.classList.remove('recording'); speakBtn.textContent = '🎤 Speak Answer'; }
-        const pool = activeCat === 'all'
-          ? GENERATORS
-          : GENERATORS.filter(g => g().cat === activeCat);
+        let pool;
+        if (activeCat !== 'all') {
+          pool = GENERATORS.filter(g => g().cat === activeCat);
+        } else {
+          const allowed = GROUP_MAP[activeGroup] || GROUP_MAP.all;
+          pool = GENERATORS.filter(g => allowed.includes(g().cat));
+        }
         currentDrill = pick(pool.length ? pool : GENERATORS)();
         currentDrillSolved = false;
         hint3UnlockedByPass = false;
-        catBadge.textContent = currentDrill.label;
+        catBadge.textContent = TOPIC_LABELS[currentDrill.cat] || currentDrill.label;
         promptText.textContent = currentDrill.prompt;
         simpleHintText.textContent = currentDrill.hint1;
         simpleOutputText.textContent = SIMPLE_OUTPUT[currentDrill.cat] || 'Runs cleanly within Salesforce governor limits.';
@@ -1211,11 +1272,23 @@
 
       document.querySelectorAll('#filterChips .chip').forEach(btn => {
         btn.addEventListener('click', () => {
-          document.querySelectorAll('#filterChips .chip').forEach(c => c.classList.remove('active'));
-          btn.classList.add('active');
-          activeCat = btn.dataset.cat;
+          activeGroup = btn.dataset.group;
+          activeCat = 'all';
+          topicSelect.value = 'random';
+          syncGroupChips();
           loadNewDrill();
         });
+      });
+      topicSelect.addEventListener('change', () => {
+        const val = topicSelect.value;
+        if (val === 'random') {
+          activeCat = 'all';
+        } else {
+          activeCat = val;
+          activeGroup = findGroupForCat(val);
+          syncGroupChips();
+        }
+        loadNewDrill();
       });
       document.getElementById('nextDrillBtn').addEventListener('click', loadNewDrill);
 
