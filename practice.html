@@ -93,6 +93,11 @@
       display: grid; gap: 6px; font-size: .86rem; line-height: 1.45;
     }
     .mg-row strong { color: var(--cyan); font-weight: 750; margin-right: 4px; }
+    .mg-lesson-link {
+      display: inline-flex; align-items: center; gap: 5px; width: fit-content;
+      margin-top: 2px; font-size: .82rem; font-weight: 700; color: var(--blue); text-decoration: none;
+    }
+    .mg-lesson-link:hover { text-decoration: underline; }
     .strict-bar {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
       gap: 8px; margin-bottom: 8px; font-size: .8rem; color: var(--muted);
@@ -215,7 +220,6 @@
   <header class="topbar">
     <a href="index.html">← Home</a>
     <span class="topbar-title">Simple Code Practice</span>
-    <a href="topic.html?id=problem-solving-playbook">Playbook</a>
     <button type="button" class="icon-btn" id="themeBtn" aria-label="Toggle theme">☀</button>
   </header>
 
@@ -251,6 +255,7 @@
       <div class="mini-guide">
         <div class="mg-row"><strong>💡 Simple Hint:</strong> <span id="simpleHintText">Loading…</span></div>
         <div class="mg-row"><strong>🎯 Expected Output:</strong> <span id="simpleOutputText">Loading…</span></div>
+        <a class="mg-lesson-link" id="lessonLink" href="topic.html?id=apex-step-by-step#ch7-batch-schedulable" target="_blank" rel="noopener">📖 Review Lesson: Batch Apex ↗</a>
       </div>
 
       <div class="strict-bar">
@@ -300,6 +305,8 @@
       const DRILLS = [
         {
           id: 'q1', num: 'Q1', group: 'async', topic: 'Batch Apex',
+          lessonUrl: 'topic.html?id=apex-step-by-step#ch7-batch-schedulable',
+          lessonLabel: '7.3–7.4 Batch Apex & Schedulable',
           title: 'Q1 · Batch Apex — Update Account Description',
           prompt: 'Write a simple Batch Apex class to set Description = "Checked" on all Accounts.',
           hint: 'Use Database.Batchable<SObject> with 3 methods: start, execute, and finish.',
@@ -318,6 +325,8 @@
         },
         {
           id: 'q2', num: 'Q2', group: 'async', topic: 'Batch Apex',
+          lessonUrl: 'topic.html?id=apex-step-by-step#ch7-batch-schedulable',
+          lessonLabel: '7.3–7.4 Batch Apex & Schedulable',
           title: 'Q2 · Batch Apex — Count Success vs Failed',
           prompt: 'Write a Batch Apex class that counts how many Cases succeeded and failed without stopping on 1 bad record.',
           hint: 'Add Database.Stateful to keep counters across chunks, and pass false in Database.update(scope, false, ...).',
@@ -335,6 +344,8 @@
         },
         {
           id: 'q3', num: 'Q3', group: 'async', topic: '@future Method',
+          lessonUrl: 'topic.html?id=apex-step-by-step#ch7-queueable-finalizer',
+          lessonLabel: '7.1–7.2 Async Apex (Queueable & Finalizer)',
           title: 'Q3 · @future — Simple Async Method',
           prompt: 'Write a simple @future method that accepts a Set<Id> of Users and updates their IsActive field (to avoid Mixed DML).',
           hint: 'A @future method must be static, return void, and accept only primitive types (like Set<Id>).',
@@ -352,6 +363,8 @@
         },
         {
           id: 'q4', num: 'Q4', group: 'async', topic: '@future Method',
+          lessonUrl: 'topic.html?id=integration-step-by-step#ch3-outbound-callouts',
+          lessonLabel: 'Step 3 — Outbound Callouts & Async Rules',
           title: 'Q4 · @future(callout=true) — Simple API Call',
           prompt: 'Write a @future(callout=true) method that sends an HTTP GET request for one record Id.',
           hint: 'Use @future(callout=true) with HttpRequest + Named Credential (callout:).',
@@ -369,6 +382,8 @@
         },
         {
           id: 'q5', num: 'Q5', group: 'async', topic: 'Queueable Apex',
+          lessonUrl: 'topic.html?id=apex-step-by-step#ch7-queueable-finalizer',
+          lessonLabel: '7.1–7.2 Queueable Apex & Finalizer',
           title: 'Q5 · Queueable — Simple List Update',
           prompt: 'Write a simple Queueable class that takes a List<Account> and sets Rating = "Hot".',
           hint: 'Implement Queueable with a constructor to store the list and an execute(QueueableContext qc) method.',
@@ -386,6 +401,8 @@
         },
         {
           id: 'q6', num: 'Q6', group: 'async', topic: 'Queueable Apex',
+          lessonUrl: 'topic.html?id=apex-step-by-step#ch7-queueable-finalizer',
+          lessonLabel: '7.1–7.2 Queueable Apex & Finalizer',
           title: 'Q6 · Queueable + Finalizer — Auto Retry',
           prompt: 'Write a Queueable class that attaches a Finalizer and retries once if an unhandled exception happens.',
           hint: 'Implement Queueable and System.Finalizer, call System.attachFinalizer(this), and check UNHANDLED_EXCEPTION.',
@@ -403,6 +420,8 @@
         },
         {
           id: 'q7', num: 'Q7', group: 'core', topic: 'Triggers',
+          lessonUrl: 'topic.html?id=apex-step-by-step#ch5-triggers-basics',
+          lessonLabel: '5.1 Triggers: Before vs After',
           title: 'Q7 · Trigger — Simple before insert Default',
           prompt: 'Write a simple before insert Trigger on Account to set Description = "New Account" if it is blank.',
           hint: 'Use before insert and loop Trigger.new — NO DML statement is needed!',
@@ -420,6 +439,8 @@
         },
         {
           id: 'q8', num: 'Q8', group: 'core', topic: 'Triggers',
+          lessonUrl: 'topic.html?id=apex-step-by-step#ch5-bulkification-recursion',
+          lessonLabel: '5.2–5.4 Trigger Handler & Bulkification',
           title: 'Q8 · Trigger + Handler — Bulkified after update',
           prompt: 'When Contacts update, update their parent Account’s Description in bulk (1 SOQL + 1 DML, no loop limits).',
           hint: 'Keep the Trigger 1 line calling a Handler. Collect AccountIds in a Set<Id>, query once, update once.',
@@ -436,6 +457,8 @@
         },
         {
           id: 'q9', num: 'Q9', group: 'core', topic: 'SOQL & DML',
+          lessonUrl: 'topic.html?id=apex-step-by-step#ch3-soql-sosl',
+          lessonLabel: '3.1–3.4 SOQL & WITH USER_MODE',
           title: 'Q9 · SOQL & DML — Safe Query + Update',
           prompt: 'Query up to 10 Accounts where Name starts with "Acme" and update their Industry to "Technology" safely.',
           hint: 'Use LIKE \'Acme%\' with LIMIT 10, WITH USER_MODE, and Database.update(..., AccessLevel.USER_MODE).',
@@ -452,6 +475,8 @@
         },
         {
           id: 'q10', num: 'Q10', group: 'core', topic: 'Unit Tests',
+          lessonUrl: 'topic.html?id=apex-step-by-step#ch8-testing-best-practices',
+          lessonLabel: '8.1–8.4 Apex Unit Testing',
           title: 'Q10 · Unit Test — Simple @IsTest + Assert',
           prompt: 'Write a simple @IsTest class using @TestSetup, Test.startTest()/stopTest(), and modern Assert.areEqual().',
           hint: 'Never use SeeAllData=true or old System.assertEquals(). Build test data inside @TestSetup.',
@@ -469,6 +494,8 @@
         },
         {
           id: 'q11', num: 'Q11', group: 'lwc', topic: 'LWC',
+          lessonUrl: 'topic.html?id=lwc-step-by-step#ch4-wire-and-imperative-apex',
+          lessonLabel: '4.1–4.2 @wire Service & Imperative Apex',
           title: 'Q11 · LWC — Read Data with @wire',
           prompt: 'Load a list of Accounts from Apex into an LWC automatically when the component opens.',
           hint: 'Use @AuraEnabled(cacheable=true) in Apex and @wire(getAccounts) in LWC JS.',
@@ -485,6 +512,8 @@
         },
         {
           id: 'q12', num: 'Q12', group: 'lwc', topic: 'LWC',
+          lessonUrl: 'topic.html?id=lwc-step-by-step#ch3-parent-child-comm',
+          lessonLabel: '3.1–3.2 Parent–Child Communication',
           title: 'Q12 · LWC — Child to Parent CustomEvent',
           prompt: 'Send a recordId from a Child LWC to its Parent LWC when a user clicks a button.',
           hint: 'Use @api recordId and dispatch a lowercase CustomEvent with bubbles: false.',
@@ -501,6 +530,8 @@
         },
         {
           id: 'q13', num: 'Q13', group: 'integration', topic: 'Integration & REST',
+          lessonUrl: 'topic.html?id=integration-step-by-step#ch3-outbound-callouts',
+          lessonLabel: 'Step 3 — Outbound Callouts & Async Rules',
           title: 'Q13 · Callout — Simple HTTP GET',
           prompt: 'Write an Apex method that makes an HTTP GET callout using a Named Credential and returns the response body on 200.',
           hint: 'Use HttpRequest, callout:My_API, setTimeout(10000), and check res.getStatusCode() == 200.',
@@ -517,6 +548,8 @@
         },
         {
           id: 'q14', num: 'Q14', group: 'integration', topic: 'Integration & REST',
+          lessonUrl: 'topic.html?id=integration-step-by-step#ch4-inbound-apex-rest',
+          lessonLabel: 'Step 4 — Inbound @RestResource',
           title: 'Q14 · Inbound REST — Simple @HttpPost',
           prompt: 'Expose a simple Apex REST POST endpoint that upserts an Account by External_Id__c and returns 201 (or 400 on error).',
           hint: 'Use @RestResource(urlMapping=...), @HttpPost, RestContext.response, and try/catch.',
@@ -533,6 +566,8 @@
         },
         {
           id: 'q15', num: 'Q15', group: 'admin', topic: 'Security',
+          lessonUrl: 'topic.html?id=platform-security#apex-managed-sharing',
+          lessonLabel: 'Apex Managed Sharing',
           title: 'Q15 · Security — Apex Managed Sharing',
           prompt: 'Give a user Edit access to a Private custom object Project__c in Apex using a custom Sharing Reason.',
           hint: 'Create a Project__Share record with ParentId, UserOrGroupId, AccessLevel = \'Edit\', and RowCause.',
@@ -549,6 +584,8 @@
         },
         {
           id: 'q16', num: 'Q16', group: 'admin', topic: 'Flow vs Apex',
+          lessonUrl: 'topic.html?id=flow#section-2',
+          lessonLabel: 'Types of Flow — When to Use Each',
           title: 'Q16 · Flow vs Apex — Which One?',
           prompt: 'In 2–3 short lines, when do you pick a Before-Save Flow, an After-Save Flow, or an Apex Trigger?',
           hint: 'Think: same record before save → related records / emails → complex bulk logic.',
@@ -589,6 +626,7 @@
       const promptText = document.getElementById('promptText');
       const simpleHintText = document.getElementById('simpleHintText');
       const simpleOutputText = document.getElementById('simpleOutputText');
+      const lessonLink = document.getElementById('lessonLink');
       const scratchpad = document.getElementById('scratchpad');
       const kwBar = document.getElementById('kwBar');
       const validationArea = document.getElementById('validationArea');
@@ -699,6 +737,8 @@
         promptText.textContent = drill.prompt;
         simpleHintText.textContent = drill.hint;
         simpleOutputText.textContent = drill.simpleOutput;
+        lessonLink.href = drill.lessonUrl;
+        lessonLink.textContent = `📖 Review Lesson: ${drill.lessonLabel} ↗`;
         scratchpad.value = '';
         strictNotice.hidden = true;
         scratchpad.classList.remove('paste-blocked');

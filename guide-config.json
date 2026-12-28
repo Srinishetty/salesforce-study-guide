@@ -192,13 +192,8 @@
       "label": "Interview Prep",
       "items": [
         {
-          "label": "How to Solve ANY Question",
-          "description": "4-step formula, 6 decision trees, Security matrix & 4 blank-screen skeletons.",
-          "url": "topic.html?id=problem-solving-playbook"
-        },
-        {
-          "label": "Blank-Screen Drill (Practice)",
-          "description": "Interactive timer + randomized unseen scenarios with progressive hints.",
+          "label": "Simple Code Practice",
+          "description": "16 short questions for Batch, @future, Queueable, Triggers, SOQL, LWC & REST.",
           "url": "practice.html"
         },
         {
