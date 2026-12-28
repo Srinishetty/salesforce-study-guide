@@ -197,6 +197,11 @@
           "url": "practice.html"
         },
         {
+          "label": "MAX FIT Real Project Guide",
+          "description": "Requirement → Answer walkthrough with 2020 → 2026 modern Salesforce upgrades.",
+          "url": "topic.html?id=maxfit-project"
+        },
+        {
           "label": "Deloitte Interview Preparation",
           "description": "5-part Deloitte readiness checklist, Async Apex table & hands-on builds.",
           "url": "topic.html?id=deloitte-interview-prep"

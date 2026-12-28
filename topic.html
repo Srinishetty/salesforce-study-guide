@@ -975,7 +975,7 @@
         const allowedTopics = new Set([
             'agentforce','apex','flow','integration','lwc','platform-security','sales-cloud','service-cloud',
             'visualforce','interview-prep','mock-interview','senior-interview','interview-experience',
-            'lwc-web-fundamentals','lwc-step-by-step','lwc-scenarios','deloitte-interview-prep','apex-step-by-step','integration-step-by-step','servicemax','devops-cli'
+            'lwc-web-fundamentals','lwc-step-by-step','lwc-scenarios','deloitte-interview-prep','apex-step-by-step','integration-step-by-step','servicemax','devops-cli','maxfit-project'
         ]);
         const params = new URLSearchParams(location.search);
         const topic = params.get('id') || 'apex';
@@ -1007,6 +1007,7 @@
             ] },
             { label: 'Interview Prep', items: [
                 ['Simple Code Practice', 'practice.html'],
+                ['MAX FIT Real Project Guide', 'topic.html?id=maxfit-project'],
                 ['Deloitte Interview Preparation', 'topic.html?id=deloitte-interview-prep'],
                 ['Mock Interview', 'topic.html?id=mock-interview'],
                 ['Senior Scenarios', 'topic.html?id=senior-interview'],
@@ -1085,7 +1086,7 @@
 
         async function renderTopicMenu() {
             try {
-                const response = await fetch('guide-config.json?v=20261228-v50');
+                const response = await fetch('guide-config.json?v=20261229-v51');
                 if (!response.ok) return;
                 const config = await response.json();
                 document.getElementById('headerMenu').replaceChildren();
@@ -1199,7 +1200,7 @@
         async function loadTopic() {
             const id = safeTopic(topic);
             if (!id) throw new Error('Unknown topic.');
-            const response = await fetch(`content/topics/${id}.json?v=20261228-v50`);
+            const response = await fetch(`content/topics/${id}.json?v=20261229-v51`);
             if (!response.ok) throw new Error(`Could not load ${id} content.`);
             return response.json();
         }
@@ -2200,7 +2201,7 @@
             async function ensureIndex() {
                 if (indexData) return indexData;
                 try {
-                    const res = await fetch('search-index.json?v=20261228-v50');
+                    const res = await fetch('search-index.json?v=20261229-v51');
                     if (res.ok) indexData = await res.json();
                 } catch (e) {}
                 return indexData;
