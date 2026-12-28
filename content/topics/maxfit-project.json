@@ -356,6 +356,75 @@
       ]
     },
     {
+      "id": "maxfit-enhancements",
+      "title": "Bonus Enhancements to Stand Out",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "6 Simple Enhancements That Showcase Senior Knowledge"
+        },
+        {
+          "kind": "paragraph",
+          "text": "When an interviewer asks \"What else would you add to MAX FIT?\", pick 2–3 of these realistic features. Each one is small to explain and proves a real enterprise skill:"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Feature You Can Add",
+            "How to Build It Simply",
+            "Skill It Showcases"
+          ],
+          "rows": [
+            [
+              "1. Waitlist & Auto-Promote",
+              "When Remaining Seats = 0, save Event_Attendee__c with Status = 'Waitlisted'. On cancellation, an After-Save Flow / Queueable promotes the earliest Waitlisted row and sends an email.",
+              "Business workflow, Flow + Async Apex, state transitions"
+            ],
+            [
+              "2. QR Pass & Mobile Check-In",
+              "Generate a unique Pass_Code__c (External ID) on registration, show a QR pass inside Experience Cloud LWC, and add a Quick Action to mark Check_In_Status__c = 'Checked In'.",
+              "LWC UX, External IDs, Experience Cloud, mobile readiness"
+            ],
+            [
+              "3. Recurring Event Generator",
+              "Use the existing Recurring__c & Frequency__c fields with a Custom Metadata limit (e.g., max 12 occurrences) and a Queueable job to create Daily/Weekly child Event__c rows idempotently.",
+              "CMDT config-driven design, Queueable, idempotency"
+            ],
+            [
+              "4. Race-Condition Guard (FOR UPDATE)",
+              "If two organizers book the same Speaker at the exact same second, query Speaker__c with FOR UPDATE so Salesforce locks the row until the first save commits.",
+              "Concurrency, row locking, senior Apex troubleshooting"
+            ],
+            [
+              "5. Event-Driven ERP Sync (CDC)",
+              "Enable Change Data Capture (CDC) on Event__c instead of tight callouts so MuleSoft / ERP billing receives live event updates asynchronously with retry & dead-letter handling.",
+              "Event-driven architecture, Middleware, decoupling"
+            ],
+            [
+              "6. Agentforce Event Assistant",
+              "Expose 2 small Flow / @InvocableMethod actions (\"Find live events near me\" & \"Register me\") grounded on Event__c with WITH USER_MODE inside an Agentforce Topic.",
+              "Modern Salesforce AI (2026+), safe grounding & security"
+            ]
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Quick Senior Snippet: Lock the Speaker Row to Prevent Simultaneous Double-Booking"
+        },
+        {
+          "kind": "code",
+          "lang": "apex",
+          "code": "// Step 1: Lock parent Speaker__c rows so two simultaneous saves wait in line safely\nList<Speaker__c> lockedSpeakers = [\n    SELECT Id\n    FROM Speaker__c\n    WHERE Id IN :speakerIds\n    WITH USER_MODE\n    FOR UPDATE\n];\n// Step 2: Now run the existing overlap check query — second transaction sees the first booking!"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Interview Tip: Always add \"I would keep each feature small, guarded by a Custom Metadata feature toggle (MAXFIT_Settings__mdt), and covered by bulk unit tests (200 records) using Assert.*.\""
+        }
+      ]
+    },
+    {
       "id": "maxfit-questions",
       "title": "Questions",
       "blocks": [
@@ -399,6 +468,15 @@
         {
           "kind": "paragraph",
           "text": "@AuraEnabled(cacheable=true) lets LWC use @wire with automatic client-side LDS caching (faster repeat views and fewer server hits). EventSpeakers__c and Event_Attendee__c use Master-Detail relationships to support many-to-many junction modeling, cascade deletes when an Event is purged by DeleteEventBatch, and enable the Roll-Up Summary field (# People Attending) directly on Event__c without writing Apex code."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q5. What happens if two organizers book the exact same Speaker at the exact same millisecond?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Without locking, both transactions can query existing bookings before either commits and both pass the overlap check (a race condition). Fix it by locking the parent Speaker__c rows with SELECT Id FROM Speaker__c WHERE Id IN :speakerIds WITH USER_MODE FOR UPDATE before checking overlapping bookings — the second transaction waits briefly until the first commits and then catches the conflict cleanly."
         }
       ]
     }
