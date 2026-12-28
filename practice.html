@@ -160,23 +160,38 @@
       font: inherit; font-size: .78rem; font-weight: 700; cursor: pointer;
     }
     .strict-toggle.active {
-      border-color: var(--amber); color: var(--amber); background: rgba(251,191,36,.12);
+      border-color: rgba(77,217,203,.5); color: var(--cyan); background: rgba(77,217,203,.1);
     }
-    body.light .strict-toggle.active { background: #fef3c7; border-color: #d97706; color: #b45309; }
+    body.light .strict-toggle.active { background: #ccfbf1; border-color: #0d9488; color: #0f766e; }
+    .starter-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      min-height: 32px; padding: 0 11px; border-radius: 999px;
+      border: 1px dashed rgba(104,183,255,.55); background: rgba(104,183,255,.08); color: var(--blue);
+      font: inherit; font-size: .78rem; font-weight: 700; cursor: pointer;
+    }
+    body.light .starter-btn { background: #eff6ff; border-color: #60a5fa; color: #1d4ed8; }
+    .timer-toggle-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      min-height: 30px; padding: 0 10px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
+      font: inherit; font-size: .76rem; font-weight: 650; cursor: pointer;
+    }
+    .timer-row[hidden] { display: none; }
     .line-meter { font-variant-numeric: tabular-nums; font-weight: 650; }
     .line-meter.unlocked { color: var(--green); }
     .strict-notice {
       margin: 6px 0 0; padding: 8px 11px; border-radius: 10px;
-      border: 1px solid rgba(251,191,36,.45); background: rgba(251,191,36,.12);
-      color: var(--amber); font-size: .82rem; font-weight: 650;
+      border: 1px solid rgba(77,217,203,.4); background: rgba(77,217,203,.09);
+      color: var(--cyan); font-size: .82rem; font-weight: 600;
     }
-    body.light .strict-notice { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
-    textarea.paste-blocked { border-color: var(--amber); box-shadow: 0 0 0 2px rgba(251,191,36,.3); }
+    body.light .strict-notice { background: #f0fdfa; border-color: #5eead4; color: #0f766e; }
+    textarea.paste-blocked { border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(77,217,203,.22); }
     .earned-badge {
       display: inline-block; margin-left: 8px; font-size: .75rem; font-weight: 800;
       padding: 2px 8px; border-radius: 999px;
       background: rgba(52,211,153,.18); color: var(--green); border: 1px solid var(--green);
     }
+    .val-subhead { margin: 8px 0 6px; font-size: .78rem; font-weight: 700; color: var(--muted); letter-spacing: .02em; }
     .pmd-box {
       margin-top: 12px; padding: 13px 14px; border-radius: 12px;
       border: 1px solid var(--border); background: var(--surface);
@@ -188,18 +203,20 @@
       border: 1px solid var(--border);
     }
     .pmd-pill.clean { color: var(--green); border-color: var(--green); background: rgba(52,211,153,.14); }
-    .pmd-pill.warn { color: var(--amber); border-color: var(--amber); background: rgba(251,191,36,.14); }
-    .pmd-pill.err { color: #fb7185; border-color: #fb7185; background: rgba(251,113,133,.14); }
-    body.light .pmd-pill.err { color: #be123c; border-color: #e11d48; background: #ffe4e6; }
-    .pmd-cheer { margin: 0 0 8px; font-size: .82rem; color: var(--green); font-weight: 650; }
+    .pmd-pill.warn { color: var(--amber); border-color: rgba(251,191,36,.6); background: rgba(251,191,36,.12); }
+    .pmd-pill.err { color: var(--amber); border-color: rgba(251,191,36,.75); background: rgba(251,191,36,.14); }
+    body.light .pmd-pill.warn, body.light .pmd-pill.err { color: #92400e; border-color: #f59e0b; background: #fef3c7; }
+    .pmd-cheer { margin: 0 0 8px; font-size: .83rem; color: var(--green); font-weight: 650; }
     .pmd-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; font-size: .83rem; }
     .pmd-item { display: flex; align-items: flex-start; gap: 8px; line-height: 1.45; }
     .pmd-rule {
-      display: inline-block; padding: 1px 6px; margin-right: 5px; border-radius: 5px;
-      font: 700 .72rem/1.4 Consolas, "Courier New", monospace;
-      border: 1px solid var(--border); background: var(--surface-2); color: var(--blue);
+      display: inline-block; padding: 1px 6px; margin-left: 6px; border-radius: 5px;
+      font: 600 .7rem/1.4 Consolas, "Courier New", monospace;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
     }
-    .pmd-line { color: var(--muted); font-size: .74rem; font-weight: 700; margin-right: 5px; }
+    .pmd-line { color: var(--blue); font-size: .75rem; font-weight: 700; margin-right: 4px; }
+    details.pmd-more { margin-top: 8px; font-size: .8rem; color: var(--muted); }
+    details.pmd-more summary { cursor: pointer; font-weight: 700; color: var(--blue); padding: 4px 0; user-select: none; }
     .pmd-note { margin: 8px 0 0; font-size: .76rem; color: var(--muted); }
     pre {
       margin: 8px 0 0; padding: 12px; border-radius: 10px; overflow-x: auto;
@@ -214,15 +231,15 @@
 <body>
   <header class="topbar">
     <a href="index.html">← Home</a>
-    <span class="topbar-title">Blank-Screen Drill</span>
+    <span class="topbar-title">Guided Practice</span>
     <a href="topic.html?id=problem-solving-playbook">Playbook</a>
     <button type="button" class="icon-btn" id="themeBtn" aria-label="Toggle theme">☀</button>
   </header>
 
   <main>
-    <span class="eyebrow">Active Recall Trainer</span>
-    <h1>Practice Any Unseen Interview Scenario</h1>
-    <p class="lead">Every drill randomizes the object, volume, trigger, and constraint—so you train the <strong>4-Step Formula</strong> (Pick → Why → Skeleton → Trap) instead of memorizing static answers.</p>
+    <span class="eyebrow">Low-Pressure Coding Buddy</span>
+    <h1>Practice Coding Step by Step</h1>
+    <p class="lead">No timer stress, no login, and no perfection needed. Even <strong>2–3 rough lines</strong> builds real muscle memory — get the idea down first, polish second.</p>
 
     <div class="chips" id="filterChips" role="group" aria-label="Filter scenario category">
       <button type="button" class="chip active" data-cat="all">All (10)</button>
@@ -243,10 +260,11 @@
         <span class="badge" id="catBadge">Apex / LDV</span>
         <div class="top-meta-right">
           <span class="streak-pill" id="streakPill">Solved: 0 · Streak: 0</span>
-          <div class="timer-row">
+          <button type="button" class="timer-toggle-pill" id="timerShowBtn" aria-expanded="false">⏱ Optional timer</button>
+          <div class="timer-row" id="timerWrap" hidden>
             <span class="timer" id="timerDisplay">0:00</span>
-            <button type="button" class="btn" id="timerToggleBtn" style="min-height:32px;padding:0 10px;font-size:.78rem;">Start</button>
-            <button type="button" class="btn" id="timerResetBtn" style="min-height:32px;padding:0 10px;font-size:.78rem;">Reset</button>
+            <button type="button" class="btn" id="timerToggleBtn" style="min-height:30px;padding:0 10px;font-size:.76rem;">Start</button>
+            <button type="button" class="btn" id="timerResetBtn" style="min-height:30px;padding:0 10px;font-size:.76rem;">Reset</button>
           </div>
         </div>
       </div>
@@ -254,21 +272,24 @@
       <p class="prompt-text" id="promptText">Loading scenario…</p>
 
       <div class="strict-bar">
-        <button type="button" class="strict-toggle active" id="strictModeToggle" aria-pressed="true">🔒 Strict Mode (No Paste): ON</button>
-        <span class="line-meter" id="lineMeter">Write 5 non-comment lines to unlock Solution (0/5)</span>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+          <button type="button" class="starter-btn" id="starterBtn">✨ Give Me Line 1</button>
+          <button type="button" class="strict-toggle active" id="strictModeToggle" aria-pressed="true">✍️ Typing Practice: ON</button>
+        </div>
+        <span class="line-meter" id="lineMeter">Try 3 short lines to unlock the sample solution (0/3)</span>
       </div>
 
-      <textarea id="scratchpad" placeholder="Type your solution from memory here (Pick → Why → Skeleton → Trap). Comments don’t count toward the 5-line unlock…"></textarea>
-      <div class="strict-notice" id="strictNotice" hidden>Strict Mode: Type it from memory! Turn off Strict Mode only to paste saved code.</div>
+      <textarea id="scratchpad" placeholder="Start with just the idea or 1 line (or tap ✨ Give Me Line 1 above). Rough drafts are totally okay!"></textarea>
+      <div class="strict-notice" id="strictNotice" hidden>Typing builds memory faster! Want to paste saved code instead? Tap “Typing Practice” above to turn it off.</div>
       <div class="kw-bar" id="kwBar"></div>
 
       <div class="btn-row">
-        <button type="button" class="btn btn-validate" id="validateBtn">✓ Validate My Code</button>
+        <button type="button" class="btn btn-validate" id="validateBtn">✓ Check My Attempt</button>
         <button type="button" class="btn" id="speakBtn" hidden>🎤 Speak Answer</button>
         <button type="button" class="btn" id="hint1Btn">Hint 1: Tool</button>
         <button type="button" class="btn" id="hint2Btn">Hint 2: Why &amp; Trap</button>
-        <button type="button" class="btn" id="hint3Btn" disabled>🔒 Solution (0/5 lines)</button>
-        <button type="button" class="btn btn-primary" id="nextDrillBtn">New Unseen Variation ↻</button>
+        <button type="button" class="btn" id="hint3Btn" disabled>Sample Solution (0/3)</button>
+        <button type="button" class="btn btn-primary" id="nextDrillBtn">Try Another Scenario ↻</button>
       </div>
 
       <div id="validationArea"></div>
@@ -444,7 +465,7 @@
         }
       ];
 
-      const SOLUTION_MIN_LINES = 5;
+      const SOLUTION_MIN_LINES = 3;
       let activeCat = 'all';
       let currentDrill = null;
       let timerSec = 0;
@@ -473,6 +494,9 @@
       const timerDisplay = document.getElementById('timerDisplay');
       const timerToggleBtn = document.getElementById('timerToggleBtn');
       const timerResetBtn = document.getElementById('timerResetBtn');
+      const timerShowBtn = document.getElementById('timerShowBtn');
+      const timerWrap = document.getElementById('timerWrap');
+      const starterBtn = document.getElementById('starterBtn');
       const speakBtn = document.getElementById('speakBtn');
       const hint3Btn = document.getElementById('hint3Btn');
       const strictModeToggle = document.getElementById('strictModeToggle');
@@ -487,8 +511,8 @@
         strictModeToggle.classList.toggle('active', strictMode);
         strictModeToggle.setAttribute('aria-pressed', strictMode ? 'true' : 'false');
         strictModeToggle.textContent = strictMode
-          ? '🔒 Strict Mode (No Paste): ON'
-          : '🔓 Strict Mode (No Paste): OFF';
+          ? '✍️ Typing Practice: ON'
+          : '📋 Paste Allowed';
         if (!strictMode) {
           strictNotice.hidden = true;
           scratchpad.classList.remove('paste-blocked');
@@ -526,17 +550,44 @@
         const unlocked = written >= SOLUTION_MIN_LINES || hint3UnlockedByPass;
         hint3Btn.disabled = !unlocked;
         if (unlocked) {
-          hint3Btn.textContent = '🔓 Hint 3: Skeleton Code';
+          hint3Btn.textContent = '👀 View Sample Solution';
           lineMeter.textContent = hint3UnlockedByPass && written < SOLUTION_MIN_LINES
-            ? 'Solution unlocked (passed Validate!)'
-            : `Solution unlocked (${written}/${SOLUTION_MIN_LINES} lines written)`;
+            ? '🎉 Sample solution unlocked — nice job!'
+            : '🎉 Sample solution unlocked — compare when ready!';
           lineMeter.classList.add('unlocked');
         } else {
-          hint3Btn.textContent = `🔒 Solution (${written}/${SOLUTION_MIN_LINES} lines)`;
-          lineMeter.textContent = `Write ${SOLUTION_MIN_LINES} non-comment lines to unlock Solution (${written}/${SOLUTION_MIN_LINES})`;
+          const left = SOLUTION_MIN_LINES - written;
+          hint3Btn.textContent = `Sample Solution (${written}/${SOLUTION_MIN_LINES})`;
+          lineMeter.textContent = written === 0
+            ? `Try ${SOLUTION_MIN_LINES} short lines to unlock the sample solution (0/${SOLUTION_MIN_LINES})`
+            : `Nice start! Just ${left} more line${left === 1 ? '' : 's'} to unlock the sample solution`;
           lineMeter.classList.remove('unlocked');
         }
       }
+
+      starterBtn.addEventListener('click', () => {
+        if (!currentDrill) return;
+        const firstCodeLine = currentDrill.code
+          .split(/\r?\n/)
+          .map(l => l.trimEnd())
+          .find(l => l.trim() && !l.trim().startsWith('//'));
+        const line = firstCodeLine || currentDrill.code.split(/\r?\n/)[0] || '';
+        if (!scratchpad.value.trim()) {
+          scratchpad.value = line + '\n';
+        } else if (!scratchpad.value.includes(line.trim())) {
+          scratchpad.value = line + '\n' + scratchpad.value;
+        }
+        scratchpad.focus();
+        renderKeywords();
+        updateSolutionLock();
+      });
+
+      timerShowBtn.addEventListener('click', () => {
+        const open = timerWrap.hidden;
+        timerWrap.hidden = !open;
+        timerShowBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        timerShowBtn.textContent = open ? 'Hide timer' : '⏱ Optional timer';
+      });
 
       strictModeToggle.addEventListener('click', () => {
         strictMode = !strictMode;
@@ -932,13 +983,15 @@
         if (!raw) {
           const empty = document.createElement('div');
           empty.className = 'val-card';
-          empty.textContent = 'Write your solution or key code/steps in the scratchpad above first, then tap ✓ Validate My Code (or use Hint 1 if you’re stuck).';
+          empty.textContent = 'No worries! Start with just 1 line (or tap ✨ Give Me Line 1 above), then tap Check My Attempt.';
           validationArea.appendChild(empty);
           return;
         }
         const cfg = getValidatorConfig(currentDrill);
         const results = cfg.rules.map(r => ({ ...r, passed: !!r.ok(raw) }));
-        const passCount = results.filter(r => r.passed).length;
+        const passedItems = results.filter(r => r.passed);
+        const missingItems = results.filter(r => !r.passed);
+        const passCount = passedItems.length;
         const pct = passCount / results.length;
         let justSolved = false;
         if (pct >= 0.8) {
@@ -962,7 +1015,11 @@
         const head = document.createElement('div');
         head.className = 'val-head';
         const title = document.createElement('strong');
-        title.textContent = 'Dynamic Structure & Best-Practice Check (In-Browser)';
+        title.textContent = pct >= 0.8
+          ? 'Awesome work! You nailed the core pattern'
+          : passCount > 0
+            ? 'Nice start! Here’s what you got right'
+            : 'Good first try! Let’s build it one piece at a time';
         if (justSolved) {
           const earned = document.createElement('span');
           earned.className = 'earned-badge';
@@ -971,21 +1028,23 @@
         }
         const score = document.createElement('span');
         score.className = 'val-score ' + (pct >= 0.8 ? 'pass' : 'warn');
-        score.textContent = `${passCount} / ${results.length} passed (${Math.round(pct * 100)}%)`;
+        score.textContent = pct >= 0.8
+          ? `${passCount} of ${results.length} spotted · Ready!`
+          : `${passCount} of ${results.length} spotted · Keep going!`;
         head.append(title, score);
 
         const ul = document.createElement('ul');
         ul.className = 'val-list';
-        results.forEach(r => {
+        [...passedItems, ...missingItems].forEach(r => {
           const li = document.createElement('li');
           li.className = 'val-item';
           const icon = document.createElement('span');
-          icon.textContent = r.passed ? '✅' : '❌';
+          icon.textContent = r.passed ? '✅' : '💡';
           const body = document.createElement('div');
           body.textContent = r.label;
           if (!r.passed) {
             const sm = document.createElement('small');
-            sm.textContent = 'Fix: ' + r.tip;
+            sm.textContent = 'Quick add: ' + r.tip;
             body.appendChild(sm);
           }
           li.append(icon, body);
@@ -1000,57 +1059,72 @@
           const pHead = document.createElement('div');
           pHead.className = 'pmd-head';
           const pTitle = document.createElement('strong');
-          pTitle.textContent = 'PMD-Style Syntax & Pattern Check (In-Browser)';
+          pTitle.textContent = 'Quick Syntax & Style Check';
+          const totalIssues = pmd.errors + pmd.warnings;
           const pPill = document.createElement('span');
-          if (pmd.errors > 0) {
-            pPill.className = 'pmd-pill err';
-            pPill.textContent = `${pmd.errors} error${pmd.errors > 1 ? 's' : ''}` + (pmd.warnings ? ` · ${pmd.warnings} warn` : '');
-          } else if (pmd.warnings > 0) {
-            pPill.className = 'pmd-pill warn';
-            pPill.textContent = `0 errors · ${pmd.warnings} warning${pmd.warnings > 1 ? 's' : ''}`;
-          } else {
+          if (totalIssues === 0) {
             pPill.className = 'pmd-pill clean';
-            pPill.textContent = 'Clean — 0 issues';
+            pPill.textContent = 'Looks clean!';
+          } else {
+            pPill.className = 'pmd-pill warn';
+            pPill.textContent = `${totalIssues} quick tip${totalIssues > 1 ? 's' : ''}`;
           }
           pHead.append(pTitle, pPill);
           pmdBox.appendChild(pHead);
 
-          if (pmd.errors === 0 && pmd.warnings === 0) {
+          if (totalIssues === 0) {
             const cheer = document.createElement('p');
             cheer.className = 'pmd-cheer';
-            cheer.textContent = '✅ Syntax & Salesforce patterns look solid — nice work!';
+            cheer.textContent = '✅ Nice and clean! Your syntax and Salesforce patterns look solid.';
             pmdBox.appendChild(cheer);
           }
 
           if (pmd.findings.length) {
-            const pUl = document.createElement('ul');
-            pUl.className = 'pmd-list';
-            pmd.findings.forEach(f => {
+            const makePmdItem = f => {
               const li = document.createElement('li');
               li.className = 'pmd-item';
               const icon = document.createElement('span');
-              icon.textContent = f.sev === 'error' ? '🔴' : f.sev === 'warning' ? '🟡' : 'ℹ️';
+              icon.textContent = f.sev === 'info' ? 'ℹ️' : '💡';
               const body = document.createElement('div');
+              if (f.line) {
+                const ln = document.createElement('span');
+                ln.className = 'pmd-line';
+                ln.textContent = `Line ${f.line}:`;
+                body.appendChild(ln);
+              }
+              body.appendChild(document.createTextNode(f.msg));
               const rule = document.createElement('span');
               rule.className = 'pmd-rule';
               rule.textContent = f.rule;
               body.appendChild(rule);
-              if (f.line) {
-                const ln = document.createElement('span');
-                ln.className = 'pmd-line';
-                ln.textContent = `L${f.line}`;
-                body.appendChild(ln);
-              }
-              body.appendChild(document.createTextNode(f.msg));
               li.append(icon, body);
-              pUl.appendChild(li);
-            });
+              return li;
+            };
+
+            const TOP_LIMIT = 3;
+            const pUl = document.createElement('ul');
+            pUl.className = 'pmd-list';
+            pmd.findings.slice(0, TOP_LIMIT).forEach(f => pUl.appendChild(makePmdItem(f)));
             pmdBox.appendChild(pUl);
+
+            if (pmd.findings.length > TOP_LIMIT) {
+              const more = document.createElement('details');
+              more.className = 'pmd-more';
+              const sum = document.createElement('summary');
+              const extraCount = pmd.findings.length - TOP_LIMIT;
+              sum.textContent = `Show ${extraCount} more small tip${extraCount > 1 ? 's' : ''}`;
+              const extraUl = document.createElement('ul');
+              extraUl.className = 'pmd-list';
+              extraUl.style.marginTop = '6px';
+              pmd.findings.slice(TOP_LIMIT).forEach(f => extraUl.appendChild(makePmdItem(f)));
+              more.append(sum, extraUl);
+              pmdBox.appendChild(more);
+            }
           }
 
           const note = document.createElement('p');
           note.className = 'pmd-note';
-          note.textContent = 'Runs locally in your browser (not a full org compiler). Great for catching typos & interview anti-patterns fast.';
+          note.textContent = 'Just a friendly browser check — no org needed. Focus on the idea first!';
           pmdBox.appendChild(note);
         }
 
@@ -1144,6 +1218,7 @@
             }
             scratchpad.value = (finalTxt + interim).trim();
             renderKeywords();
+            updateSolutionLock();
           };
           rec.onend = () => { rec = null; speakBtn.classList.remove('recording'); speakBtn.textContent = '🎤 Speak Answer'; };
           rec.onerror = () => { rec = null; speakBtn.classList.remove('recording'); speakBtn.textContent = '🎤 Speak Answer'; };
