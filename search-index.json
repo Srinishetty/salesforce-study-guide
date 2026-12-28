@@ -21,7 +21,7 @@
     "servicemax": 8,
     "visualforce": 6,
     "devops-cli": 6,
-    "maxfit-project": 6
+    "maxfit-project": 7
   },
   "entries": [
     {
@@ -2375,6 +2375,14 @@
       "st": "Req 8–9: LWC, Aura & Experience Cloud",
       "sn": "Requirement 8 — LWC UI Components (and Why Aura Was Replaced) addEvent Create Event form (no Apex!) Uses LDS createRecord() + NavigationMixin to redirect after …",
       "q": "max fit — real project guide req 8–9: lwc, aura & experience cloud requirement 8 — lwc ui components (and why aura was replaced) addevent create event form (no apex!) uses lds createrecord() + navigationmixin to redirect after save customlwclookup / lwcsearchcomponent reusable lookup & search bar child emits lowercase customevent; add debouncing (300ms) eventdetails tabbed event view (details, speakers, location, attendees) + new buttons upgrade eventdetailscontroller from with security_enforced → @auraenabled(cacheable=true) + with user_mode; use encodedefaultfieldvalues eventlist / eventtile"
+    },
+    {
+      "t": "maxfit-project",
+      "tt": "MAX FIT — Real Project Guide",
+      "h": "maxfit-enhancements",
+      "st": "Bonus Enhancements to Stand Out",
+      "sn": "6 Simple Enhancements That Showcase Senior Knowledge When an interviewer asks \"What else would you add to MAX FIT?\", pick 2–3 of these realistic features. Each …",
+      "q": "max fit — real project guide bonus enhancements to stand out 6 simple enhancements that showcase senior knowledge when an interviewer asks \"what else would you add to max fit?\", pick 2–3 of these realistic features. each one is small to explain and proves a real enterprise skill: 1. waitlist & auto-promote when remaining seats = 0, save event_attendee__c with status = 'waitlisted'. on cancellation, an after-save flow / queueable promotes the earliest waitlisted row and sends an email. business workflow, flow + async apex, state transitions 2. qr pass & mobile check-in generate a unique pass_co"
     },
     {
       "t": "maxfit-project",
