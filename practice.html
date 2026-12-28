@@ -77,7 +77,14 @@
     }
     .timer.in-range { border-color: var(--green); color: var(--green); }
     .timer.over { border-color: var(--amber); color: var(--amber); }
-    .prompt-text { margin: 8px 0 14px; font-size: 1.08rem; font-weight: 650; line-height: 1.5; }
+    .prompt-text { margin: 8px 0 12px; font-size: 1.08rem; font-weight: 650; line-height: 1.5; }
+    .mini-guide {
+      margin: 0 0 14px; padding: 11px 13px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--surface-2);
+      display: grid; gap: 6px; font-size: .86rem; line-height: 1.45;
+    }
+    .mg-row strong { color: var(--cyan); font-weight: 750; margin-right: 4px; }
+    .mg-row span { color: var(--text); }
     .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .btn {
       min-height: 42px; padding: 0 14px; border-radius: 10px;
@@ -271,6 +278,11 @@
 
       <p class="prompt-text" id="promptText">Loading scenario…</p>
 
+      <div class="mini-guide" id="miniGuide">
+        <div class="mg-row"><strong>💡 Hint:</strong> <span id="simpleHintText">Loading…</span></div>
+        <div class="mg-row"><strong>🎯 Expected Output:</strong> <span id="simpleOutputText">Loading…</span></div>
+      </div>
+
       <div class="strict-bar">
         <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
           <button type="button" class="starter-btn" id="starterBtn">✨ Give Me Line 1</button>
@@ -286,8 +298,7 @@
       <div class="btn-row">
         <button type="button" class="btn btn-validate" id="validateBtn">✓ Check My Attempt</button>
         <button type="button" class="btn" id="speakBtn" hidden>🎤 Speak Answer</button>
-        <button type="button" class="btn" id="hint1Btn">Hint 1: Tool</button>
-        <button type="button" class="btn" id="hint2Btn">Hint 2: Why &amp; Trap</button>
+        <button type="button" class="btn" id="hint2Btn">Why &amp; Common Mistake</button>
         <button type="button" class="btn" id="hint3Btn" disabled>Sample Solution (0/3)</button>
         <button type="button" class="btn btn-primary" id="nextDrillBtn">Try Another Scenario ↻</button>
       </div>
@@ -487,7 +498,22 @@
 
       const catBadge = document.getElementById('catBadge');
       const promptText = document.getElementById('promptText');
+      const simpleHintText = document.getElementById('simpleHintText');
+      const simpleOutputText = document.getElementById('simpleOutputText');
       const scratchpad = document.getElementById('scratchpad');
+
+      const SIMPLE_OUTPUT = {
+        async: 'Processes records in 200-row chunks and logs OK vs Fail counts when done.',
+        queueable: 'Calls the API in the background and auto-retries cleanly if it fails.',
+        trigger: 'Updates all 200 parent records in 1 SOQL + 1 DML with no infinite loop.',
+        test: 'Runs 200 fake records as a Standard User and passes 100% with Assert.*.',
+        rest: 'Valid POST returns HTTP 201 (upserts by External ID); bad input returns 400.',
+        lwc: 'Shows records on load and auto-refreshes from cache when you type.',
+        'lwc-comm': 'Child notifies parent cleanly; sibling receives LMS updates with zero leaks.',
+        integration: 'Fetches live API data via Named Credential with clean error handling.',
+        security: 'Owners edit their own records; others follow OWD (no Modify All!).',
+        flow: 'Fast same-record update (0 extra DML) or parallel human review steps.'
+      };
       const kwBar = document.getElementById('kwBar');
       const validationArea = document.getElementById('validationArea');
       const hintsArea = document.getElementById('hintsArea');
@@ -677,8 +703,7 @@
         hintsArea.appendChild(box);
       }
 
-      document.getElementById('hint1Btn').addEventListener('click', () => addHint('1', 'Hint 1 — Tool to Pick', currentDrill.hint1, false));
-      document.getElementById('hint2Btn').addEventListener('click', () => addHint('2', 'Hint 2 — Why & Production Trap', currentDrill.hint2, false));
+      document.getElementById('hint2Btn').addEventListener('click', () => addHint('2', 'Why This Works & Common Mistake', currentDrill.hint2, false));
       hint3Btn.addEventListener('click', () => {
         if (hint3Btn.disabled) return;
         addHint('3', 'Hint 3 — Reference Skeleton Code', currentDrill.code, true);
@@ -1172,6 +1197,8 @@
         hint3UnlockedByPass = false;
         catBadge.textContent = currentDrill.label;
         promptText.textContent = currentDrill.prompt;
+        simpleHintText.textContent = currentDrill.hint1;
+        simpleOutputText.textContent = SIMPLE_OUTPUT[currentDrill.cat] || 'Runs cleanly within Salesforce governor limits.';
         scratchpad.value = '';
         strictNotice.hidden = true;
         scratchpad.classList.remove('paste-blocked');
