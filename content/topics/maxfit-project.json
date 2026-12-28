@@ -1,0 +1,406 @@
+{
+  "title": "MAX FIT — Real Project Guide",
+  "sourcePage": "maxfit-project",
+  "sections": [
+    {
+      "id": "maxfit-overview",
+      "title": "Project Story & 2020 → 2026 Upgrades",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "Event Management (MAX FIT) — Real Project Walkthrough"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Use this guide to explain a real end-to-end Salesforce project confidently in interviews. Every milestone follows one simple pattern: Requirement → Answer (what to build) → Modern Update (how to build it cleanly on latest Salesforce instead of outdated 2020 patterns)."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Ready-to-Speak 60-Second Summary: \"I worked on MAX FIT, an end-to-end Event Management app on Salesforce that lets organizers create In-Person or Virtual events, verify venue addresses via API, manage speakers and attendees with junction objects, prevent speaker double-booking via bulkified Apex triggers, send confirmation emails, purge old events with Batch Apex, expose live events via Apex REST, and publish self-service pages using LWC and Experience Cloud. Today I would modernize the original 2020 design using Permission Sets instead of cloned Profiles, WITH USER_MODE instead of WITH SECURITY_ENFORCED, modern Assert.* tests, Queueable + Named Credentials, and Flow where declarative wins.\""
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "At a Glance: Original 2020 Project vs Modern Salesforce (2026+)"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Area",
+            "Original 2020 MAX FIT Build",
+            "Modern Update (Stay in Sync)"
+          ],
+          "rows": [
+            [
+              "Security (Milestone 1.3)",
+              "Cloned 3 Profiles (Event Manager, Attendee, Speaker) with all CRUD/FLS on Profiles",
+              "1 Minimum Access Profile + Permission Sets & Permission Set Groups"
+            ],
+            [
+              "Trigger Architecture (Milestone 3)",
+              "Logic directly inside EventSpeakerTrigger.trigger with nested for loops",
+              "Logicless Trigger → Handler class (with sharing) + Map<Id, Set<DateTime>> + overlap check"
+            ],
+            [
+              "SOQL & DML Security",
+              "WITH SECURITY_ENFORCED or missing security clause completely",
+              "WITH USER_MODE (SOQL) & AccessLevel.USER_MODE (DML) — API v57+"
+            ],
+            [
+              "Error Logging (Milestone 2)",
+              "Direct insert into Error_Log__c (rolls back if caller rolls back!)",
+              "Publish a Platform Event (or Nebula Logger) so logs survive DML rollbacks"
+            ],
+            [
+              "Email Sending (Milestone 4)",
+              "Inline HTML string concat in Trigger (no urlEncode / escapeHtml4)",
+              "Use escapeHtml4() + EncodingUtil.urlEncode(), Lightning Email Template, or After-Save Flow"
+            ],
+            [
+              "Batch Unit Test (Milestone 7)",
+              "DeleteEventBatchTest had ZERO assertions & batch size 250 for 201 rows",
+              "Insert 200 rows, batch size 200, and verify with modern Assert.areEqual(0, ...)"
+            ],
+            [
+              "Callouts (Milestone 8)",
+              "@future(callout=true) from Trigger with hardcoded URL/keys",
+              "Queueable (Database.AllowsCallouts) + External & Named Credentials (callout:)"
+            ],
+            [
+              "LWC Apex Read (Milestone 10)",
+              "@AuraEnabled without cacheable=true + WITH SECURITY_ENFORCED",
+              "@AuraEnabled(cacheable=true) + WITH USER_MODE so @wire caches safely"
+            ],
+            [
+              "UI & Templates (Milestones 9–15)",
+              "Duplicate Aura components (addEventAura, eventDetailsAura) + if:true",
+              "LWC only (Aura is legacy) + modern lwc:if / lwc:elseif / lwc:else"
+            ],
+            [
+              "Portal & CLI (Milestones 9.1, 16–18)",
+              "Customer Community (LightningCommunity__Default) & legacy sfdx commands",
+              "Experience Cloud (lightningCommunity__Default) & modern sf CLI v2"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maxfit-data-model",
+      "title": "Req 1–2: Data Model, Rules & Security",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Requirement 1 — Data Model, Validation & Duplicate Rules"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Requirement: Store Events, Organizers, Venues (Locations), Speakers, Attendees, and Error Logs — allowing one Event to have many Speakers/Attendees and one Speaker/Attendee to join many Events. Block bad dates, missing locations, and duplicate records."
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Custom Object",
+            "Purpose",
+            "Key Relationship & Modern Note"
+          ],
+          "rows": [
+            [
+              "Location__c",
+              "Address book (Street, City, State, Postal, Country, Verified__c)",
+              "Uses Country Global Value Set (reusable across objects)"
+            ],
+            [
+              "Event_Organizer__c",
+              "Organizer contact info + Address",
+              "Lookup → Location__c"
+            ],
+            [
+              "Event__c",
+              "Event #, Dates, Max Seats, # People Attending, Remaining Seats, Live?, Recurring?, Type, Frequency, Status",
+              "Lookup → Organizer & Location; Roll-Up Summary (# Attending); Formula (Remaining Seats & Location Verified)"
+            ],
+            [
+              "Speaker__c",
+              "Name, Email, Phone, Company, Picture, About Me",
+              "OWD: Private (shared with Organizer Role)"
+            ],
+            [
+              "Attendee__c",
+              "Name, Email, Phone, Company, Address",
+              "Lookup → Location__c; OWD: Private"
+            ],
+            [
+              "EventSpeakers__c",
+              "Junction linking Events ↔ Speakers",
+              "Master-Detail to Event__c AND Master-Detail to Speaker__c"
+            ],
+            [
+              "Event_Attendee__c",
+              "Junction linking Events ↔ Attendees",
+              "Master-Detail to Event__c AND Master-Detail to Attendee__c"
+            ],
+            [
+              "Error_Log__c",
+              "Log Date/Time, Log Details (Long Text), Process Name, Log #",
+              "Standalone custom object for reusable exception tracking"
+            ]
+          ]
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Validation Rules (Event__c): (1) Recurring? checked → Frequency required; unchecked → Frequency blank. (2) Event Type = Virtual → Location must be blank. (3) Event Type = In-Person → Location required. (4) End Date/Time must be ≥ 1 day after Start Date/Time.",
+            "Validation Rules (Junctions): Event_Attendee__c blocks registration if Event is not Live, End Date is past, or Remaining Seats = 0. EventSpeakers__c blocks assigning speakers if Event is not Live or already past.",
+            "Duplicate Rules (Matching Rules): Block duplicate Speakers (same Email + Phone), duplicate Organizers (same Email + Phone), and duplicate Attendees (same Name + Email + Phone)."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Requirement 2 — Object, Field & Record-Level Security"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Requirement: Organizers manage Events, Speakers, and Attendees. Speakers view Events and edit their own links. Attendees view Events and register themselves. Speaker & Attendee records stay Private and are shared with the Organizer Role (Read/Edit)."
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Object",
+            "OWD",
+            "Organizer",
+            "Speaker",
+            "Attendee"
+          ],
+          "rows": [
+            ["Event__c", "Public Read Only", "CRED", "R", "R"],
+            ["Event_Organizer__c", "Public Read Only", "CRE", "R", "R"],
+            ["Speaker__c", "Private + Sharing Rule → Organizer (R/W)", "CRE", "CRED", "R"],
+            ["Attendee__c", "Private + Sharing Rule → Organizer (R/W)", "R", "No Access", "CRE"],
+            ["Location__c", "Public Read Only", "CRED", "R", "RCE"],
+            ["EventSpeakers__c", "Public Read Only", "CRED", "RCE", "R"],
+            ["Event_Attendee__c", "Public Read Only", "CRED", "No Access", "RC"]
+          ]
+        },
+        {
+          "kind": "paragraph",
+          "text": "✨ Modern Update (2026+): The original 2020 guide cloned 3 full Profiles to grant these permissions. Salesforce now recommends keeping a single Minimum Access Profile and assigning all CRUD/FLS via Permission Sets & Permission Set Groups (e.g., MAXFIT_Organizer_PSG, MAXFIT_Speaker_PSG, MAXFIT_Attendee_PSG). Also remember: in the real schema, because Event_Attendee__c and EventSpeakers__c are Master-Detail children, their sharing actually inherits from their parent Event__c/Attendee__c/Speaker__c — you cannot set OWD independently on a Master-Detail detail object!"
+        }
+      ]
+    },
+    {
+      "id": "maxfit-apex-triggers",
+      "title": "Req 3–5: Error Logger & Triggers",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Requirement 3 — Reusable Error Handling Framework"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Requirement: Capture any Apex exception or partial DML/email failure into Error_Log__c with Process Name, Stack Trace/Details, and Date/Time."
+        },
+        {
+          "kind": "paragraph",
+          "text": "✨ Modern Upgrade Note: Direct DML insert into Error_Log__c inside a catch block gets rolled back if the outer transaction throws an unhandled exception! Publish a Platform Event (Log_Event__e with Publish Behavior = Publish Immediately) and subscribe with a trigger/Flow to insert Error_Log__c so logs ALWAYS survive rollbacks."
+        },
+        {
+          "kind": "code",
+          "lang": "apex",
+          "code": "// Modernized TransactionLogHandler (Platform Event survives rollbacks!)\npublic with sharing class TransactionLogHandler {\n    // Step 1: Log an Apex Exception safely\n    public static void logException(Exception ex, String processName) {\n        String details = ex.getMessage() + ' | Line: ' + ex.getLineNumber() + '\\n' + ex.getStackTraceString();\n        publishLog(details, processName);\n    }\n    // Step 2: Publish immediately so the log is NOT rolled back on DML failure\n    public static void publishLog(String details, String processName) {\n        EventBus.publish(new Log_Event__e(\n            Process_Name__c = processName,\n            Log_Details__c = details.left(32000),\n            Log_DateTime__c = System.now()\n        ));\n    }\n}"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Requirement 4 — Prevent Speaker Double-Booking (EventSpeakerTrigger)"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Requirement: When inserting or updating an EventSpeakers__c record, block the save with an error if that Speaker is already booked for another Event at the same time."
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Real bugs in the original 2020 EventSpeakerTrigger.trigger: (1) All logic lived inside the .trigger file (no Handler class). (2) Nested for loop (O(N × M)) comparing every new booking against every existing booking. (3) Checked only exact Start_DateTime__c == bookingTime (missed overlapping windows like 10:00–12:00 vs 11:00–13:00!). (4) Missing WITH USER_MODE and called addError() twice on the same record."
+          ]
+        },
+        {
+          "kind": "code",
+          "lang": "apex",
+          "code": "// Trigger (logicless — 1 line only!)\ntrigger EventSpeakerTrigger on EventSpeakers__c (before insert, before update) {\n    EventSpeakerTriggerHandler.preventDoubleBooking(Trigger.new);\n}\n\n// Modernized Handler (with sharing, O(1) Map lookup, real time-overlap check)\npublic with sharing class EventSpeakerTriggerHandler {\n    public static void preventDoubleBooking(List<EventSpeakers__c> newLinks) {\n        Set<Id> speakerIds = new Set<Id>();\n        Set<Id> eventIds = new Set<Id>();\n        // Step 1: Collect unique Speaker and Event IDs\n        for (EventSpeakers__c es : newLinks) {\n            if (es.Speaker__c != null && es.Event__c != null) {\n                speakerIds.add(es.Speaker__c);\n                eventIds.add(es.Event__c);\n            }\n        }\n        if (speakerIds.isEmpty()) return;\n\n        // Step 2: Query requested Events & existing bookings (WITH USER_MODE)\n        Map<Id, Event__c> targetEvents = new Map<Id, Event__c>([\n            SELECT Id, Start_DateTime__c, End_Date_Time__c\n            FROM Event__c WHERE Id IN :eventIds WITH USER_MODE\n        ]);\n        Map<Id, List<EventSpeakers__c>> bookingsBySpeaker = new Map<Id, List<EventSpeakers__c>>();\n        for (EventSpeakers__c existing : [\n            SELECT Id, Speaker__c, Event__c, Event__r.Start_DateTime__c, Event__r.End_Date_Time__c\n            FROM EventSpeakers__c WHERE Speaker__c IN :speakerIds WITH USER_MODE\n        ]) {\n            if (!bookingsBySpeaker.containsKey(existing.Speaker__c)) {\n                bookingsBySpeaker.put(existing.Speaker__c, new List<EventSpeakers__c>());\n            }\n            bookingsBySpeaker.get(existing.Speaker__c).add(existing);\n        }\n\n        // Step 3: Check real time-window overlap (StartA < EndB && EndA > StartB)\n        for (EventSpeakers__c es : newLinks) {\n            Event__c req = targetEvents.get(es.Event__c);\n            List<EventSpeakers__c> existingList = bookingsBySpeaker.get(es.Speaker__c);\n            if (req == null || existingList == null) continue;\n            for (EventSpeakers__c ex : existingList) {\n                if (ex.Id == es.Id) continue;\n                Boolean overlaps = req.Start_DateTime__c < ex.Event__r.End_Date_Time__c\n                                && req.End_Date_Time__c > ex.Event__r.Start_DateTime__c;\n                if (overlaps) {\n                    es.Speaker__c.addError('Speaker is already booked during this time window.');\n                    break;\n                }\n            }\n        }\n    }\n}"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Requirement 5 — Attendee Confirmation Email (EventAttendeeTrigger)"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Requirement: When a new Event_Attendee__c record is created, send a confirmation email containing the Event Name, Date, Google Maps link, and Organizer Name. Log any email failures."
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Real issues in original 2020 EventAttendeeTriggerHandler.cls: (1) Missing with sharing. (2) SOQL missing WITH USER_MODE. (3) Unencoded spaces inside Google Maps URL and raw HTML string concatenation (XSS risk if Name has special characters).",
+            "✨ Modern Update: Add with sharing, WITH USER_MODE, EncodingUtil.urlEncode(address, 'UTF-8'), and att.Name.escapeHtml4() — OR even simpler, use an After-Save Record-Triggered Flow + Lightning Email Template so admins can edit wording without deployments!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maxfit-batch-integration",
+      "title": "Req 6–7: Batch, Tests, Callout & REST",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Requirement 6 — Purge Old Events (DeleteEventBatch) & Unit Test"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Requirement: Delete Live Event__c records whose End Date is more than 2 months old using Batch Apex, send a completion summary email inside finish(), and cover with a bulk unit test (≥ 200 records)."
+        },
+        {
+          "kind": "paragraph",
+          "text": "Real Bug Caught in Original 2020 DeleteEventBatchTest.cls: It inserted 201 records, passed batch size 250, and had ZERO Assert statements — so even if DeleteEventBatch deleted nothing, the test still passed green!"
+        },
+        {
+          "kind": "code",
+          "lang": "apex",
+          "code": "// Modernized DeleteEventBatchTest (API v57+: Assert.* + real chunk check)\n@IsTest\nprivate class DeleteEventBatchTest {\n    @TestSetup\n    static void makeData() {\n        Event_Organizer__c org = new Event_Organizer__c(\n            Name = 'Demo Organizer', Email__c = 'org@example.com', Phone__c = '9999999999'\n        );\n        insert org;\n        // Step 1: Create 200 old Live events (more than 2 months past)\n        List<Event__c> events = new List<Event__c>();\n        for (Integer i = 0; i < 200; i++) {\n            events.add(new Event__c(\n                Name__c = 'Old Event ' + i,\n                Event_Organizer__c = org.Id,\n                Event_Type__c = 'Virtual',\n                Frequency__c = 'Weekly',\n                Max_Seats__c = 100,\n                Recurring__c = true,\n                Live__c = true,\n                Start_DateTime__c = System.now().addMonths(-4),\n                End_Date_Time__c = System.now().addMonths(-4).addDays(1)\n            ));\n        }\n        insert events;\n    }\n    @IsTest\n    static void deletesOldEventsInBatch() {\n        // Step 2: Run batch with scope = 200 inside startTest/stopTest\n        Test.startTest();\n        Database.executeBatch(new DeleteEventBatch(), 200);\n        Test.stopTest();\n        // Step 3: Assert deletion actually happened!\n        Integer remaining = [SELECT COUNT() FROM Event__c];\n        Assert.areEqual(0, remaining, 'All 200 old events should be purged');\n    }\n}"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Requirement 7 — Address Verification Callout & Inbound REST API"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Outbound Callout (Milestone 8 — SmartyStreets): Verify Location__c addresses asynchronously and check Verified__c = true. ✨ Modern Update: Do NOT use @future(callout=true) with hardcoded URL/auth keys in Apex — use Queueable + Database.AllowsCallouts + External & Named Credentials (callout:SmartyStreets/street-address) + HttpCalloutMock unit test!",
+            "Inbound Apex REST (Milestone 14 — EventManager): Expose live future Events (Live__c = true AND Start_DateTime__c >= TODAY) as JSON at /services/apexrest/events/*. ✨ Modern Update: Declare global with sharing, query with WITH USER_MODE, set RestContext.response.statusCode cleanly (200 / 400), and test with RestContext mocks + Assert.*."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maxfit-lwc-cloud",
+      "title": "Req 8–9: LWC, Aura & Experience Cloud",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Requirement 8 — LWC UI Components (and Why Aura Was Replaced)"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "LWC Component",
+            "Business Purpose",
+            "Pattern / Modern Update"
+          ],
+          "rows": [
+            [
+              "addEvent",
+              "Create Event form (no Apex!)",
+              "Uses LDS createRecord() + NavigationMixin to redirect after save"
+            ],
+            [
+              "customlwclookup / lwcsearchcomponent",
+              "Reusable lookup & search bar",
+              "Child emits lowercase CustomEvent; add debouncing (300ms)"
+            ],
+            [
+              "eventDetails",
+              "Tabbed Event view (Details, Speakers, Location, Attendees) + New buttons",
+              "Upgrade EventDetailsController from WITH SECURITY_ENFORCED → @AuraEnabled(cacheable=true) + WITH USER_MODE; use encodeDefaultFieldValues"
+            ],
+            [
+              "eventList / eventTile",
+              "Live upcoming Events datatable with search filters",
+              "Filter by Name, Start Date, Location; use lwc:if instead of if:true"
+            ],
+            [
+              "attendeeEvents",
+              "Shows Upcoming vs Past Events on Attendee page",
+              "lightning-accordion with 2 sections fed by @wire Apex"
+            ],
+            [
+              "addEventAura / eventDetailsAura",
+              "Legacy Aura duplicates in the 2020 repo",
+              "Skip building new Aura — keep only to explain LWC vs Aura in interviews!"
+            ]
+          ]
+        },
+        {
+          "kind": "code",
+          "lang": "apex",
+          "code": "// Modernized EventDetailsController (replaces WITH SECURITY_ENFORCED!)\npublic with sharing class EventDetailsController {\n    // Step 1: cacheable=true enables @wire + client-side LDS caching\n    @AuraEnabled(cacheable=true)\n    public static List<EventSpeakers__c> getSpeakers(Id eventId) {\n        // Step 2: WITH USER_MODE checks ALL field permissions cleanly\n        return [\n            SELECT Id, Speaker__c, Speaker__r.Name, Speaker__r.Email__c,\n                   Speaker__r.Company__c, Speaker__r.Picture__c, Speaker__r.About_Me__c\n            FROM EventSpeakers__c\n            WHERE Event__c = :eventId\n            WITH USER_MODE\n        ];\n    }\n}"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Requirement 9 — Experience Cloud (formerly Community)"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Publish eventDetails and attendeeEvents on a self-service portal for Organizers and Attendees using Customer Community Plus licenses.",
+            "✨ Modern Update: Salesforce renamed Communities → Experience Cloud. In LWC .js-meta.xml, use target lightningCommunity__Page and lightningCommunity__Default (plus CSP Trusted Sites for external speaker images), and grant minimal Guest/User permissions via Permission Sets — never expose private Attendee/Speaker fields to unauthenticated Guest Users!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maxfit-questions",
+      "title": "Questions",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Questions"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. How did you prevent a speaker from being double-booked in MAX FIT, and how would you improve the original trigger today?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "We used a before insert / before update trigger on EventSpeakers__c. The original 2020 trigger put logic directly in the trigger file, used a nested loop, and only checked exact Start_DateTime__c equality. Today I move logic into a with sharing Handler class, group existing bookings into a Map<Id, List<EventSpeakers__c>>, query with WITH USER_MODE, and check real time-window overlap (StartA < EndB && EndA > StartB) before calling addError() once."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q2. Why did MAX FIT have a custom Error_Log__c object, and what flaw happens with direct DML logging?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Error_Log__c provides a centralized place for admins/devs to debug Trigger, Batch, and Callout errors without hunting through debug logs. The flaw with direct insert in a catch block is that if an unhandled exception rolls back the transaction, the Error_Log__c row rolls back too. Publishing a Platform Event with Publish Immediately ensures the log persists even after rollbacks."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q3. What modern upgrades would you mention if an interviewer asks about your 2020 project code?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Highlight 5 crisp upgrades: (1) Permission Sets & PSGs instead of cloned Profiles; (2) WITH USER_MODE & AccessLevel.USER_MODE instead of WITH SECURITY_ENFORCED; (3) modern Assert.* in DeleteEventBatchTest (which originally had zero assertions); (4) Queueable + External/Named Credentials instead of @future with hardcoded URLs; and (5) LWC only (with lwc:if and cacheable=true) on Experience Cloud instead of legacy Aura."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q4. Why did EventDetailsController need cacheable=true, and why are EventSpeakers__c & Event_Attendee__c Master-Detail?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "@AuraEnabled(cacheable=true) lets LWC use @wire with automatic client-side LDS caching (faster repeat views and fewer server hits). EventSpeakers__c and Event_Attendee__c use Master-Detail relationships to support many-to-many junction modeling, cascade deletes when an Event is purged by DeleteEventBatch, and enable the Roll-Up Summary field (# People Attending) directly on Event__c without writing Apex code."
+        }
+      ]
+    }
+  ]
+}

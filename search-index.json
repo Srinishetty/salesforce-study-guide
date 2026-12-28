@@ -20,7 +20,8 @@
     "service-cloud": 5,
     "servicemax": 8,
     "visualforce": 6,
-    "devops-cli": 6
+    "devops-cli": 6,
+    "maxfit-project": 6
   },
   "entries": [
     {
@@ -2334,6 +2335,54 @@
       "st": "Questions",
       "sn": "Questions Q1. Walk me through deploying a feature from local VS Code to Production using Git and sf CLI (no Change Sets). Create a feature branch from main…",
       "q": "devops, git & salesforce cli questions questions q1. walk me through deploying a feature from local vs code to production using git and sf cli (no change sets). create a feature branch from main (git checkout -b feat/my-change), retrieve/write metadata in vs code, run local tests, commit and push. open a pull/merge request that triggers an automated ci pipeline authenticating via stored jwt or sfdx auth url (never a password) and running sf project deploy validate (check-only) with runlocaltests or runspecifiedtests—optionally using sfdx-git-delta to deploy only changed files. after peer review and uat sign-off, validate against pr"
+    },
+    {
+      "t": "maxfit-project",
+      "tt": "MAX FIT — Real Project Guide",
+      "h": "maxfit-overview",
+      "st": "Project Story & 2020 → 2026 Upgrades",
+      "sn": "Event Management (MAX FIT) — Real Project Walkthrough Use this guide to explain a real end-to-end Salesforce project confidently in interviews. Every milestone …",
+      "q": "max fit — real project guide project story & 2020 → 2026 upgrades event management (max fit) — real project walkthrough use this guide to explain a real end-to-end salesforce project confidently in interviews. every milestone follows one simple pattern: requirement → answer (what to build) → modern update (how to build it cleanly on latest salesforce instead of outdated 2020 patterns). ready-to-speak 60-second summary: \"i worked on max fit, an end-to-end event management app on salesforce that lets organizers create in-person or virtual events, verify venue addresses via api, manage speakers a"
+    },
+    {
+      "t": "maxfit-project",
+      "tt": "MAX FIT — Real Project Guide",
+      "h": "maxfit-data-model",
+      "st": "Req 1–2: Data Model, Rules & Security",
+      "sn": "Requirement 1 — Data Model, Validation & Duplicate Rules Requirement: Store Events, Organizers, Venues (Locations), Speakers, Attendees, and Error Logs — allowi…",
+      "q": "max fit — real project guide req 1–2: data model, rules & security requirement 1 — data model, validation & duplicate rules requirement: store events, organizers, venues (locations), speakers, attendees, and error logs — allowing one event to have many speakers/attendees and one speaker/attendee to join many events. block bad dates, missing locations, and duplicate records. location__c address book (street, city, state, postal, country, verified__c) uses country global value set (reusable across objects) event_organizer__c organizer contact info + address lookup → location__c event__c event #,"
+    },
+    {
+      "t": "maxfit-project",
+      "tt": "MAX FIT — Real Project Guide",
+      "h": "maxfit-apex-triggers",
+      "st": "Req 3–5: Error Logger & Triggers",
+      "sn": "Requirement 3 — Reusable Error Handling Framework Requirement: Capture any Apex exception or partial DML/email failure into Error_Log__c with Process Name, Stac…",
+      "q": "max fit — real project guide req 3–5: error logger & triggers requirement 3 — reusable error handling framework requirement: capture any apex exception or partial dml/email failure into error_log__c with process name, stack trace/details, and date/time. ✨ modern upgrade note: direct dml insert into error_log__c inside a catch block gets rolled back if the outer transaction throws an unhandled exception! publish a platform event (log_event__e with publish behavior = publish immediately) and subscribe with a trigger/flow to insert error_log__c so logs always survive rollbacks. requirement 4 — pr"
+    },
+    {
+      "t": "maxfit-project",
+      "tt": "MAX FIT — Real Project Guide",
+      "h": "maxfit-batch-integration",
+      "st": "Req 6–7: Batch, Tests, Callout & REST",
+      "sn": "Requirement 6 — Purge Old Events (DeleteEventBatch) & Unit Test Requirement: Delete Live Event__c records whose End Date is more than 2 months old using Batch A…",
+      "q": "max fit — real project guide req 6–7: batch, tests, callout & rest requirement 6 — purge old events (deleteeventbatch) & unit test requirement: delete live event__c records whose end date is more than 2 months old using batch apex, send a completion summary email inside finish(), and cover with a bulk unit test (≥ 200 records). real bug caught in original 2020 deleteeventbatchtest.cls: it inserted 201 records, passed batch size 250, and had zero assert statements — so even if deleteeventbatch deleted nothing, the test still passed green! requirement 7 — address verification callout & inbound r"
+    },
+    {
+      "t": "maxfit-project",
+      "tt": "MAX FIT — Real Project Guide",
+      "h": "maxfit-lwc-cloud",
+      "st": "Req 8–9: LWC, Aura & Experience Cloud",
+      "sn": "Requirement 8 — LWC UI Components (and Why Aura Was Replaced) addEvent Create Event form (no Apex!) Uses LDS createRecord() + NavigationMixin to redirect after …",
+      "q": "max fit — real project guide req 8–9: lwc, aura & experience cloud requirement 8 — lwc ui components (and why aura was replaced) addevent create event form (no apex!) uses lds createrecord() + navigationmixin to redirect after save customlwclookup / lwcsearchcomponent reusable lookup & search bar child emits lowercase customevent; add debouncing (300ms) eventdetails tabbed event view (details, speakers, location, attendees) + new buttons upgrade eventdetailscontroller from with security_enforced → @auraenabled(cacheable=true) + with user_mode; use encodedefaultfieldvalues eventlist / eventtile"
+    },
+    {
+      "t": "maxfit-project",
+      "tt": "MAX FIT — Real Project Guide",
+      "h": "maxfit-questions",
+      "st": "Questions",
+      "sn": "Questions Q1. How did you prevent a speaker from being double-booked in MAX FIT, and how would you improve the original trigger today? We used a before insert /…",
+      "q": "max fit — real project guide questions questions q1. how did you prevent a speaker from being double-booked in max fit, and how would you improve the original trigger today? we used a before insert / before update trigger on eventspeakers__c. the original 2020 trigger put logic directly in the trigger file, used a nested loop, and only checked exact start_datetime__c equality. today i move logic into a with sharing handler class, group existing bookings into a map<id, list<eventspeakers__c>>, query with with user_mode, and check real time-window overlap (starta < endb && enda > startb) before "
     }
   ]
 }
