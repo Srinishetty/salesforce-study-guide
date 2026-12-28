@@ -138,6 +138,45 @@
       border: 1px solid var(--green); background: rgba(52,211,153,.14); color: var(--green);
     }
     body.light .btn-validate { background: #dcfce7; color: #15803d; border-color: #16a34a; }
+    .btn:disabled {
+      opacity: .55; cursor: not-allowed; filter: grayscale(.25);
+    }
+    .streak-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: .78rem; font-weight: 800; font-variant-numeric: tabular-nums;
+      padding: 4px 10px; border-radius: 999px;
+      border: 1px solid rgba(52,211,153,.35); background: rgba(52,211,153,.1); color: var(--green);
+    }
+    body.light .streak-pill { background: #dcfce7; border-color: #86efac; color: #15803d; }
+    .top-meta-right { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .strict-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; margin-bottom: 8px; font-size: .8rem; color: var(--muted);
+    }
+    .strict-toggle {
+      display: inline-flex; align-items: center; gap: 6px;
+      min-height: 32px; padding: 0 11px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
+      font: inherit; font-size: .78rem; font-weight: 700; cursor: pointer;
+    }
+    .strict-toggle.active {
+      border-color: var(--amber); color: var(--amber); background: rgba(251,191,36,.12);
+    }
+    body.light .strict-toggle.active { background: #fef3c7; border-color: #d97706; color: #b45309; }
+    .line-meter { font-variant-numeric: tabular-nums; font-weight: 650; }
+    .line-meter.unlocked { color: var(--green); }
+    .strict-notice {
+      margin: 6px 0 0; padding: 8px 11px; border-radius: 10px;
+      border: 1px solid rgba(251,191,36,.45); background: rgba(251,191,36,.12);
+      color: var(--amber); font-size: .82rem; font-weight: 650;
+    }
+    body.light .strict-notice { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+    textarea.paste-blocked { border-color: var(--amber); box-shadow: 0 0 0 2px rgba(251,191,36,.3); }
+    .earned-badge {
+      display: inline-block; margin-left: 8px; font-size: .75rem; font-weight: 800;
+      padding: 2px 8px; border-radius: 999px;
+      background: rgba(52,211,153,.18); color: var(--green); border: 1px solid var(--green);
+    }
     pre {
       margin: 8px 0 0; padding: 12px; border-radius: 10px; overflow-x: auto;
       background: #060e1a; color: #e2e8f0; font: 13px/1.5 Consolas, "Courier New", monospace;
@@ -162,28 +201,41 @@
     <p class="lead">Every drill randomizes the object, volume, trigger, and constraint—so you train the <strong>4-Step Formula</strong> (Pick → Why → Skeleton → Trap) instead of memorizing static answers.</p>
 
     <div class="chips" id="filterChips" role="group" aria-label="Filter scenario category">
-      <button type="button" class="chip active" data-cat="all">All (6)</button>
+      <button type="button" class="chip active" data-cat="all">All (10)</button>
       <button type="button" class="chip" data-cat="async">Apex / LDV</button>
+      <button type="button" class="chip" data-cat="queueable">Queueable</button>
+      <button type="button" class="chip" data-cat="trigger">Triggers</button>
+      <button type="button" class="chip" data-cat="test">Unit Tests</button>
+      <button type="button" class="chip" data-cat="rest">Apex REST</button>
       <button type="button" class="chip" data-cat="lwc">LWC</button>
+      <button type="button" class="chip" data-cat="lwc-comm">LWC Comm</button>
       <button type="button" class="chip" data-cat="integration">Integration</button>
       <button type="button" class="chip" data-cat="security">Security</button>
       <button type="button" class="chip" data-cat="flow">Flow vs Apex</button>
-      <button type="button" class="chip" data-cat="trigger">Triggers</button>
     </div>
 
     <section class="card" id="drillCard">
       <div class="prompt-top">
         <span class="badge" id="catBadge">Apex / LDV</span>
-        <div class="timer-row">
-          <span class="timer" id="timerDisplay">0:00</span>
-          <button type="button" class="btn" id="timerToggleBtn" style="min-height:32px;padding:0 10px;font-size:.78rem;">Start</button>
-          <button type="button" class="btn" id="timerResetBtn" style="min-height:32px;padding:0 10px;font-size:.78rem;">Reset</button>
+        <div class="top-meta-right">
+          <span class="streak-pill" id="streakPill">Solved: 0 · Streak: 0</span>
+          <div class="timer-row">
+            <span class="timer" id="timerDisplay">0:00</span>
+            <button type="button" class="btn" id="timerToggleBtn" style="min-height:32px;padding:0 10px;font-size:.78rem;">Start</button>
+            <button type="button" class="btn" id="timerResetBtn" style="min-height:32px;padding:0 10px;font-size:.78rem;">Reset</button>
+          </div>
         </div>
       </div>
 
       <p class="prompt-text" id="promptText">Loading scenario…</p>
 
-      <textarea id="scratchpad" placeholder="Think aloud or sketch your answer here (Pick → Why → Skeleton → Trap)…"></textarea>
+      <div class="strict-bar">
+        <button type="button" class="strict-toggle active" id="strictModeToggle" aria-pressed="true">🔒 Strict Mode (No Paste): ON</button>
+        <span class="line-meter" id="lineMeter">Write 5 non-comment lines to unlock Solution (0/5)</span>
+      </div>
+
+      <textarea id="scratchpad" placeholder="Type your solution from memory here (Pick → Why → Skeleton → Trap). Comments don’t count toward the 5-line unlock…"></textarea>
+      <div class="strict-notice" id="strictNotice" hidden>Strict Mode: Type it from memory! Turn off Strict Mode only to paste saved code.</div>
       <div class="kw-bar" id="kwBar"></div>
 
       <div class="btn-row">
@@ -191,7 +243,7 @@
         <button type="button" class="btn" id="speakBtn" hidden>🎤 Speak Answer</button>
         <button type="button" class="btn" id="hint1Btn">Hint 1: Tool</button>
         <button type="button" class="btn" id="hint2Btn">Hint 2: Why &amp; Trap</button>
-        <button type="button" class="btn" id="hint3Btn">Hint 3: Skeleton Code</button>
+        <button type="button" class="btn" id="hint3Btn" disabled>🔒 Solution (0/5 lines)</button>
         <button type="button" class="btn btn-primary" id="nextDrillBtn">New Unseen Variation ↻</button>
       </div>
 
@@ -217,7 +269,7 @@
 
       const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 
-      // 6 parametric scenario generators (unlimited unseen combinations)
+      // 10 parametric scenario generators (unlimited unseen combinations)
       const GENERATORS = [
         () => {
           const obj = pick(['Case', 'Opportunity', 'Order__c', 'Lead', 'WorkOrder']);
@@ -312,14 +364,81 @@
             hint2: 'Why: Querying/updating inside the for loop hits 100 SOQL / 150 DML governor limits immediately at 200 records. Trap: Add a static Set<Id> recursion guard (not just a Boolean!) so 200-record chunks aren’t skipped.',
             code: `trigger ${child}Trigger on ${child} (after update) {\n    ${child}Handler.syncParents(Trigger.new, Trigger.oldMap);\n}\n\npublic with sharing class ${child}Handler {\n    private static Set<Id> processed = new Set<Id>();\n    public static void syncParents(List<${child}> news, Map<Id, ${child}> oldMap) {\n        Set<Id> parentIds = new Set<Id>();\n        for (${child} c : news) {\n            if (processed.add(c.Id) && c.ParentId != null) parentIds.add(c.ParentId);\n        }\n        if (parentIds.isEmpty()) return;\n        // 1 SOQL + 1 Map + 1 DML outside loop\n    }\n}`
           };
+        },
+        () => {
+          const obj = pick(['Order__c', 'Invoice__c', 'Account', 'Case']);
+          const article = /^[AEIOU]/i.test(obj) ? 'an' : 'a';
+          const target = pick(['ERP billing sync', 'shipping carrier webhook', 'KYC verification API']);
+          const maxRetries = pick([2, 3]);
+          return {
+            cat: 'queueable', label: 'Queueable',
+            prompt: `After ${article} ${obj} is approved, you must asynchronously send it to an external ${target} and automatically retry (up to ${maxRetries} attempts) if the callout throws an unhandled exception. Write the Queueable + Finalizer class from memory.`,
+            keywords: ['Queueable', 'AllowsCallouts', 'Finalizer', 'attachFinalizer', 'UNHANDLED_EXCEPTION', 'enqueueJob'],
+            hint1: 'Implement Queueable, Database.AllowsCallouts, and System.Finalizer in one class (or pair), attaching it with System.attachFinalizer(this).',
+            hint2: 'Why: @future cannot chain objects or attach a Finalizer for guaranteed recovery. Trap: Always check fc.getResult() == ParentJobResult.UNHANDLED_EXCEPTION and guard retries (attempt < ' + maxRetries + ') so you never create an infinite loop.',
+            code: `public with sharing class ${obj.replace(/__c$/, '')}SyncQueueable implements Queueable, Database.AllowsCallouts, System.Finalizer {\n    private Id recordId;\n    private Integer attempt;\n    public ${obj.replace(/__c$/, '')}SyncQueueable(Id recordId, Integer attempt) {\n        this.recordId = recordId;\n        this.attempt = attempt;\n    }\n    public void execute(QueueableContext qc) {\n        System.attachFinalizer(this);\n        HttpRequest req = new HttpRequest();\n        req.setEndpoint('callout:External_API/sync/' + recordId);\n        req.setMethod('POST');\n        req.setTimeout(10000);\n        new Http().send(req);\n    }\n    public void execute(FinalizerContext fc) {\n        if (fc.getResult() == ParentJobResult.UNHANDLED_EXCEPTION && attempt < ${maxRetries}) {\n            System.enqueueJob(new ${obj.replace(/__c$/, '')}SyncQueueable(recordId, attempt + 1));\n        }\n    }\n}`
+          };
+        },
+        () => {
+          const obj = pick(['Account', 'Case', 'Opportunity', 'Contact']);
+          const service = pick(['AccountHandler', 'CaseService', 'OpportunityHelper']);
+          const persona = pick(['Standard User', 'Sales Rep']);
+          return {
+            cat: 'test', label: 'Unit Tests',
+            prompt: `Write a production-grade Apex Unit Test for ${service} handling 200 ${obj} records as a ${persona}. Use modern assertions, isolated test data, and fresh governor limits (no SeeAllData).`,
+            keywords: ['@IsTest', '@TestSetup', 'startTest', 'stopTest', 'Assert.', 'runAs', '200'],
+            hint1: 'Use @IsTest (never SeeAllData=true), @TestSetup for shared test records, System.runAs(u), Test.startTest()/stopTest(), and modern Assert.* methods.',
+            hint2: 'Why: @TestSetup runs once per class and resets state between tests. Test.startTest()/stopTest() gives fresh limits and forces async jobs to finish. Trap: Avoid legacy System.assert — use Assert.areEqual(expected, actual, msg) and bulk test 200 records.',
+            code: `@IsTest\nprivate class ${service}Test {\n    @TestSetup\n    static void makeData() {\n        List<${obj}> rows = new List<${obj}>();\n        for (Integer i = 0; i < 200; i++) {\n            rows.add(new ${obj}(Name = 'Test ' + i));\n        }\n        insert rows;\n    }\n    @IsTest\n    static void handlesBulkAsUser() {\n        User u = [SELECT Id FROM User WHERE Profile.Name = '${persona}' AND IsActive = true LIMIT 1];\n        List<${obj}> scope = [SELECT Id FROM ${obj}];\n        System.runAs(u) {\n            Test.startTest();\n            ${service}.process(scope);\n            Test.stopTest();\n        }\n        Assert.areEqual(200, scope.size(), 'All 200 records should be processed');\n    }\n}`
+          };
+        },
+        () => {
+          const obj = pick(['Order__c', 'Account', 'Asset']);
+          const path = obj === 'Order__c' ? '/orders/*' : obj === 'Account' ? '/accounts/*' : '/assets/*';
+          const extId = pick(['External_Id__c', 'ERP_Key__c', 'Legacy_Id__c']);
+          return {
+            cat: 'rest', label: 'Apex REST',
+            prompt: `Expose an inbound Apex REST POST endpoint at /services/apexrest${path} that accepts a JSON payload, upserts ${obj} by ${extId}, and returns HTTP 201 on success or 400 on bad input. Write the class from memory.`,
+            keywords: ['@RestResource', '@HttpPost', 'RestContext', 'upsert', '201', '400', extId],
+            hint1: 'Annotate a global with sharing class with @RestResource(urlMapping=\'' + path + '\') and an @HttpPost method reading RestContext.request and setting RestContext.response.statusCode.',
+            hint2: 'Why: Upserting by External ID (' + extId + ') makes retries idempotent so duplicate POSTs never create duplicate records. Trap: Always wrap JSON parsing/DML in try/catch and return 400 instead of leaking a 500 stack trace.',
+            code: `@RestResource(urlMapping='${path}')\nglobal with sharing class ${obj.replace(/__c$/, '')}RestService {\n    @HttpPost\n    global static String upsertRecord() {\n        RestResponse res = RestContext.response;\n        try {\n            ${obj} rec = (${obj}) JSON.deserialize(RestContext.request.requestBody.toString(), ${obj}.class);\n            if (String.isBlank(rec.${extId})) {\n                res.statusCode = 400;\n                return '{"error":"Missing ${extId}"}';\n            }\n            Database.upsert(rec, ${obj}.${extId}, true, AccessLevel.USER_MODE);\n            res.statusCode = 201;\n            return '{"id":"' + rec.Id + '"}';\n        } catch (Exception e) {\n            res.statusCode = 400;\n            return '{"error":"' + e.getMessage() + '"}';\n        }\n    }\n}`
+          };
+        },
+        () => {
+          const ev = pick(['recordselected', 'itemchosen', 'filterchanged']);
+          const ch = pick(['AccountSelected__c', 'CaseSelected__c', 'OrderSelected__c']);
+          const idProp = pick(['recordId', 'accountId', 'orderId']);
+          return {
+            cat: 'lwc-comm', label: 'LWC Comm',
+            prompt: `Build LWC communication where a child card sends "${ev}" (${idProp}) to its parent without leaking across the DOM, AND a sibling component subscribes safely to Lightning Message Channel ${ch} with proper cleanup.`,
+            keywords: ['@api', 'CustomEvent', 'bubbles: false', 'MessageContext', 'subscribe', 'unsubscribe', 'disconnectedCallback'],
+            hint1: 'Parent→Child uses @api; Child→Parent uses lowercase CustomEvent with bubbles: false; sibling components use LMS subscribe() + unsubscribe() inside disconnectedCallback().',
+            hint2: 'Why: Lowercase event names follow the W3C DOM standard and bubbles: false keeps Shadow DOM encapsulation intact. Trap: Forgetting unsubscribe(this.subscription) in disconnectedCallback() leaks memory on every page navigation.',
+            code: `// Child LWC\nimport { LightningElement, api } from 'lwc';\nexport default class ItemCard extends LightningElement {\n    @api ${idProp};\n    handleSelect() {\n        this.dispatchEvent(new CustomEvent('${ev}', {\n            detail: { ${idProp}: this.${idProp} },\n            bubbles: false,\n            composed: false\n        }));\n    }\n}\n\n// Sibling Subscriber LWC (LMS)\nimport { LightningElement, wire } from 'lwc';\nimport { subscribe, unsubscribe, MessageContext } from 'lightning/messageService';\nimport CHANNEL from '@salesforce/messageChannel/${ch}';\nexport default class SiblingPanel extends LightningElement {\n    subscription = null;\n    @wire(MessageContext) messageContext;\n    connectedCallback() {\n        if (!this.subscription) {\n            this.subscription = subscribe(this.messageContext, CHANNEL, msg => { this.selectedId = msg.${idProp}; });\n        }\n    }\n    disconnectedCallback() {\n        unsubscribe(this.subscription);\n        this.subscription = null;\n    }\n}`
+          };
         }
       ];
 
+      const SOLUTION_MIN_LINES = 5;
       let activeCat = 'all';
       let currentDrill = null;
       let timerSec = 0;
       let timerId = null;
       let rec = null;
+      let currentDrillSolved = false;
+      let hint3UnlockedByPass = false;
+      let noticeTimer = null;
+
+      let strictMode = true;
+      let solvedCount = 0;
+      let streakCount = 0;
+      try {
+        const storedStrict = localStorage.getItem('practiceStrictMode');
+        if (storedStrict !== null) strictMode = storedStrict === 'true';
+        solvedCount = Math.max(0, parseInt(localStorage.getItem('practiceSolvedCount') || '0', 10) || 0);
+        streakCount = Math.max(0, parseInt(localStorage.getItem('practiceStreak') || '0', 10) || 0);
+      } catch (e) {}
 
       const catBadge = document.getElementById('catBadge');
       const promptText = document.getElementById('promptText');
@@ -331,6 +450,89 @@
       const timerToggleBtn = document.getElementById('timerToggleBtn');
       const timerResetBtn = document.getElementById('timerResetBtn');
       const speakBtn = document.getElementById('speakBtn');
+      const hint3Btn = document.getElementById('hint3Btn');
+      const strictModeToggle = document.getElementById('strictModeToggle');
+      const strictNotice = document.getElementById('strictNotice');
+      const lineMeter = document.getElementById('lineMeter');
+      const streakPill = document.getElementById('streakPill');
+
+      function renderStreak() {
+        streakPill.textContent = `Solved: ${solvedCount} · Streak: ${streakCount}`;
+      }
+      function renderStrictToggle() {
+        strictModeToggle.classList.toggle('active', strictMode);
+        strictModeToggle.setAttribute('aria-pressed', strictMode ? 'true' : 'false');
+        strictModeToggle.textContent = strictMode
+          ? '🔒 Strict Mode (No Paste): ON'
+          : '🔓 Strict Mode (No Paste): OFF';
+        if (!strictMode) {
+          strictNotice.hidden = true;
+          scratchpad.classList.remove('paste-blocked');
+        }
+      }
+      function countCodeLines(text) {
+        const lines = String(text || '').split(/\r?\n/);
+        let inBlock = false;
+        let count = 0;
+        for (const raw of lines) {
+          let line = raw.trim();
+          if (!line) continue;
+          if (inBlock) {
+            const endIdx = line.indexOf('*/');
+            if (endIdx === -1) continue;
+            line = line.slice(endIdx + 2).trim();
+            inBlock = false;
+            if (!line) continue;
+          }
+          if (line.startsWith('/*')) {
+            const endIdx = line.indexOf('*/', 2);
+            if (endIdx === -1) { inBlock = true; continue; }
+            line = line.slice(endIdx + 2).trim();
+            if (!line) continue;
+          }
+          if (line.startsWith('//') || line.startsWith('*') || (line.startsWith('<!--') && line.endsWith('-->'))) {
+            continue;
+          }
+          count++;
+        }
+        return count;
+      }
+      function updateSolutionLock() {
+        const written = countCodeLines(scratchpad.value);
+        const unlocked = written >= SOLUTION_MIN_LINES || hint3UnlockedByPass;
+        hint3Btn.disabled = !unlocked;
+        if (unlocked) {
+          hint3Btn.textContent = '🔓 Hint 3: Skeleton Code';
+          lineMeter.textContent = hint3UnlockedByPass && written < SOLUTION_MIN_LINES
+            ? 'Solution unlocked (passed Validate!)'
+            : `Solution unlocked (${written}/${SOLUTION_MIN_LINES} lines written)`;
+          lineMeter.classList.add('unlocked');
+        } else {
+          hint3Btn.textContent = `🔒 Solution (${written}/${SOLUTION_MIN_LINES} lines)`;
+          lineMeter.textContent = `Write ${SOLUTION_MIN_LINES} non-comment lines to unlock Solution (${written}/${SOLUTION_MIN_LINES})`;
+          lineMeter.classList.remove('unlocked');
+        }
+      }
+
+      strictModeToggle.addEventListener('click', () => {
+        strictMode = !strictMode;
+        try { localStorage.setItem('practiceStrictMode', String(strictMode)); } catch (e) {}
+        renderStrictToggle();
+      });
+
+      scratchpad.addEventListener('paste', e => {
+        if (!strictMode) return;
+        e.preventDefault();
+        strictNotice.hidden = false;
+        scratchpad.classList.add('paste-blocked');
+        if (noticeTimer) clearTimeout(noticeTimer);
+        noticeTimer = setTimeout(() => {
+          scratchpad.classList.remove('paste-blocked');
+        }, 1200);
+      });
+
+      renderStreak();
+      renderStrictToggle();
 
       function fmtTime(s) {
         return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -372,7 +574,13 @@
           kwBar.appendChild(pill);
         });
       }
-      scratchpad.addEventListener('input', renderKeywords);
+      scratchpad.addEventListener('input', () => {
+        renderKeywords();
+        updateSolutionLock();
+        if (scratchpad.value && !strictNotice.hidden) {
+          strictNotice.hidden = true;
+        }
+      });
 
       function addHint(key, title, body, isCode) {
         if (document.getElementById('hint-' + key)) return;
@@ -396,7 +604,10 @@
 
       document.getElementById('hint1Btn').addEventListener('click', () => addHint('1', 'Hint 1 — Tool to Pick', currentDrill.hint1, false));
       document.getElementById('hint2Btn').addEventListener('click', () => addHint('2', 'Hint 2 — Why & Production Trap', currentDrill.hint2, false));
-      document.getElementById('hint3Btn').addEventListener('click', () => addHint('3', 'Hint 3 — Reference Skeleton Code', currentDrill.code, true));
+      hint3Btn.addEventListener('click', () => {
+        if (hint3Btn.disabled) return;
+        addHint('3', 'Hint 3 — Reference Skeleton Code', currentDrill.code, true);
+      });
 
       // Real-time structural & anti-pattern validator (100% static, zero backend)
       function getValidatorConfig(drill) {
@@ -455,6 +666,61 @@
             cliSteps: '1. Setup → Sharing Settings → configure OWD & verify Grant Access Using Hierarchies\n2. Setup → Permission Sets → grant minimal Read/Create/Edit (NO Modify All)\n3. Test logged in as a non-admin user (never rely on Admin tests alone!).'
           };
         }
+        if (drill.cat === 'queueable') {
+          return {
+            rules: [
+              { label: 'Implements Queueable & Database.AllowsCallouts', ok: t => /Queueable/i.test(t) && /AllowsCallouts/i.test(t), tip: 'Add: implements Queueable, Database.AllowsCallouts, System.Finalizer' },
+              { label: 'Attaches a System.Finalizer', ok: t => /attachFinalizer\s*\(/i.test(t) && /Finalizer/i.test(t), tip: 'Call System.attachFinalizer(this) inside execute(QueueableContext)' },
+              { label: 'Implements execute(FinalizerContext)', ok: t => /execute\s*\(\s*FinalizerContext/i.test(t), tip: 'Define: public void execute(FinalizerContext fc)' },
+              { label: 'Checks ParentJobResult.UNHANDLED_EXCEPTION', ok: t => /UNHANDLED_EXCEPTION/i.test(t), tip: 'Check fc.getResult() == ParentJobResult.UNHANDLED_EXCEPTION before retrying' },
+              { label: 'Guarded retry via System.enqueueJob', ok: t => /enqueueJob\s*\(/i.test(t) && /attempt|retry|limit|count|max/i.test(t), tip: 'Retry with System.enqueueJob(...) guarded by an attempt counter to avoid infinite loops' },
+              { label: 'Uses with sharing', ok: t => /with\s+sharing/i.test(t), tip: 'Declare the Queueable class with sharing' },
+            ],
+            expectedOutput: 'Setup → Apex Jobs:\n  • First job fails → Finalizer runs immediately in a fresh transaction\n  • Retry job enqueued (attempt = 2) → Status: Completed',
+            cliSteps: '1. Save Queueable + Finalizer class in Trailhead Playground\n2. Add a Named Credential (External_API) and HttpCalloutMock test\n3. Enqueue in Execute Anonymous: System.enqueueJob(new YourSyncQueueable(recId, 1));\n4. Check Setup → Apex Jobs for both Parent and Finalizer executions.'
+          };
+        }
+        if (drill.cat === 'test') {
+          return {
+            rules: [
+              { label: 'Uses @IsTest (NO SeeAllData=true)', ok: t => /@IsTest/i.test(t) && !/SeeAllData\s*=\s*true/i.test(t), tip: 'Add @IsTest and never set SeeAllData=true' },
+              { label: 'Uses @TestSetup for isolated data', ok: t => /@TestSetup/i.test(t), tip: 'Create shared test records in a static @TestSetup method' },
+              { label: 'Wraps test execution in Test.startTest() / stopTest()', ok: t => /Test\.startTest\s*\(/i.test(t) && /Test\.stopTest\s*\(/i.test(t), tip: 'Wrap the code under test with Test.startTest() and Test.stopTest()' },
+              { label: 'Uses modern Assert.* (not legacy System.assert)', ok: t => /\bAssert\.(?:areEqual|isTrue|isFalse|isNotNull|isNull|fail)\s*\(/i.test(t) && !/System\.assert/i.test(t), tip: 'Replace System.assert* with modern Assert.areEqual(expected, actual, msg)' },
+              { label: 'Tests bulk volume (200 records)', ok: t => /\b200\b/.test(t), tip: 'Insert and process 200 records in one batch to catch governor-limit bugs' },
+              { label: 'Tests persona with System.runAs()', ok: t => /System\.runAs\s*\(/i.test(t), tip: 'Wrap execution inside System.runAs(standardUser) to verify FLS/sharing' },
+            ],
+            expectedOutput: 'sf apex run test:\n  Outcome: Passed  |  Tests Ran: 1  |  Pass Rate: 100%\n  Bulk check: 200 records processed within limits as Standard User',
+            cliSteps: '1. Save test class in Trailhead Playground → Developer Console\n2. Run: sf apex run test --tests YourServiceTest --code-coverage --result-format human\n3. Verify 100% pass rate & ≥ 85% coverage in Setup → Apex Test Execution.'
+          };
+        }
+        if (drill.cat === 'rest') {
+          return {
+            rules: [
+              { label: 'Uses @RestResource(urlMapping=...)', ok: t => /@RestResource\s*\(\s*urlMapping\s*=/i.test(t), tip: "Add: @RestResource(urlMapping='/orders/*')" },
+              { label: 'Defines @HttpPost (or HTTP verb) method', ok: t => /@Http(?:Post|Get|Put|Patch|Delete)/i.test(t), tip: 'Annotate a global static method with @HttpPost' },
+              { label: 'Reads/writes via RestContext', ok: t => /RestContext\./i.test(t), tip: 'Use RestContext.request and RestContext.response' },
+              { label: 'Returns HTTP 201 and 400 status codes', ok: t => /\b201\b/.test(t) && /\b400\b/.test(t), tip: 'Set res.statusCode = 201 on success and 400 on bad input/exceptions' },
+              { label: 'Upserts idempotently with External ID', ok: t => /upsert/i.test(t) && /__c/i.test(t), tip: 'Use Database.upsert(rec, Obj.External_Id__c, true, AccessLevel.USER_MODE)' },
+              { label: 'Handles exceptions with try/catch', ok: t => /try\s*\{/i.test(t) && /catch\s*\(/i.test(t), tip: 'Wrap deserialization & DML in try/catch to return a clean 400 JSON error' },
+            ],
+            expectedOutput: 'POST /services/apexrest/...:\n  • Valid payload → HTTP 201 Created  {"id":"a01..."}\n  • Duplicate External ID → updates existing record (idempotent)\n  • Missing External ID / invalid JSON → HTTP 400 Bad Request',
+            cliSteps: '1. Deploy @RestResource class + unit test (setting RestContext.request/response) to trailhead-org\n2. Or test live via Workbench → Utilities → REST Explorer → POST /services/apexrest/...\n3. Confirm 201 on valid body and 400 on invalid body.'
+          };
+        }
+        if (drill.cat === 'lwc-comm') {
+          return {
+            rules: [
+              { label: 'Uses @api for parent-to-child property', ok: t => /@api\b/.test(t), tip: 'Decorate the public property with @api' },
+              { label: 'Dispatches lowercase CustomEvent', ok: t => { const m = t.match(/new\s+CustomEvent\s*\(\s*['"]([^'"]+)['"]/); return !!m && m[1] === m[1].toLowerCase(); }, tip: "Use all-lowercase event name e.g. new CustomEvent('recordselected', { detail: ... })" },
+              { label: 'Prevents DOM leak (bubbles: false)', ok: t => /bubbles\s*:\s*false/i.test(t), tip: 'Explicitly set bubbles: false, composed: false to preserve Shadow DOM encapsulation' },
+              { label: 'Subscribes via LMS MessageContext', ok: t => /MessageContext/.test(t) && /subscribe\s*\(/.test(t), tip: 'Wire @wire(MessageContext) and call subscribe(this.messageContext, CHANNEL, handler)' },
+              { label: 'Unsubscribes inside disconnectedCallback()', ok: t => /disconnectedCallback\s*\(/.test(t) && /unsubscribe\s*\(/.test(t), tip: 'Call unsubscribe(this.subscription) inside disconnectedCallback() to prevent memory leaks' },
+            ],
+            expectedOutput: 'Live LWC Interaction:\n  • Clicking Child emits lowercase CustomEvent captured ONLY by its direct Parent\n  • Sibling receives LMS payload via MessageContext\n  • Navigating away runs disconnectedCallback() → subscription cleaned up',
+            cliSteps: '1. Create MessageChannel metadata under force-app/main/default/messageChannels/\n2. Deploy Child + Parent + Sibling LWCs to trailhead-org\n3. Place both on a Lightning App Page and verify event flow with browser DevTools.'
+          };
+        }
         if (drill.cat === 'flow') {
           return {
             rules: [
@@ -492,6 +758,23 @@
         const cfg = getValidatorConfig(currentDrill);
         const results = cfg.rules.map(r => ({ ...r, passed: !!r.ok(raw) }));
         const passCount = results.filter(r => r.passed).length;
+        const pct = passCount / results.length;
+        let justSolved = false;
+        if (pct >= 0.8) {
+          hint3UnlockedByPass = true;
+          updateSolutionLock();
+          if (!currentDrillSolved) {
+            currentDrillSolved = true;
+            justSolved = true;
+            solvedCount++;
+            streakCount++;
+            try {
+              localStorage.setItem('practiceSolvedCount', String(solvedCount));
+              localStorage.setItem('practiceStreak', String(streakCount));
+            } catch (e) {}
+            renderStreak();
+          }
+        }
 
         const card = document.createElement('div');
         card.className = 'val-card';
@@ -499,9 +782,15 @@
         head.className = 'val-head';
         const title = document.createElement('strong');
         title.textContent = 'Dynamic Structure & Best-Practice Check (In-Browser)';
+        if (justSolved) {
+          const earned = document.createElement('span');
+          earned.className = 'earned-badge';
+          earned.textContent = '🎉 +1 Solved & Streak!';
+          title.appendChild(earned);
+        }
         const score = document.createElement('span');
-        score.className = 'val-score ' + (passCount === results.length ? 'pass' : 'warn');
-        score.textContent = `${passCount} / ${results.length} passed`;
+        score.className = 'val-score ' + (pct >= 0.8 ? 'pass' : 'warn');
+        score.textContent = `${passCount} / ${results.length} passed (${Math.round(pct * 100)}%)`;
         head.append(title, score);
 
         const ul = document.createElement('ul');
@@ -561,13 +850,18 @@
           ? GENERATORS
           : GENERATORS.filter(g => g().cat === activeCat);
         currentDrill = pick(pool.length ? pool : GENERATORS)();
+        currentDrillSolved = false;
+        hint3UnlockedByPass = false;
         catBadge.textContent = currentDrill.label;
         promptText.textContent = currentDrill.prompt;
         scratchpad.value = '';
+        strictNotice.hidden = true;
+        scratchpad.classList.remove('paste-blocked');
         validationArea.replaceChildren();
         hintsArea.replaceChildren();
         resetTimer();
         renderKeywords();
+        updateSolutionLock();
       }
 
       document.querySelectorAll('#filterChips .chip').forEach(btn => {
