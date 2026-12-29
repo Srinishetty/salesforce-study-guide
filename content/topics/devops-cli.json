@@ -13,7 +13,7 @@
         },
         {
           "kind": "paragraph",
-          "text": "Why this guide exists: In real projects, many teams click buttons inside Gearset, Copado, AutoRABIT, or Change Sets—so when an AI screening or senior interviewer says \"give me the exact command to validate and deploy without re-running tests,\" it's easy to freeze. Every point-and-click button simply runs a standard Salesforce CLI (sf) or Git command underneath."
+          "text": "In real projects, many teams click buttons inside Gearset, Copado, AutoRABIT, or Change Sets—so when an AI screening or senior interviewer says \"give me the exact command to validate and deploy without re-running tests,\" it's easy to freeze. Every point-and-click button simply runs a standard Salesforce CLI (sf) or Git command underneath."
         },
         {
           "kind": "table",
