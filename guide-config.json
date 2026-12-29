@@ -5,9 +5,9 @@
     "home": "index.html"
   },
   "home": {
-    "eyebrow": "How to use this study guide",
-    "title": "Choose. Learn. Practice.",
-    "description": "Use the navigation menus to browse by learning area. Hover or focus a menu name to see the available guides, then select a guide to open it directly.",
+    "eyebrow": "Salesforce Developer Study Guide",
+    "title": "Learn Salesforce Step by Step",
+    "description": "Search any topic below, follow the 6-step path, or jump straight to a guide from the top menu.",
     "steps": [
       {
         "label": "01 · Explore",

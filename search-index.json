@@ -8,7 +8,6 @@
     "integration-step-by-step": 12,
     "integration": 8,
     "interview-experience": 4,
-    "interview-prep": 1,
     "lwc-scenarios": 12,
     "lwc-step-by-step": 33,
     "lwc-web-fundamentals": 10,
@@ -767,14 +766,6 @@
       "st": "TCS Interview Experience",
       "sn": "Round 1: Technical (TR) Apex, LWC, Flows, Scenarios, and Platform Knowledge. 1. Tell me about your Salesforce experience. 2. Scenario: We have an \"Advisers…",
       "q": "interview preparation tcs interview experience round 1: technical (tr) apex, lwc, flows, scenarios, and platform knowledge. 1. tell me about your salesforce experience. 2. scenario: we have an \"advisers\" object. when an adviser creates a record, it should be editable by them, but not visible to other advisers. however, a sales manager should be able to see and edit all adviser records. how do you design this? 3. when a lead is converted, automatically create a task for the owner of the account. how will you achieve this? what are the possibilities? 4. an account has multiple contacts. a user shouldn't be able to delete a contact if it is t"
-    },
-    {
-      "t": "interview-prep",
-      "tt": "Interview Preparation Hub",
-      "h": "section-0",
-      "st": "Interview Preparation Hub",
-      "sn": "Interview Preparation Hub Open the interview card view to choose your path: mock questions, senior scenarios, prep templates, or TCS-specific experience. H…",
-      "q": "interview preparation hub interview preparation hub interview preparation hub open the interview card view to choose your path: mock questions, senior scenarios, prep templates, or tcs-specific experience. how to use this page if you're just starting, open interview prep guide first to learn answer frameworks and common formats. then try mock interview for hands-on question drills and fast self-practice. if you have 5+ years of experience, explore senior interview for deeper scenario thinking. use tcs interview experience for company-specific tips and real-world preparation notes. mock interview practice core salesforce developer questions with"
     },
     {
       "t": "lwc-scenarios",

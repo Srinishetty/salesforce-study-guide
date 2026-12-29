@@ -574,7 +574,7 @@
 
     <script>
         async function loadGuideConfig() {
-            const response = await fetch('guide-config.json?v=20261229-v58');
+            const response = await fetch('guide-config.json?v=20261229-v59');
             if (!response.ok) throw new Error('Unable to load guide-config.json');
             return response.json();
         }
@@ -624,8 +624,8 @@
             heroSearch.type = 'button';
             heroSearch.id = 'openSearchBtn';
             heroSearch.className = 'hero-search-bar';
-            heroSearch.setAttribute('aria-label', 'Search all 22 study guides');
-            heroSearch.innerHTML = '<span class="hero-search-left"><span aria-hidden="true">🔍</span><span>Search all 22 guides (Apex, LWC, Flow, ServiceMax, OWD…)</span></span><kbd>Ctrl + K</kbd>';
+            heroSearch.setAttribute('aria-label', 'Search all 21 study guides');
+            heroSearch.innerHTML = '<span class="hero-search-left"><span aria-hidden="true">🔍</span><span>Search all 21 guides (Apex, LWC, Flow, ServiceMax, OWD…)</span></span><kbd>Ctrl + K</kbd>';
             heroSearch.addEventListener('click', () => window.__openGlobalSearch?.());
             home.replaceChildren(
                 renderElement('span', 'eyebrow', config.home.eyebrow),
@@ -633,23 +633,11 @@
                 renderElement('p', '', config.home.description),
                 heroSearch
             );
-            const usage = renderElement('div', 'usage');
-            config.home.steps.forEach(step => {
-                const article = renderElement('article', 'usage-step');
-                article.append(
-                    renderElement('span', '', step.label),
-                    renderElement('h2', '', step.title),
-                    renderElement('p', '', step.description)
-                );
-                usage.appendChild(article);
-            });
-            home.appendChild(usage);
-
 
             const roadmapDetails = document.createElement('details');
             roadmapDetails.className = 'roadmap-card';
             roadmapDetails.id = 'masterRoadmapCard';
-            roadmapDetails.open = true;
+            roadmapDetails.open = false;
             roadmapDetails.innerHTML = `<summary><div class="roadmap-summary-left"><strong>Salesforce Master Roadmap — Swipe to Explore</strong><span>8 core pillars · 61 clickable guides · 12 track-only topics (light &amp; dark theme)</span></div><span class="roadmap-toggle-pill" aria-hidden="true"></span></summary><div class="roadmap-legend"><span class="roadmap-legend-item"><span class="rm-swatch-live"></span><strong>Solid border</strong> = Click to open guide</span><span class="roadmap-legend-item"><span class="rm-swatch-muted"></span><strong>Dashed muted</strong> = Track only (not on site yet)</span></div><p class="roadmap-swipe-hint">← Swipe horizontally to view full map →</p><div class="roadmap-scroll"><svg class="roadmap-svg" viewBox="0 0 1320 1470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Salesforce Master Developer Roadmap Mind Map" font-family="Inter,Segoe UI,system-ui,-apple-system,sans-serif">
   <rect x="0" y="0" width="1320" height="1470" rx="16" class="rm-bg"/>
   <path d="M562.0,640.6 C520.0,640.6 538.0,61.0 496.0,61.0" fill="none" stroke="#3b82f6" stroke-width="2.6" stroke-linecap="round" opacity="0.88"/>
@@ -975,7 +963,7 @@
 
         async function hydrateHomeProgress() {
             try {
-                const res = await fetch('search-index.json?v=20261229-v58');
+                const res = await fetch('search-index.json?v=20261229-v59');
                 if (!res.ok) return;
                 const data = await res.json();
                 const counts = data.topicCounts || {};
@@ -1019,7 +1007,7 @@
             async function ensureIndex() {
                 if (indexData) return indexData;
                 try {
-                    const res = await fetch('search-index.json?v=20261229-v58');
+                    const res = await fetch('search-index.json?v=20261229-v59');
                     if (res.ok) indexData = await res.json();
                 } catch (e) {}
                 return indexData;
