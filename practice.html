@@ -268,7 +268,6 @@
 
       <textarea id="scratchpad" placeholder="Write your simple solution here (or tap ✨ Give Me Line 1 to get started)…"></textarea>
       <div class="strict-notice" id="strictNotice" hidden>Typing builds memory faster! Want to paste saved code? Tap “Typing Practice” above to turn it off.</div>
-      <div class="kw-bar" id="kwBar"></div>
 
       <div class="btn-row">
         <button type="button" class="btn btn-validate" id="validateBtn">✓ Check My Answer</button>
@@ -628,7 +627,6 @@
       const simpleOutputText = document.getElementById('simpleOutputText');
       const lessonLink = document.getElementById('lessonLink');
       const scratchpad = document.getElementById('scratchpad');
-      const kwBar = document.getElementById('kwBar');
       const validationArea = document.getElementById('validationArea');
       const hintsArea = document.getElementById('hintsArea');
       const speakBtn = document.getElementById('speakBtn');
@@ -711,20 +709,6 @@
           lineMeter.classList.remove('unlocked');
         }
       }
-      function renderKeywords() {
-        const text = scratchpad.value.toLowerCase();
-        const hits = currentDrill.keywords.filter(k => text.includes(k.toLowerCase()));
-        kwBar.replaceChildren();
-        const lbl = document.createElement('span');
-        lbl.textContent = `Key words spotted: ${hits.length}/${currentDrill.keywords.length}`;
-        kwBar.appendChild(lbl);
-        currentDrill.keywords.forEach(k => {
-          const pill = document.createElement('span');
-          pill.className = 'kw-pill' + (text.includes(k.toLowerCase()) ? ' hit' : '');
-          pill.textContent = k;
-          kwBar.appendChild(pill);
-        });
-      }
       function loadDrill(drill) {
         if (rec) { try { rec.stop(); } catch (e) {} rec = null; speakBtn.classList.remove('recording'); speakBtn.textContent = '🎤 Speak Answer'; }
         currentDrill = drill;
@@ -747,7 +731,6 @@
         prevBtn.disabled = idx <= 0;
         nextBtn.disabled = idx >= list.length - 1;
         populateDropdown();
-        renderKeywords();
         updateSolutionLock();
       }
 
@@ -765,7 +748,6 @@
         noticeTimer = setTimeout(() => scratchpad.classList.remove('paste-blocked'), 1200);
       });
       scratchpad.addEventListener('input', () => {
-        renderKeywords();
         updateSolutionLock();
         if (scratchpad.value && !strictNotice.hidden) strictNotice.hidden = true;
       });
@@ -774,7 +756,6 @@
         if (!scratchpad.value.trim()) scratchpad.value = firstLine + '\n';
         else if (!scratchpad.value.includes(firstLine.trim())) scratchpad.value = firstLine + '\n' + scratchpad.value;
         scratchpad.focus();
-        renderKeywords();
         updateSolutionLock();
       });
 
@@ -1111,7 +1092,6 @@
               else interim += seg;
             }
             scratchpad.value = (finalTxt + interim).trim();
-            renderKeywords();
             updateSolutionLock();
           };
           rec.onend = () => { rec = null; speakBtn.classList.remove('recording'); speakBtn.textContent = '🎤 Speak Answer'; };

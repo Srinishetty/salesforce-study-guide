@@ -68,9 +68,9 @@
         },
         {
           "step": "Step 4 · Server-Side Code",
-          "title": "Apex & SOQL",
-          "description": "Learn Salesforce's Java-like backend language, Collections, SOQL queries, and Triggers.",
-          "url": "topic.html?id=apex"
+          "title": "Apex Step-by-Step",
+          "description": "Start here for Core Apex, SOQL, Triggers, Async Apex (Batch/Queueable/Future), and Tests.",
+          "url": "topic.html?id=apex-step-by-step"
         },
         {
           "step": "Step 5 · Modern UI",
@@ -79,10 +79,10 @@
           "url": "topic.html?id=lwc-step-by-step"
         },
         {
-          "step": "Step 6 · Job Readiness",
-          "title": "Deloitte & Interview Preparation",
-          "description": "Practice real interview questions, Async Apex comparisons, and mock scenarios.",
-          "url": "topic.html?id=deloitte-interview-prep"
+          "step": "Step 6 · Real Project",
+          "title": "MAX FIT Project (US-01 → US-12)",
+          "description": "Build 1 complete end-to-end app step by step with zero blockers, modernized for 2026+.",
+          "url": "topic.html?id=maxfit-project"
         }
       ]
     }
@@ -192,13 +192,13 @@
       "label": "Interview Prep",
       "items": [
         {
-          "label": "Simple Code Practice",
+          "label": "Simple Code Practice (Start Here)",
           "description": "16 short questions for Batch, @future, Queueable, Triggers, SOQL, LWC & REST.",
           "url": "practice.html"
         },
         {
-          "label": "MAX FIT Real Project Guide",
-          "description": "Requirement → Answer walkthrough with 2020 → 2026 modern Salesforce upgrades.",
+          "label": "MAX FIT Project (US-01 → US-12)",
+          "description": "12 zero-blocker User Stories with Done When checks & 2026 modern upgrades.",
           "url": "topic.html?id=maxfit-project"
         },
         {
