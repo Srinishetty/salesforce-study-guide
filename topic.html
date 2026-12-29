@@ -1017,7 +1017,7 @@
                 ['DevOps, Git & sf CLI', 'topic.html?id=devops-cli']
             ] },
             { label: 'Interview Prep', items: [
-                ['Simple Code Practice (Start Here)', 'practice.html'],
+                ['Forcecode.io — Apex Coding Practice ↗', 'https://forcecode.io/'],
                 ['MAX FIT Project (US-01 → US-12)', 'topic.html?id=maxfit-project'],
                 ['Deloitte Interview Preparation', 'topic.html?id=deloitte-interview-prep'],
                 ['Mock Interview', 'topic.html?id=mock-interview'],
@@ -1097,7 +1097,7 @@
 
         async function renderTopicMenu() {
             try {
-                const response = await fetch('guide-config.json?v=20261229-v57');
+                const response = await fetch('guide-config.json?v=20261229-v58');
                 if (!response.ok) return;
                 const config = await response.json();
                 document.getElementById('headerMenu').replaceChildren();
@@ -1122,6 +1122,7 @@
                     (group.items || []).forEach(item => {
                         const link = document.createElement('a');
                         link.href = item.url;
+                        if (/^https?:\/\//i.test(item.url)) { link.target = '_blank'; link.rel = 'noopener noreferrer'; }
                         link.textContent = item.label;
                         menuLinks.push({ link, item });
                         menu.appendChild(link);
@@ -1156,6 +1157,7 @@
                 (group.items || []).forEach(item => {
                     const link = document.createElement('a');
                     link.href = item.url;
+                    if (/^https?:\/\//i.test(item.url)) { link.target = '_blank'; link.rel = 'noopener noreferrer'; }
                     if (item.description) {
                         const titleEl = document.createElement('strong');
                         titleEl.textContent = item.label;
@@ -1211,7 +1213,7 @@
         async function loadTopic() {
             const id = safeTopic(topic);
             if (!id) throw new Error('Unknown topic.');
-            const response = await fetch(`content/topics/${id}.json?v=20261229-v57`);
+            const response = await fetch(`content/topics/${id}.json?v=20261229-v58`);
             if (!response.ok) throw new Error(`Could not load ${id} content.`);
             return response.json();
         }
@@ -2214,7 +2216,7 @@
             async function ensureIndex() {
                 if (indexData) return indexData;
                 try {
-                    const res = await fetch('search-index.json?v=20261229-v57');
+                    const res = await fetch('search-index.json?v=20261229-v58');
                     if (res.ok) indexData = await res.json();
                 } catch (e) {}
                 return indexData;
