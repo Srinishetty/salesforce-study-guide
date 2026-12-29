@@ -38,7 +38,7 @@
     },
     {
       "id": "core-apex",
-      "title": "1. Core Apex & Development",
+      "title": "Core Apex & Development",
       "blocks": [
         {
           "kind": "heading",
@@ -95,7 +95,7 @@
     },
     {
       "id": "async-and-ldv",
-      "title": "2. Asynchronous Processing & LDV",
+      "title": "Asynchronous Processing & LDV",
       "blocks": [
         {
           "kind": "heading",
@@ -208,7 +208,7 @@
     },
     {
       "id": "integration-security",
-      "title": "3. Integration & Security",
+      "title": "Integration & Security",
       "blocks": [
         {
           "kind": "heading",
@@ -272,7 +272,7 @@
     },
     {
       "id": "devops-cicd",
-      "title": "4. DevOps & CI/CD",
+      "title": "DevOps & CI/CD",
       "blocks": [
         {
           "kind": "heading",
@@ -333,7 +333,7 @@
     },
     {
       "id": "declarative-automation",
-      "title": "5. Declarative Automation (Flows vs. Triggers)",
+      "title": "Declarative Automation (Flows vs. Triggers)",
       "blocks": [
         {
           "kind": "heading",

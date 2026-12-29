@@ -81,7 +81,7 @@
     },
     {
       "id": "smx-data-model",
-      "title": "1. Core Architecture & Data Model",
+      "title": "Core Architecture & Data Model",
       "blocks": [
         {
           "kind": "heading",
@@ -229,7 +229,7 @@
     },
     {
       "id": "smx-sfm-transactions",
-      "title": "2. SFM Transactions & Field Mappings",
+      "title": "SFM Transactions & Field Mappings",
       "blocks": [
         {
           "kind": "heading",
@@ -352,7 +352,7 @@
     },
     {
       "id": "smx-wizards-sfd",
-      "title": "3. SFM Wizards, Custom Actions & Service Flow Designer",
+      "title": "SFM Wizards, Custom Actions & Service Flow Designer",
       "blocks": [
         {
           "kind": "heading",
@@ -437,7 +437,7 @@
     },
     {
       "id": "smx-dispatch-console",
-      "title": "4. Dispatch Console & Service Board",
+      "title": "Dispatch Console & Service Board",
       "blocks": [
         {
           "kind": "heading",
@@ -540,7 +540,7 @@
     },
     {
       "id": "smx-timesheets-pm",
-      "title": "5. Timesheets & Preventive Maintenance (PM)",
+      "title": "Timesheets & Preventive Maintenance (PM)",
       "blocks": [
         {
           "kind": "heading",
@@ -645,7 +645,7 @@
     },
     {
       "id": "smx-migration-gotchas",
-      "title": "6. ServiceMax Migration Tool & Production Gotchas",
+      "title": "ServiceMax Migration Tool & Production Gotchas",
       "blocks": [
         {
           "kind": "heading",
@@ -731,7 +731,7 @@
     },
     {
       "id": "smx-deloitte-scenarios",
-      "title": "7. Deloitte & Senior Interview Scenarios (with ERP/MuleSoft)",
+      "title": "Deloitte & Senior Interview Scenarios (with ERP/MuleSoft)",
       "blocks": [
         {
           "kind": "heading",
