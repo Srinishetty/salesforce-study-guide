@@ -11,10 +11,6 @@
           "text": "Interview Preparation"
         },
         {
-          "kind": "paragraph",
-          "text": "Use this guide to practice structured answers, understand key Salesforce interview topics, and build confidence with real scenarios."
-        },
-        {
           "kind": "list",
           "items": [
             "Speak clearly with a structure: Situation → Task → Action → Result.",

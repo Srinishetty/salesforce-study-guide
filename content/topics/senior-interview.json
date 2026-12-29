@@ -12,7 +12,7 @@
         },
         {
           "kind": "callout",
-          "text": "How to use this guide: Designed for 3–6+ year Salesforce Developer interviews. Frame every answer using Situation → Architecture Trade-Offs (Flow vs. Apex, Sync vs. Async, Sharing/Limits) → Measurable Result."
+          "text": "Designed for 3–6+ year Salesforce Developer interviews. Frame every answer using Situation → Architecture Trade-Offs (Flow vs. Apex, Sync vs. Async, Sharing/Limits) → Measurable Result."
         },
         {
           "kind": "paragraph",

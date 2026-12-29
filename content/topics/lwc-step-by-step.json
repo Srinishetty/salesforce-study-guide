@@ -12,10 +12,6 @@
           "text": "Roadmap Overview & How to Use"
         },
         {
-          "kind": "paragraph",
-          "text": "Structured micro-lessons from your LWC Learning Notes & Study Guide. Every lesson follows the same memorable format: Core Concept, Code Example, Expected Output, How It Works (Step-by-Step), Important Point, and Thumb Rule."
-        },
-        {
           "kind": "callout",
           "text": "How this differs from 'LWC Reference & Interview Q&A': Start here to learn ES6+, LWC architecture, communication, @wire, Imperative Apex, LDS, and 5 hands-on scenarios step by step. Use 'LWC Reference & Interview Q&A' when you want deep-dive enterprise patterns (Custom DataTable, GraphQL, Jest) or rapid interview Q&A drills."
         },
@@ -27,7 +23,7 @@
         {
           "kind": "list",
           "items": [
-            "Phase 1: Modern JavaScript (ES6+) & Web Standards — const/let, arrow functions, destructuring, spread operator, array methods (.filter, .map, .find, .reduce), template literals, modules, optional chaining (starting one background job automatically when the previous one finishes), and async/await.",
+            "Phase 1: Modern JavaScript (ES6+) & Web Standards — const/let, arrow functions, destructuring, spread operator, array methods (.filter, .map, .find, .reduce), template literals, modules, optional chaining (?.), nullish coalescing (??), and async/await.",
             "Phase 2: LWC Component Architecture — File bundle (.html, .js, .js-meta.xml, .css), reactive properties (@track vs plain), imports & HTML tags cheat sheet, data binding, onchange, getters, lwc:if, for:each, and iterator.",
             "Phase 3: Component Communication & Lifecycle — Parent-to-Child (@api), Child-to-Parent (CustomEvent), Unrelated Components (LMS), and Lifecycle Hooks.",
             "Phase 4: Working with Salesforce Data — @wire Service, Imperative Apex, Lightning Data Service (LDS), and real-world decision scenarios.",
