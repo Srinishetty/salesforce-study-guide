@@ -29,6 +29,10 @@
     "resourcesDescription": "Use these for deeper learning or a quick check after reviewing a guide.",
     "resources": [
       {
+        "label": "Forcecode.io — Apex Practice ↗",
+        "url": "https://forcecode.io/"
+      },
+      {
         "label": "Salesforce Trailhead",
         "url": "https://trailhead.salesforce.com/"
       },
@@ -192,9 +196,9 @@
       "label": "Interview Prep",
       "items": [
         {
-          "label": "Simple Code Practice (Start Here)",
-          "description": "16 short questions for Batch, @future, Queueable, Triggers, SOQL, LWC & REST.",
-          "url": "practice.html"
+          "label": "Forcecode.io — Apex Coding Practice ↗",
+          "description": "Browser VS Code editor for real-world Apex, SOQL, Trigger & Test scenarios.",
+          "url": "https://forcecode.io/"
         },
         {
           "label": "MAX FIT Project (US-01 → US-12)",
