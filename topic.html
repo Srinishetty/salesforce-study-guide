@@ -73,24 +73,33 @@
             border:1px solid var(--border); border-radius:9px; padding:8px 10px;
             color:var(--muted); text-decoration:none; font-size:.82rem; white-space:nowrap;
         }
-        main { width:min(1480px,calc(100% - 40px)); margin:0 auto; padding:32px 0 72px; }
-        .topic-layout { display:grid; grid-template-columns:275px minmax(0,1fr); gap:26px; align-items:start; }
+        main { width:100%; max-width:100%; margin:0; padding:0; }
+        .topic-layout { display:grid; grid-template-columns:258px minmax(0,1fr); gap:0; align-items:stretch; }
         .section-index {
-            position:sticky; top:88px; max-height:calc(100vh - 112px); overflow-y:auto;
-            border:1px solid var(--border); border-radius:14px; background:rgba(17,27,45,.94); padding:10px;
+            position:sticky; top:64px; height:calc(100vh - 64px); max-height:calc(100vh - 64px);
+            overflow-y:auto; scrollbar-width:thin; scrollbar-color:rgba(148,163,184,.35) transparent;
+            border:0; border-right:1px solid var(--border); border-radius:0;
+            background:#0c1627; padding:12px 0 32px;
         }
-        .section-index-title { padding:8px 8px 10px; color:var(--muted); font-size:.78rem; text-transform:uppercase; letter-spacing:.12em; }
+        .section-index::-webkit-scrollbar { width:6px; }
+        .section-index::-webkit-scrollbar-track { background:transparent; }
+        .section-index::-webkit-scrollbar-thumb { background:rgba(148,163,184,.3); border-radius:999px; }
+        .section-index-title { padding:6px 16px 8px; color:var(--muted); font-size:.72rem; font-weight:750; text-transform:uppercase; letter-spacing:.12em; }
         .section-index button {
-            width:100%; border:0; border-radius:8px; background:transparent; color:var(--muted);
-            text-align:left; padding:9px 8px; cursor:pointer; line-height:1.25; font-size:.86rem;
+            width:100%; border:0; border-left:3px solid transparent; border-radius:0; background:transparent;
+            color:var(--muted); text-align:left; padding:7px 14px 7px 14px; cursor:pointer;
+            line-height:1.32; font-size:.83rem; font-weight:500;
+            transition:background .12s ease, color .12s ease, border-color .12s ease;
         }
-        .section-index button:hover { background:rgba(104,183,255,.10); color:var(--text); }
-        .section-index button.active { background:rgba(104,183,255,.18); color:#fff; }
+        .section-index button:hover { background:rgba(104,183,255,.08); color:var(--text); }
+        .section-index button.active {
+            border-left-color:var(--cyan); background:rgba(77,217,203,.13); color:#fff; font-weight:650;
+        }
         .section-index button.complete { color:#86efac; }
         .section-index button.complete::before { content:"✓ "; }
-        .lesson-area { min-width:0; }
+        .lesson-area { min-width:0; width:100%; max-width:1080px; padding:18px clamp(18px,3vw,42px) 64px; }
         .mobile-section-picker { display:none; }
-        .lesson-progress { display:flex; align-items:center; gap:10px; margin:-10px 0 18px; color:var(--muted); font-size:.85rem; }
+        .lesson-progress { display:flex; align-items:center; gap:10px; margin:0 0 14px; color:var(--muted); font-size:.8rem; }
         .progress-track { flex:1; height:6px; border-radius:999px; background:rgba(148,163,184,.18); overflow:hidden; }
         .progress-fill { height:100%; background:linear-gradient(90deg,#2f81f7,#4dd9cb); width:0; transition:width .2s ease; }
         .lesson-actions { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:18px; }
@@ -100,7 +109,7 @@
         }
         .lesson-actions button:disabled { opacity:.45; cursor:not-allowed; }
         .lesson-actions .complete-btn { background:#1f6f4a; border-color:#2d9b67; }
-        .page-title { margin:0 0 24px; font-size:clamp(2rem,5vw,3.8rem); line-height:1.05; letter-spacing:-.04em; }
+        .page-title { margin:0 0 8px; font-size:clamp(1.35rem,2.1vw,1.75rem); line-height:1.2; letter-spacing:-.02em; }
         .topic-section {
             margin:0 0 18px; padding:24px; border:1px solid var(--border); border-radius:16px;
             background:rgba(17,27,45,.94); min-width:0;
@@ -220,10 +229,11 @@
         body.light .topic-controls button,
         body.light .edit-btn { background:#ffffff; color:#172033; }
         body.light .lesson-actions .complete-btn { background:#15803d; border-color:#166534; color:#ffffff; }
-        body.light .section-index,
+        body.light .section-index { background:#f1f3f5; box-shadow:none; }
         body.light .topic-section { background:#ffffff; box-shadow:0 10px 28px rgba(15,23,42,.06); }
-        body.light .section-index button:hover { background:rgba(59,130,246,.08); color:#172033; }
-        body.light .section-index button.active { background:rgba(59,130,246,.14); color:#1d4ed8; font-weight:600; }
+        body.light .section-index button { color:#334155; }
+        body.light .section-index button:hover { background:rgba(15,118,110,.08); color:#0f172a; }
+        body.light .section-index button.active { border-left-color:#0f766e; background:#d7efea; color:#0f172a; font-weight:650; }
         body.light .section-index button.complete { color:#15803d; }
         body.light .topic-section h3 { color:#6d28d9; }
         body.light .topic-section p,
@@ -297,8 +307,8 @@
         body.light .search-item-badge { background:rgba(15,118,110,.10); color:#0f766e; }
         .mobile-search-btn { display:none; }
         .sidebar-search-btn {
-            width:100%; display:flex; align-items:center; justify-content:space-between; gap:8px;
-            margin:0 0 10px; padding:8px 10px; border:1px solid var(--border); border-radius:9px;
+            width:calc(100% - 24px); display:flex; align-items:center; justify-content:space-between; gap:8px;
+            margin:0 12px 10px; padding:7px 10px; border:1px solid var(--border); border-radius:8px;
             background:rgba(7,17,31,.55); color:var(--muted); font:inherit; font-size:.82rem; cursor:pointer;
             transition:border-color .15s ease,color .15s ease,background .15s ease;
         }
@@ -332,9 +342,10 @@
             .topic-switcher { display:block; }
         }
         @media(max-width:760px) {
-            main { width:calc(100% - 20px); }
+            main { width:calc(100% - 20px); margin:0 auto; padding-top:14px; }
             .topic-layout { display:block; }
             .section-index { display:none; }
+            .lesson-area { padding:0 0 56px; max-width:none; }
             .mobile-section-picker {
                 display:block; width:100%; min-height:44px; margin:-8px 0 14px; border:1px solid var(--border);
                 border-radius:10px; background:#17243b; color:var(--text); padding:8px 10px;
@@ -1086,7 +1097,7 @@
 
         async function renderTopicMenu() {
             try {
-                const response = await fetch('guide-config.json?v=20261229-v55');
+                const response = await fetch('guide-config.json?v=20261229-v56');
                 if (!response.ok) return;
                 const config = await response.json();
                 document.getElementById('headerMenu').replaceChildren();
@@ -1200,7 +1211,7 @@
         async function loadTopic() {
             const id = safeTopic(topic);
             if (!id) throw new Error('Unknown topic.');
-            const response = await fetch(`content/topics/${id}.json?v=20261229-v55`);
+            const response = await fetch(`content/topics/${id}.json?v=20261229-v56`);
             if (!response.ok) throw new Error(`Could not load ${id} content.`);
             return response.json();
         }
@@ -1267,11 +1278,13 @@
                 title.className = 'section-index-title';
                 title.textContent = 'Sections';
                 index.appendChild(title);
+                const hasOwnNumber = label => /^\s*(?:\d+(?:\.\d+)?(?:\s*[–-]\s*\d+(?:\.\d+)?)?[\s.:—-]|Step\s+\d|Chapter\s+\d|US-\d+|Phase\s+\d)/i.test(label);
                 sections.forEach((section, i) => {
                     const label = sectionTitle(section, i);
+                    const displayLabel = hasOwnNumber(label) ? label : `${i + 1}. ${label}`;
                     const button = document.createElement('button');
                     button.type = 'button';
-                    button.textContent = `${i + 1}. ${label}`;
+                    button.textContent = displayLabel;
                     button.classList.toggle('active', i === current);
                     button.classList.toggle('complete', completed.has(i));
                     button.addEventListener('click', () => showSection(i));
@@ -1279,7 +1292,7 @@
 
                     const option = document.createElement('option');
                     option.value = i;
-                    option.textContent = `${completed.has(i) ? '✓ ' : ''}${i + 1}. ${label}`;
+                    option.textContent = `${completed.has(i) ? '✓ ' : ''}${displayLabel}`;
                     option.selected = i === current;
                     picker.appendChild(option);
                 });
@@ -2201,7 +2214,7 @@
             async function ensureIndex() {
                 if (indexData) return indexData;
                 try {
-                    const res = await fetch('search-index.json?v=20261229-v55');
+                    const res = await fetch('search-index.json?v=20261229-v56');
                     if (res.ok) indexData = await res.json();
                 } catch (e) {}
                 return indexData;
