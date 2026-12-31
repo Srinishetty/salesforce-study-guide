@@ -602,7 +602,11 @@
         },
         {
           "kind": "code",
-          "code": "// Step 1: Keep the trigger logicless — delegate directly to the handler class\ntrigger ChildTrigger on Child__c (\n    after insert,\n    after update,\n    after delete,\n    after undelete\n) {\n    // Step 2: Use a Set to store unique IDs/values cleanly for SOQL IN clauses\n    Set<Id> parentIds = new Set<Id>();\n\n    if (Trigger.isInsert || Trigger.isUpdate || Trigger.isUnDelete) {\n        for (Child__c row : Trigger.new) {\n            if (row.Parent__c != null) parentIds.add(row.Parent__c);\n        }\n    }\n\n    if (Trigger.isUpdate || Trigger.isDelete) {\n        for (Child__c row : Trigger.old) {\n            if (row.Parent__c != null) parentIds.add(row.Parent__c);\n        }\n    }\n\n    RollupEngine.recalculateOpenCount(parentIds);\n}"
+          "code": "trigger ChildTrigger on Child__c (\n    after insert,\n    after update,\n    after delete,\n    after undelete\n) {\n    // 1. Collect affected parent IDs into a Set<Id>\n    Set<Id> parentIds = new Set<Id>();\n\n    if (Trigger.isInsert || Trigger.isUpdate || Trigger.isUndelete) {\n        for (Child__c row : Trigger.new) {\n            if (row.Parent__c != null) parentIds.add(row.Parent__c);\n        }\n    }\n    if (Trigger.isUpdate || Trigger.isDelete) {\n        for (Child__c row : Trigger.old) {\n            if (row.Parent__c != null) parentIds.add(row.Parent__c);\n        }\n    }\n\n    // 2. CHANGE: Early return guard BEFORE calling Handler/SOQL\n    // WHY: Prevents unnecessary SOQL when child rows have no Parent__c\n    if (parentIds.isEmpty()) { return; }\n\n    RollupEngine.recalculateOpenCount(parentIds);\n}"
+        },
+        {
+          "kind": "callout",
+          "text": "Flow Equivalent: For 1–2 simple status counts, use a Master-Detail Roll-Up Summary field (zero code/Flow). For Lookup relationships with many dynamic status fields, keep this bulkified Apex Handler."
         },
         {
           "kind": "heading",
