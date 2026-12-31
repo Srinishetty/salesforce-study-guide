@@ -1,7 +1,7 @@
 {
   "topicCounts": {
     "agentforce": 22,
-    "apex-step-by-step": 15,
+    "apex-step-by-step": 16,
     "apex": 17,
     "deloitte-interview-prep": 6,
     "flow": 9,
@@ -198,126 +198,6 @@
       "st": "Agentforce Knowledge Checklist",
       "sn": "Agentforce Knowledge Checklist Architecture Instructions, topics, actions, grounding, and conversation state Routing Intent classification and explicit top…",
       "q": "agentforce agentforce knowledge checklist agentforce knowledge checklist architecture instructions, topics, actions, grounding, and conversation state routing intent classification and explicit topic boundaries execution flow, apex, external actions, confirmation, and rollback knowledge approved retrieval sources and access filtering security user context, sharing, fls, action restrictions trust grounded responses, refusals, escalation, and auditability quality prompt tests, action tests, security tests, and evaluation metrics operations logging, feedback, monitoring, deployment, and improvement key principle: ai can choose the path, "
-    },
-    {
-      "t": "apex-step-by-step",
-      "tt": "Apex & SOQL",
-      "h": "roadmap-overview",
-      "st": "Roadmap Overview & How to Practice",
-      "sn": "Roadmap Overview & How to Practice Bite-sized, modern 2025–2026 Apex lessons designed for fast daily study. Every micro-lesson follows the same memorable f…",
-      "q": "apex & soql roadmap overview & how to practice roadmap overview & how to practice bite-sized, modern 2025–2026 apex lessons designed for fast daily study. every micro-lesson follows the same memorable flow: core concept → clean code example → expected output → thumb rule / interview trap. how to practice every lesson in 2 minutes: open developer console (or vs code → sfdx: execute anonymous apex) in your free trailhead playground, paste the snippet, check 'open log', and filter by debug. chapter topics covered time ch 1 · data & collections primitives, sobjects, list, set, map lookup pattern 15 min ch 2 · control flow & oop switch on, loop"
-    },
-    {
-      "t": "apex-step-by-step",
-      "tt": "Apex & SOQL",
-      "h": "ch1-variables-collections",
-      "st": "1.1–1.4 Primitives, sObjects & Collections (List, Set, Map)",
-      "sn": "1.1–1.4 Primitives, sObjects & Collections 1.1 Primitives & sObjects Apex is strongly typed (every variable must declare its exact data type like String or…",
-      "q": "apex & soql 1.1–1.4 primitives, sobjects & collections (list, set, map) 1.1–1.4 primitives, sobjects & collections 1.1 primitives & sobjects apex is strongly typed (every variable must declare its exact data type like string or integer) and case-insensitive for keywords and identifiers. every variable defaults to null until assigned—always guard against nullpointerexception. // primitives (use decimal for currency, never double!) string company = 'acme corp'; integer seats = 25; decimal annualrevenue = 125000.50; boolean isactive = true; date closedate = date.today().adddays(30); // sobject instantiation with field-value constructor account acc = new account(name "
-    },
-    {
-      "t": "apex-step-by-step",
-      "tt": "Apex & SOQL",
-      "h": "ch2-control-oop",
-      "st": "2.1–2.4 Control Flow, Classes & Sharing Keywords",
-      "sn": "2.1–2.4 Control Flow, Classes & Sharing Keywords 2.1 Modern Control Flow (switch on & Safe Navigation ?.) Prefer switch on over long if/else-if chains, and…",
-      "q": "apex & soql 2.1–2.4 control flow, classes & sharing keywords 2.1–2.4 control flow, classes & sharing keywords 2.1 modern control flow (switch on & safe navigation ?.) prefer switch on over long if/else-if chains, and use the safe navigation operator (?.) to prevent nullpointerexception on nested fields. public static decimal getdiscountrate(string tier) { // step 1: branch cleanly without long if/else chains (supports sobject/enum types) switch on tier?.touppercase() { when 'platinum', 'enterprise' { return 0.20; } when 'gold' { return 0.10; } when expected output: getdiscountrate('gold') returns 0.10; c.account?.name safely returns null without throwin"
-    },
-    {
-      "t": "apex-step-by-step",
-      "tt": "Apex & SOQL",
-      "h": "ch3-soql-sosl",
-      "st": "3.1–3.4 SOQL, Relationships, WITH USER_MODE & SOSL",
-      "sn": "3.1–3.4 SOQL, Relationships, WITH USER_MODE & SOSL 3.1–3.2 Bind Variables, Child-to-Parent & Parent-to-Child Always use colon bind variables (:varName) to …",
-      "q": "apex & soql 3.1–3.4 soql, relationships, with user_mode & sosl 3.1–3.4 soql, relationships, with user_mode & sosl 3.1–3.2 bind variables, child-to-parent & parent-to-child always use colon bind variables (:varname) to keep queries safe from soql injection (a security attack where malicious user text alters a query), and add with user_mode (modern 2025–2026 standard) to enforce crud, fls, and sharing in one clause. // step 1: use a set to store unique ids/values cleanly for soql in clauses set<string> targetindustries = new set<string>{ 'technology', 'finance' }; // 1. child-to-parent (dot notation: contact -> account) // step 2: keep records in a bulk-saf"
-    },
-    {
-      "t": "apex-step-by-step",
-      "tt": "Apex & SOQL",
-      "h": "ch4-dml-security",
-      "st": "4.1–4.4 DML, Database Methods, Savepoint & FLS",
-      "sn": "4.1–4.4 DML Statements vs Database Methods & Security 4.1 DML Statement vs Database.insert (allOrNone) Standard DML statements (insert accList) are All-or-…",
-      "q": "apex & soql 4.1–4.4 dml, database methods, savepoint & fls 4.1–4.4 dml statements vs database methods & security 4.1 dml statement vs database.insert (allornone) standard dml statements (insert acclist) are all-or-none: if 1 of 200 records fails, all 200 roll back. database methods with allornone = false allow partial success so valid records still commit. // step 1: keep records in a bulk-safe list instead of running dml/soql per item list<account> batch = new list<account>{ new account(name = 'valid corp'), new account() // missing required name -> will fail }; // partial success + modern user_mode enforcement // step 2: run dml with explic expected"
-    },
-    {
-      "t": "apex-step-by-step",
-      "tt": "Apex & SOQL",
-      "h": "ch5-triggers-basics",
-      "st": "5.1 Triggers: Before vs After & Context Variables",
-      "sn": "5.1 Triggers: Before vs After & Context Variables 5.1 Context Variables Cheat Sheet Variable Contains Available In Trigger.new List of new/updated record v…",
-      "q": "apex & soql 5.1 triggers: before vs after & context variables 5.1 triggers: before vs after & context variables 5.1 context variables cheat sheet variable contains available in trigger.new list of new/updated record versions insert, update, undelete trigger.old list of previous record versions (read-only (cannot be edited directly)) update, delete trigger.newmap map<id, sobject> of new records before update, after insert/update/undelete trigger.oldmap map<id, sobject> of old records (compare field changes!) update, delete questions q1. when do you use a before trigger vs an after trigger? why is no dml needed in a before trigger? use a before trigger to "
-    },
-    {
-      "t": "apex-step-by-step",
-      "tt": "Apex & SOQL",
-      "h": "ch5-bulkification-recursion",
-      "st": "5.2–5.4 Trigger Handler, Bulkification & Recursion Guard",
-      "sn": "5.2–5.4 Trigger Handler, Bulkification & Recursion Guard 5.2–5.4 One Trigger Per Object + Bulkified Handler + Recursion Guard Never write business logic di…",
-      "q": "apex & soql 5.2–5.4 trigger handler, bulkification & recursion guard 5.2–5.4 trigger handler, bulkification & recursion guard 5.2–5.4 one trigger per object + bulkified handler + recursion guard never write business logic directly inside a trigger. keep the trigger as a 5-line router calling a handler class, collect ids into a set, query once outside loops, and guard against recursion (a trigger or function repeatedly calling itself in a loop) using a static set<id> (never a plain static boolean, which breaks batches > 200 records!). // 1. logicless trigger (accounttrigger.trigger) // step 1: keep the trigger logicless — delegate directly to the handler class t"
-    },
-    {
-      "t": "apex-step-by-step",
-      "tt": "Apex & SOQL",
-      "h": "ch6-governor-limits-exceptions",
-      "st": "6.1–6.3 Governor Limits & Exception Handling",
-      "sn": "6.1–6.3 Governor Limits & Exception Handling 6.1 Must-Know Governor Limits (Sync vs Async) Resource Synchronous Limit Asynchronous Limit SOQL Queries 100 2…",
-      "q": "apex & soql 6.1–6.3 governor limits & exception handling 6.1–6.3 governor limits & exception handling 6.1 must-know governor limits (sync vs async) resource synchronous limit asynchronous limit soql queries 100 200 records retrieved by soql 50,000 50,000 (50m in batch start) dml statements 150 150 dml rows 10,000 10,000 apex cpu time 10,000 ms (10s) 60,000 ms (60s) heap size 6 mb 12 mb http callouts 100 (120s cumulative) 100 (120s cumulative) 6.2–6.3 custom exceptions & try/catch/finally public class insufficientcreditexception extends exception {} public static void approveorder(decimal ordertotal, decimal creditlimit) { try { if (ordertotal > cred"
-    },
-    {
-      "t": "apex-step-by-step",
-      "tt": "Apex & SOQL",
-      "h": "ch7-queueable-finalizer",
-      "st": "7.1–7.2 Queueable Apex & Transaction Finalizer",
-      "sn": "7.1–7.2 Queueable Apex & Transaction Finalizer 7.1–7.2 Queueable Apex + Transaction Finalizer (2025–2026 Gold Standard) Queueable replaces @future: it acce…",
-      "q": "apex & soql 7.1–7.2 queueable apex & transaction finalizer 7.1–7.2 queueable apex & transaction finalizer 7.1–7.2 queueable apex + transaction finalizer (2025–2026 gold standard) queueable replaces @future: it accepts non-primitive types (sobjects, lists, wrappers), returns a job id, supports chaining (starting one background job automatically when the previous one finishes), and can attach a system.finalizer to recover or retry if the job fails—even on an unhandled exception or governor limit! public class syncaccountsqueueable implements queueable, database.allowscallouts { // step 1: keep records in a bulk-safe list instead of running dml/soql per "
-    },
-    {
-      "t": "apex-step-by-step",
-      "tt": "Apex & SOQL",
-      "h": "ch7-batch-schedulable",
-      "st": "7.3–7.4 Batch Apex (Database.Stateful) & Schedulable",
-      "sn": "7.3–7.4 Batch Apex (Database.Stateful) & Schedulable 7.3–7.4 Batch Apex & Schedulable public class ArchiveStaleLeadsBatch implements Database.Batchable<SOb…",
-      "q": "apex & soql 7.3–7.4 batch apex (database.stateful) & schedulable 7.3–7.4 batch apex (database.stateful) & schedulable 7.3–7.4 batch apex & schedulable public class archivestaleleadsbatch implements database.batchable<sobject>, database.stateful, schedulable { private integer archivedcount = 0; // persists across chunks because of database.stateful public database.querylocator start(database.batchablecontext bc) { return database.g thumb rule: use database.stateful only when you genuinely need counters/totals across batches—it serializes instance variables between chunks and slows down large batches. questions q1. what is system.finalizer in queueable apex, "
-    },
-    {
-      "t": "apex-step-by-step",
-      "tt": "Apex & SOQL",
-      "h": "ch8-testing-best-practices",
-      "st": "8.1–8.4 Apex Unit Testing (Modern Assert, @TestSetup, runAs)",
-      "sn": "8.1–8.4 Apex Unit Testing Best Practices Salesforce requires >= 75% code coverage for deployment, but good tests verify positive, negative, bulk (200+ reco…",
-      "q": "apex & soql 8.1–8.4 apex unit testing (modern assert, @testsetup, runas) 8.1–8.4 apex unit testing best practices salesforce requires >= 75% code coverage for deployment, but good tests verify positive, negative, bulk (200+ records), and security (system.runas) behavior using the modern assert class. // step 1: mark this method/class as a unit test (excluded from org code limits) @istest private class accounttriggerhandlertest { // step 2: create shared test data once per class and roll it back after each test @testsetup static void makedata() { // runs once and rolls back af modern standard: prefer assert.areequal(expected, actual, msg), assert.istrue(...), and as"
-    },
-    {
-      "t": "apex-step-by-step",
-      "tt": "Apex & SOQL",
-      "h": "apex-design-patterns",
-      "st": "9.1 Enterprise Apex Design Patterns",
-      "sn": "9.1 Enterprise Apex Design Patterns Real-world Salesforce projects use layered architecture. These patterns make code maintainable, testable, and scalable.…",
-      "q": "apex & soql 9.1 enterprise apex design patterns 9.1 enterprise apex design patterns real-world salesforce projects use layered architecture. these patterns make code maintainable, testable, and scalable. service layer pattern // service class: business logic lives here // step 1: declare sharing enforcement explicitly on the apex class public with sharing class opportunityservice { // step 2: use a set to store unique ids/values cleanly for soql in clauses public static void closewonopportunities(set<id> oppids) selector pattern // centralize all queries for an object // step 1: declare sharing enforcement explicitly on the apex class publi"
-    },
-    {
-      "t": "apex-step-by-step",
-      "tt": "Apex & SOQL",
-      "h": "modern-apex-features",
-      "st": "9.2 Modern Apex Features (2023–2026)",
-      "sn": "9.2 Modern Apex Features (2023–2026) These features are now GA and widely used in production. Interviewers expect you to know them. Safe Navigation Operato…",
-      "q": "apex & soql 9.2 modern apex features (2023–2026) 9.2 modern apex features (2023–2026) these features are now ga and widely used in production. interviewers expect you to know them. safe navigation operator (?.) // before: null checks everywhere string name = null; if (acc != null && acc.owner != null) { name = acc.owner.name; } // after: safe navigation (spring '21+) string name = acc?.owner?.name; // returns null if any part is null — no nullpointerexception! // works with methods too: integer len = null coalescing operator (??) // returns left side if not null, otherwise right side string name = inputname ?? 'default name'; // equivalent t"
-    },
-    {
-      "t": "apex-step-by-step",
-      "tt": "Apex & SOQL",
-      "h": "custom-metadata-labels-perms",
-      "st": "9.3 Custom Metadata, Labels & Custom Permissions",
-      "sn": "9.3 Custom Metadata, Labels & Custom Permissions Configuration-driven development — change behavior without code changes. Custom Permissions // Check if cu…",
-      "q": "apex & soql 9.3 custom metadata, labels & custom permissions 9.3 custom metadata, labels & custom permissions configuration-driven development — change behavior without code changes. custom permissions // check if current user has a custom permission // step 1: check custom permission without hardcoding profile names or soql boolean canapprove = featuremanagement.checkpermission( 'can_approve_large_deals' ); if (canapprove) { // user has this permission (via permission set) approverec custom metadata types in apex // query cmt records (no soql governor limit cost!) // step 1: keep records in a bulk-safe list instead of running dml/soql per item list<val"
-    },
-    {
-      "t": "apex-step-by-step",
-      "tt": "Apex & SOQL",
-      "h": "ch9-practice-scenarios",
-      "st": "Chapter 10: 5 Real-Time Apex Practice Scenarios",
-      "sn": "Chapter 10: 5 Real-Time Apex Hands-On Scenarios Try building these 5 interview-favorite scenarios in your Trailhead Playground before reading the solution …",
-      "q": "apex & soql chapter 10: 5 real-time apex practice scenarios chapter 10: 5 real-time apex hands-on scenarios try building these 5 interview-favorite scenarios in your trailhead playground before reading the solution pattern. roll-up summary via trigger: whenever a contact is inserted, updated, deleted, or undeleted, recalculate active_contacts__c on its parent account using aggregateresult (count(id)) and map<id, account>. bulkified opportunity-to-task automation: when an opportunity stage changes to 'closed won' (compare trigger.oldmap vs trigger.new), create a follow-up onboarding task for the account owner. batch cleanup with error logging: write a b"
     },
     {
       "t": "apex",
@@ -2374,6 +2254,134 @@
       "st": "Questions",
       "sn": "Questions Q1. Why did you build Error Logging (US-05) before Triggers and Batch? So zero developers get blocked! Both EventAttendeeTriggerHandler (US-07), Delet…",
       "q": "max fit — real project guide questions questions q1. why did you build error logging (us-05) before triggers and batch? so zero developers get blocked! both eventattendeetriggerhandler (us-07), deleteeventbatch (us-08), and the address verification callout (us-09) reuse transactionloghandler. building it first via platform event (publish immediately) also ensures logs survive dml rollbacks. q2. how did you modernize the 2020 eventspeakertrigger? moved logic out of the trigger into a with sharing handler class, replaced the nested loop with a map, added with user_mode, locked parent speaker__c "
+    },
+    {
+      "t": "apex-step-by-step",
+      "tt": "Apex & SOQL",
+      "h": "roadmap-overview",
+      "st": "Roadmap Overview & How to Practice",
+      "sn": "Roadmap Overview & How to Practice Bite-sized, modern 2025–2026 Apex lessons designed for fast daily study. Every micro-lesson follows the same memorable flow: …",
+      "q": "apex & soql roadmap overview & how to practice roadmap overview & how to practice bite-sized, modern 2025–2026 apex lessons designed for fast daily study. every micro-lesson follows the same memorable flow: core concept → clean code example → expected output → thumb rule / interview trap. how to practice every lesson in 2 minutes: open developer console (or vs code → sfdx: execute anonymous apex) in your free trailhead playground, paste the snippet, check 'open log', and filter by debug. ch 1 · data & collections primitives, sobjects, list, set, map lookup pattern 15 min ch 2 · control flow & "
+    },
+    {
+      "t": "apex-step-by-step",
+      "tt": "Apex & SOQL",
+      "h": "ch1-variables-collections",
+      "st": "1.1–1.4 Primitives, sObjects & Collections (List, Set, Map)",
+      "sn": "1.1–1.4 Primitives, sObjects & Collections 1.1 Primitives & sObjects Apex is strongly typed (every variable must declare its exact data type like String or Inte…",
+      "q": "apex & soql 1.1–1.4 primitives, sobjects & collections (list, set, map) 1.1–1.4 primitives, sobjects & collections 1.1 primitives & sobjects apex is strongly typed (every variable must declare its exact data type like string or integer) and case-insensitive for keywords and identifiers. every variable defaults to null until assigned—always guard against nullpointerexception. expected output: debug|account ready: acme corp | close: 2027-01-22 00:00:00 thumb rule: always use decimal (exact precision) for money/percentages—double has binary floating-point rounding drift. 1.2–1.4 choosing list vs "
+    },
+    {
+      "t": "apex-step-by-step",
+      "tt": "Apex & SOQL",
+      "h": "ch2-control-oop",
+      "st": "2.1–2.4 Control Flow, Classes & Sharing Keywords",
+      "sn": "2.1–2.4 Control Flow, Classes & Sharing Keywords 2.1 Modern Control Flow (switch on & Safe Navigation ?.) Prefer switch on over long if/else-if chains, and use …",
+      "q": "apex & soql 2.1–2.4 control flow, classes & sharing keywords 2.1–2.4 control flow, classes & sharing keywords 2.1 modern control flow (switch on & safe navigation ?.) prefer switch on over long if/else-if chains, and use the safe navigation operator (?.) to prevent nullpointerexception on nested fields. expected output: getdiscountrate('gold') returns 0.10; c.account?.name safely returns null without throwing nullpointerexception. 2.2–2.3 classes, constructors & static vs instance 2.4 sharing keywords (interview favorite!) with sharing enforces current user's record sharing rules (owd, sharing"
+    },
+    {
+      "t": "apex-step-by-step",
+      "tt": "Apex & SOQL",
+      "h": "ch3-soql-sosl",
+      "st": "3.1–3.4 SOQL, Relationships, WITH USER_MODE & SOSL",
+      "sn": "3.1–3.4 SOQL, Relationships, WITH USER_MODE & SOSL 3.1–3.2 Bind Variables, Child-to-Parent & Parent-to-Child Always use colon bind variables (:varName) to keep …",
+      "q": "apex & soql 3.1–3.4 soql, relationships, with user_mode & sosl 3.1–3.4 soql, relationships, with user_mode & sosl 3.1–3.2 bind variables, child-to-parent & parent-to-child always use colon bind variables (:varname) to keep queries safe from soql injection (a security attack where malicious user text alters a query), and add with user_mode (modern 2025–2026 standard) to enforce crud, fls, and sharing in one clause. thumb rule: for custom relationships, child-to-parent changes __c to __r (e.g., invoice__r.name), and parent-to-child uses the plural child relationship name + __r (e.g., invoices__r"
+    },
+    {
+      "t": "apex-step-by-step",
+      "tt": "Apex & SOQL",
+      "h": "ch3-5-soql-collections-aggregate",
+      "st": "3.5 SOQL, Collections & AggregateResult",
+      "sn": "3.5 SOQL Queries, Collections & AggregateResult Golden Rule: SOQL Evaluates Directly to a List<SObject> A bracketed SOQL query ([SELECT ...]) already evaluates …",
+      "q": "apex & soql 3.5 soql, collections & aggregateresult 3.5 soql queries, collections & aggregateresult golden rule: soql evaluates directly to a list<sobject> a bracketed soql query ([select ...]) already evaluates to a list<sobject>—never wrap it in new list<...>(...). assign it directly to a list, pass it into new map<id, sobject>(...), or grab .keyset() for a set<id>. list<sobject> list<account> accs = [select id, name from account]; direct assignment — never wrap in new list<...>(...) map<id, sobject> map<id, account> accmap = new map<id, account>([select id, name from account]); needs new ma"
+    },
+    {
+      "t": "apex-step-by-step",
+      "tt": "Apex & SOQL",
+      "h": "ch4-dml-security",
+      "st": "4.1–4.4 DML, Database Methods, Savepoint & FLS",
+      "sn": "4.1–4.4 DML Statements vs Database Methods & Security 4.1 DML Statement vs Database.insert (allOrNone) Standard DML statements (insert accList) are All-or-None:…",
+      "q": "apex & soql 4.1–4.4 dml, database methods, savepoint & fls 4.1–4.4 dml statements vs database methods & security 4.1 dml statement vs database.insert (allornone) standard dml statements (insert acclist) are all-or-none: if 1 of 200 records fails, all 200 roll back. database methods with allornone = false allow partial success so valid records still commit. expected output: row 0 succeeds with a new account id; row 1 logs 'required fields are missing: [name]' without rolling back row 0. 4.2 savepoint & rollback (atomic multi-object saves) important point: database.setsavepoint() counts as 1 dml"
+    },
+    {
+      "t": "apex-step-by-step",
+      "tt": "Apex & SOQL",
+      "h": "ch5-triggers-basics",
+      "st": "5.1 Triggers: Before vs After & Context Variables",
+      "sn": "5.1 Triggers: Before vs After & Context Variables 5.1 Context Variables Cheat Sheet Trigger.new List of new/updated record versions insert, update, undelete Tri…",
+      "q": "apex & soql 5.1 triggers: before vs after & context variables 5.1 triggers: before vs after & context variables 5.1 context variables cheat sheet trigger.new list of new/updated record versions insert, update, undelete trigger.old list of previous record versions (read-only (cannot be edited directly)) update, delete trigger.newmap map<id, sobject> of new records before update, after insert/update/undelete trigger.oldmap map<id, sobject> of old records (compare field changes!) update, delete trigger context matrix (all 7 events) before insert new available (newmap is null — no ids yet) old nul"
+    },
+    {
+      "t": "apex-step-by-step",
+      "tt": "Apex & SOQL",
+      "h": "ch5-bulkification-recursion",
+      "st": "5.2–5.4 Trigger Handler, Bulkification & Recursion Guard",
+      "sn": "5.2–5.4 Trigger Handler, Bulkification & Recursion Guard 5.2–5.4 One Trigger Per Object + Bulkified Handler + Recursion Guard Never write business logic directl…",
+      "q": "apex & soql 5.2–5.4 trigger handler, bulkification & recursion guard 5.2–5.4 trigger handler, bulkification & recursion guard 5.2–5.4 one trigger per object + bulkified handler + recursion guard never write business logic directly inside a trigger. keep the trigger as a 5-line router calling a handler class, collect ids into a set, query once outside loops, and guard against recursion (a trigger or function repeatedly calling itself in a loop) using a static set<id> (never a plain static boolean, which breaks batches > 200 records!). deloitte / senior interview trap: why is 'private static boo"
+    },
+    {
+      "t": "apex-step-by-step",
+      "tt": "Apex & SOQL",
+      "h": "ch6-governor-limits-exceptions",
+      "st": "6.1–6.3 Governor Limits & Exception Handling",
+      "sn": "6.1–6.3 Governor Limits & Exception Handling 6.1 Must-Know Governor Limits (Sync vs Async) SOQL Queries 100 200 Records Retrieved by SOQL 50,000 50,000 (50M in …",
+      "q": "apex & soql 6.1–6.3 governor limits & exception handling 6.1–6.3 governor limits & exception handling 6.1 must-know governor limits (sync vs async) soql queries 100 200 records retrieved by soql 50,000 50,000 (50m in batch start) dml statements 150 150 dml rows 10,000 10,000 apex cpu time 10,000 ms (10s) 60,000 ms (60s) heap size 6 mb 12 mb http callouts 100 (120s cumulative) 100 (120s cumulative) 6.2–6.3 custom exceptions & try/catch/finally thumb rule: you can never catch a limitexception (e.g., too many soql queries: 101). prevention via bulkification and limits.getqueries() checks is the o"
+    },
+    {
+      "t": "apex-step-by-step",
+      "tt": "Apex & SOQL",
+      "h": "ch7-queueable-finalizer",
+      "st": "7.1–7.2 Queueable Apex & Transaction Finalizer",
+      "sn": "7.1–7.2 Queueable Apex & Transaction Finalizer 7.1–7.2 Queueable Apex + Transaction Finalizer (2025–2026 Gold Standard) Queueable replaces @future: it accepts n…",
+      "q": "apex & soql 7.1–7.2 queueable apex & transaction finalizer 7.1–7.2 queueable apex & transaction finalizer 7.1–7.2 queueable apex + transaction finalizer (2025–2026 gold standard) queueable replaces @future: it accepts non-primitive types (sobjects, lists, wrappers), returns a job id, supports chaining (starting one background job automatically when the previous one finishes), and can attach a system.finalizer to recover or retry if the job fails—even on an unhandled exception or governor limit! questions q1. compare @future, queueable, batch apex, and schedulable. why does salesforce prefer qu"
+    },
+    {
+      "t": "apex-step-by-step",
+      "tt": "Apex & SOQL",
+      "h": "ch7-batch-schedulable",
+      "st": "7.3–7.4 Batch Apex (Database.Stateful) & Schedulable",
+      "sn": "7.3–7.4 Batch Apex (Database.Stateful) & Schedulable 7.3–7.4 Batch Apex & Schedulable Why Batch Apex Exists — The Dishwasher Analogy Imagine washing 10,000 dirt…",
+      "q": "apex & soql 7.3–7.4 batch apex (database.stateful) & schedulable 7.3–7.4 batch apex (database.stateful) & schedulable 7.3–7.4 batch apex & schedulable why batch apex exists — the dishwasher analogy imagine washing 10,000 dirty plates (records) with a dishwasher that only holds 200 plates at a time (governor limits). throwing all 10,000 in at once crashes the transaction (limitexception). so salesforce runs your class like a 3-step shift: start() loads the conveyor belt once, execute() washes one rack of 200 plates repeatedly with fresh limits, and finish() runs once at the end to report the re"
+    },
+    {
+      "t": "apex-step-by-step",
+      "tt": "Apex & SOQL",
+      "h": "ch8-testing-best-practices",
+      "st": "8.1–8.4 Apex Unit Testing (Modern Assert, @TestSetup, runAs)",
+      "sn": "8.1–8.4 Apex Unit Testing Best Practices Salesforce requires >= 75% code coverage for deployment, but good tests verify positive, negative, bulk (200+ records),…",
+      "q": "apex & soql 8.1–8.4 apex unit testing (modern assert, @testsetup, runas) 8.1–8.4 apex unit testing best practices salesforce requires >= 75% code coverage for deployment, but good tests verify positive, negative, bulk (200+ records), and security (system.runas) behavior using the modern assert class. modern standard: prefer assert.areequal(expected, actual, msg), assert.istrue(...), and assert.isnotnull(...) over legacy system.assertequals(). never use seealldata=true. questions q1. what is the purpose of test.starttest() / test.stoptest() and @testsetup? test.starttest() gives the code under "
+    },
+    {
+      "t": "apex-step-by-step",
+      "tt": "Apex & SOQL",
+      "h": "apex-design-patterns",
+      "st": "9.1 Enterprise Apex Design Patterns",
+      "sn": "9.1 Enterprise Apex Design Patterns Real-world Salesforce projects use layered architecture. These patterns make code maintainable, testable, and scalable. Serv…",
+      "q": "apex & soql 9.1 enterprise apex design patterns 9.1 enterprise apex design patterns real-world salesforce projects use layered architecture. these patterns make code maintainable, testable, and scalable. service layer pattern selector pattern architecture layers trigger route events only accounttrigger handler filter changed records accounttriggerhandler service business logic accountservice selector soql queries accountselector domain record validation accounts (plural) controller lwc @auraenabled bridge accountcontroller each layer only talks to adjacent layers. controller → service → select"
+    },
+    {
+      "t": "apex-step-by-step",
+      "tt": "Apex & SOQL",
+      "h": "modern-apex-features",
+      "st": "9.2 Modern Apex Features (2023–2026)",
+      "sn": "9.2 Modern Apex Features (2023–2026) These features are now GA and widely used in production. Interviewers expect you to know them. Safe Navigation Operator (?.…",
+      "q": "apex & soql 9.2 modern apex features (2023–2026) 9.2 modern apex features (2023–2026) these features are now ga and widely used in production. interviewers expect you to know them. safe navigation operator (?.) null coalescing operator (??) switch statement user mode database operations version note: api 67.0+ defaults apex database operations to user mode and enforces record sharing by default. api 66.0 and earlier default database operations to system mode. explicitly set access mode and sharing behavior for clarity. use stripinaccessible() when graceful removal of inaccessible fields is req"
+    },
+    {
+      "t": "apex-step-by-step",
+      "tt": "Apex & SOQL",
+      "h": "custom-metadata-labels-perms",
+      "st": "9.3 Custom Metadata, Labels & Custom Permissions",
+      "sn": "9.3 Custom Metadata, Labels & Custom Permissions Configuration-driven development — change behavior without code changes. Custom Permissions Custom Metadata Typ…",
+      "q": "apex & soql 9.3 custom metadata, labels & custom permissions 9.3 custom metadata, labels & custom permissions configuration-driven development — change behavior without code changes. custom permissions custom metadata types in apex apex features & version notes ?. operator spring '21 safe navigation — no nullpointerexception ?? operator winter '24 null coalescing — default values user_mode spring '23 enforce fls/crud/sharing in queries user-mode defaults api 67.0+ database operations and class sharing default to user enforcement; older api versions differ assert class spring '23 assert.areequa"
+    },
+    {
+      "t": "apex-step-by-step",
+      "tt": "Apex & SOQL",
+      "h": "ch9-practice-scenarios",
+      "st": "Chapter 10: 5 Real-Time Apex Practice Scenarios",
+      "sn": "Chapter 10: 5 Real-Time Apex Hands-On Scenarios Try building these 5 interview-favorite scenarios in your Trailhead Playground before reading the solution patte…",
+      "q": "apex & soql chapter 10: 5 real-time apex practice scenarios chapter 10: 5 real-time apex hands-on scenarios try building these 5 interview-favorite scenarios in your trailhead playground before reading the solution pattern. roll-up summary via trigger: whenever a contact is inserted, updated, deleted, or undeleted, recalculate active_contacts__c on its parent account using aggregateresult (count(id)) and map<id, account>. bulkified opportunity-to-task automation: when an opportunity stage changes to 'closed won' (compare trigger.oldmap vs trigger.new), create a follow-up onboarding task for th"
     }
   ]
 }

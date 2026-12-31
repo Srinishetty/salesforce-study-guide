@@ -377,6 +377,109 @@
       ]
     },
     {
+      "id": "ch3-5-soql-collections-aggregate",
+      "title": "3.5 SOQL, Collections & AggregateResult",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "3.5 SOQL Queries, Collections & AggregateResult"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Golden Rule: SOQL Evaluates Directly to a List<SObject>"
+        },
+        {
+          "kind": "paragraph",
+          "text": "A bracketed SOQL query ([SELECT ...]) already evaluates to a List<SObject>—never wrap it in new List<...>(...). Assign it directly to a List, pass it into new Map<Id, SObject>(...), or grab .keySet() for a Set<Id>."
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Collection",
+            "Code Example",
+            "Rule"
+          ],
+          "rows": [
+            [
+              "List<SObject>",
+              "List<Account> accs = [SELECT Id, Name FROM Account];",
+              "Direct assignment — never wrap in new List<...>(...)"
+            ],
+            [
+              "Map<Id, SObject>",
+              "Map<Id, Account> accMap = new Map<Id, Account>([SELECT Id, Name FROM Account]);",
+              "Needs new Map<Id, SObject>(...) to convert the List into an Id-keyed Map"
+            ],
+            [
+              "Set<Id>",
+              "Set<Id> accIds = new Map<Id, Account>([SELECT Id FROM Account]).keySet();",
+              "Set does not accept [SELECT ...] directly — grab .keySet() from a Map"
+            ]
+          ]
+        },
+        {
+          "kind": "callout",
+          "text": "Zero-Row Behavior: Assigning a SOQL query to a List returns an empty list ([], size() == 0, isEmpty() == true) with no error—never null. Assigning to a single SObject (Account acc = [SELECT ... LIMIT 1];) throws System.QueryException: List has no rows for assignment to SObject when 0 rows match."
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Working with AggregateResult & Aliases"
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Aliases are ONLY allowed in aggregate queries (GROUP BY, COUNT(), SUM(), AVG(), MIN(), MAX()). Using an alias in a regular SOQL query throws a syntax error.",
+            "Aggregate functions without aliases are auto-named expr0, expr1, etc. Grouped fields are accessed by their API name (for example, ar.get('LeadSource')).",
+            ".get('name') acts like a Map lookup and returns a generic Object—cast it explicitly ((String), (Integer), (Decimal)) before storing or doing math."
+          ]
+        },
+        {
+          "kind": "code",
+          "lang": "apex",
+          "code": "// Step 1: Query Opportunity grouped by LeadSource with explicit aliases\nList<AggregateResult> results = [\n    SELECT LeadSource, COUNT(Id) numOfOpps, SUM(Amount) totalAmount\n    FROM Opportunity\n    WITH USER_MODE\n    GROUP BY LeadSource\n];\n\n// Step 2: Loop each AggregateResult and cast every .get(...) from Object\nfor (AggregateResult ar : results) {\n    String source   = (String)  ar.get('LeadSource');   // null when LeadSource is blank\n    Integer count   = (Integer) ar.get('numOfOpps');\n    Decimal revenue = (Decimal) ar.get('totalAmount');\n    System.debug(source + ' -> Opps: ' + count + ', Total: ' + revenue);\n}\n\n// Sample Debug Log Output:\n// Web -> Opps: 12, Total: 145000.00\n// Phone Inquiry -> Opps: 5, Total: 42000.00\n// null -> Opps: 3, Total: 9500.00"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "3 Patterns to Fetch a Particular Value from AggregateResult"
+        },
+        {
+          "kind": "orderedList",
+          "items": [
+            "Filter directly in SOQL with WHERE (best for a single group; note SUM() returns null and COUNT() returns 0 when no rows match).",
+            "Check inside the for loop with if and break once found: if ((String) ar.get('LeadSource') == 'Web') { webTotal = (Decimal) ar.get('totalAmount'); break; }",
+            "Convert into a Map<String, Decimal> once (map.put((String) ar.get('LeadSource'), (Decimal) ar.get('totalAmount'))) for repeated O(1) lookups."
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Questions"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q1. Why does new List<Account>([SELECT Id FROM Account]) fail or look wrong, and how do you safely handle 0 rows?"
+        },
+        {
+          "kind": "paragraph",
+          "text": "A SOQL query already evaluates directly to a List<SObject>, so wrapping it in new List<...>(...) is redundant (and unnecessary). Assign directly to List<Account> accs = [SELECT Id FROM Account];—when 0 rows match, Salesforce returns an empty list ([], isEmpty() == true) cleanly without throwing QueryException, unlike single-SObject assignment."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "Q2. What does AggregateResult.get('field') return, and what happens if you forget an alias?"
+        },
+        {
+          "kind": "paragraph",
+          "text": ".get() returns a generic Object, so you must cast explicitly to (String), (Integer), or (Decimal) before storing or doing math. If you omit an alias on an aggregate function like COUNT(Id) or SUM(Amount), Salesforce auto-names the columns expr0, expr1, and so on—and aliases are invalid on non-aggregate SOQL queries."
+        }
+      ]
+    },
+    {
       "id": "ch4-dml-security",
       "title": "4.1–4.4 DML, Database Methods, Savepoint & FLS",
       "blocks": [
@@ -504,6 +607,89 @@
               "update, delete"
             ]
           ]
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Trigger Context Matrix (All 7 Events)"
+        },
+        {
+          "kind": "table",
+          "headers": [
+            "Trigger Event",
+            "Trigger.new / newMap",
+            "Trigger.old / oldMap",
+            "Can modify Trigger.new directly?",
+            "Needs DML?"
+          ],
+          "rows": [
+            [
+              "before insert",
+              "new available (newMap is null — no Ids yet)",
+              "old null",
+              "Yes",
+              "No (auto-saved)"
+            ],
+            [
+              "after insert",
+              "new available (read-only, Ids exist)",
+              "old null",
+              "No",
+              "Yes"
+            ],
+            [
+              "before update",
+              "new available",
+              "old available",
+              "Yes",
+              "No (auto-saved)"
+            ],
+            [
+              "after update",
+              "new available (read-only)",
+              "old available",
+              "No",
+              "Yes"
+            ],
+            [
+              "before delete",
+              "new null",
+              "old available",
+              "No",
+              "Yes (or addError() to block delete)"
+            ],
+            [
+              "after delete",
+              "new null",
+              "old available",
+              "No",
+              "Yes"
+            ],
+            [
+              "after undelete",
+              "new available (read-only)",
+              "old null",
+              "No",
+              "Yes"
+            ]
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "3-Rule Mental Model"
+        },
+        {
+          "kind": "orderedList",
+          "items": [
+            "before = same record, auto-saved, no DML (newMap is null on before insert because Ids don't exist yet).",
+            "after = Trigger.new is read-only (throws System.FinalException: Record is read-only); use DML for other records or when you need the new record's Id.",
+            "old only exists when the record previously existed (update and delete). new is null on delete."
+          ]
+        },
+        {
+          "kind": "callout",
+          "text": "Common Apex Gotchas: (1) String.isBlank() must be called with the String. static class prefix (String.isBlank(acc.Description)), never isBlank(...) alone—it already checks null, '', and whitespace ('   '), so a separate == null check is redundant. (2) Trigger DML Trap: Never run update on Trigger.new inside a before insert trigger—the records don't have Ids yet and Salesforce saves in-memory field changes automatically."
         },
         {
           "kind": "heading",
