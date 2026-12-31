@@ -33,6 +33,10 @@
     {
       "label": "8. Patterns & Modern",
       "id": "enterprise-modern-apex"
+    },
+    {
+      "label": "9. DSA Drills",
+      "id": "apex-coding-dsa-drills"
     }
   ],
   "sections": [
@@ -346,6 +350,55 @@
         {
           "kind": "code",
           "code": "// The MOST important collection in Apex\n// Step 1: Use a Map for instant O(1) lookups and eliminate nested loops\nMap<Id, Account> acctMap = new Map<Id, Account>(\n    [SELECT Id, Name FROM Account WHERE Id IN :ids]\n);\n// ↑ SOQL result directly into Map! (keys = record Ids)\n\n// O(1) lookup by Id:\nAccount target = acctMap.get(someId);\n\n// Common patterns:\n// 1. Build lookup map from query\nMap<String, Decimal> priceMap = new Map<String, Decimal>();\nfor (Product2 p : products) {\n    priceMap.put(p.ProductCode, p.UnitPrice);\n}\n\n// 2. Group records by parent\n// Step 2: Keep records in a bulk-safe List instead of running DML/SOQL per item\nMap<Id, List<Contact>> byAccount = new Map<Id, List<Contact>>();\nfor (Contact c : contacts) {\n    if (!byAccount.containsKey(c.AccountId)) {\n        byAccount.put(c.AccountId, new List<Contact>());\n    }\n    byAccount.get(c.AccountId).add(c);\n}\n\n// 3. Check existence\nif (acctMap.containsKey(targetId)) { ... }\n\n// Map from SOQL (shortcut!)\nMap<Id, Account> m = new Map<Id, Account>(\n    [SELECT Id, Name FROM Account]\n);"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Practice Drills — Apex Essentials"
+        },
+        {
+          "kind": "challenge",
+          "tag": "Essentials · 1",
+          "title": "Class Syntax — Empty Sharing-Safe Apex Class",
+          "signature": "public with sharing class MyNewClass {}",
+          "requirement": "Declare a top-level Apex class named MyNewClass with public visibility and explicit sharing enforcement, leaving the class body empty so external tests can instantiate it cleanly.",
+          "scenarios": [
+            "Instantiation: new MyNewClass() succeeds in Execute Anonymous and unit tests without compile errors.",
+            "Sharing check: Class enforces the running user’s record sharing rules (with sharing)."
+          ],
+          "hooks": [
+            "Always default to public with sharing class ClassName on non-test classes.",
+            "Omitting sharing defaults to without sharing when called directly from triggers or anonymous Apex."
+          ]
+        },
+        {
+          "kind": "challenge",
+          "tag": "Essentials · 2",
+          "title": "Method Syntax — Add Two Integers",
+          "signature": "public Integer addTwoNumbers(Integer a, Integer b)",
+          "requirement": "Write an instance method inside your class that accepts two Integer parameters (a and b) and returns their sum.",
+          "scenarios": [
+            "Small inputs: (3, 5) → 8; (51, 73) → 124.",
+            "Large inputs: (3047, 200000) → 203047; (797300, 5680000) → 6477300.",
+            "Edge case: Handle zero or negative integers (e.g., (-5, 5) → 0)."
+          ],
+          "hooks": [
+            "Non-static instance methods require an object instance (new Solution().addTwoNumbers(...)).",
+            "Watch Integer overflow (~2.14B max); use Long if sums can exceed 32-bit limits."
+          ]
+        },
+        {
+          "kind": "checklist",
+          "tag": "42 Topics",
+          "title": "Apex Essentials — Future Study Checklist (Title Only)",
+          "note": "Remaining 42 foundational topics to track alongside your core lessons:",
+          "items": [
+            "Data Types & Variables (13): Integers, Strings, Boolean, Id, Date, Datetime, Double, Long, Decimal, Enums, Blob, Data Types Review, Variables",
+            "Collections (3): Lists, Sets, Maps",
+            "Control Flow (6): If Statements, Traditional For Loops, Collection For Loops, Iterators, While Loops, Switch Statements",
+            "SOQL Clauses (12): SELECT, WHERE, Comparison Operators, LIKE, IN, Logical Operators, Dates, ORDER BY, GROUP BY, HAVING, Child-to-Parent, Parent-to-Child",
+            "Triggers (8): Before Insert, Before Update, After Insert, After Update, Before Delete, After Delete, After Undelete, Trigger Handlers"
+          ]
         }
       ]
     },
@@ -1434,6 +1487,59 @@
         {
           "kind": "callout",
           "text": "Next Step: Ready to connect Salesforce to external APIs, webhooks, and ERPs? Open 'Integration Step-by-Step Micro-Lessons' under Integrations & Legacy!"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
+          "text": "Real-World Challenge Cards (Applied Apex)"
+        },
+        {
+          "kind": "challenge",
+          "tag": "Easy · Applied",
+          "title": "Product Classifier — Count Products by Family",
+          "signature": "Product2 (Id, Name, fcode__Family__c) · public Map<String, Integer> aggregateProducts(List<Product2> products)",
+          "requirement": "Iterate through a list of Product2 records and return a Map<String, Integer> counting how many products belong to each non-null product family. Skip any product whose fcode__Family__c is blank or null.",
+          "scenarios": [
+            "Mixed families: [Apparel, Apparel, Vehicles, Accessories] → {Apparel: 2, Vehicles: 1, Accessories: 1}.",
+            "Null / blank family: [Apparel, null, \"\"] → {Apparel: 1} (blank keys excluded).",
+            "Empty or null list: [] or null → {} (empty Map, no NullPointerException)."
+          ],
+          "hooks": [
+            "Guard null input list first (if (products == null) return counts;).",
+            "Use String.isBlank(p.fcode__Family__c) before map lookup: counts.put(fam, (counts.containsKey(fam) ? counts.get(fam) : 0) + 1)."
+          ]
+        },
+        {
+          "kind": "challenge",
+          "tag": "Easy · Applied",
+          "title": "Campaign Insights — Filter High-Revenue Campaigns",
+          "signature": "Campaign (Name, ExpectedRevenue, StartDate) · public List<fcode.CampaignInsightsData> getCampaignInsights(Integer amount, List<Campaign> campaigns)",
+          "requirement": "Filter a list of Campaign records and return wrapper objects (fcode.CampaignInsightsData) only for campaigns whose ExpectedRevenue strictly exceeds the given threshold amount. Safely skip null campaigns or null ExpectedRevenue values.",
+          "scenarios": [
+            "Above threshold: amount=40000 with Summer Sale (51250) and Winter Promo (30000) → returns [Summer Sale].",
+            "Boundary equal: ExpectedRevenue == amount (40000 == 40000) → excluded (strict >).",
+            "Null safety: ExpectedRevenue == null or campaigns is empty/null → skipped cleanly with zero exceptions."
+          ],
+          "hooks": [
+            "Always check c.ExpectedRevenue != null before numeric comparison in Apex (null > amount throws NullPointerException).",
+            "Use a null-safe guard for amount too, and instantiate wrapper DTOs cleanly inside the loop."
+          ]
+        },
+        {
+          "kind": "challenge",
+          "tag": "Easy · Applied",
+          "title": "Installed Parts Classifier — Match Category & Vehicle Type",
+          "signature": "Asset (Name, SerialNumber, Status) · public List<Asset> getPartsForCategoryAndVehicleType(String partCategoryAbbreviation, Integer uviLength)",
+          "requirement": "Query and return Asset records matching the requested part category prefix (e.g., BATT, CIRB, INVR, POWS) and vehicle type derived from Unique Vehicle Identifier (UVI) length: 17 = VIN (car/truck), 12 = HIN (boat), 6 = Tail Number (aircraft). Return an empty list if inputs are blank or invalid.",
+          "scenarios": [
+            "Valid VIN + Battery: partCategoryAbbreviation=\"BATT\", uviLength=17 → matching automotive battery Assets.",
+            "Valid HIN / Tail: uviLength=12 (marine) or uviLength=6 (aircraft) with INVR/CIRB/POWS → matching Assets.",
+            "Invalid / unsupported UVI length (e.g., uviLength=9 or null) → returns [] without running a wasted SOQL query."
+          ],
+          "hooks": [
+            "Map uviLength (17 / 12 / 6) cleanly using a switch on uviLength or Map<Integer, String>, returning [] early on unsupported values.",
+            "Filter directly in SOQL WHERE clause (Name LIKE :pattern, WITH USER_MODE) rather than querying all Assets and filtering in Apex."
+          ]
         }
       ]
     },
@@ -2042,6 +2148,181 @@
         {
           "kind": "paragraph",
           "text": "I just launched CodeSteps.dev, free interactive programming lessons for complete beginners. CodeSteps.dev focuses on JavaScript, the language used by Lightning Web Components."
+        }
+      ]
+    },
+    {
+      "id": "apex-coding-dsa-drills",
+      "title": "9. Apex Coding & DSA Drills",
+      "blocks": [
+        {
+          "kind": "heading",
+          "level": 1,
+          "text": "9. Apex Coding & DSA Drills (Optional Practice)"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Optional problem-solving drills rewritten for Apex (test them locally in VS Code / SFDX against your free Developer Edition org). Kept separate at the bottom so your core Salesforce learning flow stays clean."
+        },
+        {
+          "kind": "challenge",
+          "tag": "Easy · DSA 1",
+          "title": "Insert Position — Binary Search in Sorted List",
+          "signature": "public Integer getInsertPosition(List<Integer> numbers, Integer target)",
+          "requirement": "Given an ascending sorted List<Integer> and a target integer, return the index of target if present, or the sorted index where it should be inserted—running in O(log n) time.",
+          "scenarios": [
+            "Found: [2, 5, 10, 12, 15, 16], target=5 → 1 (or matching 0-based index).",
+            "Insert middle / end: [1, 3, 5, 6], target=2 → 1; target=7 → 4.",
+            "Single element / large list: [1], target=1 → 0; 10^5 elements still finishes well within CPU limits."
+          ],
+          "hooks": [
+            "Classic binary search: low = 0, high = numbers.size() - 1; mid = low + (high - low) / 2.",
+            "When the loop ends without a match, return low (exact insertion index)."
+          ]
+        },
+        {
+          "kind": "challenge",
+          "tag": "Easy · DSA 2",
+          "title": "Find the Digit — Nth Digit in 1, 2, 3, … Sequence",
+          "signature": "public Integer findNthDigit(Integer n)",
+          "requirement": "Consider the infinite concatenated digit sequence \"123456789101112...\". Given a 1-based Integer n (up to 300,000), return the nth single digit as an Integer.",
+          "scenarios": [
+            "Single-digit range: n=3 → 3.",
+            "Two-digit boundary: n=11 → 0 (from \"10\", 10th is 1, 11th is 0).",
+            "Large n: n=293744 → computed in O(log10 n) without building a giant string."
+          ],
+          "hooks": [
+            "Skip digit-length buckets (9 × 1-digit, 90 × 2-digit, 900 × 3-digit…) using Long to prevent overflow.",
+            "Find the exact number via start + (n - 1) / digits, then pick index Math.mod(n - 1, digits)."
+          ]
+        },
+        {
+          "kind": "challenge",
+          "tag": "Easy · DSA 3",
+          "title": "String Length — Trimmed Character Count",
+          "signature": "public Integer lengthOfString(String s)",
+          "requirement": "Return the character count of String s after removing leading and trailing whitespace. Handle null or whitespace-only strings safely.",
+          "scenarios": [
+            "No outer spaces: \"Hello, World!\" → 13.",
+            "Leading/trailing spaces: \" This string has a space.\" → 25.",
+            "Null or blank: null or \"   \" → 0."
+          ],
+          "hooks": [
+            "In Apex, always guard null first: String.isBlank(s) ? 0 : s.trim().length().",
+            "Remember: .trim() only strips outer whitespace, preserving inner spaces."
+          ]
+        },
+        {
+          "kind": "challenge",
+          "tag": "Medium · DSA 4",
+          "title": "Longest Common Prefix Across Strings",
+          "signature": "public String getLongestCommonPrefix(List<String> strings)",
+          "requirement": "Given a List<String> (up to 200 lowercase strings), return the longest prefix shared by every string in the list, or \"\" if no common prefix exists.",
+          "scenarios": [
+            "Shared prefix: [\"standard\", \"statue\", \"stall\"] → \"sta\".",
+            "No overlap: [\"pet\", \"hummingbird\", \"window\"] → \"\".",
+            "Single / empty element: [\"a\"] → \"a\"; null or [] → \"\"."
+          ],
+          "hooks": [
+            "Start with prefix = strings[0], then shrink it while !s.startsWith(prefix) (substring(0, prefix.length() - 1)).",
+            "Early exit as soon as prefix becomes \"\"."
+          ]
+        },
+        {
+          "kind": "challenge",
+          "tag": "Medium · DSA 5",
+          "title": "Count Odd Numbers in Inclusive Range",
+          "signature": "public Integer countOdds(Integer low, Integer high)",
+          "requirement": "Given two non-negative Integers low and high (up to 5 × 10^7), return how many odd integers lie between them inclusive—without looping through the range (O(1) math).",
+          "scenarios": [
+            "Both odd: low=1, high=5 → 3 (1, 3, 5).",
+            "Both even: low=8, high=10 → 1 (9).",
+            "Huge range: low=1, high=45732199 → O(1) instant calculation (looping hits Apex CPU limit!)."
+          ],
+          "hooks": [
+            "Count of odds in [0..x] is (x + 1) / 2 (integer division), so answer = (high + 1) / 2 - low / 2.",
+            "Watch Apex CPU timeout: never iterate 50 million times!"
+          ]
+        },
+        {
+          "kind": "challenge",
+          "tag": "Medium · DSA 6",
+          "title": "Convert Roman Numeral to Integer",
+          "signature": "public Integer parseRomanNumeral(String s)",
+          "requirement": "Convert a valid Roman numeral string (length 1–15, symbols I, V, X, L, C, D, M including subtractive pairs like IV, IX, XL, XC, CD, CM) into its Integer value.",
+          "scenarios": [
+            "Additive: \"III\" → 3.",
+            "Mixed subtractive: \"MMMDCCXXIV\" → 3724; \"MCMXCIV\" → 1994.",
+            "Max standard: \"MMMCMXCIX\" → 3999."
+          ],
+          "hooks": [
+            "Store symbol values in a Map<String, Integer> (using s.substring(i, i + 1) in Apex).",
+            "If current value < next value, subtract current; otherwise add current."
+          ]
+        },
+        {
+          "kind": "challenge",
+          "tag": "Medium · DSA 7",
+          "title": "Plant Flowers — Greedy Adjacent Spacing Check",
+          "signature": "public Boolean canPlantFlowers(List<Integer> flowerbed, Integer n)",
+          "requirement": "Given a List<Integer> of 0s (empty) and 1s (planted), return true if n new flowers can be placed such that no two flowers occupy adjacent plots.",
+          "scenarios": [
+            "Fits 1: [1, 0, 0, 0, 1], n=1 → true.",
+            "Too tight: [1, 0, 0, 0, 1], n=2 → false.",
+            "Edge boundaries: [0, 0, 1], n=1 → true; n=0 → true."
+          ],
+          "hooks": [
+            "Check leftEmpty = (i == 0 || flowerbed[i - 1] == 0) and rightEmpty = (i == size - 1 || flowerbed[i + 1] == 0).",
+            "When both are empty and plot is 0, set flowerbed[i] = 1, increment planted, and return early once planted >= n."
+          ]
+        },
+        {
+          "kind": "challenge",
+          "tag": "Hard · DSA 8",
+          "title": "Reformat Alphanumeric String (Alternating Letter/Digit)",
+          "signature": "public String reformat(String s)",
+          "requirement": "Rearrange the characters of alphanumeric string s so no two letters are adjacent and no two digits are adjacent. Return \"\" if impossible.",
+          "scenarios": [
+            "Balanced: \"a1\" or \"j9i0l6\" → valid alternating string like \"9j0i6l\".",
+            "Difference of 1: \"abc12\" → \"a1b2c\" (longer group must go first!).",
+            "Impossible: \"stringwithonlychars\" or \"abc1\" → \"\" (|letters - digits| > 1)."
+          ],
+          "hooks": [
+            "Separate characters into letters and digits Lists; if Math.abs(letters.size() - digits.size()) > 1 return \"\".",
+            "Build result using List<String> + String.join(parts, \"\") starting with whichever list is longer."
+          ]
+        },
+        {
+          "kind": "challenge",
+          "tag": "Hard · DSA 9",
+          "title": "House Robber — Max Non-Adjacent Sum (DP)",
+          "signature": "public Integer rob(List<Integer> amounts)",
+          "requirement": "Given a List<Integer> representing cash at each house along a street, return the maximum total you can collect without taking from two adjacent houses.",
+          "scenarios": [
+            "Standard: [1, 2, 3, 1] → 4 (1 + 3).",
+            "Alternating: [50, 100, 150, 200, 250] → 450 (50 + 150 + 250).",
+            "Single / two houses: [10] → 10; [2, 7] → 7."
+          ],
+          "hooks": [
+            "Keep just two rolling variables (prev2, prev1): for each val, cur = Math.max(prev1, prev2 + val).",
+            "O(n) time and O(1) heap — no DP array needed."
+          ]
+        },
+        {
+          "kind": "challenge",
+          "tag": "Very Hard · DSA 10",
+          "title": "Student Attendance Record — State DP Modulo 10^9 + 7",
+          "signature": "public Integer checkRecord(Integer n)",
+          "requirement": "Return the count of attendance strings of length n (characters A, L, P) that contain fewer than 2 total A’s and never 3 consecutive L’s, modulo 1,000,000,007.",
+          "scenarios": [
+            "Small n: n=1 → 3; n=2 → 8.",
+            "Large n: n=10101 → 183236316.",
+            "Overflow check: n up to 10^5 requires Long arithmetic before applying Math.mod(..., 1000000007)."
+          ],
+          "hooks": [
+            "Track 6 DP states: (absences 0 or 1) × (trailing lates 0, 1, or 2) using rolling arrays.",
+            "Always use Long for intermediate sums and cast back to Integer only at return."
+          ]
         }
       ]
     }
