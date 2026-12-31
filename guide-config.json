@@ -33,6 +33,10 @@
         "url": "https://forcecode.io/"
       },
       {
+        "label": "SFDC Stop — Integration Practice ↗",
+        "url": "https://www.sfdcstop.com/"
+      },
+      {
         "label": "Salesforce Trailhead",
         "url": "https://trailhead.salesforce.com/"
       },
@@ -149,6 +153,11 @@
           "label": "Integration Reference & Q&A",
           "description": "Deep-dive patterns, interview Q&A, and reference",
           "url": "topic.html?id=integration"
+        },
+        {
+          "label": "SFDC Stop — Integration Practice ↗",
+          "description": "Step-by-step REST/SOAP tutorials, Apex callouts, @RestResource & Workbench practice.",
+          "url": "https://www.sfdcstop.com/"
         }
       ]
     },
