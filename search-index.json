@@ -1,7 +1,7 @@
 {
   "topicCounts": {
     "agentforce": 22,
-    "apex": 9,
+    "apex": 10,
     "deloitte-interview-prep": 6,
     "flow": 9,
     "integration-step-by-step": 12,
@@ -2157,6 +2157,14 @@
       "st": "8. Design Patterns, Modern Apex & Metadata",
       "sn": "9.1 Enterprise Apex Design Patterns Real-world Salesforce projects use layered architecture. These patterns make code maintainable, testable, and scalable. Serv…",
       "q": "apex 8. design patterns, modern apex & metadata 9.1 enterprise apex design patterns real-world salesforce projects use layered architecture. these patterns make code maintainable, testable, and scalable. service layer pattern selector pattern architecture layers trigger route events only accounttrigger handler filter changed records accounttriggerhandler service business logic accountservice selector soql queries accountselector domain record validation accounts (plural) controller lwc @auraenabled bridge accountcontroller each layer only talks to adjacent layers. controller → service → select"
+    },
+    {
+      "t": "apex",
+      "tt": "Apex",
+      "h": "apex-coding-dsa-drills",
+      "st": "9. Apex Coding & DSA Drills",
+      "sn": "9. Apex Coding & DSA Drills (Optional Practice) Optional problem-solving drills rewritten for Apex (test them locally in VS Code / SFDX against your free Develo…",
+      "q": "apex 9. apex coding & dsa drills 9. apex coding & dsa drills (optional practice) optional problem-solving drills rewritten for apex (test them locally in vs code / sfdx against your free developer edition org). kept separate at the bottom so your core salesforce learning flow stays clean."
     },
     {
       "t": "mock-interview",

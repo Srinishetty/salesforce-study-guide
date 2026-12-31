@@ -118,6 +118,45 @@
         @media(max-width:760px) {
             .jump-bar { flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:thin; }
         }
+        /* === Collapsible Challenge & Checklist Cards === */
+        details.challenge-card {
+            margin: 10px 0; border: 1px solid var(--border); border-radius: 12px;
+            background: rgba(15,23,42,.52); overflow: hidden;
+        }
+        details.challenge-card > summary {
+            list-style: none; display: flex; align-items: center; justify-content: space-between;
+            gap: 10px; padding: 12px 14px; cursor: pointer; min-height: 44px;
+            font-weight: 700; font-size: .92rem; color: var(--text); user-select: none;
+        }
+        details.challenge-card > summary::-webkit-details-marker { display: none; }
+        details.challenge-card > summary::after { content: "▸"; color: var(--cyan); font-size: .9rem; flex-shrink: 0; }
+        details.challenge-card[open] > summary::after { content: "▾"; }
+        details.challenge-card > summary:hover { background: rgba(104,183,255,.08); }
+        .ch-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+        .ch-badge {
+            font-size: .68rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase;
+            padding: 2px 8px; border-radius: 999px; border: 1px solid rgba(77,217,203,.4);
+            color: var(--cyan); background: rgba(77,217,203,.12); flex-shrink: 0;
+        }
+        .ch-badge.med { color: #fbbf24; border-color: rgba(251,191,36,.45); background: rgba(251,191,36,.12); }
+        .ch-badge.hard { color: #fb7185; border-color: rgba(251,113,133,.45); background: rgba(251,113,133,.12); }
+        .ch-body { padding: 4px 14px 14px; border-top: 1px solid var(--border); font-size: .88rem; line-height: 1.55; }
+        .ch-row { margin: 8px 0 0; }
+        .ch-lbl { font-weight: 750; color: var(--blue); font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; display: block; margin-bottom: 3px; }
+        .ch-sig {
+            display: block; padding: 6px 10px; border-radius: 8px; background: #0b1322; color: #93c5fd;
+            font: 600 .8rem/1.45 Consolas, "Courier New", monospace; overflow-x: auto; white-space: pre-wrap; word-break: break-word;
+        }
+        .ch-body ul { margin: 4px 0 0; padding-left: 18px; }
+        .ch-body li { margin: 3px 0; }
+        body.light details.challenge-card { background: #f8fafc; }
+        body.light details.challenge-card > summary { color: #0f172a; }
+        body.light details.challenge-card > summary:hover { background: rgba(15,118,110,.06); }
+        body.light .ch-badge { color: #0f766e; background: #ccfbf1; border-color: #5eead4; }
+        body.light .ch-badge.med { color: #b45309; background: #fef3c7; border-color: #fcd34d; }
+        body.light .ch-badge.hard { color: #be123c; background: #ffe4e6; border-color: #fda4af; }
+        body.light .ch-lbl { color: #1d4ed8; }
+        body.light .ch-sig { background: #eef2f7; color: #1e3a8a; }
         .progress-track { flex:1; height:6px; border-radius:999px; background:rgba(148,163,184,.18); overflow:hidden; }
         .progress-fill { height:100%; background:linear-gradient(90deg,#2f81f7,#4dd9cb); width:0; transition:width .2s ease; }
         .lesson-actions { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:18px; }
@@ -1057,7 +1096,7 @@
 
         async function renderTopicMenu() {
             try {
-                const response = await fetch('guide-config.json?v=20270101-v65');
+                const response = await fetch('guide-config.json?v=20270101-v66');
                 if (!response.ok) return;
                 const config = await response.json();
                 document.getElementById('headerMenu').replaceChildren();
@@ -1173,7 +1212,7 @@
         async function loadTopic() {
             const id = safeTopic(topic);
             if (!id) throw new Error('Unknown topic.');
-            const response = await fetch(`content/topics/${id}.json?v=20270101-v65`);
+            const response = await fetch(`content/topics/${id}.json?v=20270101-v66`);
             if (!response.ok) throw new Error(`Could not load ${id} content.`);
             return response.json();
         }
@@ -1570,6 +1609,115 @@
                     pre.appendChild(code);
                     return pre;
                 }
+                if (kind === 'challenge') {
+                    const details = document.createElement('details');
+                    details.className = 'challenge-card';
+                    const sum = document.createElement('summary');
+                    const head = document.createElement('span');
+                    head.className = 'ch-head';
+                    if (block.tag) {
+                        const badge = document.createElement('span');
+                        const tLower = String(block.tag).toLowerCase();
+                        badge.className = 'ch-badge' + (/hard/.test(tLower) ? ' hard' : /med/.test(tLower) ? ' med' : '');
+                        badge.textContent = block.tag;
+                        head.appendChild(badge);
+                    }
+                    const titleSpan = document.createElement('span');
+                    titleSpan.textContent = block.title || 'Challenge';
+                    head.appendChild(titleSpan);
+                    sum.appendChild(head);
+                    details.appendChild(sum);
+
+                    const body = document.createElement('div');
+                    body.className = 'ch-body';
+                    if (block.signature) {
+                        const r = document.createElement('div');
+                        r.className = 'ch-row';
+                        const l = document.createElement('span');
+                        l.className = 'ch-lbl';
+                        l.textContent = 'Object / Method / Event';
+                        const code = document.createElement('code');
+                        code.className = 'ch-sig';
+                        code.textContent = block.signature;
+                        r.append(l, code);
+                        body.appendChild(r);
+                    }
+                    if (block.requirement) {
+                        const r = document.createElement('div');
+                        r.className = 'ch-row';
+                        const l = document.createElement('span');
+                        l.className = 'ch-lbl';
+                        l.textContent = 'Requirement';
+                        const p = document.createElement('div');
+                        p.textContent = block.requirement;
+                        r.append(l, p);
+                        body.appendChild(r);
+                    }
+                    if (Array.isArray(block.scenarios) && block.scenarios.length) {
+                        const r = document.createElement('div');
+                        r.className = 'ch-row';
+                        const l = document.createElement('span');
+                        l.className = 'ch-lbl';
+                        l.textContent = 'Expected Scenarios';
+                        const ul = document.createElement('ul');
+                        block.scenarios.forEach(sc => {
+                            const li = document.createElement('li');
+                            li.textContent = sc;
+                            ul.appendChild(li);
+                        });
+                        r.append(l, ul);
+                        body.appendChild(r);
+                    }
+                    if (Array.isArray(block.hooks) && block.hooks.length) {
+                        const r = document.createElement('div');
+                        r.className = 'ch-row';
+                        const l = document.createElement('span');
+                        l.className = 'ch-lbl';
+                        l.textContent = 'Memory Hooks';
+                        const ul = document.createElement('ul');
+                        block.hooks.forEach(hk => {
+                            const li = document.createElement('li');
+                            li.textContent = hk;
+                            ul.appendChild(li);
+                        });
+                        r.append(l, ul);
+                        body.appendChild(r);
+                    }
+                    details.appendChild(body);
+                    return details;
+                }
+                if (kind === 'checklist') {
+                    const details = document.createElement('details');
+                    details.className = 'challenge-card';
+                    const sum = document.createElement('summary');
+                    const head = document.createElement('span');
+                    head.className = 'ch-head';
+                    const badge = document.createElement('span');
+                    badge.className = 'ch-badge';
+                    badge.textContent = block.tag || 'Checklist';
+                    const titleSpan = document.createElement('span');
+                    titleSpan.textContent = block.title || 'Future Study Topics';
+                    head.append(badge, titleSpan);
+                    sum.appendChild(head);
+                    details.appendChild(sum);
+                    const body = document.createElement('div');
+                    body.className = 'ch-body';
+                    if (block.note) {
+                        const p = document.createElement('div');
+                        p.className = 'ch-row';
+                        p.textContent = block.note;
+                        body.appendChild(p);
+                    }
+                    const ul = document.createElement('ul');
+                    (block.items || []).forEach(it => {
+                        const li = document.createElement('li');
+                        li.textContent = it;
+                        ul.appendChild(li);
+                    });
+                    body.appendChild(ul);
+                    details.appendChild(body);
+                    return details;
+                }
                 if (kind === 'table') {
                     const table = document.createElement('table');
                     const thead = document.createElement('thead');
@@ -1679,7 +1827,7 @@
             async function ensureIndex() {
                 if (indexData) return indexData;
                 try {
-                    const res = await fetch('search-index.json?v=20270101-v65');
+                    const res = await fetch('search-index.json?v=20270101-v66');
                     if (res.ok) indexData = await res.json();
                 } catch (e) {}
                 return indexData;
