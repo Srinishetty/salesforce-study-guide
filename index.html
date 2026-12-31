@@ -993,7 +993,6 @@
                 if (oFill) oFill.style.width = `${overallPct}%`;
             } catch (e) {}
         }
-        window.addEventListener('study-progress-updated', hydrateHomeProgress);
 
         (function initGlobalSearch() {
             const backdrop = document.getElementById('searchBackdrop');
@@ -1107,9 +1106,7 @@
                     link.textContent = `Open Feedback Notes (${data.total_count})`;
                 }
             } catch (e) {}
-        }
-        window.addEventListener('study-progress-updated', hydrateHomeProgress);)();
+        })();
     </script>
-    <script src="progress-sync.js"></script>
 </body>
 </html>
