@@ -574,7 +574,7 @@
 
     <script>
         async function loadGuideConfig() {
-            const response = await fetch('guide-config.json?v=20270101-v64');
+            const response = await fetch('guide-config.json?v=20270101-v65');
             if (!response.ok) throw new Error('Unable to load guide-config.json');
             return response.json();
         }
@@ -721,25 +721,25 @@
   <text x="40" y="1090.0" fill="#ffffff" font-size="13.5" font-weight="800" letter-spacing="0.02em">Backend (Apex)</text>
   <text x="482" y="1089.0" fill="rgba(255,255,255,0.9)" font-size="10.8" font-weight="700" text-anchor="end">8/10 on site</text>
   <circle cx="482" cy="1125.0" r="3.2" fill="#8b5cf6"/>
-  <a href="topic.html?id=apex-step-by-step#ch1-variables-collections" class="rm-link" aria-label="Open guide: OOP &amp; Collections (List / Set / Map)"><rect x="24" y="1112.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#8b5cf6" stroke-opacity="0.82" stroke-width="1.5"/><text x="36" y="1129.2" class="rm-text" font-size="11.5" font-weight="600">OOP &amp; Collections (List / Set / Map)</text><text x="461" y="1129.0" fill="#8b5cf6" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <a href="topic.html?id=apex#core-apex-collections" class="rm-link" aria-label="Open guide: OOP &amp; Collections (List / Set / Map)"><rect x="24" y="1112.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#8b5cf6" stroke-opacity="0.82" stroke-width="1.5"/><text x="36" y="1129.2" class="rm-text" font-size="11.5" font-weight="600">OOP &amp; Collections (List / Set / Map)</text><text x="461" y="1129.0" fill="#8b5cf6" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
   <circle cx="482" cy="1157.0" r="3.2" fill="#8b5cf6"/>
-  <a href="topic.html?id=apex-step-by-step#ch5-triggers-basics" class="rm-link" aria-label="Open guide: Triggers &amp; Trigger Handler Frameworks"><rect x="24" y="1144.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#8b5cf6" stroke-opacity="0.82" stroke-width="1.5"/><text x="36" y="1161.2" class="rm-text" font-size="11.5" font-weight="600">Triggers &amp; Trigger Handler Frameworks</text><text x="461" y="1161.0" fill="#8b5cf6" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <a href="topic.html?id=apex#triggers-practice-patterns" class="rm-link" aria-label="Open guide: Triggers &amp; Trigger Handler Frameworks"><rect x="24" y="1144.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#8b5cf6" stroke-opacity="0.82" stroke-width="1.5"/><text x="36" y="1161.2" class="rm-text" font-size="11.5" font-weight="600">Triggers &amp; Trigger Handler Frameworks</text><text x="461" y="1161.0" fill="#8b5cf6" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
   <circle cx="482" cy="1189.0" r="3.2" fill="#8b5cf6"/>
   <a href="topic.html?id=platform-security#section-18" class="rm-link" aria-label="Open guide: Order of Execution"><rect x="24" y="1176.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#8b5cf6" stroke-opacity="0.82" stroke-width="1.5"/><text x="36" y="1193.2" class="rm-text" font-size="11.5" font-weight="600">Order of Execution</text><text x="461" y="1193.0" fill="#8b5cf6" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
   <circle cx="482" cy="1221.0" r="3.2" fill="#8b5cf6"/>
-  <a href="topic.html?id=apex-step-by-step#ch3-soql-sosl" class="rm-link" aria-label="Open guide: SOQL / SOSL &amp; Selective Queries"><rect x="24" y="1208.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#8b5cf6" stroke-opacity="0.82" stroke-width="1.5"/><text x="36" y="1225.2" class="rm-text" font-size="11.5" font-weight="600">SOQL / SOSL &amp; Selective Queries</text><text x="461" y="1225.0" fill="#8b5cf6" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <a href="topic.html?id=apex#soql-sosl-dml" class="rm-link" aria-label="Open guide: SOQL / SOSL &amp; Selective Queries"><rect x="24" y="1208.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#8b5cf6" stroke-opacity="0.82" stroke-width="1.5"/><text x="36" y="1225.2" class="rm-text" font-size="11.5" font-weight="600">SOQL / SOSL &amp; Selective Queries</text><text x="461" y="1225.0" fill="#8b5cf6" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
   <circle cx="482" cy="1253.0" r="2.6" class="rm-dot-muted"/>
   <g class="rm-pill-group-muted"><rect x="24" y="1240.0" width="448" height="26" rx="7" class="rm-pill rm-pill-muted" stroke-dasharray="4,3" stroke-width="1.2"/><text x="36" y="1257.2" class="rm-text-muted" font-size="11.5" font-weight="500">LDV, Indexing &amp; Skinny Tables</text></g>
   <circle cx="482" cy="1285.0" r="3.2" fill="#8b5cf6"/>
-  <a href="topic.html?id=apex-step-by-step#ch6-governor-limits-exceptions" class="rm-link" aria-label="Open guide: Governor Limits &amp; Bulkification"><rect x="24" y="1272.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#8b5cf6" stroke-opacity="0.82" stroke-width="1.5"/><text x="36" y="1289.2" class="rm-text" font-size="11.5" font-weight="600">Governor Limits &amp; Bulkification</text><text x="461" y="1289.0" fill="#8b5cf6" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <a href="topic.html?id=apex#governor-limits-bulkification" class="rm-link" aria-label="Open guide: Governor Limits &amp; Bulkification"><rect x="24" y="1272.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#8b5cf6" stroke-opacity="0.82" stroke-width="1.5"/><text x="36" y="1289.2" class="rm-text" font-size="11.5" font-weight="600">Governor Limits &amp; Bulkification</text><text x="461" y="1289.0" fill="#8b5cf6" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
   <circle cx="482" cy="1317.0" r="3.2" fill="#8b5cf6"/>
-  <a href="topic.html?id=apex-step-by-step#ch7-queueable-finalizer" class="rm-link" aria-label="Open guide: Async Apex (Future, Queueable, Batch, Scheduled)"><rect x="24" y="1304.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#8b5cf6" stroke-opacity="0.82" stroke-width="1.5"/><text x="36" y="1321.2" class="rm-text" font-size="11.0" font-weight="600">Async Apex (Future, Queueable, Batch, Scheduled)</text><text x="461" y="1321.0" fill="#8b5cf6" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <a href="topic.html?id=apex#async-apex" class="rm-link" aria-label="Open guide: Async Apex (Future, Queueable, Batch, Scheduled)"><rect x="24" y="1304.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#8b5cf6" stroke-opacity="0.82" stroke-width="1.5"/><text x="36" y="1321.2" class="rm-text" font-size="11.0" font-weight="600">Async Apex (Future, Queueable, Batch, Scheduled)</text><text x="461" y="1321.0" fill="#8b5cf6" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
   <circle cx="482" cy="1349.0" r="2.6" class="rm-dot-muted"/>
   <g class="rm-pill-group-muted"><rect x="24" y="1336.0" width="448" height="26" rx="7" class="rm-pill rm-pill-muted" stroke-dasharray="4,3" stroke-width="1.2"/><text x="36" y="1353.2" class="rm-text-muted" font-size="11.5" font-weight="500">Platform Cache</text></g>
   <circle cx="482" cy="1381.0" r="3.2" fill="#8b5cf6"/>
-  <a href="topic.html?id=apex-step-by-step#custom-metadata-labels-perms" class="rm-link" aria-label="Open guide: Custom Metadata &amp; Custom Settings"><rect x="24" y="1368.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#8b5cf6" stroke-opacity="0.82" stroke-width="1.5"/><text x="36" y="1385.2" class="rm-text" font-size="11.5" font-weight="600">Custom Metadata &amp; Custom Settings</text><text x="461" y="1385.0" fill="#8b5cf6" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <a href="topic.html?id=apex#enterprise-modern-apex" class="rm-link" aria-label="Open guide: Custom Metadata &amp; Custom Settings"><rect x="24" y="1368.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#8b5cf6" stroke-opacity="0.82" stroke-width="1.5"/><text x="36" y="1385.2" class="rm-text" font-size="11.5" font-weight="600">Custom Metadata &amp; Custom Settings</text><text x="461" y="1385.0" fill="#8b5cf6" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
   <circle cx="482" cy="1413.0" r="3.2" fill="#8b5cf6"/>
-  <a href="topic.html?id=apex-step-by-step#ch8-testing-best-practices" class="rm-link" aria-label="Open guide: Test Classes (Assert.*, Test.startTest, Mocks)"><rect x="24" y="1400.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#8b5cf6" stroke-opacity="0.82" stroke-width="1.5"/><text x="36" y="1417.2" class="rm-text" font-size="11.5" font-weight="600">Test Classes (Assert.*, Test.startTest, Mocks)</text><text x="461" y="1417.0" fill="#8b5cf6" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <a href="topic.html?id=apex#testing-debugging" class="rm-link" aria-label="Open guide: Test Classes (Assert.*, Test.startTest, Mocks)"><rect x="24" y="1400.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#8b5cf6" stroke-opacity="0.82" stroke-width="1.5"/><text x="36" y="1417.2" class="rm-text" font-size="11.5" font-weight="600">Test Classes (Assert.*, Test.startTest, Mocks)</text><text x="461" y="1417.0" fill="#8b5cf6" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
   <rect x="824" y="28.0" width="472" height="34" rx="9" fill="#06b6d4"/>
   <text x="840" y="50.0" fill="#ffffff" font-size="13.5" font-weight="800" letter-spacing="0.02em">Frontend (UI)</text>
   <text x="1282" y="49.0" fill="rgba(255,255,255,0.9)" font-size="10.8" font-weight="700" text-anchor="end">9/9 on site</text>
@@ -823,9 +823,9 @@
   <circle cx="838" cy="1365.0" r="3.2" fill="#14b8a6"/>
   <a href="topic.html?id=devops-cli#tools-debugging" class="rm-link" aria-label="Open guide: Debug Logs &amp; Checkpoints"><rect x="848" y="1352.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#14b8a6" stroke-opacity="0.82" stroke-width="1.5"/><text x="860" y="1369.2" class="rm-text" font-size="11.5" font-weight="600">Debug Logs &amp; Checkpoints</text><text x="1285.0" y="1369.0" fill="#14b8a6" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
   <circle cx="838" cy="1397.0" r="3.2" fill="#14b8a6"/>
-  <a href="topic.html?id=apex-step-by-step#apex-design-patterns" class="rm-link" aria-label="Open guide: Code Reviews &amp; Design Patterns"><rect x="848" y="1384.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#14b8a6" stroke-opacity="0.82" stroke-width="1.5"/><text x="860" y="1401.2" class="rm-text" font-size="11.5" font-weight="600">Code Reviews &amp; Design Patterns</text><text x="1285" y="1401.0" fill="#14b8a6" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <a href="topic.html?id=apex#enterprise-modern-apex" class="rm-link" aria-label="Open guide: Code Reviews &amp; Design Patterns"><rect x="848" y="1384.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#14b8a6" stroke-opacity="0.82" stroke-width="1.5"/><text x="860" y="1401.2" class="rm-text" font-size="11.5" font-weight="600">Code Reviews &amp; Design Patterns</text><text x="1285" y="1401.0" fill="#14b8a6" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
   <circle cx="838" cy="1429.0" r="3.2" fill="#14b8a6"/>
-  <a href="topic.html?id=apex-step-by-step#ch6-governor-limits-exceptions" class="rm-link" aria-label="Open guide: Multi-Tenant Architecture &amp; Limits"><rect x="848" y="1416.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#14b8a6" stroke-opacity="0.82" stroke-width="1.5"/><text x="860" y="1433.2" class="rm-text" font-size="11.5" font-weight="600">Multi-Tenant Architecture &amp; Limits</text><text x="1285" y="1433.0" fill="#14b8a6" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
+  <a href="topic.html?id=apex#governor-limits-bulkification" class="rm-link" aria-label="Open guide: Multi-Tenant Architecture &amp; Limits"><rect x="848" y="1416.0" width="448" height="26" rx="7" class="rm-pill rm-pill-live" stroke="#14b8a6" stroke-opacity="0.82" stroke-width="1.5"/><text x="860" y="1433.2" class="rm-text" font-size="11.5" font-weight="600">Multi-Tenant Architecture &amp; Limits</text><text x="1285" y="1433.0" fill="#14b8a6" font-size="11" font-weight="800" text-anchor="end" class="rm-arrow">↗</text></a>
   <rect x="562.0" y="677.0" width="196" height="116" rx="20" class="rm-hub" stroke="#4dd9cb" stroke-width="2.5"/>
   <text x="660.0" y="715.0" fill="#4dd9cb" font-size="11" font-weight="800" text-anchor="middle" letter-spacing="0.14em">MASTER ROADMAP</text>
   <text x="660.0" y="741.0" class="rm-hub-title" font-size="18.5" font-weight="900" text-anchor="middle" letter-spacing="0.04em">SALESFORCE</text>
@@ -963,7 +963,7 @@
 
         async function hydrateHomeProgress() {
             try {
-                const res = await fetch('search-index.json?v=20270101-v64');
+                const res = await fetch('search-index.json?v=20270101-v65');
                 if (!res.ok) return;
                 const data = await res.json();
                 const counts = data.topicCounts || {};
@@ -1007,7 +1007,7 @@
             async function ensureIndex() {
                 if (indexData) return indexData;
                 try {
-                    const res = await fetch('search-index.json?v=20270101-v64');
+                    const res = await fetch('search-index.json?v=20270101-v65');
                     if (res.ok) indexData = await res.json();
                 } catch (e) {}
                 return indexData;

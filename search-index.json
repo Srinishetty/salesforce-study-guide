@@ -1,8 +1,7 @@
 {
   "topicCounts": {
     "agentforce": 22,
-    "apex-step-by-step": 16,
-    "apex": 17,
+    "apex": 9,
     "deloitte-interview-prep": 6,
     "flow": 9,
     "integration-step-by-step": 12,
@@ -12,7 +11,7 @@
     "lwc-step-by-step": 33,
     "lwc-web-fundamentals": 10,
     "lwc": 80,
-    "mock-interview": 4,
+    "mock-interview": 5,
     "platform-security": 22,
     "sales-cloud": 5,
     "senior-interview": 4,
@@ -198,142 +197,6 @@
       "st": "Agentforce Knowledge Checklist",
       "sn": "Agentforce Knowledge Checklist Architecture Instructions, topics, actions, grounding, and conversation state Routing Intent classification and explicit top…",
       "q": "agentforce agentforce knowledge checklist agentforce knowledge checklist architecture instructions, topics, actions, grounding, and conversation state routing intent classification and explicit topic boundaries execution flow, apex, external actions, confirmation, and rollback knowledge approved retrieval sources and access filtering security user context, sharing, fls, action restrictions trust grounded responses, refusals, escalation, and auditability quality prompt tests, action tests, security tests, and evaluation metrics operations logging, feedback, monitoring, deployment, and improvement key principle: ai can choose the path, "
-    },
-    {
-      "t": "apex",
-      "tt": "Apex & SOQL",
-      "h": "section-0",
-      "st": "Roadmap Overview & Plain-English Glossary",
-      "sn": "Apex & SOQL — Complete Guide Apex is Salesforce's server-side programming language (similar to Java or C#). You use it when point-and-click tools like Sale…",
-      "q": "apex & soql roadmap overview & plain-english glossary apex & soql — complete guide apex is salesforce's server-side programming language (similar to java or c#). you use it when point-and-click tools like salesforce flow aren't enough—for complex business logic, bulk data processing, custom api integrations, or backend support for lightning web components. recommended order in this guide: start with syntax & fundamentals (sections 2–3), learn soql/dml and collections (sections 4–6) before reading triggers (sections 7–10), then finish with governor limits, async apex, and practice problems. plain-english glossary (before you begin) strongly-typed "
-    },
-    {
-      "t": "apex",
-      "tt": "Apex & SOQL",
-      "h": "section-1",
-      "st": "Syntax First, Then Example",
-      "sn": "Syntax First, Then Example When you know the concept but freeze while writing code, start by writing the outer shape. Use the pattern names below as memory…",
-      "q": "apex & soql syntax first, then example syntax first, then example when you know the concept but freeze while writing code, start by writing the outer shape. use the pattern names below as memory hooks. apex class structure // step 1: declare sharing enforcement explicitly on the apex class public with sharing class exampleservice { @auraenabled public static void dowork() { // business logic } } remember: class → method → logic. if you forget details, write the class header first, then stub the method, then add the body comments. trigger handler pattern // step 1: keep the trigger logicless — delegate directly to the handler class "
-    },
-    {
-      "t": "apex",
-      "tt": "Apex & SOQL",
-      "h": "section-2",
-      "st": "Apex Fundamentals — What Makes It Different",
-      "sn": "Apex Fundamentals — What Makes It Different Apex looks like Java but runs inside Salesforce. It has built-in database access, automatic governor limits, an…",
-      "q": "apex & soql apex fundamentals — what makes it different apex fundamentals — what makes it different apex looks like java but runs inside salesforce. it has built-in database access, automatic governor limits, and is designed for multi-tenant cloud computing. key characteristics feature description strongly typed compile-time checking, no dynamic types multi-tenant shared infrastructure = governor limits integrated native soql/dml — no orm needed testable production deployments generally require 75% aggregate apex coverage, passing tests, and at least some coverage for each trigger versioned api version per class (backward compat) case insensitive a"
-    },
-    {
-      "t": "apex",
-      "tt": "Apex & SOQL",
-      "h": "section-3",
-      "st": "SOQL & SOSL — Querying Data",
-      "sn": "SOQL & SOSL — Querying Data SOQL = Salesforce Object Query Language (like SQL for one object + relationships). SOSL = Salesforce Object Search Language (fu…",
-      "q": "apex & soql soql & sosl — querying data soql & sosl — querying data soql = salesforce object query language (like sql for one object + relationships). sosl = salesforce object search language (full-text search across multiple objects). quick recall: a common soql form assigns query results to a list<sobject>; a single-row query can also be assigned to one sobject. sosl returns a list of result lists, one for each returned object type. soql fundamentals // basic query // step 1: keep records in a bulk-safe list instead of running dml/soql per item list<account> accts = [ select id, name, industry, annualrevenue from account where ind"
-    },
-    {
-      "t": "apex",
-      "tt": "Apex & SOQL",
-      "h": "section-4",
-      "st": "DML Operations — Creating, Updating, Deleting Records",
-      "sn": "DML Operations — Creating, Updating, Deleting Records DML (Data Manipulation Language) statements persist changes to the database. Always bulkify — operate…",
-      "q": "apex & soql dml operations — creating, updating, deleting records dml operations — creating, updating, deleting records dml (data manipulation language) statements persist changes to the database. always bulkify — operate on lists, not single records. quick recall: dml patterns are insert records;, update records;, delete records;, upsert records external_id__c;, undelete records;, merge master dupe;. 6 dml statements // insert — create new records account acc = new account(name = 'new corp'); insert acc; // acc.id is now populated! // update — modify existing records acc.industry = 'technology'; update acc; // upsert — insert or update based on external id "
-    },
-    {
-      "t": "apex",
-      "tt": "Apex & SOQL",
-      "h": "section-5",
-      "st": "Collections — List, Set, Map",
-      "sn": "Collections — List, Set, Map Collections are the foundation of bulkified Apex. They help process records efficiently, but governor limits still apply. Quic…",
-      "q": "apex & soql collections — list, set, map collections — list, set, map collections are the foundation of bulkified apex. they help process records efficiently, but governor limits still apply. quick recall: list = ordered list, set = unique values, map = key-value lookup. use list for query results, set for unique ids, and map for fast record lookup by id. list — ordered, allows duplicates // step 1: keep records in a bulk-safe list instead of running dml/soql per item list<string> names = new list<string>(); names.add('alice'); names.add('bob'); names.add('alice'); // allowed! system.debug(names[0]); // 'alice' system.debug(names.siz"
-    },
-    {
-      "t": "apex",
-      "tt": "Apex & SOQL",
-      "h": "section-6",
-      "st": "Triggers — Automating on Record Changes",
-      "sn": "Triggers — Automating on Record Changes Triggers execute Apex code before or after DML events on records. Always use a handler pattern — never put logic di…",
-      "q": "apex & soql triggers — automating on record changes triggers — automating on record changes triggers execute apex code before or after dml events on records. always use a handler pattern — never put logic directly in the trigger. quick recall: trigger skeleton = trigger name on object(events) { if (trigger.isbefore) { ... } if (trigger.isafter) { ... } }. then delegate to handler methods by event. trigger syntax & events // accounttrigger.trigger // step 1: keep the trigger logicless — delegate directly to the handler class trigger accounttrigger on account ( before insert, before update, before delete, after insert, after update, after delete,"
-    },
-    {
-      "t": "apex",
-      "tt": "Apex & SOQL",
-      "h": "section-7",
-      "st": "Trigger Scenarios 1 — Before Insert Defaults & Updates",
-      "sn": "Trigger Scenarios 1 — Before Insert Defaults & Updates Use before insert when values belong on the records being saved. Update the same record; do not inse…",
-      "q": "apex & soql trigger scenarios 1 — before insert defaults & updates trigger scenarios 1 — before insert defaults & updates use before insert when values belong on the records being saved. update the same record; do not insert or update it again. 1. email case defaults when origin = 'email', set status to new and priority to medium. for (case c : newcases) { if (c.origin == 'email') { c.status = 'new'; c.priority = 'medium'; } } 2. lead rating for web leads set rating to cold; otherwise set hot. l.rating = l.leadsource == 'web' ? 'cold' : 'hot'; 6. media account rating if industry = 'media', set rating to hot. if (acc.industry == 'media') { acc.rating = 'hot'; "
-    },
-    {
-      "t": "apex",
-      "tt": "Apex & SOQL",
-      "h": "section-8",
-      "st": "Trigger Scenarios 2 — After Insert Related Records",
-      "sn": "Trigger Scenarios 2 — After Insert Related Records Use after insert when child records need parent record Ids or other records must be changed. 3. Contact …",
-      "q": "apex & soql trigger scenarios 2 — after insert related records trigger scenarios 2 — after insert related records use after insert when child records need parent record ids or other records must be changed. 3. contact for every account create a contact for each new account. build a list and insert once. // step 1: keep records in a bulk-safe list instead of running dml/soql per item list<contact> contacts = new list<contact>(); for (account acc : newaccounts) { contacts.add(new contact( lastname = acc.name, accountid = acc.id )); } insert contacts; 4. banking account contact filter banking accounts, create matching contacts, and insert only if the list is"
-    },
-    {
-      "t": "apex",
-      "tt": "Apex & SOQL",
-      "h": "section-9",
-      "st": "Trigger Scenarios 3 — Advanced Updates & Event Coverage",
-      "sn": "Trigger Scenarios 3 — Advanced Updates & Event Coverage 12. Latest Case Number on Account When a Case is created on an Account, collect Account Ids and que…",
-      "q": "apex & soql trigger scenarios 3 — advanced updates & event coverage trigger scenarios 3 — advanced updates & event coverage 12. latest case number on account when a case is created on an account, collect account ids and query each account's latest case in a parent query/subquery. write the casenumber to a custom account field. // step 1: use a set to store unique ids/values cleanly for soql in clauses set<id> accountids = new set<id>(); for (case c : newcases) { if (c.accountid != null) { accountids.add(c.accountid); } } // query latest child and update accounts. why after insert: the case may need to exist before querying its latest relationship result. 13. r"
-    },
-    {
-      "t": "apex",
-      "tt": "Apex & SOQL",
-      "h": "section-10",
-      "st": "Governor Limits — The #1 Interview Topic",
-      "sn": "Governor Limits — The #1 Interview Topic Salesforce is multi-tenant — one org's bad code can't bring down others. Governor limits enforce fair resource usa…",
-      "q": "apex & soql governor limits — the #1 interview topic governor limits — the #1 interview topic salesforce is multi-tenant — one org's bad code can't bring down others. governor limits enforce fair resource usage per transaction. critical limits (synchronous) resource limit soql queries 100 per transaction soql rows returned 50,000 rows dml statements 150 per transaction dml rows 10,000 records callouts 100 per transaction cpu time 10,000 ms heap size 6 mb (sync) / 12 mb (async) future calls 50 per transaction check limits at runtime system.debug('soql queries used: ' + limits.getqueries() + '/' + limits.getlimitqueries()); system.debug('dml used:"
-    },
-    {
-      "t": "apex",
-      "tt": "Apex & SOQL",
-      "h": "section-11",
-      "st": "Asynchronous Apex — Beyond the Transaction",
-      "sn": "Asynchronous Apex — Beyond the Transaction When you need higher limits, callouts from triggers, or scheduled processing — use async Apex. Each method has d…",
-      "q": "apex & soql asynchronous apex — beyond the transaction asynchronous apex — beyond the transaction when you need higher limits, callouts from triggers, or scheduled processing — use async apex. each method has different strengths. @future — simple async quick recall: @future methods are fire-and-forget. syntax: public static void methodname(set<id> ids) with @future(callout=true) above it. // fire-and-forget. no return value. no chaining. public class calloutservice { @future(callout=true) // step 1: use a set to store unique ids/values cleanly for soql in clauses public static void sendtoexternal(set<id> recordids) { // higher limits: 60s timeout,"
-    },
-    {
-      "t": "apex",
-      "tt": "Apex & SOQL",
-      "h": "section-12",
-      "st": "Exception Handling & Best Practices",
-      "sn": "Exception Handling & Best Practices Exception Hierarchy // Apex exception types try { insert accounts; // Step 1: Handle failures gracefully and surface a …",
-      "q": "apex & soql exception handling & best practices exception handling & best practices exception hierarchy // apex exception types try { insert accounts; // step 1: handle failures gracefully and surface a clear, user-friendly error } catch (dmlexception e) { // specific dml failure system.debug('dml error: ' + e.getdmlmessage(0)); system.debug('field: ' + e.getdmlfields(0)); system.d custom exception public class serviceexception extends exception {} // usage: if (accounts.isempty()) { throw new serviceexception('no accounts found for criteria'); } // aurahandledexception (for lwc) throw new aurahandledexception('user-friendly message'); // ↑"
-    },
-    {
-      "t": "apex",
-      "tt": "Apex & SOQL",
-      "h": "section-13",
-      "st": "Apex Design Patterns — Enterprise Architecture",
-      "sn": "Apex Design Patterns — Enterprise Architecture Real-world Salesforce projects use layered architecture. These patterns make code maintainable, testable, an…",
-      "q": "apex & soql apex design patterns — enterprise architecture apex design patterns — enterprise architecture real-world salesforce projects use layered architecture. these patterns make code maintainable, testable, and scalable. service layer pattern // service class: business logic lives here // step 1: declare sharing enforcement explicitly on the apex class public with sharing class opportunityservice { // step 2: use a set to store unique ids/values cleanly for soql in clauses public static void closewonopportunities(set<id> oppids) selector pattern // centralize all queries for an object // step 1: declare sharing enforcement explicitly on the apex "
-    },
-    {
-      "t": "apex",
-      "tt": "Apex & SOQL",
-      "h": "section-14",
-      "st": "Modern Apex Features (2023-2026)",
-      "sn": "Modern Apex Features (2023-2026) These features are now GA and widely used in production. Interviewers expect you to know them. Safe Navigation Operator (?…",
-      "q": "apex & soql modern apex features (2023-2026) modern apex features (2023-2026) these features are now ga and widely used in production. interviewers expect you to know them. safe navigation operator (?.) // before: null checks everywhere string name = null; if (acc != null && acc.owner != null) { name = acc.owner.name; } // after: safe navigation (spring '21+) string name = acc?.owner?.name; // returns null if any part is null — no nullpointerexception! // works with methods too: integer len = null coalescing operator (??) // returns left side if not null, otherwise right side string name = inputname ?? 'default name'; // equivalent to: i"
-    },
-    {
-      "t": "apex",
-      "tt": "Apex & SOQL",
-      "h": "section-15",
-      "st": "Custom Permissions, Labels & Metadata in Apex",
-      "sn": "Custom Permissions, Labels & Metadata in Apex Configuration-driven development — change behavior without code changes. Custom Permissions // Check if curre…",
-      "q": "apex & soql custom permissions, labels & metadata in apex custom permissions, labels & metadata in apex configuration-driven development — change behavior without code changes. custom permissions // check if current user has a custom permission // step 1: check custom permission without hardcoding profile names or soql boolean canapprove = featuremanagement.checkpermission( 'can_approve_large_deals' ); if (canapprove) { // user has this permission (via permission set) approverec custom metadata types in apex // query cmt records (no soql governor limit cost!) // step 1: keep records in a bulk-safe list instead of running dml/soql per item list<valida"
-    },
-    {
-      "t": "apex",
-      "tt": "Apex & SOQL",
-      "h": "section-16",
-      "st": "Apex Practice Problems",
-      "sn": "Apex Practice Problems Practice makes experts. Take your Apex journey to the next level with a growing collection of Apex practice problems! ApexSandbox It…",
-      "q": "apex & soql apex practice problems apex practice problems practice makes experts. take your apex journey to the next level with a growing collection of apex practice problems! apexsandbox it's easy and free. log in with a salesforce developer edition (sign up on developer.salesforce.com/signup) and start knocking out problems! https://www.apexsandbox.io/ campapex: https://www.campapex.org/ codesteps.dev | zero coding experience? i just launched codesteps.dev, free interactive programming lessons for complete beginners. codesteps.dev focuses on javascript, the language used by lightning web components."
     },
     {
       "t": "deloitte-interview-prep",
@@ -1728,38 +1591,6 @@
       "q": "lwc reference & interview q&a lwc decision checks lwc decision checks question 1 of 3 a child list must tell the parent that a row was selected. what should it do? question 2 of 3 the parent changes accountid. how should the wired list update? question 3 of 3 the save is rejected by the server. what is the right ui behavior?"
     },
     {
-      "t": "mock-interview",
-      "tt": "Mock Interview",
-      "h": "section-0",
-      "st": "LWC questions",
-      "sn": "LWC questions How to practice: Read each question and say your answer out loud (or write a 3-line sketch) before reading the explanation. Use the left side…",
-      "q": "mock interview lwc questions lwc questions how to practice: read each question and say your answer out loud (or write a 3-line sketch) before reading the explanation. use the left sidebar to drill lwc, apex, flow, and integration rounds separately. q1. what is the difference between @api, @track, and reactive properties in lwc? difficulty: easy @api — public property. parent can set it. changes from parent trigger re-render. read-only from parent's perspective (child can modify internally but shouldn't). @track — still supported. ordinary fields rerender when a new value is assigned and used by the template. use @track wh"
-    },
-    {
-      "t": "mock-interview",
-      "tt": "Mock Interview",
-      "h": "section-1",
-      "st": "Apex questions",
-      "sn": "Apex questions Q1. What are Governor Limits in Salesforce? Name the most important ones and how to avoid hitting them. Difficulty: Easy Governor Limits exi…",
-      "q": "mock interview apex questions apex questions q1. what are governor limits in salesforce? name the most important ones and how to avoid hitting them. difficulty: easy governor limits exist because salesforce is multi-tenant — all customers share compute resources. limits prevent one org from monopolizing resources. critical limits (per transaction): 100 soql queries (synchronous) / 200 (async) 50,000 records retrieved by soql 150 dml statements 10,000 records processed by dml 100 callouts 10 seconds cpu time (sync) / 60s (async) 6 mb heap (sync) / 12 mb (async) how to avoid: bulkify — never put soql/dml inside loops use col"
-    },
-    {
-      "t": "mock-interview",
-      "tt": "Mock Interview",
-      "h": "section-2",
-      "st": "Flow questions",
-      "sn": "Flow questions Q1. What are the different types of Flows in Salesforce? When should you use each? Difficulty: Easy Screen Flow: User-facing wizards/forms. …",
-      "q": "mock interview flow questions flow questions q1. what are the different types of flows in salesforce? when should you use each? difficulty: easy screen flow: user-facing wizards/forms. launched from buttons, pages, quick actions. use for: multi-step data entry, guided processes, custom record creation. record-triggered flow: replaces process builder & workflow rules. fires on record create/update/delete. has \"before-save\" (fast, no dml) and \"after-save\" (for related records) paths. schedule-triggered flow: runs on a schedule (like batch). use for: periodic data cleanup, reminders, recurring tasks. platform event-triggered "
-    },
-    {
-      "t": "mock-interview",
-      "tt": "Mock Interview",
-      "h": "section-3",
-      "st": "Integration questions",
-      "sn": "Integration questions Q1. What are Named Credentials in Salesforce? Why should you always use them? Difficulty: Easy Named Credentials store endpoint URL +…",
-      "q": "mock interview integration questions integration questions q1. what are named credentials in salesforce? why should you always use them? difficulty: easy named credentials store endpoint url + authentication in a metadata record, so your code never contains secrets. // without named credentials (bad - hardcoded!) req.setendpoint('https://api.example.com/v1/data'); req.setheader('authorization', 'bearer ' + hardcodedtoken); // with named credentials (good!) req.setendpoint('callout:my_external_api/v1/data'); // auth header is auto-injected by salesforce! benefits: secrets never in code (passes security review) admins can rotate cr"
-    },
-    {
       "t": "platform-security",
       "tt": "Platform & Security Fundamentals",
       "h": "section-0",
@@ -2256,132 +2087,116 @@
       "q": "max fit — real project guide questions questions q1. why did you build error logging (us-05) before triggers and batch? so zero developers get blocked! both eventattendeetriggerhandler (us-07), deleteeventbatch (us-08), and the address verification callout (us-09) reuse transactionloghandler. building it first via platform event (publish immediately) also ensures logs survive dml rollbacks. q2. how did you modernize the 2020 eventspeakertrigger? moved logic out of the trigger into a with sharing handler class, replaced the nested loop with a map, added with user_mode, locked parent speaker__c "
     },
     {
-      "t": "apex-step-by-step",
-      "tt": "Apex & SOQL",
-      "h": "roadmap-overview",
-      "st": "Roadmap Overview & How to Practice",
-      "sn": "Roadmap Overview & How to Practice Bite-sized, modern 2025–2026 Apex lessons designed for fast daily study. Every micro-lesson follows the same memorable flow: …",
-      "q": "apex & soql roadmap overview & how to practice roadmap overview & how to practice bite-sized, modern 2025–2026 apex lessons designed for fast daily study. every micro-lesson follows the same memorable flow: core concept → clean code example → expected output → thumb rule / interview trap. how to practice every lesson in 2 minutes: open developer console (or vs code → sfdx: execute anonymous apex) in your free trailhead playground, paste the snippet, check 'open log', and filter by debug. ch 1 · data & collections primitives, sobjects, list, set, map lookup pattern 15 min ch 2 · control flow & "
+      "t": "apex",
+      "tt": "Apex",
+      "h": "apex-roadmap",
+      "st": "0. Apex Roadmap & Quick Jump",
+      "sn": "Apex & SOQL — Complete Step-by-Step Guide Everything you need for Salesforce Apex—from Core Variables & Collections to SOQL/AggregateResult, Governor Limits, Tr…",
+      "q": "apex 0. apex roadmap & quick jump apex & soql — complete step-by-step guide everything you need for salesforce apex—from core variables & collections to soql/aggregateresult, governor limits, triggers & 13 practice scenarios, security, async apex, and testing—organized in one clean step-by-step path. apex is salesforce's server-side programming language (similar to java or c#). you use it when point-and-click tools like salesforce flow aren't enough—for complex business logic, bulk data processing, custom api integrations, or backend support for lightning web components. recommended order in t"
     },
     {
-      "t": "apex-step-by-step",
-      "tt": "Apex & SOQL",
-      "h": "ch1-variables-collections",
-      "st": "1.1–1.4 Primitives, sObjects & Collections (List, Set, Map)",
+      "t": "apex",
+      "tt": "Apex",
+      "h": "core-apex-collections",
+      "st": "1. Core Apex & Collections",
       "sn": "1.1–1.4 Primitives, sObjects & Collections 1.1 Primitives & sObjects Apex is strongly typed (every variable must declare its exact data type like String or Inte…",
-      "q": "apex & soql 1.1–1.4 primitives, sobjects & collections (list, set, map) 1.1–1.4 primitives, sobjects & collections 1.1 primitives & sobjects apex is strongly typed (every variable must declare its exact data type like string or integer) and case-insensitive for keywords and identifiers. every variable defaults to null until assigned—always guard against nullpointerexception. expected output: debug|account ready: acme corp | close: 2027-01-22 00:00:00 thumb rule: always use decimal (exact precision) for money/percentages—double has binary floating-point rounding drift. 1.2–1.4 choosing list vs "
+      "q": "apex 1. core apex & collections 1.1–1.4 primitives, sobjects & collections 1.1 primitives & sobjects apex is strongly typed (every variable must declare its exact data type like string or integer) and case-insensitive for keywords and identifiers. every variable defaults to null until assigned—always guard against nullpointerexception. expected output: debug|account ready: acme corp | close: 2027-01-22 00:00:00 thumb rule: always use decimal (exact precision) for money/percentages—double has binary floating-point rounding drift. 1.2–1.4 choosing list vs set vs map important point: passing a so"
     },
     {
-      "t": "apex-step-by-step",
-      "tt": "Apex & SOQL",
-      "h": "ch2-control-oop",
-      "st": "2.1–2.4 Control Flow, Classes & Sharing Keywords",
-      "sn": "2.1–2.4 Control Flow, Classes & Sharing Keywords 2.1 Modern Control Flow (switch on & Safe Navigation ?.) Prefer switch on over long if/else-if chains, and use …",
-      "q": "apex & soql 2.1–2.4 control flow, classes & sharing keywords 2.1–2.4 control flow, classes & sharing keywords 2.1 modern control flow (switch on & safe navigation ?.) prefer switch on over long if/else-if chains, and use the safe navigation operator (?.) to prevent nullpointerexception on nested fields. expected output: getdiscountrate('gold') returns 0.10; c.account?.name safely returns null without throwing nullpointerexception. 2.2–2.3 classes, constructors & static vs instance 2.4 sharing keywords (interview favorite!) with sharing enforces current user's record sharing rules (owd, sharing"
-    },
-    {
-      "t": "apex-step-by-step",
-      "tt": "Apex & SOQL",
-      "h": "ch3-soql-sosl",
-      "st": "3.1–3.4 SOQL, Relationships, WITH USER_MODE & SOSL",
+      "t": "apex",
+      "tt": "Apex",
+      "h": "soql-sosl-dml",
+      "st": "2. SOQL, SOSL & DML",
       "sn": "3.1–3.4 SOQL, Relationships, WITH USER_MODE & SOSL 3.1–3.2 Bind Variables, Child-to-Parent & Parent-to-Child Always use colon bind variables (:varName) to keep …",
-      "q": "apex & soql 3.1–3.4 soql, relationships, with user_mode & sosl 3.1–3.4 soql, relationships, with user_mode & sosl 3.1–3.2 bind variables, child-to-parent & parent-to-child always use colon bind variables (:varname) to keep queries safe from soql injection (a security attack where malicious user text alters a query), and add with user_mode (modern 2025–2026 standard) to enforce crud, fls, and sharing in one clause. thumb rule: for custom relationships, child-to-parent changes __c to __r (e.g., invoice__r.name), and parent-to-child uses the plural child relationship name + __r (e.g., invoices__r"
+      "q": "apex 2. soql, sosl & dml 3.1–3.4 soql, relationships, with user_mode & sosl 3.1–3.2 bind variables, child-to-parent & parent-to-child always use colon bind variables (:varname) to keep queries safe from soql injection (a security attack where malicious user text alters a query), and add with user_mode (modern 2025–2026 standard) to enforce crud, fls, and sharing in one clause. thumb rule: for custom relationships, child-to-parent changes __c to __r (e.g., invoice__r.name), and parent-to-child uses the plural child relationship name + __r (e.g., invoices__r). 3.3 soql-for-loop (heap saver for l"
     },
     {
-      "t": "apex-step-by-step",
-      "tt": "Apex & SOQL",
-      "h": "ch3-5-soql-collections-aggregate",
-      "st": "3.5 SOQL, Collections & AggregateResult",
-      "sn": "3.5 SOQL Queries, Collections & AggregateResult Golden Rule: SOQL Evaluates Directly to a List<SObject> A bracketed SOQL query ([SELECT ...]) already evaluates …",
-      "q": "apex & soql 3.5 soql, collections & aggregateresult 3.5 soql queries, collections & aggregateresult golden rule: soql evaluates directly to a list<sobject> a bracketed soql query ([select ...]) already evaluates to a list<sobject>—never wrap it in new list<...>(...). assign it directly to a list, pass it into new map<id, sobject>(...), or grab .keyset() for a set<id>. list<sobject> list<account> accs = [select id, name from account]; direct assignment — never wrap in new list<...>(...) map<id, sobject> map<id, account> accmap = new map<id, account>([select id, name from account]); needs new ma"
+      "t": "apex",
+      "tt": "Apex",
+      "h": "governor-limits-bulkification",
+      "st": "3. Governor Limits & Bulkification",
+      "sn": "3. Governor Limits & Bulkification Governor Limits — The #1 Interview Topic Salesforce is multi-tenant — one org's bad code can't bring down others. Governor li…",
+      "q": "apex 3. governor limits & bulkification 3. governor limits & bulkification governor limits — the #1 interview topic salesforce is multi-tenant — one org's bad code can't bring down others. governor limits enforce fair resource usage per transaction. critical limits (synchronous) soql queries 100 per transaction soql rows returned 50,000 rows dml statements 150 per transaction dml rows 10,000 records callouts 100 per transaction cpu time 10,000 ms heap size 6 mb (sync) / 12 mb (async) future calls 50 per transaction check limits at runtime how to avoid hitting limits 6.1 must-know governor limi"
     },
     {
-      "t": "apex-step-by-step",
-      "tt": "Apex & SOQL",
-      "h": "ch4-dml-security",
-      "st": "4.1–4.4 DML, Database Methods, Savepoint & FLS",
-      "sn": "4.1–4.4 DML Statements vs Database Methods & Security 4.1 DML Statement vs Database.insert (allOrNone) Standard DML statements (insert accList) are All-or-None:…",
-      "q": "apex & soql 4.1–4.4 dml, database methods, savepoint & fls 4.1–4.4 dml statements vs database methods & security 4.1 dml statement vs database.insert (allornone) standard dml statements (insert acclist) are all-or-none: if 1 of 200 records fails, all 200 roll back. database methods with allornone = false allow partial success so valid records still commit. expected output: row 0 succeeds with a new account id; row 1 logs 'required fields are missing: [name]' without rolling back row 0. 4.2 savepoint & rollback (atomic multi-object saves) important point: database.setsavepoint() counts as 1 dml"
-    },
-    {
-      "t": "apex-step-by-step",
-      "tt": "Apex & SOQL",
-      "h": "ch5-triggers-basics",
-      "st": "5.1 Triggers: Before vs After & Context Variables",
+      "t": "apex",
+      "tt": "Apex",
+      "h": "triggers-practice-patterns",
+      "st": "4. Triggers & Practice Patterns",
       "sn": "5.1 Triggers: Before vs After & Context Variables 5.1 Context Variables Cheat Sheet Trigger.new List of new/updated record versions insert, update, undelete Tri…",
-      "q": "apex & soql 5.1 triggers: before vs after & context variables 5.1 triggers: before vs after & context variables 5.1 context variables cheat sheet trigger.new list of new/updated record versions insert, update, undelete trigger.old list of previous record versions (read-only (cannot be edited directly)) update, delete trigger.newmap map<id, sobject> of new records before update, after insert/update/undelete trigger.oldmap map<id, sobject> of old records (compare field changes!) update, delete trigger context matrix (all 7 events) before insert new available (newmap is null — no ids yet) old nul"
+      "q": "apex 4. triggers & practice patterns 5.1 triggers: before vs after & context variables 5.1 context variables cheat sheet trigger.new list of new/updated record versions insert, update, undelete trigger.old list of previous record versions (read-only (cannot be edited directly)) update, delete trigger.newmap map<id, sobject> of new records before update, after insert/update/undelete trigger.oldmap map<id, sobject> of old records (compare field changes!) update, delete trigger context matrix (all 7 events) before insert new available (newmap is null — no ids yet) old null yes no (auto-saved) aft"
     },
     {
-      "t": "apex-step-by-step",
-      "tt": "Apex & SOQL",
-      "h": "ch5-bulkification-recursion",
-      "st": "5.2–5.4 Trigger Handler, Bulkification & Recursion Guard",
-      "sn": "5.2–5.4 Trigger Handler, Bulkification & Recursion Guard 5.2–5.4 One Trigger Per Object + Bulkified Handler + Recursion Guard Never write business logic directl…",
-      "q": "apex & soql 5.2–5.4 trigger handler, bulkification & recursion guard 5.2–5.4 trigger handler, bulkification & recursion guard 5.2–5.4 one trigger per object + bulkified handler + recursion guard never write business logic directly inside a trigger. keep the trigger as a 5-line router calling a handler class, collect ids into a set, query once outside loops, and guard against recursion (a trigger or function repeatedly calling itself in a loop) using a static set<id> (never a plain static boolean, which breaks batches > 200 records!). deloitte / senior interview trap: why is 'private static boo"
+      "t": "apex",
+      "tt": "Apex",
+      "h": "exception-handling-security",
+      "st": "5. Exception Handling & Security",
+      "sn": "5. Exception Handling & Security Exception Handling & Best Practices Exception Hierarchy Custom Exception Apex Best Practices Checklist Bulkify everything — no …",
+      "q": "apex 5. exception handling & security 5. exception handling & security exception handling & best practices exception hierarchy custom exception apex best practices checklist bulkify everything — no soql/dml inside loops one trigger per object — use handler classes with sharing by default — security first 75%+ test coverage — with meaningful assertions use maps for lookups — o(1) vs o(n) loops avoid hardcoded ids — use custom labels/custom metadata separation of concerns — trigger → handler → service → selector null-check everything — prevent nullpointerexception limit-aware patterns — check li"
     },
     {
-      "t": "apex-step-by-step",
-      "tt": "Apex & SOQL",
-      "h": "ch6-governor-limits-exceptions",
-      "st": "6.1–6.3 Governor Limits & Exception Handling",
-      "sn": "6.1–6.3 Governor Limits & Exception Handling 6.1 Must-Know Governor Limits (Sync vs Async) SOQL Queries 100 200 Records Retrieved by SOQL 50,000 50,000 (50M in …",
-      "q": "apex & soql 6.1–6.3 governor limits & exception handling 6.1–6.3 governor limits & exception handling 6.1 must-know governor limits (sync vs async) soql queries 100 200 records retrieved by soql 50,000 50,000 (50m in batch start) dml statements 150 150 dml rows 10,000 10,000 apex cpu time 10,000 ms (10s) 60,000 ms (60s) heap size 6 mb 12 mb http callouts 100 (120s cumulative) 100 (120s cumulative) 6.2–6.3 custom exceptions & try/catch/finally thumb rule: you can never catch a limitexception (e.g., too many soql queries: 101). prevention via bulkification and limits.getqueries() checks is the o"
-    },
-    {
-      "t": "apex-step-by-step",
-      "tt": "Apex & SOQL",
-      "h": "ch7-queueable-finalizer",
-      "st": "7.1–7.2 Queueable Apex & Transaction Finalizer",
+      "t": "apex",
+      "tt": "Apex",
+      "h": "async-apex",
+      "st": "6. Async Apex (@future, Queueable, Batch, Schedulable)",
       "sn": "7.1–7.2 Queueable Apex & Transaction Finalizer 7.1–7.2 Queueable Apex + Transaction Finalizer (2025–2026 Gold Standard) Queueable replaces @future: it accepts n…",
-      "q": "apex & soql 7.1–7.2 queueable apex & transaction finalizer 7.1–7.2 queueable apex & transaction finalizer 7.1–7.2 queueable apex + transaction finalizer (2025–2026 gold standard) queueable replaces @future: it accepts non-primitive types (sobjects, lists, wrappers), returns a job id, supports chaining (starting one background job automatically when the previous one finishes), and can attach a system.finalizer to recover or retry if the job fails—even on an unhandled exception or governor limit! questions q1. compare @future, queueable, batch apex, and schedulable. why does salesforce prefer qu"
+      "q": "apex 6. async apex (@future, queueable, batch, schedulable) 7.1–7.2 queueable apex & transaction finalizer 7.1–7.2 queueable apex + transaction finalizer (2025–2026 gold standard) queueable replaces @future: it accepts non-primitive types (sobjects, lists, wrappers), returns a job id, supports chaining (starting one background job automatically when the previous one finishes), and can attach a system.finalizer to recover or retry if the job fails—even on an unhandled exception or governor limit! 7.3–7.4 batch apex (database.stateful) & schedulable 7.3–7.4 batch apex & schedulable why batch ape"
     },
     {
-      "t": "apex-step-by-step",
-      "tt": "Apex & SOQL",
-      "h": "ch7-batch-schedulable",
-      "st": "7.3–7.4 Batch Apex (Database.Stateful) & Schedulable",
-      "sn": "7.3–7.4 Batch Apex (Database.Stateful) & Schedulable 7.3–7.4 Batch Apex & Schedulable Why Batch Apex Exists — The Dishwasher Analogy Imagine washing 10,000 dirt…",
-      "q": "apex & soql 7.3–7.4 batch apex (database.stateful) & schedulable 7.3–7.4 batch apex (database.stateful) & schedulable 7.3–7.4 batch apex & schedulable why batch apex exists — the dishwasher analogy imagine washing 10,000 dirty plates (records) with a dishwasher that only holds 200 plates at a time (governor limits). throwing all 10,000 in at once crashes the transaction (limitexception). so salesforce runs your class like a 3-step shift: start() loads the conveyor belt once, execute() washes one rack of 200 plates repeatedly with fresh limits, and finish() runs once at the end to report the re"
-    },
-    {
-      "t": "apex-step-by-step",
-      "tt": "Apex & SOQL",
-      "h": "ch8-testing-best-practices",
-      "st": "8.1–8.4 Apex Unit Testing (Modern Assert, @TestSetup, runAs)",
+      "t": "apex",
+      "tt": "Apex",
+      "h": "testing-debugging",
+      "st": "7. Testing & Debugging",
       "sn": "8.1–8.4 Apex Unit Testing Best Practices Salesforce requires >= 75% code coverage for deployment, but good tests verify positive, negative, bulk (200+ records),…",
-      "q": "apex & soql 8.1–8.4 apex unit testing (modern assert, @testsetup, runas) 8.1–8.4 apex unit testing best practices salesforce requires >= 75% code coverage for deployment, but good tests verify positive, negative, bulk (200+ records), and security (system.runas) behavior using the modern assert class. modern standard: prefer assert.areequal(expected, actual, msg), assert.istrue(...), and assert.isnotnull(...) over legacy system.assertequals(). never use seealldata=true. questions q1. what is the purpose of test.starttest() / test.stoptest() and @testsetup? test.starttest() gives the code under "
+      "q": "apex 7. testing & debugging 8.1–8.4 apex unit testing best practices salesforce requires >= 75% code coverage for deployment, but good tests verify positive, negative, bulk (200+ records), and security (system.runas) behavior using the modern assert class. modern standard: prefer assert.areequal(expected, actual, msg), assert.istrue(...), and assert.isnotnull(...) over legacy system.assertequals(). never use seealldata=true."
     },
     {
-      "t": "apex-step-by-step",
-      "tt": "Apex & SOQL",
-      "h": "apex-design-patterns",
-      "st": "9.1 Enterprise Apex Design Patterns",
+      "t": "apex",
+      "tt": "Apex",
+      "h": "enterprise-modern-apex",
+      "st": "8. Design Patterns, Modern Apex & Metadata",
       "sn": "9.1 Enterprise Apex Design Patterns Real-world Salesforce projects use layered architecture. These patterns make code maintainable, testable, and scalable. Serv…",
-      "q": "apex & soql 9.1 enterprise apex design patterns 9.1 enterprise apex design patterns real-world salesforce projects use layered architecture. these patterns make code maintainable, testable, and scalable. service layer pattern selector pattern architecture layers trigger route events only accounttrigger handler filter changed records accounttriggerhandler service business logic accountservice selector soql queries accountselector domain record validation accounts (plural) controller lwc @auraenabled bridge accountcontroller each layer only talks to adjacent layers. controller → service → select"
+      "q": "apex 8. design patterns, modern apex & metadata 9.1 enterprise apex design patterns real-world salesforce projects use layered architecture. these patterns make code maintainable, testable, and scalable. service layer pattern selector pattern architecture layers trigger route events only accounttrigger handler filter changed records accounttriggerhandler service business logic accountservice selector soql queries accountselector domain record validation accounts (plural) controller lwc @auraenabled bridge accountcontroller each layer only talks to adjacent layers. controller → service → select"
     },
     {
-      "t": "apex-step-by-step",
-      "tt": "Apex & SOQL",
-      "h": "modern-apex-features",
-      "st": "9.2 Modern Apex Features (2023–2026)",
-      "sn": "9.2 Modern Apex Features (2023–2026) These features are now GA and widely used in production. Interviewers expect you to know them. Safe Navigation Operator (?.…",
-      "q": "apex & soql 9.2 modern apex features (2023–2026) 9.2 modern apex features (2023–2026) these features are now ga and widely used in production. interviewers expect you to know them. safe navigation operator (?.) null coalescing operator (??) switch statement user mode database operations version note: api 67.0+ defaults apex database operations to user mode and enforces record sharing by default. api 66.0 and earlier default database operations to system mode. explicitly set access mode and sharing behavior for clarity. use stripinaccessible() when graceful removal of inaccessible fields is req"
+      "t": "mock-interview",
+      "tt": "Mock Interview",
+      "h": "section-0",
+      "st": "LWC questions",
+      "sn": "LWC questions How to practice: Read each question and say your answer out loud (or write a 3-line sketch) before reading the explanation. Use the left sidebar t…",
+      "q": "mock interview lwc questions lwc questions how to practice: read each question and say your answer out loud (or write a 3-line sketch) before reading the explanation. use the left sidebar to drill lwc, apex, flow, and integration rounds separately. q1. what is the difference between @api, @track, and reactive properties in lwc? difficulty: easy @api — public property. parent can set it. changes from parent trigger re-render. read-only from parent's perspective (child can modify internally but shouldn't). @track — still supported. ordinary fields rerender when a new value is assigned and used b"
     },
     {
-      "t": "apex-step-by-step",
-      "tt": "Apex & SOQL",
-      "h": "custom-metadata-labels-perms",
-      "st": "9.3 Custom Metadata, Labels & Custom Permissions",
-      "sn": "9.3 Custom Metadata, Labels & Custom Permissions Configuration-driven development — change behavior without code changes. Custom Permissions Custom Metadata Typ…",
-      "q": "apex & soql 9.3 custom metadata, labels & custom permissions 9.3 custom metadata, labels & custom permissions configuration-driven development — change behavior without code changes. custom permissions custom metadata types in apex apex features & version notes ?. operator spring '21 safe navigation — no nullpointerexception ?? operator winter '24 null coalescing — default values user_mode spring '23 enforce fls/crud/sharing in queries user-mode defaults api 67.0+ database operations and class sharing default to user enforcement; older api versions differ assert class spring '23 assert.areequa"
+      "t": "mock-interview",
+      "tt": "Mock Interview",
+      "h": "section-1",
+      "st": "Apex questions",
+      "sn": "Apex questions Q1. What are Governor Limits in Salesforce? Name the most important ones and how to avoid hitting them. Difficulty: Easy Governor Limits exist be…",
+      "q": "mock interview apex questions apex questions q1. what are governor limits in salesforce? name the most important ones and how to avoid hitting them. difficulty: easy governor limits exist because salesforce is multi-tenant — all customers share compute resources. limits prevent one org from monopolizing resources. critical limits (per transaction): 100 soql queries (synchronous) / 200 (async) 50,000 records retrieved by soql 150 dml statements 10,000 records processed by dml 100 callouts 10 seconds cpu time (sync) / 60s (async) 6 mb heap (sync) / 12 mb (async) how to avoid: bulkify — never put"
     },
     {
-      "t": "apex-step-by-step",
-      "tt": "Apex & SOQL",
-      "h": "ch9-practice-scenarios",
-      "st": "Chapter 10: 5 Real-Time Apex Practice Scenarios",
-      "sn": "Chapter 10: 5 Real-Time Apex Hands-On Scenarios Try building these 5 interview-favorite scenarios in your Trailhead Playground before reading the solution patte…",
-      "q": "apex & soql chapter 10: 5 real-time apex practice scenarios chapter 10: 5 real-time apex hands-on scenarios try building these 5 interview-favorite scenarios in your trailhead playground before reading the solution pattern. roll-up summary via trigger: whenever a contact is inserted, updated, deleted, or undeleted, recalculate active_contacts__c on its parent account using aggregateresult (count(id)) and map<id, account>. bulkified opportunity-to-task automation: when an opportunity stage changes to 'closed won' (compare trigger.oldmap vs trigger.new), create a follow-up onboarding task for th"
+      "t": "mock-interview",
+      "tt": "Mock Interview",
+      "h": "section-2",
+      "st": "Flow questions",
+      "sn": "Flow questions Q1. What are the different types of Flows in Salesforce? When should you use each? Difficulty: Easy Screen Flow: User-facing wizards/forms. Launc…",
+      "q": "mock interview flow questions flow questions q1. what are the different types of flows in salesforce? when should you use each? difficulty: easy screen flow: user-facing wizards/forms. launched from buttons, pages, quick actions. use for: multi-step data entry, guided processes, custom record creation. record-triggered flow: replaces process builder & workflow rules. fires on record create/update/delete. has \"before-save\" (fast, no dml) and \"after-save\" (for related records) paths. schedule-triggered flow: runs on a schedule (like batch). use for: periodic data cleanup, reminders, recurring ta"
+    },
+    {
+      "t": "mock-interview",
+      "tt": "Mock Interview",
+      "h": "section-3",
+      "st": "Integration questions",
+      "sn": "Integration questions Q1. What are Named Credentials in Salesforce? Why should you always use them? Difficulty: Easy Named Credentials store endpoint URL + auth…",
+      "q": "mock interview integration questions integration questions q1. what are named credentials in salesforce? why should you always use them? difficulty: easy named credentials store endpoint url + authentication in a metadata record, so your code never contains secrets. benefits: secrets never in code (passes security review) admins can rotate credentials without code changes supports configured authentication protocols such as oauth and jwt; exact options depend on the credential setup per-user or per-org authentication works in sandboxes (different creds per env) separates endpoint and authentic"
+    },
+    {
+      "t": "mock-interview",
+      "tt": "Mock Interview",
+      "h": "apex-deep-qa",
+      "st": "Apex Self-Test Q&A Bank",
+      "sn": "Questions Q1. What is the difference between List, Set, and Map in Apex? Give a real-time example of each. List<T>: Ordered, allows duplicates, accessed by inde…",
+      "q": "mock interview apex self-test q&a bank questions q1. what is the difference between list, set, and map in apex? give a real-time example of each. list<t>: ordered, allows duplicates, accessed by index (0, 1, 2). used to hold soql query results and pass records to bulk dml (update acclist). set<t>: unordered, stores only unique values, fast .contains() lookup. used to collect unique parent accountids from trigger.new before running where id in :accids. map<k, v>: key → value pairs (keys are unique, values can duplicate). used to look up a parent account by id in o(1) instant time without writin"
     }
   ]
 }

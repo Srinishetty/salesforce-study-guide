@@ -99,7 +99,25 @@
         .section-index button.complete::before { content:"✓ "; }
         .lesson-area { min-width:0; width:100%; max-width:1080px; padding:18px clamp(18px,3vw,42px) 64px; }
         .mobile-section-picker { display:none; }
-        .lesson-progress { display:flex; align-items:center; gap:10px; margin:0 0 14px; color:var(--muted); font-size:.8rem; }
+        .lesson-progress { display:flex; align-items:center; gap:10px; margin:0 0 12px; color:var(--muted); font-size:.8rem; }
+        .jump-bar {
+            display:flex; flex-wrap:wrap; gap:6px; margin:0 0 14px; padding:8px 10px;
+            border:1px solid var(--border); border-radius:12px; background:rgba(15,23,42,.45);
+        }
+        .jump-bar[hidden] { display:none; }
+        .jump-bar button {
+            border:1px solid var(--border); border-radius:999px; padding:5px 11px; min-height:32px;
+            background:rgba(255,255,255,.04); color:var(--muted); font:inherit; font-size:.77rem;
+            font-weight:650; cursor:pointer; white-space:nowrap; transition:all .14s ease;
+        }
+        .jump-bar button:hover { color:var(--text); border-color:rgba(104,183,255,.55); background:rgba(104,183,255,.1); }
+        .jump-bar button.active { border-color:var(--cyan); color:var(--cyan); background:rgba(77,217,203,.14); }
+        body.light .jump-bar { background:#f8fafc; }
+        body.light .jump-bar button { background:#ffffff; color:#475569; }
+        body.light .jump-bar button.active { border-color:#0f766e; color:#0f766e; background:#ccfbf1; }
+        @media(max-width:760px) {
+            .jump-bar { flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:thin; }
+        }
         .progress-track { flex:1; height:6px; border-radius:999px; background:rgba(148,163,184,.18); overflow:hidden; }
         .progress-fill { height:100%; background:linear-gradient(90deg,#2f81f7,#4dd9cb); width:0; transition:width .2s ease; }
         .lesson-actions { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:18px; }
@@ -803,6 +821,7 @@
             <div class="lesson-area">
                 <select class="mobile-section-picker" id="mobileSectionPicker" aria-label="Choose guide section"></select>
                 <div class="lesson-progress"><span id="progressText">Section 1 of 1</span><div class="progress-track"><div class="progress-fill" id="progressFill"></div></div></div>
+                <div class="jump-bar" id="jumpBar" hidden></div>
                 <div id="content"></div>
                 <div class="lesson-actions">
                     <button type="button" id="prevSection">← Previous</button>
@@ -895,10 +914,29 @@
         const allowedTopics = new Set([
             'agentforce','apex','flow','integration','lwc','platform-security','sales-cloud','service-cloud',
             'visualforce','mock-interview','senior-interview','interview-experience',
-            'lwc-web-fundamentals','lwc-step-by-step','lwc-scenarios','deloitte-interview-prep','apex-step-by-step','integration-step-by-step','servicemax','devops-cli','maxfit-project'
+            'lwc-web-fundamentals','lwc-step-by-step','lwc-scenarios','deloitte-interview-prep','integration-step-by-step','servicemax','devops-cli','maxfit-project'
         ]);
+        const OLD_APEX_ANCHORS = {
+            'roadmap-overview': 'apex-roadmap',
+            'ch1-variables-collections': 'core-apex-collections',
+            'ch2-control-oop': 'core-apex-collections',
+            'ch3-soql-sosl': 'soql-sosl-dml',
+            'ch3-5-soql-collections-aggregate': 'soql-sosl-dml',
+            'ch4-dml-security': 'soql-sosl-dml',
+            'ch5-triggers-basics': 'triggers-practice-patterns',
+            'ch5-bulkification-recursion': 'triggers-practice-patterns',
+            'ch9-practice-scenarios': 'triggers-practice-patterns',
+            'ch6-governor-limits-exceptions': 'governor-limits-bulkification',
+            'ch7-queueable-finalizer': 'async-apex',
+            'ch7-batch-schedulable': 'async-apex',
+            'ch8-testing-best-practices': 'testing-debugging',
+            'apex-design-patterns': 'enterprise-modern-apex',
+            'modern-apex-features': 'enterprise-modern-apex',
+            'custom-metadata-labels-perms': 'enterprise-modern-apex'
+        };
         const params = new URLSearchParams(location.search);
-        const topic = params.get('id') || 'apex';
+        const rawTopic = params.get('id') || 'apex';
+        const topic = rawTopic === 'apex-step-by-step' ? 'apex' : rawTopic;
         const mount = document.getElementById('content');
 
         const fallbackGroups = [
@@ -908,10 +946,7 @@
                 ['LWC Reference & Q&A', 'topic.html?id=lwc'],
                 ['Web Fundamentals', 'topic.html?id=lwc-web-fundamentals']
             ] },
-            { label: 'Apex', items: [
-                ['Apex Step-by-Step (Start Here)', 'topic.html?id=apex-step-by-step'],
-                ['Apex Reference & Q&A', 'topic.html?id=apex']
-            ] },
+            { label: 'Apex', url: 'topic.html?id=apex' },
             { label: 'Integration', items: [
                 ['Integration Step-by-Step (Start Here)', 'topic.html?id=integration-step-by-step'],
                 ['Integration Reference & Q&A', 'topic.html?id=integration'],
@@ -943,6 +978,13 @@
             home.textContent = 'Home';
             header.appendChild(home);
             fallbackGroups.forEach(group => {
+                if (group.url) {
+                    const link = document.createElement('a');
+                    link.href = group.url;
+                    link.textContent = group.label;
+                    header.appendChild(link);
+                    return;
+                }
                 const itemWrap = document.createElement('div');
                 itemWrap.className = 'header-menu-item';
                 const button = document.createElement('button');
@@ -965,6 +1007,14 @@
 
             const switcherMenu = document.getElementById('topicMenu');
             fallbackGroups.forEach(group => {
+                if (group.url) {
+                    const directLink = document.createElement('a');
+                    directLink.href = group.url;
+                    directLink.textContent = group.label;
+                    directLink.style.fontWeight = '700';
+                    switcherMenu.appendChild(directLink);
+                    return;
+                }
                 const heading = document.createElement('strong');
                 heading.textContent = group.label;
                 switcherMenu.appendChild(heading);
@@ -1007,7 +1057,7 @@
 
         async function renderTopicMenu() {
             try {
-                const response = await fetch('guide-config.json?v=20270101-v64');
+                const response = await fetch('guide-config.json?v=20270101-v65');
                 if (!response.ok) return;
                 const config = await response.json();
                 document.getElementById('headerMenu').replaceChildren();
@@ -1123,7 +1173,7 @@
         async function loadTopic() {
             const id = safeTopic(topic);
             if (!id) throw new Error('Unknown topic.');
-            const response = await fetch(`content/topics/${id}.json?v=20270101-v64`);
+            const response = await fetch(`content/topics/${id}.json?v=20270101-v65`);
             if (!response.ok) throw new Error(`Could not load ${id} content.`);
             return response.json();
         }
@@ -1151,7 +1201,8 @@
 
             // #section-3 opens the fourth section; #some-id opens the section whose "id" matches.
             function indexFromHash() {
-                const fragment = location.hash.slice(1);
+                const rawFrag = location.hash.slice(1);
+                const fragment = OLD_APEX_ANCHORS[rawFrag] || rawFrag;
                 const byId = sections.findIndex(section => section.id && section.id === fragment);
                 if (byId >= 0) return byId;
                 const match = /^section-(\d+)$/.exec(fragment);
@@ -1159,6 +1210,22 @@
                 return Math.max(0, Math.min(sections.length - 1, number));
             }
             let current = indexFromHash();
+
+            const jumpBar = document.getElementById('jumpBar');
+            const jumpButtons = [];
+            if (Array.isArray(config.jumpLinks) && config.jumpLinks.length) {
+                jumpBar.hidden = false;
+                config.jumpLinks.forEach(jl => {
+                    const idx = sections.findIndex(s => s.id === jl.id);
+                    if (idx < 0) return;
+                    const jb = document.createElement('button');
+                    jb.type = 'button';
+                    jb.textContent = jl.label;
+                    jb.addEventListener('click', () => showSection(idx));
+                    jumpButtons.push({ btn: jb, idx });
+                    jumpBar.appendChild(jb);
+                });
+            }
 
             function sectionTitle(section, index) {
                 if (section.title && !/^Section \d+$/.test(section.title)) return section.title;
@@ -1395,6 +1462,7 @@
                     });
                 })();
 
+                jumpButtons.forEach(({ btn: jb, idx }) => jb.classList.toggle('active', idx === index));
                 document.getElementById('progressText').textContent =
                     `Section ${index + 1} of ${sections.length} · ${completed.size} complete`;
                 document.getElementById('progressFill').style.width =
@@ -1611,7 +1679,7 @@
             async function ensureIndex() {
                 if (indexData) return indexData;
                 try {
-                    const res = await fetch('search-index.json?v=20270101-v64');
+                    const res = await fetch('search-index.json?v=20270101-v65');
                     if (res.ok) indexData = await res.json();
                 } catch (e) {}
                 return indexData;
