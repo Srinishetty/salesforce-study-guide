@@ -24,18 +24,78 @@
             "Done When ✅"
           ],
           "rows": [
-            ["US-01", "Independent Objects & Log Event", "Nothing!", "All 6 base objects + Log_Event__e exist in Object Manager"],
-            ["US-02", "Event__c, Junctions & Formulas", "US-01", "Event__c Roll-Up & Formulas calculate live"],
-            ["US-03", "Validation & Duplicate Rules", "US-02", "Bad dates/locations/duplicates are blocked on save"],
-            ["US-04", "Security (OWD, Roles, PSGs)", "US-02", "Non-admin user sees only allowed records"],
-            ["US-05", "Error Logger (TransactionLogHandler)", "US-01", "Test exception creates an Error_Log__c row"],
-            ["US-06", "Speaker Double-Booking Guard", "US-02, US-05", "Overlapping speaker booking shows error"],
-            ["US-07", "Attendee Confirmation Email", "US-02, US-05", "Registering an attendee sends email cleanly"],
-            ["US-08", "DeleteEventBatch + Assert.* Tests", "US-02, US-05–07", "200-record tests pass 100% with Assert.*"],
-            ["US-09", "Address Verify Callout (Queueable)", "US-01, US-05", "Location Verified__c updates via mock test"],
-            ["US-10", "Inbound Apex REST (EventManager)", "US-02", "GET /services/apexrest/events/* returns JSON"],
-            ["US-11", "LWC Screens (Helpers → Pages)", "US-02, US-04", "Create, Search, Detail & Attendee tabs work"],
-            ["US-12", "Experience Cloud Portal", "US-11", "Portal users view Event & Attendee pages"]
+            [
+              "US-01",
+              "Independent Objects & Log Event",
+              "Nothing!",
+              "All 6 base objects + Log_Event__e exist in Object Manager"
+            ],
+            [
+              "US-02",
+              "Event__c, Junctions & Formulas",
+              "US-01",
+              "Event__c Roll-Up & Formulas calculate live"
+            ],
+            [
+              "US-03",
+              "Validation & Duplicate Rules",
+              "US-02",
+              "Bad dates/locations/duplicates are blocked on save"
+            ],
+            [
+              "US-04",
+              "Security (OWD, Roles, PSGs)",
+              "US-02",
+              "Non-admin user sees only allowed records"
+            ],
+            [
+              "US-05",
+              "Error Logger (TransactionLogHandler)",
+              "US-01",
+              "Test exception creates an Error_Log__c row"
+            ],
+            [
+              "US-06",
+              "Speaker Double-Booking Guard",
+              "US-02, US-05",
+              "Overlapping speaker booking shows error"
+            ],
+            [
+              "US-07",
+              "Attendee Confirmation Email",
+              "US-02, US-05",
+              "Registering an attendee sends email cleanly"
+            ],
+            [
+              "US-08",
+              "DeleteEventBatch + Assert.* Tests",
+              "US-02, US-05–07",
+              "200-record tests pass 100% with Assert.*"
+            ],
+            [
+              "US-09",
+              "Address Verify Callout (Queueable)",
+              "US-01, US-05",
+              "Location Verified__c updates via mock test"
+            ],
+            [
+              "US-10",
+              "Inbound Apex REST (EventManager)",
+              "US-02",
+              "GET /services/apexrest/events/* returns JSON"
+            ],
+            [
+              "US-11",
+              "LWC Screens (Helpers → Pages)",
+              "US-02, US-04",
+              "Create, Search, Detail & Attendee tabs work"
+            ],
+            [
+              "US-12",
+              "Experience Cloud Portal",
+              "US-11",
+              "Portal users view Event & Attendee pages"
+            ]
           ]
         },
         {
@@ -134,13 +194,55 @@
             "Attendee PSG"
           ],
           "rows": [
-            ["Event__c", "Public Read Only", "CRED", "R", "R"],
-            ["Event_Organizer__c", "Public Read Only", "CRE", "R", "R"],
-            ["Speaker__c", "Private + Share → Organizer (R/W)", "CRE", "CRED", "R"],
-            ["Attendee__c", "Private + Share → Organizer (R/W)", "R", "None", "CRE"],
-            ["Location__c", "Public Read Only", "CRED", "R", "RCE"],
-            ["EventSpeakers__c", "Controlled by Parent (Master-Detail)", "CRED", "RCE", "R"],
-            ["Event_Attendee__c", "Controlled by Parent (Master-Detail)", "CRED", "None", "RC"]
+            [
+              "Event__c",
+              "Public Read Only",
+              "CRED",
+              "R",
+              "R"
+            ],
+            [
+              "Event_Organizer__c",
+              "Public Read Only",
+              "CRE",
+              "R",
+              "R"
+            ],
+            [
+              "Speaker__c",
+              "Private + Share → Organizer (R/W)",
+              "CRE",
+              "CRED",
+              "R"
+            ],
+            [
+              "Attendee__c",
+              "Private + Share → Organizer (R/W)",
+              "R",
+              "None",
+              "CRE"
+            ],
+            [
+              "Location__c",
+              "Public Read Only",
+              "CRED",
+              "R",
+              "RCE"
+            ],
+            [
+              "EventSpeakers__c",
+              "Controlled by Parent (Master-Detail)",
+              "CRED",
+              "RCE",
+              "R"
+            ],
+            [
+              "Event_Attendee__c",
+              "Controlled by Parent (Master-Detail)",
+              "CRED",
+              "None",
+              "RC"
+            ]
           ]
         },
         {
@@ -184,6 +286,10 @@
           "kind": "code",
           "lang": "apex",
           "code": "// Logicless Trigger (1 line only!)\ntrigger EventSpeakerTrigger on EventSpeakers__c (before insert, before update) {\n    EventSpeakerTriggerHandler.preventDoubleBooking(Trigger.new);\n}\n\npublic with sharing class EventSpeakerTriggerHandler {\n    public static void preventDoubleBooking(List<EventSpeakers__c> newLinks) {\n        Set<Id> speakerIds = new Set<Id>();\n        Set<Id> eventIds = new Set<Id>();\n        // Step 1: Collect unique IDs\n        for (EventSpeakers__c es : newLinks) {\n            if (es.Speaker__c != null && es.Event__c != null) {\n                speakerIds.add(es.Speaker__c);\n                eventIds.add(es.Event__c);\n            }\n        }\n        if (speakerIds.isEmpty()) return;\n\n        // Step 2: Lock parent Speaker rows to stop simultaneous race conditions\n        List<Speaker__c> locked = [\n            SELECT Id FROM Speaker__c WHERE Id IN :speakerIds WITH USER_MODE FOR UPDATE\n        ];\n\n        // Step 3: Query requested Events & existing bookings\n        Map<Id, Event__c> targetEvents = new Map<Id, Event__c>([\n            SELECT Id, Start_DateTime__c, End_Date_Time__c\n            FROM Event__c WHERE Id IN :eventIds WITH USER_MODE\n        ]);\n        Map<Id, List<EventSpeakers__c>> bySpeaker = new Map<Id, List<EventSpeakers__c>>();\n        for (EventSpeakers__c ex : [\n            SELECT Id, Speaker__c, Event__r.Start_DateTime__c, Event__r.End_Date_Time__c\n            FROM EventSpeakers__c WHERE Speaker__c IN :speakerIds WITH USER_MODE\n        ]) {\n            if (!bySpeaker.containsKey(ex.Speaker__c)) bySpeaker.put(ex.Speaker__c, new List<EventSpeakers__c>());\n            bySpeaker.get(ex.Speaker__c).add(ex);\n        }\n\n        // Step 4: Block overlapping time windows (StartA < EndB && EndA > StartB)\n        for (EventSpeakers__c es : newLinks) {\n            Event__c req = targetEvents.get(es.Event__c);\n            List<EventSpeakers__c> existing = bySpeaker.get(es.Speaker__c);\n            if (req == null || existing == null) continue;\n            for (EventSpeakers__c ex : existing) {\n                if (ex.Id == es.Id) continue;\n                if (req.Start_DateTime__c < ex.Event__r.End_Date_Time__c\n                    && req.End_Date_Time__c > ex.Event__r.Start_DateTime__c) {\n                    es.Speaker__c.addError('Speaker is already booked during this time window.');\n                    break;\n                }\n            }\n        }\n    }\n}"
+        },
+        {
+          "kind": "callout",
+          "text": "Flow Equivalent: Keep in Apex — Record-Triggered Flows cannot lock parent Speaker__c rows with FOR UPDATE to prevent simultaneous millisecond double-bookings."
         },
         {
           "kind": "paragraph",
@@ -326,12 +432,36 @@
             "Skill It Proves"
           ],
           "rows": [
-            ["Waitlist & Auto-Promote", "Save Status = 'Waitlisted' when Remaining Seats = 0; promote earliest waiter on cancellation via Flow/Queueable", "State transitions & async automation"],
-            ["QR Pass & Check-In", "Pass_Code__c External ID + QR card in Experience Cloud + Mobile Quick Action check-in", "LWC UX, External IDs & mobile"],
-            ["Recurring Event Generator", "Read max occurrences from CMDT and create Daily/Weekly child Event__c rows idempotently", "Config-driven CMDT & idempotency"],
-            ["Already Built: FOR UPDATE", "Parent Speaker__c row lock inside US-06 prevents simultaneous millisecond double-bookings", "Concurrency & senior Apex"],
-            ["CDC → MuleSoft / ERP Sync", "Stream Event__c changes via Change Data Capture instead of tight point-to-point callouts", "Event-driven architecture"],
-            ["Agentforce Event Assistant", "Expose 2 small Flow / @InvocableMethod actions grounded with WITH USER_MODE", "Modern Salesforce AI (2026+)"]
+            [
+              "Waitlist & Auto-Promote",
+              "Save Status = 'Waitlisted' when Remaining Seats = 0; promote earliest waiter on cancellation via Flow/Queueable",
+              "State transitions & async automation"
+            ],
+            [
+              "QR Pass & Check-In",
+              "Pass_Code__c External ID + QR card in Experience Cloud + Mobile Quick Action check-in",
+              "LWC UX, External IDs & mobile"
+            ],
+            [
+              "Recurring Event Generator",
+              "Read max occurrences from CMDT and create Daily/Weekly child Event__c rows idempotently",
+              "Config-driven CMDT & idempotency"
+            ],
+            [
+              "Already Built: FOR UPDATE",
+              "Parent Speaker__c row lock inside US-06 prevents simultaneous millisecond double-bookings",
+              "Concurrency & senior Apex"
+            ],
+            [
+              "CDC → MuleSoft / ERP Sync",
+              "Stream Event__c changes via Change Data Capture instead of tight point-to-point callouts",
+              "Event-driven architecture"
+            ],
+            [
+              "Agentforce Event Assistant",
+              "Expose 2 small Flow / @InvocableMethod actions grounded with WITH USER_MODE",
+              "Modern Salesforce AI (2026+)"
+            ]
           ]
         }
       ]
