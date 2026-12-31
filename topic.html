@@ -1528,6 +1528,16 @@
                 saveCompleted();
                 showSection(current);
             });
+            window.addEventListener('study-progress-updated', () => {
+                const latest = readCompleted();
+                completed.clear();
+                latest.forEach(idx => completed.add(idx));
+                document.getElementById('progressText').textContent =
+                    `Section ${current + 1} of ${sections.length} · ${completed.size} complete`;
+                const completeButton = document.getElementById('completeSection');
+                completeButton.textContent = completed.has(current) ? 'Mark incomplete' : 'Mark complete';
+                renderIndex();
+            });
             document.getElementById('mobileSectionPicker').addEventListener('change', event =>
                 showSection(Number(event.target.value))
             );
@@ -1821,5 +1831,6 @@
             });
         })();
     </script>
+    <script src="progress-sync.js"></script>
 </body>
 </html>
