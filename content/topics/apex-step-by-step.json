@@ -694,6 +694,27 @@
         {
           "kind": "heading",
           "level": 2,
+          "text": "The Golden Thumb Rule for Comparing Old vs. New Values in Triggers"
+        },
+        {
+          "kind": "paragraph",
+          "text": "Core Rule: Loop the List (Trigger.new) + Look up the Map (Trigger.oldMap)."
+        },
+        {
+          "kind": "list",
+          "items": [
+            "Why this works: Looping Trigger.new gives you the actual SObject record directly (no .get() needed to read or edit new fields), and Trigger.oldMap.get(newRec.Id) safely fetches the exact matching old record by Id in O(1) time.",
+            "Common mistake to avoid: Looping over Trigger.newMap.keySet() returns a Set<Id>, NOT SObject records—writing for (Contact c : Trigger.newMap.keySet()) causes a compile-time type mismatch error."
+          ]
+        },
+        {
+          "kind": "code",
+          "lang": "apex",
+          "code": "// Copy-Paste 3-Line Template (for update triggers)\n// Step 1: Loop the List (Trigger.new) so you have the new SObject directly\nfor (Account newRec : Trigger.new) {\n    // Step 2: Look up the matching old SObject from Trigger.oldMap by Id\n    Account oldRec = Trigger.oldMap.get(newRec.Id);\n\n    // Step 3: Compare old vs. new before running logic\n    if (newRec.SomeField__c != oldRec.SomeField__c) {\n        // Your logic here\n    }\n}"
+        },
+        {
+          "kind": "heading",
+          "level": 2,
           "text": "Questions"
         },
         {
